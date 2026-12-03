@@ -311,7 +311,18 @@
           settingsBox.append(row);
           continue;
         }
-        if (setting.type === "action") {\n          const button = document.createElement("button"); button.type = "button"; button.className = "setting-apply"; button.textContent = setting.buttonLabel || setting.label;\n          button.addEventListener("click", async () => {\n            button.disabled = true;\n            try { await onConfigure(module.id, setting.key, true); setStatus("Otomatik beğeni sayacı sıfırlandı."); }\n            catch (error) { setStatus("Sayaç sıfırlanamadı: " + (error?.message || "Bilinmeyen hata")); }\n            finally { button.disabled = false; }\n          });\n          row.append(caption, button); settingsBox.append(row);\n          continue;\n        }\n        if (setting.type === "number") {
+        if (setting.type === "action") {
+          const button = document.createElement("button"); button.type = "button"; button.className = "setting-apply"; button.textContent = setting.buttonLabel || setting.label;
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            try { await onConfigure(module.id, setting.key, true); setStatus("Otomatik beğeni sayacı sıfırlandı."); }
+            catch (error) { setStatus("Sayaç sıfırlanamadı: " + (error?.message || "Bilinmeyen hata")); }
+            finally { button.disabled = false; }
+          });
+          row.append(caption, button); settingsBox.append(row);
+          continue;
+        }
+        if (setting.type === "number") {
           const control = document.createElement("div"); control.className = "setting-control";
           const input = document.createElement("input"); input.className = "setting-number"; input.type = "number";
           input.min = String(setting.min ?? 1); input.max = String(setting.max ?? 100); input.step = "1";
