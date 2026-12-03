@@ -40,6 +40,7 @@
         "src/modules/hide-comments.js",
         "src/modules/hide-masthead.js",
         "src/modules/shorts-auto-skip.js",
+        "src/modules/auto-like-at-progress.js",
         "src/content/panel.js",
         "src/content/entry.js"
       ],
