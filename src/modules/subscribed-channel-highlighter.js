@@ -225,6 +225,7 @@
       id: "subscribed-channel-highlighter",
       label: "Abone Kanal Vurgulayıcı",
       category: "Abonelikler",
+      isNew: false,
       description: "Abone olduğunuz kanalları belirgin kırmızı renkle işaretler.",
       details: "Abonelikler sayfasında (youtube.com/feed/channels) yüklenmiş kanal kimliklerini ve herkese açık kanal tanıtıcılarını yerel eklenti depolamasına kaydeder. YouTube'un diğer sayfalarında bu kayıtlarla eşleşen kanal bağlantılarını kırmızı arka plan, çerçeve ve metin rengiyle vurgular. Daha fazla kanalı kaydetmek için abonelikler sayfasında aşağı kaydırarak listenin yüklenmesini sağlayın. Bu modül abonelik listesini kendiliğinden sınırsız biçimde sayfalara ayırmaz; yalnızca sayfada yüklenen kayıtları toplar.",
       defaultEnabled: false,
