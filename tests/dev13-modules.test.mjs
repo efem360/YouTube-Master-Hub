@@ -9,7 +9,8 @@ const entry = await read("src/content/entry.js");
 const modules = [
   ["hide-comments", "createHideCommentsModule", "src/modules/hide-comments.js"],
   ["hide-masthead", "createHideMastheadModule", "src/modules/hide-masthead.js"],
-  ["shorts-auto-skip", "createShortsAutoSkipModule", "src/modules/shorts-auto-skip.js"]
+  ["shorts-auto-skip", "createShortsAutoSkipModule", "src/modules/shorts-auto-skip.js"],
+  ["auto-like-at-progress", "createAutoLikeAtProgressModule", "src/modules/auto-like-at-progress.js"]
 ];
 
 for (const [id, factory, file] of modules) {
@@ -84,4 +85,16 @@ test("old migrated features no longer request a new-feature marker", async () =>
     const source = await read(file);
     assert.doesNotMatch(source, /introducedInVersion: "0\.1\.0-dev\.13"/, file);
   }
+});
+
+test("automatic like only clicks the like control once per video after the selected threshold", async () => {
+  const source = await read("src/modules/auto-like-at-progress.js");
+  assert.match(source, /currentTime \/ video\.duration >= Number\(percent\) \/ 100/);
+  assert.match(source, /handledVideoId === videoId/);
+  assert.match(source, /aria-pressed/);
+  assert.match(source, /dislike|beğenmeme/);
+  assert.match(source, /autoLikeAtProgress\.total/);
+  assert.match(source, /autoLikeAtProgress\.percent/);
+  assert.match(source, /removeEventListener\("timeupdate"/);
+  assert.doesNotMatch(source, /setInterval/);
 });
