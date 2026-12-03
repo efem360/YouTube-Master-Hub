@@ -292,18 +292,22 @@
       }
     }
 
+    function isInvalidExtensionContext(error) {
+      return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
+    }
+
     async function markSeen(module) {
       const key = "panel.moduleSeen." + module.id;
       const next = Math.min(2, (state.seen.get(module.id) || 0) + 1);
       state.seen.set(module.id, next);
       const dot = cards.get(module.id)?.dot;
       if (dot) dot.hidden = module.isNew !== true || next >= 2;
-      try { await storage?.set(key, next); } catch (error) { console.warn("[YTMH] seen state save failed:", error); }
+      try { await storage?.set(key, next); } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] seen state save failed:", error); }
     }
 
     async function savePinned() {
       try { await storage?.set("panel.pinnedModules", state.pinned); }
-      catch (error) { console.warn("[YTMH] pinned modules save failed:", error); }
+      catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] pinned modules save failed:", error); }
     }
 
     function movePinned(id, delta) {
@@ -467,14 +471,16 @@
 
     // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
     // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
-    let panelSearchFocused = false;
-    search.addEventListener("focus", () => { panelSearchFocused = true; });
-    search.addEventListener("blur", () => { panelSearchFocused = false; });
+    const focusedPanelInputs = new Set();
+    for (const input of [search, apiInput]) {
+      input.addEventListener("focus", () => focusedPanelInputs.add(input));
+      input.addEventListener("blur", () => focusedPanelInputs.delete(input));
+    }
     const isolatePanelInputKeys = event => {
-      // Shadow root kapalı olduğu için dışarıdaki composedPath input'u göstermez;
-      // focus durumu içeriden izlenir, dışarıda yalnızca panel host'u kontrol edilir.
+      // Kapalı Shadow DOM nedeniyle dışarıdaki composedPath input'u göstermez.
+      // Odak içeride izlenir; olay YouTube'un document kısayollarına ulaşmadan kesilir.
       const path = event.composedPath?.() || [];
-      if (panelSearchFocused && path.includes(host)) event.stopImmediatePropagation();
+      if (focusedPanelInputs.size && path.includes(host)) event.stopImmediatePropagation();
     };
     for (const type of ["keydown", "keyup", "keypress"]) {
       window.addEventListener(type, isolatePanelInputKeys, true);
@@ -495,10 +501,22 @@
       apiReveal.textContent = reveal ? "Gizle" : "Göster";
       apiReveal.setAttribute("aria-label", reveal ? "API anahtarını gizle" : "API anahtarını göster");
     });
+    apiPaste.addEventListener("click", async () => {
+      try {
+        if (!navigator.clipboard?.readText) throw new Error("Panodan okuma bu tarayıcıda kullanılamıyor.");
+        const clipboardText = await navigator.clipboard.readText();
+        if (!clipboardText) { setStatus("Panoda yapıştırılacak metin bulunamadı."); return; }
+        apiInput.value = clipboardText.trim();
+        apiInput.focus();
+        setStatus("API anahtarı alana yapıştırıldı. Kaydetmek için Kaydet'e basın.");
+      } catch (error) {
+        setStatus("Panoya erişilemedi: " + (error?.message || "Tarayıcı izin vermedi."));
+      }
+    });
     apiSave.addEventListener("click", async () => {
       const value = apiInput.value.trim();
       if (!value) { setStatus("Kaydetmek için API anahtarını gir."); return; }
-      apiSave.disabled = apiClear.disabled = true;
+      apiSave.disabled = apiPaste.disabled = apiClear.disabled = true;
       try {
         if (typeof storage?.apiKey?.set !== "function") throw new Error("Ortak API ayar deposu kullanılamıyor.");
         await storage.apiKey.set(value);
@@ -506,7 +524,7 @@
         setStatus("Ortak API anahtarı kaydedildi.");
       } catch (error) {
         setStatus("API anahtarı kaydedilemedi: " + (error?.message || "Bilinmeyen hata"));
-      } finally { apiSave.disabled = apiClear.disabled = false; }
+      } finally { apiSave.disabled = apiPaste.disabled = apiClear.disabled = false; }
     });
     apiClear.addEventListener("click", async () => {
       apiSave.disabled = apiClear.disabled = true;
@@ -537,7 +555,7 @@
           const count = await storage?.get("panel.moduleSeen." + module.id, 0);
           state.seen.set(module.id, Math.max(0, Math.min(2, Number(count) || 0)));
         }
-      } catch (error) { console.warn("[YTMH] panel preferences could not be loaded:", error); }
+      } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
     })();
 
