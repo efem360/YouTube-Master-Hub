@@ -18,6 +18,7 @@
       "src/modules/hide-members-only.js",
       "src/modules/hide-live-chat.js",
       "src/modules/disable-autoplay.js",
+      "src/modules/compact-watch-layout.js",
       "src/content/panel.js",
       "src/content/entry.js"
     ],
