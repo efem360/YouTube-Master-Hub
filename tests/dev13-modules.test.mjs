@@ -64,7 +64,10 @@ test("new marker is derived from the current build version, not hardcoded true f
   assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.13"/);
   assert.match(entry, /module\.isNew = module\.introducedInVersion === BUILD_VERSION/);
   assert.match(entry, /"0\.1\.0-dev\.13"/);
-  const panel = await read("src/content/panel.js");\n  assert.match(panel, /setting.type === "info"/);\n  assert.match(panel, /setting-value/);\n  const manager = await read("src/shared/module-manager.js");
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /setting.type === "info"/);
+  assert.match(panel, /setting-value/);
+  const manager = await read("src/shared/module-manager.js");
   assert.match(manager, /isNew: module\.isNew === true/);
 });
 
@@ -95,6 +98,8 @@ test("automatic like only clicks the like control once per video after the selec
   assert.match(source, /dislike|beğenmeme/);
   assert.match(source, /autoLikeAtProgress\.total/);
   assert.match(source, /autoLikeAtProgress\.percent/);
+  assert.match(source, /autoLikeAtProgress\.total/);
+  assert.match(source, /type: "info"/);
   assert.match(source, /removeEventListener\("timeupdate"/);
   assert.doesNotMatch(source, /setInterval/);
 });
