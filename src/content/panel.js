@@ -5,7 +5,7 @@
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
-    const state = { pinned: [], seen: new Map(), selected: null, activeTab: "modules" };
+    const state = { pinned: [], seen: new Map(), selected: null, activeTab: "modules", expandedCategories: new Set() };
 
     const style = document.createElement("style");
     style.textContent = `
@@ -258,9 +258,22 @@
     addShortcut("Beğenilen Videolar", "/playlist?list=LL");
     addShortcut("Oynatma Listeleri", "/feed/playlists");
     addShortcut("Kitaplık", "/feed/library");
-    addShortcut("Bilgi Kartları Ayarı", "/account_playback");
+    const infoCardsButton = document.createElement("button"); infoCardsButton.type = "button"; infoCardsButton.className = "shortcut-button";
+    infoCardsButton.textContent = "Bilgi Kartlarını Gizle / Göster";
+    infoCardsButton.addEventListener("click", () => {
+      if (location.pathname !== "/account_playback") { location.assign("/account_playback"); return; }
+      const checkbox = document.querySelector('tp-yt-paper-checkbox[aria-label="Video içi bilgi kartlarını göster"], tp-yt-paper-checkbox[aria-label*="information cards" i]');
+      if (!checkbox) { setStatus("Bilgi kartı ayarı bu sayfada bulunamadı."); return; }
+      const wasShown = checkbox.getAttribute("aria-checked") === "true";
+      checkbox.click();
+      setStatus(wasShown ? "Bilgi kartlarını gizleme ayarı değiştirildi." : "Bilgi kartlarını gösterme ayarı değiştirildi.");
+    });
+    shortcutGrid.append(infoCardsButton);
     addShortcut("Shorts Süre Sınırı", "/account_time_management");
-    addShortcut("Gelişmiş Hesap Ayarları", "/account_advanced");
+    addShortcut("Kullanıcı / Kanal Kimlikleri", "/account_advanced");
+    addShortcut("Kanal Taşıma", "/account_advanced");
+    addShortcut("Kanalı Gizleme", "/account_advanced");
+    addShortcut("Kanalı Silme", "/account_advanced");
     const copyIdentity = (label, expression) => {
       const button = document.createElement("button"); button.type = "button"; button.className = "shortcut-button"; button.textContent = label;
       button.addEventListener("click", async () => {
@@ -321,6 +334,8 @@
           const input = document.createElement("input"); input.className = "setting-number"; input.type = "number";
           input.min = String(setting.min ?? 1); input.max = String(setting.max ?? 100); input.step = "1";
           input.value = String(setting.value ?? ""); input.setAttribute("aria-label", setting.label);
+          input.addEventListener("focus", () => focusedPanelInputs.add(input));
+          input.addEventListener("blur", () => focusedPanelInputs.delete(input));
           const apply = document.createElement("button"); apply.type = "button"; apply.className = "setting-apply"; apply.textContent = "Onayla";
           const save = async () => {
             const value = input.value.trim();
@@ -486,15 +501,17 @@
       });
       for (const category of ordered) {
         const section = document.createElement("section"); section.className = "section";
+        const collapsed = !state.expandedCategories.has(category);
         const heading = document.createElement("button"); heading.type = "button"; heading.className = "section-title category-toggle";
-        heading.setAttribute("aria-expanded", "false");
+        heading.setAttribute("aria-expanded", String(!collapsed));
         const headingLabel = document.createElement("span"); headingLabel.textContent = category;
-        const mark = document.createElement("span"); mark.className = "collapse-mark"; mark.textContent = "＋";
+        const mark = document.createElement("span"); mark.className = "collapse-mark"; mark.textContent = collapsed ? "＋" : "−";
         heading.append(headingLabel, mark);
-        const grid = document.createElement("div"); grid.className = "module-grid"; grid.hidden = true;
+        const grid = document.createElement("div"); grid.className = "module-grid"; grid.hidden = collapsed;
         heading.addEventListener("click", () => {
           const nextCollapsed = !grid.hidden; grid.hidden = nextCollapsed; mark.textContent = nextCollapsed ? "＋" : "−";
           heading.setAttribute("aria-expanded", String(!nextCollapsed));
+          if (nextCollapsed) state.expandedCategories.delete(category); else state.expandedCategories.add(category);
         });
         for (const module of grouped.get(category)) grid.append(makeCard(module));
         section.append(heading, grid); categoryRoot.append(section);
@@ -527,6 +544,7 @@
         const heading = section.querySelector(".category-toggle");
         if (term && hasVisible && grid?.hidden) {
           grid.hidden = false;
+          state.expandedCategories.add(heading?.querySelector("span")?.textContent || "");
           heading?.setAttribute("aria-expanded", "true");
           const mark = heading?.querySelector(".collapse-mark");
           if (mark) mark.textContent = "−";
@@ -549,7 +567,7 @@
     // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
     // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
     const focusedPanelInputs = new Set();
-    for (const input of [search, apiInput, ...settingsBox.querySelectorAll("input")]) {
+    for (const input of [search, apiInput]) {
       input.addEventListener("focus", () => focusedPanelInputs.add(input));
       input.addEventListener("blur", () => focusedPanelInputs.delete(input));
     }
