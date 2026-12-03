@@ -71,6 +71,8 @@
         id: module.id,
         label: module.label,
         description: module.description,
+        details: module.details || module.description || "",
+        category: module.category || "Diğer",
         enabled: this.isEnabled(module.id)
       }));
     }
