@@ -210,4 +210,4 @@ Her iki modül varsayılan olarak kapalıdır. Stil etiketleri modül kapatıld�
 - Yorumcu isimlerini göster: kaynakta sabit API anahtarı yer tutucusu ve çoklu YouTube host kapsamı bulunuyor; anahtar/host ve API tasarımı çözülmeden taşınmayacak.
 
 
-CI run [47186962817](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47186962817) \\`npm run check\\`, 48 otomatik test, Chrome/Firefox build ve iki artifact yüklemesini başarıyla tamamladı. dev.13 yeni özellikleri için canlı tarayıcı kabulü henüz yapılmadı.
+CI run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47187243209) \\`npm run check\\`, 48 otomatik test, Chrome/Firefox build ve iki artifact yüklemesini başarıyla tamamladı. dev.13 yeni özellikleri için canlı tarayıcı kabulü henüz yapılmadı.
