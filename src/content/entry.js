@@ -6,7 +6,8 @@
   const storage = globalThis.YTMH.storage;
   const modules = [
     globalThis.YTMH.createPlaybackSpeedModule(storage),
-    globalThis.YTMH.createSubscribedChannelModule(storage)
+    globalThis.YTMH.createSubscribedChannelModule(storage),
+    globalThis.YTMH.createSubscriptionsOnlyModule(storage)
   ];
   const manager = new globalThis.YTMH.ModuleManager(modules, storage);
 
