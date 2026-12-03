@@ -1,31 +1,30 @@
-# Contributing
+# Katkıda Bulunma
 
-## Before changing code
+## Değişiklikten önce
 
-- Read `README.md`, `docs/architecture/ARCHITECTURE.md` and the relevant migration entry.
-- Keep `sources/original/` and `sources/incoming/` immutable.
-- Check source licenses and attribution before copying or adapting code.
-- Do not add remote executable scripts or broad host permissions.
+- `README.TR.md`, `docs/ARCHITECTURE.md` ve `docs/MODULES.md` belgelerini oku.
+- `sources/` içindeki özgün JavaScript dosyalarını değiştirme.
+- Kaynak lisansını, atıf koşullarını, izinleri ve dış bağımlılıkları incele.
+- Uzaktan çalıştırılabilir kod veya gereksiz geniş host izni ekleme.
 
-## Change process
+## Geliştirme akışı
 
-1. Create a focused branch: `feature/<short-name>` or `fix/<short-name>`.
-2. Make the smallest cohesive change.
-3. Add or update automated tests.
-4. Run `npm run check`, `npm test`, `npm run build:chrome` and `npm run build:firefox`.
-5. Update migration status, known issues and both changelogs where relevant.
-6. Open a pull request with purpose, behavior changes, permissions impact, test evidence and screenshots when UI changes.
+1. `feature/<kısa-ad>` veya `fix/<kısa-ad>` dalı oluştur.
+2. Tek sorumluluğa sahip, küçük ve gözden geçirilebilir değişiklik yap.
+3. Davranış değişikliğiyle birlikte otomatik test ekle.
+4. `npm run check`, `npm test`, `npm run build:chrome` ve `npm run build:firefox` komutlarını çalıştır.
+5. Modül envanterini ve changelog'u güncelle.
+6. PR açıklamasında amaç, kullanıcı etkisi, izin değişikliği, test kanıtı ve bilinen riskleri belirt.
 
-## Code expectations
+## Kod beklentileri
 
-- Use stable module IDs and namespaced storage keys.
-- Ensure every module has deterministic cleanup.
-- Avoid unbounded polling and duplicated observers.
-- Keep UI accessible by keyboard and respect reduced-motion preferences.
-- Handle YouTube SPA navigation and dynamic DOM replacement.
-- Treat YouTube selectors as unstable integration points.
-- Never claim browser verification without recording browser/version and steps.
+- Modül kimlikleri ve depolama anahtarları kararlı ve ad alanlı olmalıdır.
+- Her modülün başlatma/durdurma yaşam döngüsü ve deterministik cleanup işlemi bulunmalıdır.
+- Sınırsız polling, yinelenen observer ve gereksiz global event listener kullanılmamalıdır.
+- YouTube SPA gezinmesi ve dinamik DOM değişimi ele alınmalıdır.
+- Klavye erişilebilirliği ve reduced-motion tercihi gözetilmelidir.
+- Tarayıcıda test edilmemiş bir özellik doğrulanmış olarak işaretlenmemelidir.
 
-## Commit messages
+## Commit mesajları
 
-Use concise conventional prefixes such as `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:` and `security:`.
+`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:` ve `security:` gibi kısa Conventional Commit önekleri kullan.
