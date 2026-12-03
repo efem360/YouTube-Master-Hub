@@ -121,7 +121,9 @@
       if (enabled) return;
       await loadSubscriptions();
       if (!ids.size && !handles.size) {
-        throw new Error("Abonelik kaydı bulunamadı. Önce Abone Kanal Vurgulayıcı modülünü etkinleştirip /feed/channels sayfasında listeyi yükleyin.");
+        const error = new Error("Abonelik kaydı bulunamadı. Önce Abonelikler sayfasında kanal listesini yükleyin.");
+        error.code = "YTMH_SUBSCRIPTIONS_NOT_FOUND";
+        throw error;
       }
       enabled = true;
       injectStyle();
