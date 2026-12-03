@@ -47,7 +47,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - GitHub Actions run [47197629409](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47197629409) başarılı.
 - `npm run check` başarılı; 49 otomatik testin tamamı geçti.
 - Chrome ve Firefox paketlemeleri ile iki artifact yüklemesi başarılı.
-- dev.14 canlı tarayıcı kabulü henüz yapılmadı.
+- Kullanıcı dev.14 canlı testini gerçekleştirdi; otomatik beğeni, anlık sayaç ve kompakt ayar düzeni başarılı bulundu. Kategori daraltma ve kısayol hataları dev.15'e aktarıldı.
 
 ---
 
