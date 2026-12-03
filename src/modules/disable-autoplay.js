@@ -10,12 +10,23 @@
     let popupHandler = null;
     let timer = null;
     let enabled = false;
+    let discoveryObserver = null;
     let playlistManager = null;
     let previousAutoAdvance = null;
     const watchedShorts = new Map();
     const previewStyle = document.createElement("style");
     previewStyle.id = PREVIEW_STYLE_ID;
     previewStyle.textContent = "#video-preview{display:none!important}";
+
+    function disablePlayerAutoplay() {
+      const button = document.querySelector(
+        "#autoplay-button, button.ytp-autonav-toggle-button, .ytp-autonav-toggle-button button"
+      );
+      if (!button) return;
+      const checked = button.getAttribute("aria-checked");
+      const pressed = button.getAttribute("aria-pressed");
+      if (checked === "true" || pressed === "true") button.click();
+    }
 
     function disablePlaylistAdvance() {
       const manager = document.querySelector("yt-playlist-manager");
@@ -73,6 +84,7 @@
       timer = null;
       if (!enabled) return;
       disablePlaylistAdvance();
+      disablePlayerAutoplay();
       disableShortsLoop();
       pauseChannelPreview();
       if (!previewStyle.isConnected) (document.head || document.documentElement).append(previewStyle);
@@ -86,15 +98,25 @@
     function start() {
       if (enabled) return;
       enabled = true;
-      observer = new MutationObserver(schedule);
-      observer.observe(document.documentElement, {
-        childList: true, subtree: true
-      });
+      // Only watch until YouTube creates its playlist manager. Disconnect
+      // immediately after discovery; normal SPA updates use YouTube events.
+      if (!document.querySelector("yt-playlist-manager")) {
+        discoveryObserver = new MutationObserver(() => {
+          if (!document.querySelector("yt-playlist-manager")) return;
+          discoveryObserver.disconnect();
+          discoveryObserver = null;
+          schedule();
+        });
+        discoveryObserver.observe(document.documentElement, {
+          childList: true, subtree: true
+        });
+      }
       navigationHandler = schedule;
       pageDataHandler = schedule;
       popupHandler = onPopupOpened;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       document.addEventListener("yt-page-data-updated", pageDataHandler);
+      document.addEventListener("yt-player-updated", pageDataHandler);
       document.addEventListener("yt-popup-opened", popupHandler);
       schedule();
     }
@@ -105,7 +127,12 @@
       observer?.disconnect();
       observer = null;
       if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
-      if (pageDataHandler) document.removeEventListener("yt-page-data-updated", pageDataHandler);
+      if (pageDataHandler) {
+        document.removeEventListener("yt-page-data-updated", pageDataHandler);
+        document.removeEventListener("yt-player-updated", pageDataHandler);
+      }
+      discoveryObserver?.disconnect();
+      discoveryObserver = null;
       if (popupHandler) document.removeEventListener("yt-popup-opened", popupHandler);
       navigationHandler = pageDataHandler = popupHandler = null;
       clearTimeout(timer);
