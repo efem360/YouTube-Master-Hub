@@ -79,3 +79,4 @@ Current WebExtension migration status is maintained in [docs/MODULES.md](../docs
 - **Project directory:** [efem360-YouTube-ControlPanel](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-YouTube-ControlPanel)
 - **Issue reporting:** [GitHub Issues](https://github.com/efem360/Tampermonkey-Scripts/issues)
 - **Maintainer:** [Kemal Kalender (@efem360)](https://github.com/efem360)
+\n\n## dev.13 migration notes\n\nThree independent behaviors from `efem360 Master-Hub.js` v2.2.0 were reimplemented as WebExtension modules: Hide Masthead, Shorts Auto Skip and Automatic Like at Watch Progress. Hide Comments is a separate CSS-only module written for the user's request; it is not a direct port of a source feature. The archived userscript files remain unchanged. See [module inventory](../docs/MODULES.md) and [licensing notes](../docs/LICENSING.md) for migration scope and attribution.\n
