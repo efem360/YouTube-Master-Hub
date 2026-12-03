@@ -17,3 +17,22 @@ test("Firefox manifest declares an extension ID and no-data collection state", a
   assert.ok(manifest.browser_specific_settings.gecko.id);
   assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions.required, ["none"]);
 });
+
+test("subscription highlighter is included in both browser manifests", async () => {
+  for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
+    assert.ok(
+      manifest.content_scripts.some(script => script.js.includes("src/modules/subscribed-channel-highlighter.js")),
+      `${file} must load the subscribed-channel module`
+    );
+  }
+});
+
+test("subscription highlighter uses extension storage and has a cleanup lifecycle", async () => {
+  const source = await readFile(new URL("../src/modules/subscribed-channel-highlighter.js", import.meta.url), "utf8");
+  assert.match(source, /storage\.get\(STORAGE_KEY/);
+  assert.match(source, /storage\.set\(STORAGE_KEY/);
+  assert.match(source, /async function stop\(\)/);
+  assert.match(source, /observer\?\.disconnect\(\)/);
+  assert.doesNotMatch(source, /unsafeWindow|GM_getValue|GM_setValue|@require/);
+});
