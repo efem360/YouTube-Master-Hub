@@ -17,6 +17,12 @@ const root = process.cwd();
 const outDir = path.join(root, "dist", target);
 const manifestPath = path.join(root, manifests[target]);
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+const extensionVersion = packageJson.version.split("-")[0];
+if (!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(extensionVersion)) {
+  throw new Error(`Invalid extension version derived from package.json: ${extensionVersion}`);
+}
+manifest.version = extensionVersion;
 
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
