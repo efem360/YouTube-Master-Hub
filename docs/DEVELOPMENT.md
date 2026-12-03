@@ -16,7 +16,7 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. Derleme çıktıları `.gitignore` kapsamındaki build klasörlerinde oluşturulur.
+Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. Derleme çıktıları `.gitignore` kapsamındaki `dist/chrome/` ve `dist/firefox/` klasörlerinde oluşturulur.
 
 ## Yeni özellik taşıma süreci
 
@@ -55,11 +55,22 @@ Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. 
 - Konsolda yakalanmamış hata bulunmuyor.
 - Boşta ve modüller kapalıyken eklentinin ek maliyeti ihmal edilebilir düzeyde.
 
-## CI durumu
+## CI doğrulaması
 
-Depo SHA-256 Git nesne biçimiyle oluşturulduğu için 40 karakterlik SHA-1 varsayımı yapılamaz. İlk workflow'daki checkout sürümü bu biçimde hata verdi; workflow daha yeni checkout/setup-node sürümlerine geçirildi. Sonraki bir çalıştırmada checkout ve statik kontrol geçti, test aşaması eski bir manifest beklentisi nedeniyle başarısız oldu; test beklentisi düzeltildi.
+**Doğrulanan son CI commit'i:** `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db`.
 
-Ardından GitHub Actions bazı push'larda job oluşturmadan `startup_failure` döndürdü. Bu nedenle mevcut CI yeşil kabul edilmemelidir. Güncel `main` commit'i için başarılı bir CI çalıştırması doğrulanmadan test ve derleme aşamalarının geçtiği söylenemez.
+GitHub Actions run **47124677229** başarıyla tamamlandı. Aşağıdaki adımların tümü yeşil:
+- `actions/checkout@v7`
+- `actions/setup-node@v6`
+- `npm run check`
+- `npm test`
+- `npm run build:chrome`
+- `npm run build:firefox`
+- Chrome ve Firefox build artifact yüklemeleri
+
+Workflow, iki tarayıcı paketini ayrı artifact olarak yükler ve 14 gün saklar. Artifact'lar [GitHub Actions run 47124677229](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47124677229) sayfasından indirilebilir.
+
+Bu CI başarısı statik kontrol, test komutu ve paket üretimini doğrular; YouTube üzerinde gerçek tarayıcı davranışını doğrulamaz. Chrome ve Firefox manuel kabul testleri hâlâ beklemededir.
 
 ## SHA-256 notu
 
