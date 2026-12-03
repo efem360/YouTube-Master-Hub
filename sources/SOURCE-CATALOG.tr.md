@@ -90,4 +90,8 @@ Mevcut WebExtension taşıma durumu [docs/MODULES.md](../docs/MODULES.md) içind
 | [efem360 YouTube İzleyici Modu.js](./efem360%20YouTube%20%C4%B0zleyici%20Modu.js) | Oluştur/Yükle/Studio arayüz girişlerini gizler. |
 
 Bu dört dosya kaynak arşivine eklendi. Çalışan WebExtension karşılıkları `src/modules/` altındadır. Arşivdeki userscript dosyaları eklenti tarafından doğrudan yüklenmez.
-\n\n## dev.13 kaynak taşıma kaydı\n\n`efem360 Master-Hub.js` v2.2.0 içindeki bağımsız işlevlerden Üst Barı Gizle, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni ayrı WebExtension modülleri olarak yeniden uygulandı. Yorum gizleme ise kullanıcı talebiyle bağımsız CSS modülü olarak yazıldı. Kaynak arşivindeki Master Hub dosyaları değiştirilmedi. Taşıma ve lisans eşlemesi için [docs/MODULES.md](../docs/MODULES.md) ve [docs/LICENSING.md](../docs/LICENSING.md) kayıtlarını esas alıyorum.\n
+
+
+## dev.13 kaynak taşıma kaydı
+
+`efem360 Master-Hub.js` v2.2.0 içindeki bağımsız işlevlerden Üst Barı Gizle, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni ayrı WebExtension modülleri olarak yeniden uygulandı. Yorum gizleme ise kullanıcı talebiyle bağımsız CSS modülü olarak yazıldı. Kaynak arşivindeki Master Hub dosyaları değiştirilmedi. Taşıma ve lisans eşlemesi için [docs/MODULES.md](../docs/MODULES.md) ve [docs/LICENSING.md](../docs/LICENSING.md) kayıtlarını esas alıyorum.
