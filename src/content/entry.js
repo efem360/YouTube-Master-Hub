@@ -2,7 +2,6 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-
   const storage = globalThis.YTMH.storage;
   const modules = [
     globalThis.YTMH.createPlaybackSpeedModule(storage),
@@ -10,7 +9,6 @@
     globalThis.YTMH.createSubscriptionsOnlyModule(storage)
   ];
   const manager = new globalThis.YTMH.ModuleManager(modules, storage);
-
   async function boot() {
     await manager.restore();
     const panel = globalThis.YTMH.createPanel(manager.list(), (id, enabled) =>
@@ -18,7 +16,10 @@
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
-
+    const extensionApi = globalThis.browser || globalThis.chrome;
+    extensionApi?.runtime?.onMessage?.addListener(message => {
+      if (message?.type === "YTMH_TOGGLE_PANEL") panel.toggle();
+    });
     document.addEventListener("keydown", event => {
       if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
           event.code === "KeyY" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) {
@@ -28,6 +29,5 @@
       }
     }, true);
   }
-
   boot().catch(error => console.error("[YTMH] bootstrap failed:", error));
 })();
