@@ -11,6 +11,8 @@ test("rainbow theme animates the visible player scrubber", async () => {
   assert.match(source, /\.ytp-scrubber-button::after/);
   assert.match(source, /background-color:#ff3030;(?!\s*!important)/);
   assert.match(source, /animation:ytmh-rainbow-progress 10s linear infinite/);
+  const reducedMotionRules = source.split("@media(prefers-reduced-motion:reduce)")[1] || "";
+  assert.doesNotMatch(reducedMotionRules, /ytp-play-progress|ytp-scrubber-button/);
   new vm.Script(source);
 });
 
