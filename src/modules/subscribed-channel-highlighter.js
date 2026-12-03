@@ -1,0 +1,227 @@
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "subscriptions.records";
+  const STYLE_ID = "ytmh-subscribed-highlight-style";
+  const MARKER = "data-ytmh-subscribed";
+  const CHANNEL_ID = /^UC[a-zA-Z0-9_-]{22}$/;
+
+  function createSubscribedChannelModule(storage) {
+    let records = new Map();
+    let observer = null;
+    let navigationHandler = null;
+    let scanTimer = null;
+    let enabled = false;
+    let root = null;
+    let lastSaved = "";
+
+    function parseChannelUrl(rawHref) {
+      if (!rawHref) return null;
+      let url;
+      try { url = new URL(rawHref, location.origin); } catch { return null; }
+      if (url.origin !== location.origin) return null;
+      const path = decodeURIComponent(url.pathname);
+      const idMatch = path.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})\/?$/);
+      const handleMatch = path.match(/^\/@([^/]+)\/?$/);
+      if (idMatch) return { id: idMatch[1], handle: "" };
+      if (handleMatch) return { id: "", handle: "/@" + handleMatch[1].toLowerCase() };
+      return null;
+    }
+
+    function recordFromRenderer(node) {
+      const link = node.querySelector(
+        'a#main-link[href], a.channel-link[href], a[href*="/channel/"], a[href*="/@"]'
+      );
+      if (!link) return null;
+      const identity = parseChannelUrl(link.getAttribute("href"));
+      if (!identity) return null;
+      const nameNode = node.querySelector(
+        "ytd-channel-name #text, #channel-title #text, .yt-lockup-metadata-view-model__title, ytd-channel-name"
+      );
+      const name = (nameNode?.textContent || "").replace(/\s+/g, " ").trim();
+      return { ...identity, name: name.slice(0, 160), updatedAt: Date.now() };
+    }
+
+    function mergeRecord(record) {
+      if (!record || (!record.id && !record.handle)) return false;
+      const existingKey = record.id
+        ? record.id
+        : Array.from(records.values()).find(item => item.handle === record.handle)?.id || record.handle;
+      const existing = records.get(existingKey) ||
+        Array.from(records.values()).find(item =>
+          (record.id && item.id === record.id) || (record.handle && item.handle === record.handle)
+        );
+      const merged = {
+        id: record.id || existing?.id || "",
+        handle: record.handle || existing?.handle || "",
+        name: record.name || existing?.name || "",
+        updatedAt: Date.now()
+      };
+      const key = merged.id || merged.handle;
+      if (!key) return false;
+      const previous = records.get(key);
+      const changed = !previous || previous.id !== merged.id ||
+        previous.handle !== merged.handle || previous.name !== merged.name;
+      if (changed) {
+        if (existing && existing !== previous) {
+          for (const [oldKey, value] of records) if (value === existing) records.delete(oldKey);
+        }
+        records.set(key, merged);
+      }
+      return changed;
+    }
+
+    async function saveRecords() {
+      const list = Array.from(records.values());
+      const signature = JSON.stringify(list);
+      if (signature === lastSaved) return;
+      lastSaved = signature;
+      try {
+        await storage.set(STORAGE_KEY, list);
+      } catch (error) {
+        console.error("[YTMH] abonelik listesi kaydedilemedi:", error);
+      }
+    }
+
+    async function loadRecords() {
+      const saved = await storage.get(STORAGE_KEY, []);
+      records.clear();
+      if (Array.isArray(saved)) {
+        for (const item of saved) {
+          if (!item || typeof item !== "object") continue;
+          const id = typeof item.id === "string" && CHANNEL_ID.test(item.id) ? item.id : "";
+          const handle = typeof item.handle === "string" && /^\/@[^/]+$/.test(item.handle)
+            ? item.handle.toLowerCase() : "";
+          if (!id && !handle) continue;
+          const key = id || handle;
+          const current = records.get(key);
+          records.set(key, {
+            id, handle,
+            name: typeof item.name === "string" ? item.name.slice(0, 160) : "",
+            updatedAt: Number(item.updatedAt) || 0
+          });
+        }
+      }
+      lastSaved = JSON.stringify(Array.from(records.values()));
+    }
+
+    function collectSubscriptions() {
+      if (!location.pathname.startsWith("/feed/channels")) return false;
+      let changed = false;
+      const renderers = document.querySelectorAll(
+        "ytd-channel-renderer, ytd-grid-channel-renderer, yt-lockup-view-model"
+      );
+      for (const renderer of renderers) {
+        const record = recordFromRenderer(renderer);
+        if (record) changed = mergeRecord(record) || changed;
+      }
+      if (changed) {
+        void saveRecords();
+        console.info("[YTMH] abonelik kayıtları güncellendi:", records.size);
+      }
+      return changed;
+    }
+
+    function isSubscribed(link) {
+      const identity = parseChannelUrl(link.getAttribute("href"));
+      if (!identity) return false;
+      for (const item of records.values()) {
+        if ((identity.id && item.id === identity.id) ||
+            (identity.handle && item.handle === identity.handle)) return true;
+      }
+      return false;
+    }
+
+    function clearMarks() {
+      document.querySelectorAll('a[' + MARKER + '="1"]').forEach(link => {
+        link.removeAttribute(MARKER);
+      });
+    }
+
+    function scanPage() {
+      scanTimer = null;
+      if (!enabled) return;
+      collectSubscriptions();
+      const pageRoot = document.querySelector("#page-manager") || document.body;
+      if (!pageRoot) return;
+      const links = pageRoot.querySelectorAll('a[href*="/channel/"], a[href*="/@"]');
+      for (const link of links) {
+        if (!link.isConnected) continue;
+        if (link.closest("ytd-guide-renderer, #guide, #sections, ytd-mini-guide-renderer, #masthead")) continue;
+        const matched = isSubscribed(link);
+        if (matched) link.setAttribute(MARKER, "1");
+        else if (link.hasAttribute(MARKER)) link.removeAttribute(MARKER);
+      }
+    }
+
+    function scheduleScan() {
+      if (!enabled || scanTimer) return;
+      scanTimer = setTimeout(scanPage, 180);
+    }
+
+    function injectStyle() {
+      if (document.getElementById(STYLE_ID)) return;
+      const style = document.createElement("style");
+      style.id = STYLE_ID;
+      style.textContent =
+        'a[' + MARKER + '="1"] { color:#188038 !important; background:rgba(46,160,67,.10); border-radius:4px; font-weight:600 !important; }' +
+        'a[' + MARKER + '="1"]:hover { background:rgba(46,160,67,.18); }';
+      (document.head || document.documentElement).append(style);
+    }
+
+    function observe() {
+      observer?.disconnect();
+      root = document.querySelector("#page-manager") || document.body;
+      if (!root) return;
+      observer = new MutationObserver(scheduleScan);
+      observer.observe(root, { childList: true, subtree: true });
+    }
+
+    function onNavigate() {
+      if (!enabled) return;
+      clearMarks();
+      observe();
+      scheduleScan();
+    }
+
+    async function start() {
+      if (enabled) return;
+      enabled = true;
+      await loadRecords();
+      injectStyle();
+      observe();
+      navigationHandler = onNavigate;
+      document.addEventListener("yt-navigate-finish", navigationHandler);
+      window.addEventListener("popstate", navigationHandler);
+      scheduleScan();
+    }
+
+    async function stop() {
+      if (!enabled) return;
+      enabled = false;
+      observer?.disconnect();
+      observer = null;
+      root = null;
+      if (navigationHandler) {
+        document.removeEventListener("yt-navigate-finish", navigationHandler);
+        window.removeEventListener("popstate", navigationHandler);
+      }
+      navigationHandler = null;
+      if (scanTimer) clearTimeout(scanTimer);
+      scanTimer = null;
+      clearMarks();
+      document.getElementById(STYLE_ID)?.remove();
+    }
+
+    return {
+      id: "subscribed-channel-highlighter",
+      label: "Abone Kanal Vurgulayıcı",
+      description: "Abonelikler sayfasında yüklenen kanalları kaydeder ve eşleşen kanal bağlantılarını yeşil vurgular. Daha fazla kayıt için abonelikler sayfasında aşağı kaydırın.",
+      defaultEnabled: false,
+      start,
+      stop
+    };
+  }
+
+  globalThis.YTMH.createSubscribedChannelModule = createSubscribedChannelModule;
+})();
