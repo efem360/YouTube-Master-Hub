@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox. I develop and maintain this project, define its feature scope, run its automated checks, and perform its browser acceptance tests.
 
-> **Current build: 0.1.0-dev.14.** The dev.13 modules have been tried in live YouTube use: automatic liking, Shorts auto-skip, masthead hiding and comment hiding work; the automatic-like counter needs a live panel refresh fix. dev.14 adds live counter updates, a manually entered threshold, more compact settings, collapsible categories, YouTube shortcuts and plain-language feature descriptions. CI passed `npm run check`, all 49 automated tests, Chrome/Firefox builds and both artifact uploads.
+> **Current build: 0.1.0-dev.15.** The dev.14 live test confirmed automatic liking, immediate counter updates and the compact threshold/counter layout. It also exposed two UI defects: category contents did not actually collapse because of CSS display overrides, and most shortcuts were incorrect. dev.15 fixes category visibility, adds a counter reset button, retains only the Watch History shortcut, removes the broken info-card control, corrects hidden new-feature markers, and adds four opt-in features migrated from the MIT-licensed Master Hub source: hide Shorts cards, move comments to a side column on wide screens, hide community posts and hide feed ad cards. Automated verification and live browser acceptance are tracked separately.
 
 ## Project goals
 
@@ -24,9 +24,9 @@ Design priorities:
 - Subscribed-channel highlighting and subscriptions-only feed filtering.
 - Members-only video card filtering, compact watch layout, comment hiding and hover-to-reveal masthead.
 - Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, Shorts auto-skip and opt-in automatic likes at a selected watch percentage.
-- Premium-style logo label and Rainbow Theme.
+- Premium-style logo label and Rainbow Theme.\n- New dev.15 options: hide Shorts cards, move comments beside the player on wide screens, hide community posts and hide feed ad cards.
 
-I have kept general autoplay prevention and default live-chat collapse out of the active build; their sources remain archived. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default.
+General autoplay prevention and default live-chat collapse remain out of the active build; their source files are archived and are not included in the dev.15 package. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default.
 
 ## Repository layout
 
