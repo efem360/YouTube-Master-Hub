@@ -2,94 +2,126 @@
   "use strict";
 
   const STYLE_ID = "ytmh-hide-members-only-style";
-  const MARKER = "data-ytmh-members-only-hidden";
+  const HIDDEN_CLASS = "ytmh-members-only-hidden";
+  const CONTENT_SELECTOR = "ytd-page-manager, #page-manager.ytd-app, ytm-app";
   const CARD_SELECTOR = [
     "ytd-rich-item-renderer", "ytd-video-renderer", "ytd-grid-video-renderer",
-    "ytd-compact-video-renderer", "yt-lockup-view-model",
-    "ytd-reel-item-renderer", "ytd-rich-grid-media"
+    "ytd-compact-video-renderer", "ytd-playlist-video-renderer",
+    "ytd-playlist-panel-video-renderer", "ytd-reel-item-renderer",
+    "ytd-reel-video-renderer", "yt-lockup-view-model",
+    ".yt-lockup-view-model--wrapper", "ytm-compact-video-renderer",
+    "ytm-video-with-context-renderer"
   ].join(",");
-  const MEMBER_LABELS = [
-    "members only", "members-only", "member only", "join to watch",
-    "üyelere özel", "üyelere özeldir", "katıl üyelerine özel",
-    "yalnızca üyeler", "sadece üyeler", "üye özel"
-  ];
+  const BADGE_SELECTOR = [
+    "ytd-badge-supported-renderer", "ytd-badge-supported-renderer .badge",
+    "ytm-badge", "yt-badge-shape", "badge-shape",
+    ".yt-badge-shape", ".yt-badge-shape__text"
+  ].join(",");
+  const MEMBERS_ONLY = /^(?:members?[- ]only|member only|join to watch|mitglied(?:er)?|nur für mitglieder|exklusiv für mitglieder|üyelere özel|katıl'a özel|katıla özel|sadece üyeler)$/i;
 
   function createHideMembersOnlyModule() {
+    let content = null;
     let observer = null;
+    let pageObserver = null;
     let navigationHandler = null;
-    let timer = null;
     let enabled = false;
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = `:is(${CONTENT_SELECTOR}) .${HIDDEN_CLASS}{display:none!important}`;
 
-    function isMembersOnly(card) {
-      const nodes = card.querySelectorAll(
-        "ytd-badge-supported-renderer, yt-badge-shape, .badge, [aria-label], [overlay-style]"
-      );
-      for (const node of nodes) {
-        const value = [
-          node.getAttribute("aria-label") || "",
-          node.getAttribute("overlay-style") || "",
-          node.textContent || ""
-        ].join(" ").replace(/\s+/g, " ").trim().toLocaleLowerCase();
-        if (MEMBER_LABELS.some(label => value.includes(label))) return true;
-      }
-      return false;
+    function cardFor(element) {
+      const card = element.closest(CARD_SELECTOR);
+      return card?.closest("ytd-rich-item-renderer") ??
+        card?.closest("yt-lockup-view-model") ?? card;
     }
 
-    function scan() {
-      timer = null;
-      if (!enabled) return;
-      for (const card of document.querySelectorAll(CARD_SELECTOR)) {
-        if (isMembersOnly(card)) card.setAttribute(MARKER, "1");
-        else if (card.hasAttribute(MARKER)) card.removeAttribute(MARKER);
+    function collectCards(element, cards) {
+      if (!(element instanceof Element)) return;
+      if (element.matches(BADGE_SELECTOR)) cards.add(cardFor(element));
+      if (element.classList.contains(HIDDEN_CLASS)) cards.add(element);
+      for (const match of element.querySelectorAll(`${BADGE_SELECTOR},.${HIDDEN_CLASS}`)) {
+        cards.add(match.classList.contains(HIDDEN_CLASS) ? match : cardFor(match));
       }
     }
 
-    function schedule() {
-      if (!enabled || timer) return;
-      timer = setTimeout(scan, 180);
+    function updateCards(cards) {
+      for (const card of cards) {
+        if (!card || !content?.contains(card)) continue;
+        const hide = [...card.querySelectorAll(BADGE_SELECTOR)].some(badge => {
+          if (cardFor(badge) !== card || badge.closest("[hidden]")) return false;
+          return [badge.getAttribute("aria-label"), badge.textContent].some(label =>
+            label && MEMBERS_ONLY.test(label.trim().replace(/\s+/g, " "))
+          );
+        });
+        card.classList.toggle(HIDDEN_CLASS, hide);
+      }
     }
 
-    function observe() {
+    function scanAll() {
+      if (!content) return;
+      const cards = new Set();
+      collectCards(content, cards);
+      updateCards(cards);
+    }
+
+    function connect() {
+      const next = document.querySelector(CONTENT_SELECTOR);
+      if (next === content) { scanAll(); return; }
       observer?.disconnect();
-      observer = new MutationObserver(schedule);
-      observer.observe(document.querySelector("#page-manager") || document.body, {
-        childList: true, subtree: true, characterData: true
+      content = next;
+      if (!content) return;
+      if (!style.isConnected) (document.head || document.documentElement).append(style);
+      observer = new MutationObserver(records => {
+        const cards = new Set();
+        for (const record of records) {
+          const target = record.target instanceof Element
+            ? record.target : record.target.parentElement;
+          if (!target) continue;
+          if (target.closest(BADGE_SELECTOR) || record.removedNodes.length) {
+            cards.add(cardFor(target));
+          }
+          if (record.type === "attributes" && record.attributeName !== "aria-label") {
+            collectCards(target, cards);
+          }
+          for (const node of record.addedNodes) collectCards(node, cards);
+          if (record.type === "characterData") cards.add(cardFor(target));
+        }
+        updateCards(cards);
       });
-    }
-
-    function injectStyle() {
-      if (document.getElementById(STYLE_ID)) return;
-      const style = document.createElement("style");
-      style.id = STYLE_ID;
-      style.textContent = '[' + MARKER + '="1"]{display:none!important}';
-      (document.head || document.documentElement).append(style);
+      observer.observe(content, {
+        childList: true, subtree: true, characterData: true,
+        attributes: true, attributeFilter: ["aria-label", "hidden"]
+      });
+      scanAll();
     }
 
     function start() {
       if (enabled) return;
       enabled = true;
-      injectStyle();
-      observe();
-      navigationHandler = () => { if (enabled) { observe(); schedule(); } };
-      document.addEventListener("yt-navigate-finish", navigationHandler);
-      window.addEventListener("popstate", navigationHandler);
-      schedule();
+      pageObserver = new MutationObserver(() => {
+        if (!content?.isConnected) connect();
+      });
+      pageObserver.observe(document.documentElement, { childList: true, subtree: true });
+      connect();
+      navigationHandler = () => { if (enabled) connect(); };
+      document.addEventListener("yt-navigate-finish", navigationHandler, true);
+      document.addEventListener("yt-page-data-updated", navigationHandler, true);
     }
 
     function stop() {
       if (!enabled) return;
       enabled = false;
       observer?.disconnect();
-      observer = null;
+      pageObserver?.disconnect();
+      observer = pageObserver = null;
       if (navigationHandler) {
-        document.removeEventListener("yt-navigate-finish", navigationHandler);
-        window.removeEventListener("popstate", navigationHandler);
+        document.removeEventListener("yt-navigate-finish", navigationHandler, true);
+        document.removeEventListener("yt-page-data-updated", navigationHandler, true);
       }
       navigationHandler = null;
-      clearTimeout(timer);
-      timer = null;
-      document.querySelectorAll('[' + MARKER + '="1"]').forEach(el => el.removeAttribute(MARKER));
-      document.getElementById(STYLE_ID)?.remove();
+      document.querySelectorAll("." + HIDDEN_CLASS).forEach(card => card.classList.remove(HIDDEN_CLASS));
+      style.remove();
+      content = null;
     }
 
     return {
@@ -98,7 +130,7 @@
       category: "İçerik kontrolü",
       isNew: true,
       description: "Yalnızca kanal üyelerine açık video kartlarını gizler.",
-      details: "Ana sayfa, arama ve önerilerde YouTube'un 'Üyelere özel' veya 'Members only' olarak işaretlediği video kartlarını gizler. Normal herkese açık videolara dokunmaz. YouTube'un gösterdiği üyelik etiketlerine bağlıdır; etiketi bulunmayan veya farklı biçimde gösterilen içerikler gözden kaçabilir.",
+      details: "YouTube'un 'Üyelere özel', 'Katıl'a özel' veya 'Members only' rozeti taşıyan video kartlarını gizler. Ana sayfa, arama, oynatma listeleri ve Shorts kartlarında çalışacak şekilde YouTube'un masaüstü ve mobil kart türlerini izler. Normal herkese açık videolara dokunmaz. YouTube'un rozet metni veya sayfa yapısı değişirse bazı içerikler gözden kaçabilir.",
       defaultEnabled: false,
       start,
       stop
