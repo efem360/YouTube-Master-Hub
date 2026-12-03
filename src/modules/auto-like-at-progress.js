@@ -18,7 +18,7 @@
     let navigationHandler = null;
     let settings = [
       { key: "percent", type: "number", label: "Beğeni eşiği (%)", value: DEFAULT_PERCENT, min: 1, max: 100 },
-      { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" }
+      { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" },\n      { key: "resetTotal", type: "action", label: "Sayaç", buttonLabel: "Sıfırla" }
     ];
 
     function getVideoId() {
