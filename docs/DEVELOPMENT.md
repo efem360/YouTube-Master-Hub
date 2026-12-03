@@ -189,3 +189,8 @@ dev.15 otomatik testleri:
 - Dört yeni modülün entry kaydı, Chrome/Firefox manifest sırası, varsayılan kapalı durumu ve stil temizliği.
 
 Otomatik test/CI sonucu YouTube canlı DOM davranışını doğrulamaz. Dört yeni özellik için Chrome ve Firefox canlı kabulü beklenir.
+
+
+### dev.15 CI sonucu
+
+GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124), commit `5451a988f9d7bfe60525f6f3f76257aa405ee8a6d0df28b72905b3eac8cf2e1d` için başarılıdır. `npm run check`, 56/56 otomatik test, Chrome ve Firefox paketlemeleri ve her iki artifact yüklemesi geçti. Bu sonuç YouTube üzerindeki canlı kabulün yerine geçmez; dev.15 özelliklerinin gerçek tarayıcı kabulü bekleniyor.
