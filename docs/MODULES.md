@@ -102,7 +102,7 @@ Bir özellik ertelenirse veya kapsam dışı bırakılırsa yalnızca durum etik
 
 ### Panel arama alanı klavye izolasyonu
 
-Arama alanında yazılan Space, L, J, K gibi tuşlar YouTube oynatıcı kısayollarını tetiklememelidir. Bu nedenle panel içindeki düzenlenebilir alanlardan gelen keydown/keyup/keypress olayları window capture aşamasında durdurulur; tarayıcının metin girişine yönelik varsayılan davranışı engellenmez. Böylece arama kutusuna yazı yazılabilirken olayların YouTube'un document seviyesindeki kısayol dinleyicilerine ulaşması önlenir. Bu düzeltmenin gerçek Chrome ve Firefox üzerinde ayrıca doğrulanması gerekir.
+Arama alanında yazılan Space, L, J, K gibi tuşlar YouTube oynatıcı kısayollarını tetiklememelidir. Kapalı Shadow DOM nedeniyle dışarıdaki olay yolunda input öğesi görünmez. Arama alanının focus/blur durumu içeride izlenir; alan odaktayken panel host'una ulaşan keydown/keyup/keypress olayları window capture aşamasında durdurulur. Tarayıcının metin girişine yönelik varsayılan davranışı engellenmez. Böylece arama kutusuna yazı yazılabilirken olayların YouTube'un document seviyesindeki kısayol dinleyicilerine ulaşması önlenir. Bu düzeltmenin gerçek Chrome ve Firefox üzerinde ayrıca doğrulanması gerekir.
 
 
 ## Kullanıcı geri bildirimi — dev.5 kabulü ve dev.6 kapsamı
