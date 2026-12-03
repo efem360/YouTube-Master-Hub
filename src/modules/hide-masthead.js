@@ -29,7 +29,7 @@
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.13",
       description: "YouTube üst çubuğunu gizler; üzerine gelince veya klavye odağı alınca gösterir.",
-      details: "Kaynak Master Hub 2.2.0 içindeki Üst Bar Gizle davranışını bağımsız WebExtension özelliği olarak taşır. Masthead normal durumda saydamlaşır; fareyle üzerine gelindiğinde veya içindeki bir denetime klavye odağı verildiğinde tekrar görünür. Üst çubuğu DOM'dan kaldırmaz, arama ve hesap kontrollerine erişimi korur. Kapatıldığında eklenen CSS tamamen kaldırılır.",
+      details: "YouTube'un üst çubuğunu normal durumda gizler. Fareyle üstüne geldiğinde veya klavyeyle bu alana geçtiğinde yeniden görünür; böylece arama ve hesap düğmelerine ulaşabilirsin.",
       defaultEnabled: false,
       start,
       stop
