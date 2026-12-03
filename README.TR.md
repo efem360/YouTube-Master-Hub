@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
-> **Güncel geliştirme sürümü: 0.1.0-dev.14.** dev.13'te eklenen Otomatik Beğeni, Shorts'ları Otomatik Geç, Üst Barı Gizle ve Yorumları Gizle özellikleri canlı kullanımda denendi. Otomatik Beğeni işlemi çalışıyor; toplam sayacın panelde anlık güncellenmesi için düzeltme yaptım. dev.14; sayaç güncellemesini, elle yüzde girişi ve daha dar ayar görünümünü, daraltılabilir kategori başlıklarını ve YouTube hızlı erişim bağlantılarını içerir. CI'da `npm run check`, 49/49 otomatik test ve Chrome/Firefox paketlemeleri başarılı oldu.
+> **Güncel geliştirme sürümü: 0.1.0-dev.15.** dev.14 canlı testinde otomatik beğeni, anlık sayaç artışı ve eşik/sayaç yan yana görünümü başarılıydı. Kategori içeriklerinin gizlenmediği, kısayolların çoğunun yanlış olduğu ve Bilgi Kartları düğmesinin yalnızca ayar sayfasını açtığı görüldü. dev.15 bu sorunları düzeltiyor: kategori içerikleri gerçekten daraltılıp açılıyor, Sabit bölümü açık kalıyor, sayaç için Sıfırla düğmesi var, yalnızca İzleme Geçmişi kısayolu tutuldu ve Bilgi Kartları kontrolü kaldırıldı. Kırmızı yeni işareti CSS görünürlük çakışması da giderildi. Ayrıca MIT lisanslı Master Hub kaynağından dört isteğe bağlı özellik eklendi: Shorts kartlarını gizleme, yorumları geniş ekranda yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Otomatik test ve canlı tarayıcı kabul sonuçları ayrı tutulur.
 
 ## Projenin amacı
 
@@ -24,7 +24,7 @@ YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bi
 - **Abonelikler:** Abone kanal vurgulama ve yalnızca aboneliklerdeki kanalları gösteren akış filtresi.
 - **İçerik kontrolü:** Katıl'a özel video kartlarını gizleme.
 - **Görünüm:** Kompakt izleme düzeni, Premium tarzı logo, Gökkuşağı Teması, yorumları gizleme ve üst çubuğu fare/klavye odağında gösterme.
-- **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni.
+- **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni.\n- **dev.15:** Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
 
 Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
 
