@@ -22,7 +22,7 @@ for (const [id, factory, file] of modules) {
     }
     const source = await read(file);
     assert.ok(source.includes(`id: "${id}"`));
-    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.14"'));
+    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.13"'));
     assert.match(source, /function start\(\)/);
     assert.match(source, /function stop\(\)/);
     new vm.Script(source);
@@ -61,9 +61,9 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new marker is derived from the current build version, not hardcoded true flags", async () => {
-  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.13"/);
+  assert.match(entry, /const BUILD_VERSION = "0\\.1\\.0-dev\\.14"/);
   assert.match(entry, /module\.isNew = module\.introducedInVersion === BUILD_VERSION/);
-  assert.match(entry, /"0\.1\.0-dev\.13"/);
+  assert.match(entry, /"0\\.1\\.0-dev\\.14"/);
   const panel = await read("src/content/panel.js");
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
