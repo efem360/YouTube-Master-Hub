@@ -31,7 +31,7 @@
       category: "Görünüm ve kişiselleştirme",
       isNew: true,
       description: "İzleme sayfasındaki öneri küçük resimlerini küçültür ve başlıkları okunaklı tutar.",
-      details: "Yalnızca video izleme sayfasının yan sütunundaki öneri kartlarına uygulanır. Küçük resim alanını daraltır, başlık yazısını daha rahat okunur boyutta tutar. Zamanlayıcı veya DOM gözlemcisi kullanmaz; tek bir CSS kural kümesi ekler. Özellik kapatıldığında eklediği stil tamamen kaldırılır.",
+      details: "Video izlerken sağ tarafta görünen öneri videolarının küçük resimlerini küçültür ve başlıklarını daha rahat okunur hale getirir. Yalnızca izleme sayfasındaki öneri alanını etkiler.",
       defaultEnabled: false,
       start,
       stop
