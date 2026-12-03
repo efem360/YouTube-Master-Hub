@@ -54,7 +54,7 @@ YouTube Master Hub panelinin 0.1.0-dev.4 sürümündeki görsel düzen ve stil d
 - `auto-like-at-progress`, GPL-3.0 bildirimi taşıyan ayrı `efem360 YouTube Akıllı Otomatik Beğeni.js` dosyasından değil, MIT lisanslı Master Hub 2.2.0 içindeki otomatik beğeni işlevinden yeniden uygulanmıştır.
 
 
-## dev.15 kaynak taşıma kaydı
+## 0.1.0-dev.15 kaynak taşıma kaydı
 
 dev.15'te eklenen `hide-shorts`, `comments-side`, `hide-community-posts` ve `hide-feed-ads` modülleri, başlığında MIT bildirimi bulunan `sources/efem360 Master-Hub.js` v2.2.0 içindeki CSS davranışlarından yeniden yazıldı. Dört modül de kaynak dosyadan ayrı WebExtension uygulamasıdır; kaynak arşivi değiştirilmedi. MIT lisansının telif ve lisans bildirimi yükümlülükleri dağıtımda korunmalıdır.
 
