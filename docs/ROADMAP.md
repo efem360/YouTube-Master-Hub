@@ -90,3 +90,17 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 ### Dev.6 otomatik doğrulama
 - [x] GitHub Actions [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) başarılı: statik kontrol, 20 test, Chrome/Firefox paketleri ve artifact yüklemeleri.
 - [ ] Panel arama düzeltmesi ve yeni üç özellik için canlı Chrome/Firefox kabul testi.
+
+
+## 0.1.0-dev.7 — düzeltmeler ve eklenen görünüm
+
+- [x] Otomatik oynatma modülüne player autonav anahtarını ekle ve manager keşif gözlemcisini sınırlı tut.
+- [x] Canlı sohbet için geç DOM oluşturma durumunu polling olmadan yakala.
+- [x] CSS-only kompakt izleme görünümünü ekle.
+- [ ] Otomatik oynatma ve canlı sohbeti Chrome/Firefox'ta yeniden kabul testinden geçir.
+- [ ] Kompakt görünümü canlı izleme sayfasında görsel olarak doğrula.
+- [ ] İlk 0.1.0 yayınından önce modüller açık/kapalı performans profili al.
+
+## İlk genel sürüm kararı
+
+İlk paylaşım hedefi korunuyor. Ancak dev.7 düzeltmeleri gerçek tarayıcıda henüz doğrulanmadığından kararlı 0.1.0 etiketi oluşturulmayacak. Kullanıcı kabulü, CI ve performans profili ayrı yayın kapılarıdır.
