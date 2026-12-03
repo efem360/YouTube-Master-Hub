@@ -5,13 +5,19 @@ This file records user-visible and repository-structure changes. Newest entries 
 ## [Unreleased]
 
 ### Changed
-- Consolidated all 24 JavaScript source files into one flat `sources/` directory.
-- Preserved source contents while removing the former `original/` and `incoming/` split.
+- Consolidated all 24 JavaScript source files into one flat `sources/` directory; source contents were verified unchanged by Git blob IDs.
+- Removed the former `original/` and `incoming/` source split.
 - Consolidated project documentation into a smaller set of focused documents.
+- Scoped the playback-speed module's DOM observer to the YouTube player and released references to replaced video elements.
 
 ### Added
 - A single source archive index and provenance notes.
 - Consolidated architecture, development/testing/CI, module inventory, roadmap, release and licensing documentation.
+- GitHub Actions uploads for separate Chrome and Firefox build artifacts.
+
+### Verification
+- CI run 47124677229 passed checks, tests, both browser builds and both artifact uploads for commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db`.
+- Live browser acceptance tests remain pending.
 
 ## [0.1.0-dev.1] — Initial foundation
 
@@ -25,5 +31,4 @@ This file records user-visible and repository-structure changes. Newest entries 
 ### Known gaps
 - The remaining source modules have not yet been migrated.
 - No live Chrome/Firefox browser acceptance tests have been completed.
-- CI is not confirmed green for the current revision.
 - License review is incomplete.
