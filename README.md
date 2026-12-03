@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox. I develop and maintain this project, define its feature scope, run its automated checks, and perform its browser acceptance tests.
 
-> **Current build: 0.1.0-dev.13.** I added four modules: Hide Comments, Hide Masthead, Shorts Auto Skip, and Automatic Like at Watch Progress. The dev.12 fixes have passed my live Chrome and Firefox tests. CI passed `npm run check`, all 48 automated tests, both browser builds and both artifact uploads. Live acceptance for the four dev.13 additions is still pending.
+> **Current build: 0.1.0-dev.14.** The dev.13 modules have been tried in live YouTube use: automatic liking, Shorts auto-skip, masthead hiding and comment hiding work; the automatic-like counter needs a live panel refresh fix. dev.14 adds live counter updates, a manually entered threshold, more compact settings, collapsible categories, YouTube shortcuts and plain-language feature descriptions. CI and browser packaging verification for dev.14 are pending.
 
 ## Project goals
 
