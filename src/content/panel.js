@@ -175,7 +175,7 @@
     aboutText.append(
       document.createTextNode("Paneli "),
       Object.assign(document.createElement("kbd"), { textContent: "Ctrl + Alt + Y" }),
-      document.createTextNode(" ile açıp kapatabilir veya tarayıcı araç çubuğundaki eklenti simgesini kullanabilirsiniz. X paneli kapatır; − paneli küçültür. Modüller varsayılan olarak kapalıdır.")
+      document.createTextNode(" ile açıp kapatabilir veya tarayıcı araç çubuğundaki eklenti simgesini kullanabilirsiniz. X paneli kapatır; − paneli küçültür. Özellikler ilk açılışta kapalıdır.")
     );
     about.append(aboutTitle, aboutText);
 
@@ -375,6 +375,21 @@
     const footer = document.createElement("footer"); footer.className = "footer";
     const status = document.createElement("div"); status.className = "status"; status.textContent = "Hazır";
     footer.append(status);
+
+    // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
+    // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
+    const isolatePanelInputKeys = event => {
+      const path = event.composedPath?.() || [];
+      const fromPanelInput = path.some(node =>
+        node instanceof Element &&
+        node.matches("input,textarea,select,[contenteditable='true']") &&
+        path.some(part => part instanceof Element && part.id === "ytmh-panel-host")
+      );
+      if (fromPanelInput) event.stopImmediatePropagation();
+    };
+    for (const type of ["keydown", "keyup", "keypress"]) {
+      window.addEventListener(type, isolatePanelInputKeys, true);
+    }
 
     search.addEventListener("input", applySearch);
     modulesTab.addEventListener("click", () => {
