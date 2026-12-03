@@ -3,38 +3,59 @@
   "name": "YouTube Master Hub",
   "version": "0.1.0",
   "description": "A modular YouTube control center for Chrome and Firefox.",
-  "permissions": ["storage", "clipboardRead"],
-  "background": { "scripts": ["src/background.js"] },
-  "action": { "default_title": "YouTube Master Hub panelini aç/kapat" },
-  "content_scripts": [{
-    "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
-    "js": [
-      "src/shared/runtime.js",
-      "src/shared/storage.js",
-      "src/shared/module-manager.js",
-      "src/modules/playback-speed.js",
-      "src/modules/subscribed-channel-highlighter.js",
-      "src/modules/subscriptions-only-feed.js",
-      "src/shared/membership.js",
-      "src/modules/hide-members-only.js",
-      "src/modules/compact-watch-layout.js",
-      "src/modules/premium-style-logo.js",
-      "src/modules/rainbow-theme.js",
-      "src/modules/disable-picture-in-picture.js",
-      "src/modules/youtube-language.js",
-      "src/modules/youtube-region.js",
-      "src/modules/viewer-mode.js",
-      "src/content/panel.js",
-      "src/content/entry.js"
-    ],
-    "run_at": "document_idle",
-    "all_frames": false
-  }],
+  "permissions": [
+    "storage",
+    "clipboardRead"
+  ],
+  "background": {
+    "scripts": [
+      "src/background.js"
+    ]
+  },
+  "action": {
+    "default_title": "YouTube Master Hub panelini aç/kapat"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "src/shared/runtime.js",
+        "src/shared/storage.js",
+        "src/shared/module-manager.js",
+        "src/modules/playback-speed.js",
+        "src/modules/subscribed-channel-highlighter.js",
+        "src/modules/subscriptions-only-feed.js",
+        "src/shared/membership.js",
+        "src/modules/hide-members-only.js",
+        "src/modules/compact-watch-layout.js",
+        "src/modules/premium-style-logo.js",
+        "src/modules/rainbow-theme.js",
+        "src/modules/disable-picture-in-picture.js",
+        "src/modules/youtube-language.js",
+        "src/modules/youtube-region.js",
+        "src/modules/viewer-mode.js",
+        "src/modules/hide-comments.js",
+        "src/modules/hide-masthead.js",
+        "src/modules/shorts-auto-skip.js",
+        "src/content/panel.js",
+        "src/content/entry.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
   "browser_specific_settings": {
     "gecko": {
       "id": "youtube-master-hub@efem360.github.io",
       "strict_min_version": "140.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   }
 }
