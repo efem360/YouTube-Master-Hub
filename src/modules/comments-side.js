@@ -8,41 +8,46 @@
       style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent = `
+        :root {
+          --comment-column-width: 360px;
+          --right-column-width: 340px;
+          --column-spacing: 20px;
+        }
+        #columns #below { position: static !important; }
+        #columns .watch-active-metadata { position: relative; }
         @media (min-width: 1100px) {
-          ytd-watch-flexy #columns {
-            --ytmh-comment-column-width: 360px;
-            --ytmh-right-column-width: 340px;
+          #columns #primary { display: block; padding-left: 24px; }
+          #columns #primary > #primary-inner,
+          #columns #primary #player,
+          #columns #primary #info,
+          #columns #primary #meta {
+            max-width: calc(100vw - var(--right-column-width) - 42px);
           }
-          ytd-watch-flexy #columns #below { position: static !important; }
-          ytd-watch-flexy #columns #primary { display: block; padding-right: 18px; }
-          ytd-watch-flexy #columns #primary #primary-inner,
-          ytd-watch-flexy #columns #primary #player,
-          ytd-watch-flexy #columns #primary #info,
-          ytd-watch-flexy #columns #primary #meta {
-            max-width: calc(100vw - var(--ytmh-right-column-width) - 420px) !important;
-          }
-          ytd-watch-flexy #columns #primary ytd-comments {
+          #columns #primary video { max-width: 100% !important; position: static; height: auto !important; }
+          #columns #primary .ytp-chrome-bottom { width: calc(100% - 12px) !important; }
+          #columns #primary > div { display: block; position: relative; }
+          #columns #primary > div > * { width: var(--ytd-watch-flexy-player-width); }
+          #columns #primary ytd-comments {
             position: absolute;
-            top: 0;
-            left: calc(100% - var(--ytmh-right-column-width) - var(--ytmh-comment-column-width));
-            width: var(--ytmh-comment-column-width);
-            max-width: var(--ytmh-comment-column-width);
-            max-height: calc(100vh - 24px);
+            top: -12px;
+            left: calc(100% + var(--column-spacing));
+            max-width: var(--comment-column-width);
+            width: 100%;
+            max-height: 100vh;
             overflow-y: auto;
           }
-          ytd-watch-flexy #columns #secondary {
-            width: var(--ytmh-right-column-width);
-            min-width: var(--ytmh-right-column-width);
-            margin-left: var(--ytmh-comment-column-width);
+          #columns #secondary {
+            margin-left: var(--comment-column-width);
+            width: var(--right-column-width);
           }
+        }
+        @media (min-width: 1100px) and (max-width: 1250px) {
+          #columns ytd-comments { left: calc(100% + 12px) !important; }
         }
       `;
       (document.head || document.documentElement).append(style);
     }
-    function stop() {
-      style?.remove();
-      style = null;
-    }
+    function stop() { style?.remove(); style = null; }
     return {
       id: "comments-side",
       label: "Yorumları Yan Sütuna Taşı",
