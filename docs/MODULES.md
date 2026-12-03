@@ -25,7 +25,7 @@
 | `efem360 YouTube Music Kontrol Merkezi.js` | `youtube-music-control` | Music kontrol paneli, EQ, tema, tekrar, cache ve ek kontroller | Analiz bekliyor |
 | `efem360 YouTube Otomatik Oynatmayı Kapat.js` | `disable-autoplay` | Otomatik oynatmayı kapatma | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Otomatik Özetleyici.js` | `auto-summarize` | Ask paneline özet istemi gönderme | Analiz bekliyor |
-| `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Oturum açmış masaüstü YouTube'da logoya Premium tarzı etiket ekleme | dev.12: kaynak SVG YouTube logosunun yerine uygulanıyor; Chrome/Firefox kabul testi bekliyor |
+| `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Oturum açmış masaüstü YouTube'da orijinal SVG logoyu Premium tarzı SVG ile değiştirme | dev.12: kaynak SVG YouTube logosunun yerine uygulanıyor; Chrome/Firefox kabul testi bekliyor |
 | `efem360 YouTube Sekmeli Görünüm.js` | `tabbed-view` | Sekmeli izleme arayüzü; üçüncü taraf CSS/JavaScript ve Vanilla JS Dialog bağımlılığı içerir | Engelli: bağımlılık ve lisans denetimi gerekli |
 | `efem360 YouTube Yapay Zeka İçerik Filtresi.js` | `ai-content-filter` | AI etiketi taşıyan içerikleri filtreleme | Analiz bekliyor |
 | `efem360 YouTube Yaş Sınırı Atlama.js` | `age-restriction-bypass` | Harici proxy üzerinden yaş kısıtlaması aşma girişimi | Güvenlik incelemesi gerekli |
@@ -153,7 +153,7 @@ Oluştur/Yükle/Studio bağlantılarını DOM değişimlerinde gizler; bilinen `
 
 | Kaynak | Modül | Taşınan davranış | Bilinçli kapsam farkı |
 |---|---|---|---|
-| `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Oturum açmış masaüstü YouTube logosunun yanına Premium yazısı eklenir. | Kaynaktaki SVG içeriği doğrudan değiştirilmedi; YouTube logosunun SVG'sini bozma ve Trusted Types uyumluluk riski yerine CSS etiketi kullanıldı. Premium aboneliği/özellikleri sağlamaz. |
+| `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Oturum açmış masaüstü YouTube logosunun SVG içeriği kaynak Premium tasarımıyla değiştirilir; kapatıldığında orijinal SVG geri yüklenir. | Kaynaktaki SVG içeriği doğrudan değiştirilmedi; YouTube logosunun SVG'sini bozma ve Trusted Types uyumluluk riski yerine CSS etiketi kullanıldı. Premium aboneliği/özellikleri sağlamaz. |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu renk döngüsü, bazı oynatıcı düğmelerinde hover parıltısı ve küçük resim büyütme efekti. | Kaynağın tüm sayfaya yayılan scrollbar ve genel stil kuralları taşınmadı. Yalnızca hedefli CSS kullanıldı; `prefers-reduced-motion` dikkate alınır. |
 
 Her iki modül varsayılan olarak kapalıdır. Stil etiketleri modül kapatıldığında kaldırılır. CI statik kontrolleri ve Chrome/Firefox paket üretimi canlı YouTube kabul testinin yerine geçmez.
