@@ -1,103 +1,93 @@
 (() => {
   "use strict";
 
-  // Görsel dil: efem360 Google Control Panel (GPL-3.0) tasarımından uyarlanmıştır.
-  // YouTube Master Hub için işlevsel kapsam ve içerik ayrı tutulur.
-  function createPanel(modules, onToggle) {
+  function createPanel(modules, onToggle, storage) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
+    const state = { pinned: [], seen: new Map(), selected: null, activeTab: "modules" };
 
     const style = document.createElement("style");
     style.textContent = `
       :host { all:initial; font-family:Inter,"Segoe UI",Arial,sans-serif; color:#edf2ff; }
       * { box-sizing:border-box; }
       button,input { font:inherit; }
-      .panel {
-        position:fixed; z-index:2147483645; right:16px; bottom:16px;
+      .panel { position:fixed; z-index:2147483645; right:16px; bottom:16px;
         width:min(410px,calc(100vw - 24px)); height:min(740px,calc(100vh - 32px));
-        min-height:390px; display:flex; flex-direction:column; overflow:hidden;
+        min-height:360px; display:flex; flex-direction:column; overflow:hidden;
         color:#eef2ff; background:#101626; border:1px solid #303d59;
-        border-radius:18px; box-shadow:0 20px 70px #000a; font-size:12px;
-      }
+        border-radius:18px; box-shadow:0 20px 70px #000a; font-size:12px; }
       .panel[hidden] { display:none; }
-      .head {
-        flex:0 0 auto; padding:11px 12px;
-        background:linear-gradient(120deg,#1b2850,#29265a);
-        display:flex; align-items:center; justify-content:space-between; gap:8px;
-      }
-      .brand { flex:1; min-width:0; }
+      .head { flex:0 0 auto; padding:11px 12px; background:linear-gradient(120deg,#1b2850,#29265a);
+        display:flex; align-items:center; justify-content:space-between; gap:8px; }
       .brand strong { display:block; color:#fff; font-size:13px; letter-spacing:.25px; }
       .brand small { display:block; color:#b7c4ed; margin-top:3px; font-size:10px; }
       .head-actions { flex:0 0 auto; display:flex; gap:5px; }
-      .icon {
-        min-width:31px; height:29px; padding:3px 8px; border:1px solid #53618b;
-        border-radius:8px; background:#263353; color:white; cursor:pointer; font-size:16px;
-      }
-      .explain {
-        flex:0 0 auto; margin:8px 10px 0; padding:8px 10px 9px 12px;
-        border:1px solid #65502b; border-left:4px solid #ffb52e;
-        border-radius:9px; background:linear-gradient(110deg,#292313,#20243b 75%);
-        box-shadow:0 0 12px #ffb52e12;
-      }
-      .explain-label { display:block; color:#ffc75e; font-size:9px; font-weight:900; letter-spacing:.7px; margin-bottom:4px; }
-      .explain strong { display:block; color:#fff0c9; font-size:11px; margin-bottom:3px; }
-      .explain p { margin:0; color:#e4ddc8; font-size:10px; line-height:1.45; }
-      .body {
-        display:flex; flex-direction:column; flex:1; min-height:0; gap:7px;
-        padding:8px 9px 10px; overflow-y:auto; scrollbar-width:thin;
-        scrollbar-color:#455779 #101626;
-      }
-      .search-row { display:flex; align-items:center; gap:5px; }
-      .search {
-        flex:1; min-width:0; padding:9px; border:1px solid #364665; border-radius:9px;
-        outline:none; background:#080e1a; color:white; font-size:11px;
-      }
+      .icon { min-width:31px; height:29px; padding:3px 8px; border:1px solid #53618b;
+        border-radius:8px; background:#263353; color:white; cursor:pointer; font-size:16px; }
+      .body { display:flex; flex-direction:column; flex:1; min-height:0; gap:8px; padding:9px 10px 10px;
+        overflow-y:auto; scrollbar-width:thin; scrollbar-color:#455779 #101626; }
+      .creator { flex:0 0 auto; padding:9px 10px; border:1px solid #65502b;
+        border-left:4px solid #ffb52e; border-radius:10px;
+        background:linear-gradient(110deg,#292313,#20243b 75%); }
+      .creator-top { display:flex; align-items:center; gap:8px; min-width:0; }
+      .creator-name { flex:0 0 auto; color:#ffc75e; font-size:11px; font-weight:900; letter-spacing:.25px; white-space:nowrap; }
+      .search { flex:1; min-width:0; padding:7px 9px; border:1px solid #46516b; border-radius:8px;
+        outline:none; background:#101626; color:white; font-size:10px; }
       .search:focus { border-color:#8c9cff; box-shadow:0 0 0 2px #657bff22; }
-      .tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
-      .tab {
-        padding:8px 5px; border:1px solid #2e3c5b; border-radius:8px;
-        background:#18233b; color:#aebcdb; font-size:10px; font-weight:800; cursor:pointer;
-      }
+      .detail { margin-top:8px; padding-top:7px; border-top:1px solid #65502b; }
+      .detail-title { display:block; color:#fff0c9; font-size:11px; font-weight:800; margin-bottom:4px; }
+      .detail-text { margin:0; color:#e4ddc8; font-size:10px; line-height:1.5; white-space:pre-line; }
+      .detail-text:empty { display:none; }
+      .tabs { display:flex; gap:5px; }
+      .tab { flex:1; padding:7px 5px; border:1px solid #2e3c5b; border-radius:8px;
+        background:#18233b; color:#aebcdb; font-size:10px; font-weight:800; cursor:pointer; }
       .tab.active { background:#344b87; border-color:#849cff; color:white; }
-      .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-      .module-card {
-        display:flex; align-items:flex-start; gap:8px; min-width:0; min-height:82px;
-        padding:9px 8px; border:1px solid #2b3a57; border-radius:10px;
-        background:#151f34; transition:border-color .18s,background .18s;
-      }
+      .section { display:flex; flex-direction:column; gap:6px; }
+      .section[hidden] { display:none; }
+      .section-title { display:flex; align-items:center; gap:6px; margin:3px 1px 0;
+        color:#9eafd4; font-size:10px; font-weight:900; letter-spacing:.55px; text-transform:uppercase; }
+      .section-title:after { content:""; height:1px; flex:1; background:#293954; }
+      .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+      .module-card { position:relative; display:flex; align-items:center; gap:6px; min-width:0;
+        min-height:42px; padding:6px 7px; border:1px solid #2b3a57; border-radius:9px;
+        background:#151f34; transition:border-color .15s,background .15s; cursor:pointer; }
       .module-card:hover { border-color:#718bd0; background:#1b2945; }
+      .module-card.selected { border-color:#8298e8; background:#202e4d; box-shadow:inset 0 0 0 1px #8298e833; }
       .module-card[hidden] { display:none !important; }
-      .module-copy { flex:1; min-width:0; }
-      .module-copy strong { display:block; color:#e8efff; font-size:11px; font-weight:750; line-height:1.4; }
-      .module-copy small { display:block; margin-top:4px; color:#b2c1e2; font-size:10px; line-height:1.4; }
-      .switch { position:relative; flex:0 0 31px; width:31px; height:18px; margin-top:1px; }
+      .module-name { flex:1; min-width:0; color:#e8efff; font-size:10px; font-weight:750; line-height:1.3; }
+      .new-dot { display:inline-block; width:6px; height:6px; margin-left:4px; border-radius:50%; background:#f04444;
+        vertical-align:middle; box-shadow:0 0 0 2px #f0444422; }
+      .pin { flex:0 0 21px; width:21px; height:23px; padding:0; border:0; border-radius:6px;
+        background:transparent; color:#7f91b5; cursor:pointer; font-size:13px; }
+      .pin:hover,.pin.active { color:#ffc75e; background:#3a321f; }
+      .switch { position:relative; flex:0 0 29px; width:29px; height:17px; }
       .switch input { position:absolute; width:1px; height:1px; opacity:0; }
       .track { position:absolute; inset:0; border:1px solid #53617a; border-radius:20px; background:#26334a; cursor:pointer; transition:.18s; }
-      .track:before { content:""; position:absolute; left:2px; top:2px; width:12px; height:12px; border-radius:50%; background:#aebbd0; transition:.18s; }
+      .track:before { content:""; position:absolute; left:2px; top:2px; width:11px; height:11px; border-radius:50%; background:#aebbd0; transition:.18s; }
       .switch input:checked + .track { background:#2769bd; border-color:#438be2; }
-      .switch input:checked + .track:before { transform:translateX(13px); background:white; }
+      .switch input:checked + .track:before { transform:translateX(12px); background:white; }
       .switch input:focus-visible + .track { outline:2px solid #8c9cff; outline-offset:2px; }
       .switch input:disabled + .track { opacity:.5; cursor:wait; }
-      .section-title { color:#9eafd4; font-size:10px; font-weight:800; letter-spacing:.45px; text-transform:uppercase; margin:2px 0 0; }
-      .empty { grid-column:1/-1; padding:15px 10px; text-align:center; color:#93a4c7; border:1px dashed #334463; border-radius:9px; font-size:10px; }
-      .about-card { padding:10px; border:1px solid #2b3a57; border-radius:10px; background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
-      .about-card strong { display:block; color:#e8efff; font-size:11px; margin-bottom:4px; }
+      .pin-order { display:flex; gap:2px; margin-left:2px; }
+      .order { width:19px; height:22px; padding:0; border:1px solid #354663; border-radius:5px;
+        background:#1c2944; color:#b8c8e7; cursor:pointer; font-size:10px; }
+      .order:disabled { opacity:.25; cursor:default; }
+      .empty { grid-column:1/-1; padding:12px 8px; text-align:center; color:#93a4c7;
+        border:1px dashed #334463; border-radius:9px; font-size:10px; }
+      .about-card { padding:10px; border:1px solid #2b3a57; border-radius:10px;
+        background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
+      .about-card strong { display:block; color:#e8efff; font-size:11px; margin-bottom:5px; }
       .about-card kbd { padding:2px 5px; border:1px solid #53618b; border-radius:5px; background:#263353; color:#fff; font:10px Consolas,monospace; }
-      .footer { flex:0 0 auto; min-height:39px; padding:8px 11px; border-top:1px solid #263650; background:#0d1729; }
+      .footer { flex:0 0 auto; min-height:34px; padding:7px 11px; border-top:1px solid #263650; background:#0d1729; }
       .status { color:#a8b8d0; font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
-      .status-action {
-        display:inline-block; margin-top:6px; padding:6px 9px; border:1px solid #3a4c70;
-        border-radius:8px; background:#1c2944; color:#eaf0ff; font-size:10px;
-        font-weight:700; cursor:pointer;
-      }
+      .status-action { display:inline-block; margin-top:5px; padding:5px 8px; border:1px solid #3a4c70;
+        border-radius:7px; background:#1c2944; color:#eaf0ff; font-size:10px; font-weight:700; cursor:pointer; }
       .status-action:hover { background:#26395e; border-color:#718bd0; }
       .panel.minimized { height:auto; min-height:0; }
-      .panel.minimized .explain,.panel.minimized .body,.panel.minimized .footer { display:none; }
-      @media(max-width:360px) {
-        .panel { right:8px; bottom:8px; width:calc(100vw - 16px); height:calc(100vh - 16px); }
-        .module-grid { grid-template-columns:1fr; }
-      }
+      .panel.minimized .body,.panel.minimized .footer { display:none; }
+      @media(max-width:360px) { .panel { right:8px; bottom:8px; width:calc(100vw - 16px); height:calc(100vh - 16px); }
+        .module-grid { grid-template-columns:1fr; } .creator-top { flex-wrap:wrap; } .search { flex-basis:100%; } }
     `;
 
     const panel = document.createElement("section");
@@ -118,61 +108,63 @@
     const headActions = document.createElement("div");
     headActions.className = "head-actions";
     const minimize = document.createElement("button");
-    minimize.className = "icon";
-    minimize.type = "button";
-    minimize.textContent = "−";
-    minimize.title = "Paneli küçült";
-    minimize.setAttribute("aria-label", "Paneli küçült");
+    minimize.className = "icon"; minimize.type = "button"; minimize.textContent = "−";
+    minimize.title = "Paneli küçült"; minimize.setAttribute("aria-label", "Paneli küçült");
     const close = document.createElement("button");
-    close.className = "icon";
-    close.type = "button";
-    close.textContent = "×";
-    close.title = "Paneli kapat";
-    close.setAttribute("aria-label", "Paneli kapat");
+    close.className = "icon"; close.type = "button"; close.textContent = "×";
+    close.title = "Paneli kapat"; close.setAttribute("aria-label", "Paneli kapat");
     headActions.append(minimize, close);
     head.append(brand, headActions);
 
-    const explain = document.createElement("section");
-    explain.className = "explain";
-    const explainLabel = document.createElement("small");
-    explainLabel.className = "explain-label";
-    explainLabel.textContent = "✦ MASTER HUB BİLGİLENDİRME";
-    const explainTitle = document.createElement("strong");
-    explainTitle.textContent = "Modüller tek noktadan yönetiliyor";
-    const explainText = document.createElement("p");
-    explainText.textContent = "Yalnızca etkinleştirdiğiniz özellikler çalışır. Bir modülü kapattığınızda kendi eklediği kontroller ve gözlemciler temizlenir.";
-    explain.append(explainLabel, explainTitle, explainText);
-
     const body = document.createElement("main");
     body.className = "body";
-    const searchRow = document.createElement("div");
-    searchRow.className = "search-row";
+
+    const creator = document.createElement("section");
+    creator.className = "creator";
+    const creatorTop = document.createElement("div");
+    creatorTop.className = "creator-top";
+    const creatorName = document.createElement("strong");
+    creatorName.className = "creator-name";
+    creatorName.textContent = "by Robot efem360";
     const search = document.createElement("input");
-    search.className = "search";
-    search.type = "search";
-    search.placeholder = "⌕ Modüllerde ara...";
-    search.setAttribute("aria-label", "Modüllerde ara");
+    search.className = "search"; search.type = "search";
+    search.placeholder = "⌕ Özellik ara";
+    search.setAttribute("aria-label", "Özelliklerde ara");
     search.autocomplete = "off";
-    searchRow.append(search);
+    creatorTop.append(creatorName, search);
+    const detail = document.createElement("div");
+    detail.className = "detail";
+    const detailTitle = document.createElement("strong");
+    detailTitle.className = "detail-title";
+    detailTitle.textContent = "YouTube deneyimin, senin kontrolünde";
+    const detailText = document.createElement("p");
+    detailText.className = "detail-text";
+    detailText.textContent = "Bir özelliğin kartına tıklayarak ayrıntılı açıklamasını görüntüleyebilirsin. Anahtarlar özelliği doğrudan açar veya kapatır. Sabitlemek istediklerini yıldızla işaretle.";
+    detail.append(detailTitle, detailText);
+    creator.append(creatorTop, detail);
 
     const tabs = document.createElement("nav");
     tabs.className = "tabs";
     const modulesTab = document.createElement("button");
-    modulesTab.className = "tab active";
-    modulesTab.type = "button";
-    modulesTab.textContent = "Modüller";
+    modulesTab.className = "tab active"; modulesTab.type = "button"; modulesTab.textContent = "Özellikler";
     const aboutTab = document.createElement("button");
-    aboutTab.className = "tab";
-    aboutTab.type = "button";
-    aboutTab.textContent = "Kısayollar ve bilgi";
+    aboutTab.className = "tab"; aboutTab.type = "button"; aboutTab.textContent = "Kısayollar ve bilgi";
     tabs.append(modulesTab, aboutTab);
 
-    const moduleSection = document.createElement("section");
-    const moduleHeading = document.createElement("h3");
-    moduleHeading.className = "section-title";
-    moduleHeading.textContent = "Kullanılabilir modüller";
-    const list = document.createElement("div");
-    list.className = "module-grid";
+    const moduleView = document.createElement("div");
+    moduleView.className = "section";
+    const pinnedSection = document.createElement("section");
+    pinnedSection.className = "section";
+    const pinnedTitle = document.createElement("h3");
+    pinnedTitle.className = "section-title"; pinnedTitle.textContent = "Sabit";
+    const pinnedList = document.createElement("div");
+    pinnedList.className = "module-grid";
+    pinnedSection.append(pinnedTitle, pinnedList);
+    moduleView.append(pinnedSection);
+
+    const categoryRoot = document.createElement("div");
+    categoryRoot.className = "section";
+    moduleView.append(categoryRoot);
 
     const about = document.createElement("section");
     about.hidden = true;
@@ -182,35 +174,114 @@
     const aboutText = document.createElement("div");
     aboutText.append(
       document.createTextNode("Paneli "),
-      Object.assign(document.createElement("kbd"), { textContent:"Ctrl + Alt + Y" }),
-      document.createTextNode(" ile açıp kapatabilir veya tarayıcı araç çubuğundaki eklenti simgesini kullanabilirsiniz. X paneli kapatır; − paneli geçici olarak küçültür. Modüller varsayılan olarak kapalıdır.")
+      Object.assign(document.createElement("kbd"), { textContent: "Ctrl + Alt + Y" }),
+      document.createTextNode(" ile açıp kapatabilir veya tarayıcı araç çubuğundaki eklenti simgesini kullanabilirsiniz. X paneli kapatır; − paneli küçültür. Modüller varsayılan olarak kapalıdır.")
     );
     about.append(aboutTitle, aboutText);
 
     const controls = new Map();
-    for (const module of modules) {
+    const cards = new Map();
+    const categories = new Map();
+    const categoryOrder = ["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Müzik", "Diğer"];
+
+    function setStatus(message, action = null) {
+      status.replaceChildren(document.createTextNode(message));
+      if (action) {
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "status-action"; button.textContent = action.label;
+        button.addEventListener("click", action.run, { once: true });
+        status.append(document.createElement("br"), button);
+      }
+    }
+
+    function updateDetail(module) {
+      state.selected = module?.id || null;
+      detailTitle.textContent = module?.label || "YouTube deneyimin, senin kontrolünde";
+      detailText.textContent = module
+        ? (module.details || module.description || "Bu özellik için henüz ayrıntılı açıklama eklenmedi.")
+        : "Bir özelliğin kartına tıklayarak ayrıntılı açıklamasını görüntüleyebilirsin. Anahtarlar özelliği doğrudan açar veya kapatır. Sabitlemek istediklerini yıldızla işaretle.";
+      for (const [id, item] of cards) item.card.classList.toggle("selected", id === state.selected);
+    }
+
+    async function markSeen(module) {
+      const key = "panel.moduleSeen." + module.id;
+      const next = Math.min(2, (state.seen.get(module.id) || 0) + 1);
+      state.seen.set(module.id, next);
+      const dot = cards.get(module.id)?.dot;
+      if (dot) dot.hidden = next >= 2;
+      try { await storage?.set(key, next); } catch (error) { console.warn("[YTMH] seen state save failed:", error); }
+    }
+
+    async function savePinned() {
+      try { await storage?.set("panel.pinnedModules", state.pinned); }
+      catch (error) { console.warn("[YTMH] pinned modules save failed:", error); }
+    }
+
+    function movePinned(id, delta) {
+      const index = state.pinned.indexOf(id);
+      const next = index + delta;
+      if (index < 0 || next < 0 || next >= state.pinned.length) return;
+      [state.pinned[index], state.pinned[next]] = [state.pinned[next], state.pinned[index]];
+      savePinned();
+      renderCards();
+    }
+
+    function togglePin(id) {
+      const index = state.pinned.indexOf(id);
+      if (index >= 0) state.pinned.splice(index, 1);
+      else state.pinned.push(id);
+      savePinned();
+      renderCards();
+    }
+
+    function makeCard(module, pinned = false) {
       const card = document.createElement("article");
       card.className = "module-card";
-      const copy = document.createElement("span");
-      copy.className = "module-copy";
-      const name = document.createElement("strong");
-      name.textContent = module.label;
-      const description = document.createElement("small");
-      description.textContent = module.description || "";
-      copy.append(name, description);
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", module.label + " ayrıntılarını göster");
+      const name = document.createElement("span");
+      name.className = "module-name";
+      name.append(document.createTextNode(module.label));
+      const dot = document.createElement("i");
+      dot.className = "new-dot"; dot.title = "Yeni özellik";
+      dot.hidden = (state.seen.get(module.id) || 0) >= 2;
+      name.append(dot);
+
+      const pin = document.createElement("button");
+      pin.type = "button"; pin.className = "pin" + (pinned ? " active" : "");
+      pin.textContent = pinned ? "★" : "☆";
+      pin.title = pinned ? "Sabitlemeyi kaldır" : "Sabitle";
+      pin.setAttribute("aria-label", pin.title);
+      pin.addEventListener("click", event => { event.stopPropagation(); togglePin(module.id); });
 
       const switchLabel = document.createElement("label");
       switchLabel.className = "switch";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.dataset.moduleId = module.id;
-      checkbox.setAttribute("aria-label", module.label + " modülünü etkinleştir");
-      const track = document.createElement("span");
-      track.className = "track";
+      checkbox.checked = Boolean(module.enabled);
+      checkbox.setAttribute("aria-label", module.label + " özelliğini etkinleştir");
+      const track = document.createElement("span"); track.className = "track";
       switchLabel.append(checkbox, track);
-      card.append(copy, switchLabel);
-      list.append(card);
-      controls.set(module.id, { checkbox, card, name, description });
+      switchLabel.addEventListener("click", event => event.stopPropagation());
+      card.append(name, pin, switchLabel);
+
+      if (pinned) {
+        const order = document.createElement("span"); order.className = "pin-order";
+        const up = document.createElement("button"); up.type = "button"; up.className = "order"; up.textContent = "↑";
+        up.title = "Sabitte yukarı taşı"; up.disabled = state.pinned.indexOf(module.id) === 0;
+        up.addEventListener("click", event => { event.stopPropagation(); movePinned(module.id, -1); });
+        const down = document.createElement("button"); down.type = "button"; down.className = "order"; down.textContent = "↓";
+        down.title = "Sabitte aşağı taşı"; down.disabled = state.pinned.indexOf(module.id) === state.pinned.length - 1;
+        down.addEventListener("click", event => { event.stopPropagation(); movePinned(module.id, 1); });
+        order.append(up, down); card.append(order);
+      }
+
+      card.addEventListener("click", () => { updateDetail(module); void markSeen(module); });
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); updateDetail(module); void markSeen(module); }
+      });
 
       checkbox.addEventListener("change", async () => {
         checkbox.disabled = true;
@@ -219,16 +290,13 @@
           await onToggle(module.id, checkbox.checked);
           if (checkbox.checked && module.id === "subscribed-channel-highlighter") {
             setStatus(module.label + " etkin. Kanal kayıtlarını toplamak için Abonelikler sayfasına gidin.", {
-              label:"Abonelikler sayfasını aç",
-              run:() => location.assign("/feed/channels")
+              label: "Abonelikler sayfasını aç", run: () => location.assign("/feed/channels")
             });
-          } else {
-            setStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
-          }
+          } else setStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
         } catch (error) {
           checkbox.checked = !checkbox.checked;
           const action = error?.code === "YTMH_SUBSCRIPTIONS_NOT_FOUND"
-            ? { label:"Abonelikler sayfasına git", run:() => location.assign("/feed/channels") }
+            ? { label: "Abonelikler sayfasına git", run: () => location.assign("/feed/channels") }
             : null;
           setStatus("Hata: " + (error?.message || "Modül işlemi başarısız."), action);
         } finally {
@@ -236,87 +304,107 @@
           applySearch();
         }
       });
+
+      controls.set(module.id, { checkbox, card });
+      cards.set(module.id, { card, dot, module });
+      return card;
     }
 
-    if (!modules.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty";
-      empty.textContent = "Henüz modül eklenmedi.";
-      list.append(empty);
-    }
+    function renderCards() {
+      pinnedList.replaceChildren();
+      const pinnedModules = state.pinned.map(id => modules.find(m => m.id === id)).filter(Boolean);
+      pinnedSection.hidden = pinnedModules.length === 0;
+      for (const module of pinnedModules) pinnedList.append(makeCard(module, true));
 
-    moduleSection.append(moduleHeading, list);
-    body.append(searchRow, tabs, moduleSection, about);
-
-    const footer = document.createElement("footer");
-    footer.className = "footer";
-    const status = document.createElement("div");
-    status.className = "status";
-    status.textContent = "Hazır";
-    footer.append(status);
-
-    function setStatus(message, action = null) {
-      status.replaceChildren(document.createTextNode(message));
-      if (action) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "status-action";
-        button.textContent = action.label;
-        button.addEventListener("click", action.run, { once:true });
-        status.append(document.createElement("br"), button);
+      categoryRoot.replaceChildren();
+      const grouped = new Map();
+      for (const module of modules) {
+        if (state.pinned.includes(module.id)) continue;
+        const category = module.category || "Diğer";
+        if (!grouped.has(category)) grouped.set(category, []);
+        grouped.get(category).push(module);
+      }
+      const ordered = [...grouped.keys()].sort((a, b) => {
+        const ai = categoryOrder.indexOf(a), bi = categoryOrder.indexOf(b);
+        if (ai < 0 && bi < 0) return a.localeCompare(b, "tr");
+        if (ai < 0) return 1;
+        if (bi < 0) return -1;
+        return ai - bi;
+      });
+      for (const category of ordered) {
+        const section = document.createElement("section"); section.className = "section";
+        const heading = document.createElement("h3"); heading.className = "section-title"; heading.textContent = category;
+        const grid = document.createElement("div"); grid.className = "module-grid";
+        for (const module of grouped.get(category)) grid.append(makeCard(module));
+        section.append(heading, grid); categoryRoot.append(section);
+        categories.set(category, section);
+      }
+      if (!modules.length) {
+        const empty = document.createElement("div"); empty.className = "empty"; empty.textContent = "Henüz özellik eklenmedi.";
+        categoryRoot.append(empty);
+      }
+      applySearch();
+      if (state.selected) {
+        const selected = modules.find(m => m.id === state.selected);
+        if (selected) updateDetail(selected);
       }
     }
 
     function applySearch() {
       const term = search.value.trim().toLocaleLowerCase("tr-TR");
       let visible = 0;
-      for (const { checkbox, card, name, description } of controls.values()) {
-        const haystack = (name.textContent + " " + description.textContent).toLocaleLowerCase("tr-TR");
+      for (const { card, module } of cards.values()) {
+        const haystack = [module.label, module.description, module.details, module.category]
+          .join(" ").toLocaleLowerCase("tr-TR");
         card.hidden = Boolean(term) && !haystack.includes(term);
         if (!card.hidden) visible++;
       }
-      let empty = list.querySelector(".empty-search");
+      for (const section of categoryRoot.querySelectorAll(".section")) {
+        section.hidden = !section.querySelector(".module-card:not([hidden])");
+      }
+      pinnedSection.hidden = !pinnedList.querySelector(".module-card:not([hidden])");
+      let empty = categoryRoot.querySelector(".empty-search");
       if (term && visible === 0) {
         if (!empty) {
-          empty = document.createElement("div");
-          empty.className = "empty empty-search";
-          empty.textContent = "Aramanızla eşleşen modül bulunamadı.";
-          list.append(empty);
+          empty = document.createElement("div"); empty.className = "empty empty-search";
+          empty.textContent = "Aramanızla eşleşen özellik bulunamadı."; categoryRoot.append(empty);
         }
-      } else {
-        empty?.remove();
-      }
+      } else empty?.remove();
     }
+
+    const footer = document.createElement("footer"); footer.className = "footer";
+    const status = document.createElement("div"); status.className = "status"; status.textContent = "Hazır";
+    footer.append(status);
 
     search.addEventListener("input", applySearch);
     modulesTab.addEventListener("click", () => {
-      modulesTab.classList.add("active");
-      aboutTab.classList.remove("active");
-      moduleSection.hidden = false;
-      about.hidden = true;
-      searchRow.hidden = false;
+      state.activeTab = "modules"; modulesTab.classList.add("active"); aboutTab.classList.remove("active");
+      moduleView.hidden = false; about.hidden = true; search.disabled = false;
     });
     aboutTab.addEventListener("click", () => {
-      aboutTab.classList.add("active");
-      modulesTab.classList.remove("active");
-      moduleSection.hidden = true;
-      about.hidden = false;
-      searchRow.hidden = true;
+      state.activeTab = "about"; aboutTab.classList.add("active"); modulesTab.classList.remove("active");
+      moduleView.hidden = true; about.hidden = false; search.disabled = true;
     });
 
-    const setOpen = open => {
-      panel.hidden = !open;
-      if (open) panel.classList.remove("minimized");
-    };
+    const setOpen = open => { panel.hidden = !open; if (open) panel.classList.remove("minimized"); };
     close.addEventListener("click", () => setOpen(false));
     minimize.addEventListener("click", () => panel.classList.toggle("minimized"));
+    body.append(creator, tabs, moduleView, about);
+    panel.append(head, body, footer);
     shadow.append(style, panel);
-    panel.append(head, explain, body, footer);
     document.documentElement.append(host);
 
-    shadow.addEventListener("keydown", event => {
-      if (event.key === "Escape" && !panel.hidden) setOpen(false);
-    });
+    (async () => {
+      try {
+        const pinned = await storage?.get("panel.pinnedModules", []);
+        state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id)) : [];
+        for (const module of modules) {
+          const count = await storage?.get("panel.moduleSeen." + module.id, 0);
+          state.seen.set(module.id, Math.max(0, Math.min(2, Number(count) || 0)));
+        }
+      } catch (error) { console.warn("[YTMH] panel preferences could not be loaded:", error); }
+      renderCards();
+    })();
 
     return {
       toggle: () => {
