@@ -92,7 +92,7 @@
         background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
       .about-card[hidden] { display:none; }
       .api-title { color:#e8efff; font-size:11px; font-weight:800; }\n      .shortcut-group { display:grid; gap:5px; }\n      .shortcut-heading { color:#e8efff; font-size:11px; font-weight:800; }\n      .shortcut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }\n      .shortcut-button { min-width:0; padding:7px 6px; border:1px solid #3a4c70; border-radius:7px; background:#1c2944; color:#eaf0ff; font-size:9px; font-weight:700; cursor:pointer; text-align:center; }\n      .shortcut-button:hover { background:#26395e; border-color:#718bd0; }
-      .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#b2c1e2; font-size:10px; }\n      .setting-value { color:#f0c76a; font-weight:800; font-variant-numeric:tabular-nums; }
+      .setting-value { color:#f0c76a; font-weight:800; font-variant-numeric:tabular-nums; }
       .api-description { margin:0; color:#aebcdb; }
       .api-description[hidden] { display:none; }
       .api-title-row { display:flex; align-items:center; gap:6px; }
