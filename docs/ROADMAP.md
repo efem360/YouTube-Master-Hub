@@ -9,14 +9,14 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Beş ek kaynağı ayrı köken bilgisiyle arşivle.
 - [x] Chrome ve Firefox Manifest V3 başlangıç yapılandırmalarını ekle.
 - [x] Depolama adaptörü ve modül yaşam döngüsü yöneticisini ekle.
-- [x] Minimal paneli ve Ctrl+Alt+Y kısayolunu ekle.
+- [x] Minimal paneli, Ctrl+Alt+Y kısayolunu ve araç çubuğu simgesiyle açmayı ekle.
 - [x] İlk oynatma hızı modülünü taşı.
 - [ ] CI'nin güncel main üzerinde yeşil çalışmasını doğrula.
-- [ ] Chrome ve Firefox'ta ilk kabul testini tamamla.
+- [ ] Chrome ve Firefox kabul test matrisini tamamla (Chrome ilk kullanıcı testi kısmen geçti).
 
 ## 0.2.x — Günlük kullanım özellikleri
 
-- [ ] Abone kanal vurgulama ve abonelik tabanlı öneri filtresi.
+- [x] İlk abonelik kanal vurgulama ve öneri filtresi uygulaması eklendi; görsel eşleşme ve canlı tarayıcı kabulü açık.
 - [ ] Katıl özel video filtresi.
 - [ ] Canlı sohbeti varsayılan gizleme.
 - [ ] Otomatik oynatmayı kapatma.
