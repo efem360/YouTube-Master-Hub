@@ -61,7 +61,7 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new marker is derived from the current build version, not hardcoded true flags", async () => {
-  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\\?.15"/);
+  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.15"/);
   assert.match(entry, /module\.isNew = module\.introducedInVersion === BUILD_VERSION/);
   assert.ok(entry.includes('"0.1.0-dev.15"'));
   const panel = await read("src/content/panel.js");
