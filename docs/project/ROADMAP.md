@@ -4,10 +4,11 @@
 - [x] Create target repository and establish source archive.
 - [x] Inventory all 19 upstream userscripts and preserve source READMEs.
 - [x] Record source mismatch and migration risks.
-- [ ] Add WebExtension manifests and build pipeline.
-- [ ] Implement browser API and storage adapters.
-- [ ] Implement compact panel and module lifecycle manager.
-- [ ] Add CI and manifest tests.
+- [x] Add WebExtension manifests and build pipeline.
+- [x] Implement browser storage adapter and module lifecycle manager.
+- [x] Implement compact panel and Ctrl+Alt+Y toggle.
+- [x] Add CI and manifest tests.
+- [x] Migrate initial playback-speed module (automated/browser verification pending).
 
 ## 0.2.x — Core migration
 - [ ] Migrate low-risk visual and playback modules.
