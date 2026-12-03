@@ -21,6 +21,13 @@
       const manager = document.querySelector("yt-playlist-manager");
       if (!manager) return;
       if (manager !== playlistManager) {
+        if (playlistManager && typeof previousAutoAdvance === "boolean") {
+          try {
+            if (typeof playlistManager.set === "function") {
+              playlistManager.set("canAutoAdvance_", previousAutoAdvance);
+            } else playlistManager.canAutoAdvance_ = previousAutoAdvance;
+          } catch {}
+        }
         playlistManager = manager;
         previousAutoAdvance = manager.canAutoAdvance_;
       }
@@ -103,7 +110,7 @@
       navigationHandler = pageDataHandler = popupHandler = null;
       clearTimeout(timer);
       timer = null;
-      if (playlistManager && previousAutoAdvance !== null) {
+      if (playlistManager && typeof previousAutoAdvance === "boolean") {
         try {
           if (typeof playlistManager.set === "function") {
             playlistManager.set("canAutoAdvance_", previousAutoAdvance);
