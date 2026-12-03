@@ -245,7 +245,7 @@
       name.append(document.createTextNode(module.label));
       const dot = document.createElement("i");
       dot.className = "new-dot"; dot.title = "Yeni özellik";
-      dot.hidden = (state.seen.get(module.id) || 0) >= 2;
+      dot.hidden = module.isNew !== true || (state.seen.get(module.id) || 0) >= 2;
       name.append(dot);
 
       const pin = document.createElement("button");
