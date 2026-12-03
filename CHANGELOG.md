@@ -19,7 +19,9 @@ This file records user-visible and repository-structure changes. Newest entries 
 - Simplify feature descriptions for everyday users and remove implementation/source-history explanations.
 
 ### Verification
-- Automated checks, tests and Chrome/Firefox packaging are pending.
+- GitHub Actions run [47197629409](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47197629409) passed.
+- `npm run check` passed; all 49 automated tests passed.
+- Chrome and Firefox builds and both artifact uploads succeeded.
 - Live dev.14 browser acceptance is pending.
 
 ## [0.1.0-dev.13] — New source features and comment controls
