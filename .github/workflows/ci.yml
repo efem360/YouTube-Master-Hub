@@ -18,3 +18,17 @@ jobs:
       - run: npm test
       - run: npm run build:chrome
       - run: npm run build:firefox
+      - name: Upload Chrome build
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-master-hub-chrome-${{ github.sha }}
+          path: dist/chrome/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload Firefox build
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-master-hub-firefox-${{ github.sha }}
+          path: dist/firefox/
+          if-no-files-found: error
+          retention-days: 14
