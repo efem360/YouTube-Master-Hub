@@ -67,7 +67,6 @@
           z-index:2;
         }
         @media(prefers-reduced-motion:reduce) {
-          .ytp-play-progress,.ytp-scrubber-button,.ytp-scrubber-button::before,.ytp-scrubber-button::after,
           .ytp-play-button:hover,.ytp-settings-button:hover,
           .ytp-fullscreen-button:hover,
           #top-level-buttons-computed ytd-toggle-button-renderer:hover,
@@ -95,7 +94,7 @@
       category:"Görünüm ve kişiselleştirme",
       isNew:true,
       description:"Oynatıcı ilerleme çubuğuna ve arayüz öğelerine renk geçişleri ekler.",
-      details:"Kaynak klasöründeki Gökkuşağı Teması ve Animasyonlar userscript'inin temel görsel davranışları WebExtension için yeniden yazılmıştır. Oynatma ilerleme çubuğunda renk animasyonu, bazı oynatıcı düğmelerinde hover efekti ve video küçük resimlerinde hafif büyütme uygular. Kaynağın global outline ve kaydırma çubuğu kuralları taşınmadı; panel/YouTube genel görünümünü bozmamak için stil kapsamı daraltıldı. Hareket azaltma tercihi etkinse animasyonlar kapatılır.",
+      details:"Kaynak klasöründeki Gökkuşağı Teması ve Animasyonlar userscript'inin temel görsel davranışları WebExtension için yeniden yazılmıştır. Oynatma ilerleme çubuğunda renk animasyonu, bazı oynatıcı düğmelerinde hover efekti ve video küçük resimlerinde hafif büyütme uygular. Kaynağın global outline ve kaydırma çubuğu kuralları taşınmadı; panel/YouTube genel görünümünü bozmamak için stil kapsamı daraltıldı. Hareket azaltma tercihi etkinse hover ve küçük resim animasyonları kapatılır; kaynak betikteki ana gökkuşağı ilerleme/scrubber renk döngüsü korunur.",
       defaultEnabled:false,
       start,
       stop
