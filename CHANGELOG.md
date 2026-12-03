@@ -46,6 +46,24 @@ This file records user-visible and repository-structure changes. Newest entries 
 - No live Chrome/Firefox browser acceptance tests have been completed.
 - License review is incomplete.
 
+## [0.1.0-dev.12] — Visual fixes and panel controls
+
+### Fixed
+- Replaced the YouTube logo SVG with the Premium-style source SVG instead of adding a second adjacent label.
+- Expanded Viewer Mode matching for the YouTube Studio menu label and its parent menu row.
+- Improved Rainbow Theme scrubber styling and preserved the progress color cycle under reduced-motion preferences.
+- Suppressed noisy storage warnings when the extension context has already been invalidated.
+
+### Changed
+- Added a version information control to the panel header.
+- Moved the shared API key explanation behind its information control.
+- Isolated keyboard input in the API key field from YouTube player shortcuts.
+- Added a compact Paste control and the required clipboard-read permission.
+
+### Verification
+- CI run 47178774187 passed checks, 38 tests, Chrome/Firefox builds and both artifact uploads.
+- The user completed live Chrome and Firefox acceptance for these fixes.
+
 ## 0.1.0-dev.8
 
 - Added a PiP blocking module that keeps playback in the YouTube tab.
