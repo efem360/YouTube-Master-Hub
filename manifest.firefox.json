@@ -18,6 +18,7 @@
         "src/shared/module-manager.js",
         "src/modules/playback-speed.js",
         "src/modules/subscribed-channel-highlighter.js",
+        "src/modules/subscriptions-only-feed.js",
         "src/content/panel.js",
         "src/content/entry.js"
       ],
