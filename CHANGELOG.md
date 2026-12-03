@@ -14,7 +14,9 @@ This file records user-visible and repository-structure changes. Newest entries 
 - Scope the red “new” indicator to modules whose introducedInVersion matches the current build.
 
 ### Verification
-- Automated tests and Chrome/Firefox build status pending.
+- GitHub Actions run [47186962817](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47186962817) passed.
+- `npm run check` passed; all 48 automated tests passed.
+- Chrome and Firefox builds and both artifact uploads succeeded.
 - I completed live Chrome and Firefox acceptance for the dev.12 fixes; that acceptance does not include these dev.13 additions.
 
 ### Changed
