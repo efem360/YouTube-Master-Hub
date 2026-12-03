@@ -2,12 +2,15 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
+const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
+const expectedVersion = packageJson.version.split("-")[0];
 const manifestFiles = ["manifest.chrome.json", "manifest.firefox.json"];
 const errors = [];
 
 for (const filename of manifestFiles) {
   const manifest = JSON.parse(await readFile(path.join(root, filename), "utf8"));
   if (manifest.manifest_version !== 3) errors.push(`${filename}: manifest_version must be 3`);
+  if (manifest.version !== expectedVersion) errors.push(`${filename}: version must match package.json base version ${expectedVersion}`);
   if (!manifest.content_scripts?.length) errors.push(`${filename}: missing content_scripts`);
 
   for (const script of manifest.content_scripts ?? []) {
