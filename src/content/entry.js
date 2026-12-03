@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.14";
+  const BUILD_VERSION = "0.1.0-dev.15";
   const storage = globalThis.YTMH.storage;
   const modules = [
     globalThis.YTMH.createPlaybackSpeedModule(storage),
@@ -19,7 +19,7 @@
     globalThis.YTMH.createHideCommentsModule(),
     globalThis.YTMH.createHideMastheadModule(),
     globalThis.YTMH.createShortsAutoSkipModule(storage),
-    globalThis.YTMH.createAutoLikeAtProgressModule(storage)
+    globalThis.YTMH.createAutoLikeAtProgressModule(storage),\n    globalThis.YTMH.createDisableAutoplayModule(),\n    globalThis.YTMH.createHideLiveChatModule(),\n    globalThis.YTMH.createHideShortsModule(),\n    globalThis.YTMH.createCommentsSideModule()
   ];
   // Kırmızı işaret yalnızca bu sürümde ilk kez eklenen özelliklerde görünür.
   for (const module of modules) module.isNew = module.introducedInVersion === BUILD_VERSION;
