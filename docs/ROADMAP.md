@@ -20,9 +20,9 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 ## 0.2.x — Günlük kullanım özellikleri
 
 - [x] İlk abonelik kanal vurgulama ve öneri filtresi uygulaması eklendi; Chrome ve Firefox kullanıcı kabul testleri başarılı olarak raporlandı.
-- [ ] Katıl özel video filtresi.
-- [ ] Canlı sohbeti varsayılan gizleme.
-- [ ] Otomatik oynatmayı kapatma.
+- [x] Katıl'a özel video kartlarını gizleme (etiket metnine dayalı; farklı etiket biçimleri gözden kaçabilir).
+- [x] Canlı sohbet alanını gizleme.
+- [x] Otomatik oynatmayı kapalı tutma (YouTube anahtarı bulunabildiğinde).
 - [ ] Yorum sütunu ve yorumcu adı düzenlemeleri.
 - [ ] Her modül için sade ayar yüzeyi ve kalıcı ayarlar.
 
@@ -64,3 +64,14 @@ Kaynakta bulunan her özellik otomatik olarak dağıtım kapsamına alınmaz. G�
 - [ ] Kullanıcı bildirimi, otomatik test/CI sonucu ve bağımsız tarayıcı testi kanıtlarını birbirinden ayırma.
 
 Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksinim oluşan proje oturumlarında geçerlidir. Doküman güncellemesi yapılmadan iş tamamlandı olarak raporlanmaz.
+
+
+## 0.1.0-dev.6 — Kullanıcı geri bildirimi ve yeni özellikler
+
+- [x] Panel arama alanında klavye olaylarını YouTube oynatıcı kısayollarından ayır.
+- [x] Paneldeki açıklamaları günlük Türkçeye yaklaştır; "modül" yerine "özellik" ifadesini kullan.
+- [x] Katıl'a özel video kartlarını gizleme özelliğini ekle.
+- [x] Canlı sohbeti gizleme özelliğini ekle.
+- [x] Otomatik oynatmayı kapalı tutma özelliğini ekle.
+- [ ] Yeni özellikleri Chrome ve Firefox üzerinde kullanıcı kabul testinden geçir.
+- [ ] Arama alanında Space, L/J/K ve diğer YouTube kısayollarının tetiklenmediğini gerçek tarayıcıda doğrula.
