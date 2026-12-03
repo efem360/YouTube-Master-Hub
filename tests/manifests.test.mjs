@@ -139,9 +139,10 @@ test("panel search isolates keyboard input from YouTube player shortcuts", async
   assert.match(panel, /isolatePanelInputKeys/);
   assert.match(panel, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
   assert.match(panel, /event\.stopImmediatePropagation\(\)/);
-  assert.match(panel, /panelSearchFocused && path\.includes\(host\)/);
-  assert.match(panel, /search\.addEventListener\("focus"/);
-  assert.match(panel, /search\.addEventListener\("blur"/);
+  assert.match(panel, /focusedPanelInputs\.size && path\.includes\(host\)/);
+  assert.match(panel, /for \(const input of \[search, apiInput\]\)/);
+  assert.match(panel, /input\.addEventListener\("focus"/);
+  assert.match(panel, /input\.addEventListener\("blur"/);
 });
 
 test("additional content and player features are registered and clean up", async () => {
