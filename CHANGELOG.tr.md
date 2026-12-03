@@ -100,7 +100,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 
 ### Kendi kabul testi kaydım — önceki panel düzeltmeleri
-Kullanıcı, dev.5 panel yenilemesi sonrasında talep ettiği önceki düzeltmeleri ve mevcut işlevlerin tamamını kontrol ettiğini ve sorunsuz çalıştığını bildirdi. Bu kabul yalnızca o tarihe kadar test ettiği özellikleri kapsar; dev.6 ile yeni eklenen modüller ve arama klavye düzeltmesi henüz bu beyana dahil değildir.
+Dev.5 panel yenilemesinde istediğim önceki düzeltmeleri ve mevcut işlevleri kendim kontrol ettim; sorunsuz çalıştıklarını doğruladım. Bu kabul yalnızca o tarihe kadar test ettiğim özellikleri kapsar; dev.6 ile eklenen modüller ve arama klavye düzeltmesi bu test kapsamına dahil değildir.
 
 
 ### CI sonucu

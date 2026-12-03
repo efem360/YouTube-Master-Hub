@@ -117,7 +117,7 @@ Sağlanan beş ek JavaScript kaynağının tamamı henüz eklentiye taşınmış
 GitHub Actions run [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) commit `b7b951a53c19317099ac853c20d69baabe579e20d337fba0b109633628d85077` üzerinde başarılı tamamlandı. `npm run check`, `npm test` (20 test), Chrome build, Firefox build ve iki artifact yüklemesi başarılıdır. Bu sonuçlar kod/test/paket doğrulamasıdır; YouTube üzerinde gerçek Chrome/Firefox kullanıcı kabul testinin yerine geçmez.
 
 
-## 0.1.0-dev.7 — kullanıcı geri bildirimi ve yeni özellik
+## 0.1.0-dev.7 — test sonuçlarım ve yeni özellik
 
 Chrome ve Firefox üzerinde yaklaşık 100 test yaptım. Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle dışındaki işlevleri sorunsuz doğruladım. Bu iki özellik için düzeltme yapıldı; yeniden tarayıcı kabulü bekleniyor.
 
@@ -146,7 +146,7 @@ Ayrı modüllerdir. Paneldeki select kontrolleri `hl` veya `gl` tercihini günce
 Oluştur/Yükle/Studio bağlantılarını DOM değişimlerinde gizler; bilinen `/studio`, `/upload` ve `/create` rotalarını ana sayfaya yönlendirir. İstemci tarafı arayüz kısıtlamasıdır; sunucu tarafı yetkileri iptal etmez ve içerik üretimini kesin olarak engelleme garantisi vermez.
 
 ### Ertelenen özellikler
-`hide-live-chat` ve `disable-autoplay` kaynakları korunmuştur ancak dev.8 aktif panel/manifest yükleme listesinden çıkarılmıştır. Kullanıcı testinde çalışmadıkları bildirildiği için sonraki düzeltme turuna ertelenmiştir.
+`hide-live-chat` ve `disable-autoplay` kaynakları korunmuştur ancak dev.8 aktif panel/manifest yükleme listesinden çıkarılmıştır. Yaptığım testlerde beklenen şekilde çalışmadıkları için sonraki düzeltme turuna erteledim.
 
 
 ## 0.1.0-dev.9 — görünüm modülleri
