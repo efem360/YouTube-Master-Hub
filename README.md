@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox. I develop and maintain this project, define its feature scope, run its automated checks, and perform its browser acceptance tests.
 
-> **Current build: 0.1.0-dev.9.** I added the Premium-style logo label and Rainbow Theme modules. Both are disabled by default. CI checks, automated tests, and Chrome/Firefox packaging passed for this build; I still need to complete live browser acceptance for these two additions.
+> **Current build: 0.1.0-dev.13.** I added four modules: Hide Comments, Hide Masthead, Shorts Auto Skip, and Automatic Like at Watch Progress. The dev.12 fixes have passed my live Chrome and Firefox tests. Live acceptance for the four dev.13 additions is still pending; CI results will be recorded separately.
 
 ## Project goals
 
@@ -22,11 +22,11 @@ Design priorities:
 - Shared feature lifecycle manager and browser storage adapter.
 - Playback speed control from 0.5x to 5.0x in 0.5x increments.
 - Subscribed-channel highlighting and subscriptions-only feed filtering.
-- Members-only video card filtering and compact watch layout.
-- Picture-in-Picture blocking, YouTube UI language and region selectors, and Viewer Mode.
+- Members-only video card filtering, compact watch layout, comment hiding and hover-to-reveal masthead.
+- Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, Shorts auto-skip and opt-in automatic likes at a selected watch percentage.
 - Premium-style logo label and Rainbow Theme.
 
-I removed autoplay prevention and live-chat default collapse from the active manifests and panel after my browser tests showed that they did not work as expected. I retained their source files for a later repair. All active features are off by default.
+I have kept general autoplay prevention and default live-chat collapse out of the active build; their sources remain archived. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default.
 
 ## Repository layout
 
