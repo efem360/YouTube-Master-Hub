@@ -57,7 +57,8 @@
       if (isAlreadyLiked(button)) return;
       button.click();
       totalLikes += 1;
-      settings[1].value = String(totalLikes);\n      try { await storage.set("autoLikeAtProgress.total", totalLikes); }
+      settings[1].value = String(totalLikes);
+      try { await storage.set("autoLikeAtProgress.total", totalLikes); }
       catch (error) { console.warn("[YTMH] automatic like counter could not be saved:", error); }
     }
 
