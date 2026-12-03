@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.14") {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.15") {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -65,7 +65,7 @@
       .section-title { display:flex; align-items:center; gap:6px; margin:3px 1px 0;
         color:#9eafd4; font-size:10px; font-weight:900; letter-spacing:.55px; text-transform:uppercase; }
       .section-title:after { content:""; height:1px; flex:1; background:#293954; }\n      button.section-title { width:100%; padding:3px 1px 0; border:0; background:transparent; text-align:left; cursor:pointer; }\n      .section-title .collapse-mark { margin-left:auto; color:#8fa2c8; font-size:12px; }
-      .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+      .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }\n      .module-grid[hidden],.new-dot[hidden] { display:none !important; }
       .module-card { position:relative; display:flex; align-items:center; gap:6px; min-width:0;
         min-height:42px; padding:6px 7px; border:1px solid #2b3a57; border-radius:9px;
         background:#151f34; transition:border-color .15s,background .15s; cursor:pointer; }
@@ -252,45 +252,9 @@
     const shortcuts = document.createElement("div"); shortcuts.className = "shortcut-group";
     const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı erişim";
     const shortcutGrid = document.createElement("div"); shortcutGrid.className = "shortcut-grid";
-    const addShortcut = (label, path) => {
-      const button = document.createElement("button"); button.type = "button"; button.className = "shortcut-button";
-      button.textContent = label; button.addEventListener("click", () => location.assign(path)); shortcutGrid.append(button);
-    };
-    addShortcut("İzleme Geçmişi", "/feed/history");
-    addShortcut("Abonelikler", "/feed/subscriptions");
-    addShortcut("Daha Sonra İzle", "/playlist?list=WL");
-    addShortcut("Beğenilen Videolar", "/playlist?list=LL");
-    addShortcut("Oynatma Listeleri", "/feed/playlists");
-    addShortcut("Kitaplık", "/feed/library");
-    const infoCardsButton = document.createElement("button"); infoCardsButton.type = "button"; infoCardsButton.className = "shortcut-button";
-    infoCardsButton.textContent = "Bilgi Kartlarını Gizle / Göster";
-    infoCardsButton.addEventListener("click", () => {
-      if (location.pathname !== "/account_playback") { location.assign("/account_playback"); return; }
-      const checkbox = document.querySelector('tp-yt-paper-checkbox[aria-label="Video içi bilgi kartlarını göster"], tp-yt-paper-checkbox[aria-label*="information cards" i]');
-      if (!checkbox) { setStatus("Bilgi kartı ayarı bu sayfada bulunamadı."); return; }
-      const wasShown = checkbox.getAttribute("aria-checked") === "true";
-      checkbox.click();
-      setStatus(wasShown ? "Bilgi kartlarını gizleme ayarı değiştirildi." : "Bilgi kartlarını gösterme ayarı değiştirildi.");
-    });
-    shortcutGrid.append(infoCardsButton);
-    addShortcut("Shorts Süre Sınırı", "/account_time_management");
-    addShortcut("Kullanıcı / Kanal Kimlikleri", "/account_advanced");
-    addShortcut("Kanal Taşıma", "/account_advanced");
-    addShortcut("Kanalı Gizleme", "/account_advanced");
-    addShortcut("Kanalı Silme", "/account_advanced");
-    const copyIdentity = (label, expression) => {
-      const button = document.createElement("button"); button.type = "button"; button.className = "shortcut-button"; button.textContent = label;
-      button.addEventListener("click", async () => {
-        if (location.pathname !== "/account_advanced") { location.assign("/account_advanced"); return; }
-        const match = document.body.innerText.match(expression);
-        if (!match?.[1]) { setStatus("Kimlik bulunamadı. Önce Gelişmiş Hesap Ayarları sayfasını açın."); return; }
-        try { await navigator.clipboard.writeText(match[1]); setStatus(label + " panoya kopyalandı."); }
-        catch (error) { setStatus("Panoya kopyalanamadı: " + (error?.message || "Tarayıcı izin vermedi.")); }
-      });
-      shortcutGrid.append(button);
-    };
-    copyIdentity("Kullanıcı Kimliğini Kopyala", /(?:YouTube\s*)?(?:kullanıcı|user)\s*kimliği?\s*[:：]?\s*([A-Za-z0-9_-]{10,})/i);
-    copyIdentity("Kanal Kimliğini Kopyala", /(?:YouTube\s*)?(?:kanal|channel)\s*kimliği?\s*[:：]?\s*(UC[A-Za-z0-9_-]{20,})/i);
+    const historyButton = document.createElement("button"); historyButton.type = "button"; historyButton.className = "shortcut-button";
+    historyButton.textContent = "İzleme Geçmişi"; historyButton.addEventListener("click", () => location.assign("/feed/history"));
+    shortcutGrid.append(historyButton);
     shortcuts.append(shortcutHeading, shortcutGrid);
     about.append(shortcuts, apiTitleRow, apiDescription, apiInput, apiActions);
 
@@ -335,7 +299,7 @@
           settingsBox.append(row);
           continue;
         }
-        if (setting.type === "number") {
+        if (setting.type === "action") {\n          const button = document.createElement("button"); button.type = "button"; button.className = "setting-apply"; button.textContent = setting.buttonLabel || setting.label;\n          button.addEventListener("click", async () => {\n            button.disabled = true;\n            try { await onConfigure(module.id, setting.key, true); setStatus("Otomatik beğeni sayacı sıfırlandı."); }\n            catch (error) { setStatus("Sayaç sıfırlanamadı: " + (error?.message || "Bilinmeyen hata")); }\n            finally { button.disabled = false; }\n          });\n          row.append(caption, button); settingsBox.append(row);\n          continue;\n        }\n        if (setting.type === "number") {
           const control = document.createElement("div"); control.className = "setting-control";
           const input = document.createElement("input"); input.className = "setting-number"; input.type = "number";
           input.min = String(setting.min ?? 1); input.max = String(setting.max ?? 100); input.step = "1";
