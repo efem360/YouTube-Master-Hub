@@ -5,6 +5,9 @@
     let enabled = false;
     let pageDataHandler = null;
     let navigationHandler = null;
+    let domObserver = null;
+    let preferredCollapsed = true;
+    let currentChat = null;
 
     function updateChatData(data, collapsed) {
       const renderer = data?.liveChatRenderer;
@@ -33,13 +36,36 @@
       const chat = document.getElementById("chat");
       // İlk açılışta sohbet kapalı başlar; aynı sekmede gezinirken kullanıcının
       // o anki açık/kapalı tercihi korunur.
-      const collapsed = chat ? Boolean(chat.collapsed) : true;
-      updateChatData(conversationBar, collapsed);
+      if (chat) preferredCollapsed = Boolean(chat.collapsed);
+      updateChatData(conversationBar, preferredCollapsed);
+    }
+
+    function syncChatElement() {
+      const chat = document.getElementById("chat");
+      if (!chat || chat === currentChat) return;
+      currentChat = chat;
+      chat.collapsed = preferredCollapsed;
+    }
+
+    function onDomChanged(records) {
+      if (!enabled) return;
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+          if (node.id === "chat" || node.querySelector?.("#chat")) {
+            syncChatElement();
+            return;
+          }
+        }
+      }
     }
 
     function collapseCurrentChat() {
       const chat = document.getElementById("chat");
-      if (chat && chat.collapsed !== true) chat.collapsed = true;
+      if (chat) {
+        currentChat = chat;
+        chat.collapsed = preferredCollapsed;
+      }
     }
 
     function start() {
@@ -48,9 +74,13 @@
       pageDataHandler = onPageDataFetched;
       document.addEventListener("yt-page-data-fetched", pageDataHandler);
       navigationHandler = () => {
-        if (enabled) collapseCurrentChat();
+        if (enabled) syncChatElement();
       };
       document.addEventListener("yt-navigate-finish", navigationHandler);
+      // document_idle can run after yt-page-data-fetched on the first load.
+      // Watch only for #chat insertion/replacement; no polling is needed.
+      domObserver = new MutationObserver(onDomChanged);
+      domObserver.observe(document.documentElement, { childList: true, subtree: true });
       collapseCurrentChat();
     }
 
@@ -59,6 +89,9 @@
       enabled = false;
       if (pageDataHandler) document.removeEventListener("yt-page-data-fetched", pageDataHandler);
       if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
+      domObserver?.disconnect();
+      domObserver = null;
+      currentChat = null;
       pageDataHandler = navigationHandler = null;
     }
 
@@ -68,7 +101,7 @@
       category: "Görünüm ve kişiselleştirme",
       isNew: true,
       description: "Canlı yayın sohbetini başlangıçta kapalı açar.",
-      details: "Canlı yayın sayfası yüklenirken sohbetin başlangıç durumunu kapalı yapar. YouTube içinde başka videoya geçtiğinizde sohbetin önceki açık/kapalı durumunu korumaya çalışır. Sohbeti kendiniz açarsanız sonraki geçişlerde bu tercih korunur. YouTube'un sayfa verisi yapısına bağlıdır; platform değişiklikleri davranışı etkileyebilir.",
+      details: "Canlı yayın sayfası yüklenirken sohbeti kapalı başlatır. İlk yüklemede sohbet öğesi geç oluşturulursa DOM değişimini izleyerek kapatır; sürekli tarama yapmaz. YouTube içinde başka videoya geçtiğinizde mevcut sohbetin açık/kapalı durumunu yeni sayfaya taşır. YouTube'un sayfa verisi ve sohbet bileşeni yapısına bağlıdır.",
       defaultEnabled: false,
       start,
       stop
