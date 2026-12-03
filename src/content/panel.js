@@ -378,14 +378,14 @@
 
     // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
     // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
+    let panelSearchFocused = false;
+    search.addEventListener("focus", () => { panelSearchFocused = true; });
+    search.addEventListener("blur", () => { panelSearchFocused = false; });
     const isolatePanelInputKeys = event => {
+      // Shadow root kapalı olduğu için dışarıdaki composedPath input'u göstermez;
+      // focus durumu içeriden izlenir, dışarıda yalnızca panel host'u kontrol edilir.
       const path = event.composedPath?.() || [];
-      const fromPanelInput = path.some(node =>
-        node instanceof Element &&
-        node.matches("input,textarea,select,[contenteditable='true']") &&
-        path.some(part => part instanceof Element && part.id === "ytmh-panel-host")
-      );
-      if (fromPanelInput) event.stopImmediatePropagation();
+      if (panelSearchFocused && path.includes(host)) event.stopImmediatePropagation();
     };
     for (const type of ["keydown", "keyup", "keypress"]) {
       window.addEventListener(type, isolatePanelInputKeys, true);
