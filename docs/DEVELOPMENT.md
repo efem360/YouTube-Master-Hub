@@ -70,7 +70,7 @@ GitHub Actions run **47137891979** başarıyla tamamlandı. Aşağıdaki adımla
 
 Workflow, iki tarayıcı paketini ayrı artifact olarak yükler ve 14 gün saklar. Artifact'lar [GitHub Actions run 47137891979](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47137891979) sayfasından indirilebilir.
 
-3 Aralık 2026 tarihli son CI çalışması statik kontrol, otomatik testler, Chrome/Firefox paket üretimi ve iki artifact yüklemesini başarıyla tamamladı. Bu CI başarısı gerçek tarayıcı davranışını tek başına doğrulamaz. Chrome kullanıcı kabul testi başarılı olarak raporlandı; Firefox manuel kabul testi henüz raporlanmadı.
+3 Aralık 2026 tarihli son CI çalışması statik kontrol, otomatik testler, Chrome/Firefox paket üretimi ve iki artifact yüklemesini başarıyla tamamladı. Bu CI başarısı gerçek tarayıcı davranışını tek başına doğrulamaz. Kullanıcı, 3 Aralık 2026 tarihinde tüm panel ve modül kabul testlerini hem Chrome hem Firefox üzerinde başarılı tamamladığını bildirdi.
 
 ## SHA-256 notu
 
@@ -83,9 +83,14 @@ Referans: [GitHub SHA-256 repositories](https://docs.github.com/en/repositories/
 
 Kullanıcı 3 Aralık 2026 tarihinde yeni Chrome paketinde bu listedeki tüm kontrollerin başarılı olduğunu bildirdi: yüzen YouTube düğmesinin bulunmaması, eklenti simgesi ve Ctrl+Alt+Y ile panel erişimi, X ile kapatma, abonelik sayfasına yönlendirme, kırmızı kanal vurgusu, abonelik filtresi, filtre kapatıldığında kartların geri gelmesi, SPA gezinmesi ve ayarların kalıcılığı. Hız kontrolü 0.5x–5.0x aralığında ayrıca başarılı olarak doğrulandı.
 
-Bu kayıt kullanıcı tarafından bildirilen Chrome kabul testini kapsar. Firefox üzerinde manuel kabul testi henüz raporlanmamıştır.
+Bu kayıt kullanıcı tarafından bildirilen Chrome ve Firefox kabul testlerini kapsar; testler asistan tarafından bağımsız olarak çalıştırılmamıştır.
 
 
-## Panel görsel yenilemesi — 0.1.0-dev.4
+## Panel görsel yenilemesi — 0.1.0-dev.4 (önceki tasarım)
 
 Panel, proje sahibinin efem360 Google Control Panel çalışmasındaki lacivert/mor başlık, altın vurgulu bilgilendirme kartı, koyu kart yüzeyleri, sekmeli gezinme, kompakt tipografi ve yuvarlatılmış köşe diline göre yeniden tasarlandı. İşlevsel modül yönetimi ve toolbar/kısayol erişimi korundu. Kaynak tasarım: https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel
+
+
+## Panel düzeni — 0.1.0-dev.5
+
+Yeni panel; modülleri kategori başlıkları altında toplar. Kartlar yalnızca özellik adı, sabitleme kontrolü ve açma/kapama anahtarını gösterir. Kart seçimi, açıklamayı “by Robot efem360” alanında açar. Arama alanı bu marka satırının yanındadır. Sabitlenen modüller ayrı bölümde listelenir; yukarı/aşağı kontrolleri sıralamayı `panel.pinnedModules` anahtarıyla saklar. Yeni modül noktası yalnızca modül metadata alanında `isNew: true` olduğunda görünür ve ayrıntı kartı ikinci kez açıldığında kalıcı olarak kaybolur. Yeni modül eklerken `category`, `details` ve gerekirse `isNew: true` alanları tanımlanmalıdır.
