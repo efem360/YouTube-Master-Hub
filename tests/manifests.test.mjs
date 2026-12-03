@@ -148,7 +148,7 @@ test("panel search isolates keyboard input from YouTube player shortcuts", async
 test("additional content and player features are registered and clean up", async () => {
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const cases = [
-    ["hide-members-only.js", "createHideMembersOnlyModule", "Üyelere özel"],
+    ["hide-members-only.js", "createHideMembersOnlyModule", "isMembersOnlyLabel"],
     ["disable-picture-in-picture.js", "createDisablePictureInPictureModule", "disablePictureInPicture"],
     ["youtube-language.js", "createYouTubeLanguageModule", "preference.youtube.language"],
     ["youtube-region.js", "createYouTubeRegionModule", "preference.youtube.region"],
