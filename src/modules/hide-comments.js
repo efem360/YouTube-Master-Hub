@@ -12,16 +12,20 @@
       style.id = STYLE_ID;
       style.textContent = [
         "ytd-comments",
-        "ytd-comment-thread-renderer",\n        "ytd-comment-renderer",
+        "ytd-comment-thread-renderer",
+        "ytd-comment-renderer",
         "ytd-comment-view-model",
         "ytd-comment-replies-renderer",
         "ytd-comments-header-renderer",
         "ytd-comments-entry-point-header-renderer",
         "ytm-comment-section-renderer",
-        "ytm-comment-thread-renderer",\n        "ytm-comment-renderer",\n        "ytm-comment-replies-renderer",
+        "ytm-comment-thread-renderer",
+        "ytm-comment-renderer",
+        "ytm-comment-replies-renderer",
         "ytm-comment-view-model",
         "ytcp-comments",
-        "ytcp-comment",\n        "ytcp-comment-thread"
+        "ytcp-comment",
+        "ytcp-comment-thread"
       ].join(",\n") + " { display:none !important; }";
       (document.head || document.documentElement).append(style);
     }
