@@ -8,6 +8,8 @@
 
   function createSubscribedChannelModule(storage) {
     let records = new Map();
+    let byId = new Set();
+    let byHandle = new Set();
     let observer = null;
     let navigationHandler = null;
     let scanTimer = null;
@@ -20,7 +22,8 @@
       let url;
       try { url = new URL(rawHref, location.origin); } catch { return null; }
       if (url.origin !== location.origin) return null;
-      const path = decodeURIComponent(url.pathname);
+      let path;
+      try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
       const idMatch = path.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})\/?$/);
       const handleMatch = path.match(/^\/@([^/]+)\/?$/);
       if (idMatch) return { id: idMatch[1], handle: "" };
@@ -44,10 +47,7 @@
 
     function mergeRecord(record) {
       if (!record || (!record.id && !record.handle)) return false;
-      const existingKey = record.id
-        ? record.id
-        : Array.from(records.values()).find(item => item.handle === record.handle)?.id || record.handle;
-      const existing = records.get(existingKey) ||
+      const existing = (record.id && records.get(record.id)) ||
         Array.from(records.values()).find(item =>
           (record.id && item.id === record.id) || (record.handle && item.handle === record.handle)
         );
@@ -67,8 +67,18 @@
           for (const [oldKey, value] of records) if (value === existing) records.delete(oldKey);
         }
         records.set(key, merged);
+        rebuildIndexes();
       }
       return changed;
+    }
+
+    function rebuildIndexes() {
+      byId = new Set();
+      byHandle = new Set();
+      for (const item of records.values()) {
+        if (item.id) byId.add(item.id);
+        if (item.handle) byHandle.add(item.handle);
+      }
     }
 
     async function saveRecords() {
@@ -102,6 +112,7 @@
           });
         }
       }
+      rebuildIndexes();
       lastSaved = JSON.stringify(Array.from(records.values()));
     }
 
@@ -125,11 +136,8 @@
     function isSubscribed(link) {
       const identity = parseChannelUrl(link.getAttribute("href"));
       if (!identity) return false;
-      for (const item of records.values()) {
-        if ((identity.id && item.id === identity.id) ||
-            (identity.handle && item.handle === identity.handle)) return true;
-      }
-      return false;
+      return Boolean((identity.id && byId.has(identity.id)) ||
+        (identity.handle && byHandle.has(identity.handle)));
     }
 
     function clearMarks() {
