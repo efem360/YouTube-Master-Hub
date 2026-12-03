@@ -172,8 +172,8 @@
       const style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent =
-        'a[' + MARKER + '="1"] { color:#188038 !important; background:rgba(46,160,67,.10); border-radius:4px; font-weight:600 !important; }' +
-        'a[' + MARKER + '="1"]:hover { background:rgba(46,160,67,.18); }';
+        'a[' + MARKER + '="1"] { color:#d93025 !important; background:rgba(217,48,37,.18) !important; box-shadow:inset 0 -2px 0 #d93025; outline:1px solid rgba(217,48,37,.55); outline-offset:1px; border-radius:4px; font-weight:600 !important; }' +
+        'a[' + MARKER + '="1"]:hover { background:rgba(217,48,37,.28) !important; }';
       (document.head || document.documentElement).append(style);
     }
 
@@ -224,7 +224,7 @@
     return {
       id: "subscribed-channel-highlighter",
       label: "Abone Kanal Vurgulayıcı",
-      description: "Abonelikler sayfasında yüklenen kanalları kaydeder ve eşleşen kanal bağlantılarını yeşil vurgular. Daha fazla kayıt için abonelikler sayfasında aşağı kaydırın.",
+      description: "Abonelikler sayfasında yüklenen kanalları kaydeder ve eşleşen kanal bağlantılarını kırmızı vurgular. Daha fazla kayıt için abonelikler sayfasında aşağı kaydırın.",
       defaultEnabled: false,
       start,
       stop
