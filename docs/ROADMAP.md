@@ -16,8 +16,8 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Sabit özellikler, kullanıcı sıralaması ve iki görüntülemeden sonra kaybolan yeni özellik işareti.
 - [x] Paneli ve ilk özellikleri Chrome ve Firefox üzerinde kabul testinden geçirdim.
 - [x] dev.12 görünüm, Premium logo, İzleyici Modu ve panel düzeltmelerini kullanıcı Chrome ve Firefox üzerinde başarıyla kabul etti.
-- [x] dev.13 yorum gizleme, masthead gizleme, Shorts otomatik geçişi ve otomatik beğeni modüllerini ekledim; canlı kabul bekliyor.
-- [ ] Yeni panel düzeni için görsel kabul testini tamamla.
+- [x] dev.13 yorum gizleme, masthead gizleme, Shorts otomatik geçişi ve otomatik beğeni modüllerini ekledim; kullanıcı canlı testinde dört özellik de çalıştı, sayaç güncellemesi dev.14 kapsamına alındı.\n- [x] dev.14 otomatik beğeni sayacı, elle eşik girişi, kategori daraltma ve YouTube hızlı erişim bağlantılarını ekledim; CI ve canlı kabul bekliyor.
+- [ ] dev.14 panel düzeni ve hızlı erişim kontrollerini Chrome/Firefox üzerinde canlı kabul testinden geçir.
 
 ## 0.2.x — Günlük kullanım özellikleri
 
