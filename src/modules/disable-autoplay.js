@@ -13,6 +13,8 @@
     let discoveryObserver = null;
     let playlistManager = null;
     let previousAutoAdvance = null;
+    let playerAutoplayButton = null;
+    let previousPlayerAutoplay = null;
     const watchedShorts = new Map();
     const previewStyle = document.createElement("style");
     previewStyle.id = PREVIEW_STYLE_ID;
@@ -20,9 +22,14 @@
 
     function disablePlayerAutoplay() {
       const button = document.querySelector(
-        "#autoplay-button, button.ytp-autonav-toggle-button, .ytp-autonav-toggle-button button"
-      );
+        "#autoplay-button button, button.ytp-autonav-toggle-button, .ytp-autonav-toggle-button"
+      ) || document.querySelector("#autoplay-button")?.querySelector("button");
       if (!button) return;
+      if (button !== playerAutoplayButton) {
+        playerAutoplayButton = button;
+        const state = button.getAttribute("aria-checked") ?? button.getAttribute("aria-pressed");
+        previousPlayerAutoplay = state === "true" ? true : state === "false" ? false : null;
+      }
       const checked = button.getAttribute("aria-checked");
       const pressed = button.getAttribute("aria-pressed");
       if (checked === "true" || pressed === "true") button.click();
@@ -146,6 +153,13 @@
       }
       playlistManager = null;
       previousAutoAdvance = null;
+      if (playerAutoplayButton && typeof previousPlayerAutoplay === "boolean") {
+        const current = playerAutoplayButton.getAttribute("aria-checked") ??
+          playerAutoplayButton.getAttribute("aria-pressed");
+        if ((current === "true") !== previousPlayerAutoplay) playerAutoplayButton.click();
+      }
+      playerAutoplayButton = null;
+      previousPlayerAutoplay = null;
       for (const [video, state] of watchedShorts) {
         if (state && typeof state === "object") {
           state.observer?.disconnect();
