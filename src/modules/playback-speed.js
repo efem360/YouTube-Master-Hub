@@ -1,5 +1,7 @@
 (() => {
   "use strict";
+  // Behavior reference: sources/original/efem360 YouTube Hız Kontrol Paneli.js (v1.0.0).
+  // The source declares GPL-3.0; this WebExtension implementation is independently structured.
 
   const SPEEDS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
   const DEFAULT_INDEX = 1;
@@ -129,7 +131,7 @@
           inject();
         }, 500);
       };
-      window.addEventListener("yt-navigate-finish", navigationHandler);
+      document.addEventListener("yt-navigate-finish", navigationHandler);
       inject();
     }
 
@@ -138,7 +140,7 @@
       enabled = false;
       if (observer) observer.disconnect();
       observer = null;
-      if (navigationHandler) window.removeEventListener("yt-navigate-finish", navigationHandler);
+      if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
       navigationHandler = null;
       clearTimeout(routeTimer);
       routeTimer = null;
