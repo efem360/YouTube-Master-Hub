@@ -24,7 +24,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ### dev.14 canlı testinden gelen sonuç
 - Kullanıcı, otomatik beğeni işlemini, beğeni anında sayaç artışını ve eşik/sayaç yan yana düzenini başarılı buldu.
 - Kategori içeriklerinin gerçekte gizlenmediğini, kısayolların çoğunun yanlış olduğunu ve Bilgi Kartları düğmesinin yalnızca ayar sayfasını açtığını bildirdi. Bu sorunlar dev.15'te düzeltildi.
-- dev.15 için otomatik CI ve Chrome/Firefox canlı kabul testleri bu kayıt oluşturulurken henüz tamamlanmamıştı.
+- GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) başarılı: `npm run check`, 56/56 otomatik test, Chrome/Firefox paketlemeleri ve iki artifact yüklemesi geçti. Canlı Chrome/Firefox kabulü bekliyor.
 
 ---
 
