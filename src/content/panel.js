@@ -75,7 +75,14 @@
         showStatus(checkbox.checked ? "Modül etkinleştiriliyor…" : "Modül kapatılıyor…");
         try {
           await onToggle(module.id, checkbox.checked);
-          showStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
+          if (checkbox.checked && module.id === "subscribed-channel-highlighter") {
+            showStatus(module.label + ": etkin. Kanal kayıtlarını toplamak için Abonelikler sayfasına gidin.", {
+              label:"Abonelikler sayfasını aç",
+              run:() => location.assign("/feed/channels")
+            });
+          } else {
+            showStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
+          }
         } catch (error) {
           checkbox.checked = !checkbox.checked;
           const action = error?.code === "YTMH_SUBSCRIPTIONS_NOT_FOUND"
