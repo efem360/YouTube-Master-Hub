@@ -90,3 +90,16 @@ Kullanıcı modülü yıldızla Sabit bölümüne alabilir. Sabitlenen öğeleri
 Yeni bir modül eklendiğinde veya mevcut modülün davranışı değiştirildiğinde bu envanter aynı çalışma kapsamında güncellenir. Her kayıt mümkün olduğunda şu bilgileri içermelidir: kaynak dosya ve köken, hedef modül, kullanıcıya görünen davranış, ayarlar ve varsayılanlar, gerekli izinler/harici bağımlılıklar, eklenme veya değişiklik gerekçesi, beklenen faydalar, dezavantajlar ve riskler, bilinen sınırlamalar, test kapsamı ve doğrulama kaynağı.
 
 Bir özellik ertelenirse veya kapsam dışı bırakılırsa yalnızca durum etiketi değiştirilmez; gerekçe ve yeniden değerlendirme koşulu da yazılır. Kaynakta bulunan ancak ürüne taşınmayan davranışlar taşınmış gibi gösterilmez. Kullanıcı kabulü, otomatik test ve CI kanıtları ayrı tanımlanır.
+
+
+## 0.1.0-dev.6 ile eklenen özellikler
+
+| Özellik | Kaynak / uygulama | Davranış | Gerekçe ve fayda | Dezavantaj / risk | Doğrulama |
+|---|---|---|---|---|---|
+| Katıl'a Özel Videoları Gizle | Yeni WebExtension uygulaması; özgün userscript kaynaklarından doğrudan kod kopyalanmadı | YouTube video kartlarındaki "Üyelere özel"/"Members only" etiketlerini arar ve eşleşen kartı gizler | Üyelik gerektiren içeriklerin önerilerde yer kaplamasını önler | YouTube'un etiket metnine ve DOM yapısına bağlıdır; farklı dil/etiket varyasyonları kaçabilir. Etiket eşleşmesi yanlış pozitif üretebilir | Statik test eklendi; canlı tarayıcı kabulü bekliyor |
+| Canlı Sohbeti Gizle | `Youtube Otomatik Soru Sordur.js` içindeki sohbet gizleme davranışından bağımsız, küçük CSS tabanlı uygulama | Canlı sohbet çerçevesini ve canlı sohbet tekrar panelini gizler | İzleme alanını sadeleştirir | Sohbet DOM hedefleri YouTube tarafından değiştirilebilir; sohbet mesajlarını veya yorumları silmez | Statik test eklendi; canlı tarayıcı kabulü bekliyor |
+| Otomatik Oynatmayı Kapat | Yeni WebExtension uygulaması | Oynatıcıdaki otomatik oynatma anahtarını açık bulursa kapatır; SPA gezinmesinde tekrar kontrol eder | Video bitince başka videonun kendiliğinden başlamasını önler | YouTube kontrolünün bulunmasına ve durum bilgisinin DOM'da sunulmasına bağlıdır; bulunamazsa sessizce işlem yapmaz | Statik test eklendi; Chrome/Firefox canlı kabulü bekliyor |
+
+### Panel arama alanı klavye izolasyonu
+
+Arama alanında yazılan Space, L, J, K gibi tuşlar YouTube oynatıcı kısayollarını tetiklememelidir. Bu nedenle panel içindeki düzenlenebilir alanlardan gelen keydown/keyup/keypress olayları window capture aşamasında durdurulur; tarayıcının metin girişine yönelik varsayılan davranışı engellenmez. Böylece arama kutusuna yazı yazılabilirken olayların YouTube'un document seviyesindeki kısayol dinleyicilerine ulaşması önlenir. Bu düzeltmenin gerçek Chrome ve Firefox üzerinde ayrıca doğrulanması gerekir.
