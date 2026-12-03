@@ -84,3 +84,9 @@ Yeni modüller aşağıdaki metadata alanlarını sağlamalıdır:
 - `isNew: true`: Yeni özellik kırmızı noktası gösterir. Kullanıcı ayrıntı kartını ikinci kez açtığında gösterge kalıcı olarak kaybolur. Yeni olmayan modüllerde alan false bırakılır veya belirtilmez.
 
 Kullanıcı modülü yıldızla Sabit bölümüne alabilir. Sabitlenen öğelerin sırası yukarı/aşağı kontrolleriyle değiştirilir ve `panel.pinnedModules` anahtarında saklanır. Modülün kategori ve sabitleme tercihleri, işlevsel modül etkinlik ayarlarından bağımsızdır.
+
+## Modül kayıt standardı
+
+Yeni bir modül eklendiğinde veya mevcut modülün davranışı değiştirildiğinde bu envanter aynı çalışma kapsamında güncellenir. Her kayıt mümkün olduğunda şu bilgileri içermelidir: kaynak dosya ve köken, hedef modül, kullanıcıya görünen davranış, ayarlar ve varsayılanlar, gerekli izinler/harici bağımlılıklar, eklenme veya değişiklik gerekçesi, beklenen faydalar, dezavantajlar ve riskler, bilinen sınırlamalar, test kapsamı ve doğrulama kaynağı.
+
+Bir özellik ertelenirse veya kapsam dışı bırakılırsa yalnızca durum etiketi değiştirilmez; gerekçe ve yeniden değerlendirme koşulu da yazılır. Kaynakta bulunan ancak ürüne taşınmayan davranışlar taşınmış gibi gösterilmez. Kullanıcı kabulü, otomatik test ve CI kanıtları ayrı tanımlanır.
