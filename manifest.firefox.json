@@ -15,6 +15,7 @@
       "src/modules/playback-speed.js",
       "src/modules/subscribed-channel-highlighter.js",
       "src/modules/subscriptions-only-feed.js",
+      "src/shared/membership.js",
       "src/modules/hide-members-only.js",
       "src/modules/compact-watch-layout.js",
       "src/modules/premium-style-logo.js",

@@ -19,7 +19,7 @@
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | İlk WebExtension taşıması eklendi; Chrome/Firefox kabul testi bekliyor |
 | `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
-| `efem360 YouTube Katıla Özel Videoları Gizle.js` | `hide-members-only` | Katıl özel içerik kartlarını gizleme | Geliştiriliyor; etiket tabanlı ilk uygulama eklendi, kabul testi bekliyor |
+| `efem360 YouTube Katıla Özel Videoları Gizle.js` | `hide-members-only` | Katıl özel içerik kartlarını gizleme | Rozet algılama düzeltildi; otomatik eşleştirme testleri eklendi, canlı yeniden kabul testi bekliyor |
 | `efem360 YouTube Kompakt İzleme Görünümü.js` | `compact-watch-layout` | İzleme sayfası yan sütun küçük resimlerini küçültme ve başlık tipografisini düzenleme | CSS-only ilk taşıma eklendi; canlı kabul testi bekliyor |
 | `efem360 YouTube Kullanıcı Engelleyici.js` | `channel-user-blocklist` | Kanal/video/yorum karaliste ve beyazliste | Analiz bekliyor |
 | `efem360 YouTube Music Kontrol Merkezi.js` | `youtube-music-control` | Music kontrol paneli, EQ, tema, tekrar, cache ve ek kontroller | Analiz bekliyor |

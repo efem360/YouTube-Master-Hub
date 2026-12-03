@@ -170,10 +170,13 @@ test("panel explanations use everyday feature terminology", async () => {
 });
 
 
-test("members-only filter recognizes localized badges and restores hidden cards", async () => {
+test("members-only filter uses shared localized badge detection and restores hidden cards", async () => {
   const source = await readFile(new URL("../src/modules/hide-members-only.js", import.meta.url), "utf8");
-  assert.match(source, /üyelere özel/);
-  assert.match(source, /members\?\[- \]only/);
+  const helper = await readFile(new URL("../src/shared/membership.js", import.meta.url), "utf8");
+  assert.match(helper, /üyelere\\s\+özel/);
+  assert.match(helper, /members\?\\s\*\[-–—\]\?/);
+  assert.match(source, /aria-description/);
+  assert.match(source, /data-tooltip-text/);
   assert.match(source, /ytd-playlist-video-renderer/);
   assert.match(source, /ytm-video-with-context-renderer/);
   assert.match(source, /classList\.remove\(HIDDEN_CLASS\)/);
@@ -235,4 +238,31 @@ test("new user-facing controls are registered and panel settings are supported",
   assert.match(panel, /function renderSettings\(module\)/);
   assert.match(panel, /onConfigure\(module\.id, setting\.key, select\.value\)/);
   assert.match(manager, /async configure\(id, key, value\)/);
+});
+
+
+test("members-only label matcher handles Turkish Unicode and English badge variants", async () => {
+  const vm = await import("node:vm");
+  const helper = await readFile(new URL("../src/shared/membership.js", import.meta.url), "utf8");
+  const sandbox = { YTMH: {} };
+  vm.runInNewContext(helper, sandbox);
+  const matches = sandbox.YTMH.isMembersOnlyLabel;
+  for (const label of [
+    "Üyelere özel", "Yalnızca üyelere özel", "Katıl'a özel",
+    "Katıla özel", "KATIL’A ÖZEL", "Members only", "Members-only",
+    "Join to watch", "Nur für Mitglieder", "Solo para miembros"
+  ]) assert.equal(matches(label), true, label);
+  for (const label of [
+    "Abone ol", "Katıl", "Ücretsiz video",
+    "Üyelik hakkında bilgi", "Members", "Join"
+  ]) assert.equal(matches(label), false, label);
+});
+
+test("membership helper loads before the members-only module in both manifests", async () => {
+  for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL("../" + file, import.meta.url), "utf8"));
+    const scripts = manifest.content_scripts[0].js;
+    assert.ok(scripts.indexOf("src/shared/membership.js") >= 0);
+    assert.ok(scripts.indexOf("src/shared/membership.js") < scripts.indexOf("src/modules/hide-members-only.js"));
+  }
 });

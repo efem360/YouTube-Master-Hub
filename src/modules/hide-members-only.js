@@ -14,10 +14,13 @@
   ].join(",");
   const BADGE_SELECTOR = [
     "ytd-badge-supported-renderer", "ytd-badge-supported-renderer .badge",
-    "ytm-badge", "yt-badge-shape", "badge-shape",
-    ".yt-badge-shape", ".yt-badge-shape__text"
+    "ytm-badge", "ytm-badge-shape", "yt-badge-shape", "badge-shape",
+    ".yt-badge-shape", ".yt-badge-shape__text",
+    '[aria-label*="member" i]', '[aria-label*="üye" i]',
+    '[aria-label*="katıl" i]', '[aria-label*="join to watch" i]',
+    '[title*="member" i]', '[title*="üye" i]', '[title*="katıl" i]'
   ].join(",");
-  const MEMBERS_ONLY = /^(?:members?[- ]only|member only|join to watch|mitglied(?:er)?|nur für mitglieder|exklusiv für mitglieder|üyelere özel|katıl'a özel|katıla özel|sadece üyeler)$/i;
+  const isMembersOnlyLabel = globalThis.YTMH.isMembersOnlyLabel;
 
   function createHideMembersOnlyModule() {
     let content = null;
@@ -44,14 +47,24 @@
       }
     }
 
+    function badgeLabels(badge) {
+      return [
+        badge.getAttribute("aria-label"),
+        badge.getAttribute("title"),
+        badge.getAttribute("aria-description"),
+        badge.getAttribute("data-tooltip-text"),
+        badge.textContent
+      ].filter(Boolean);
+    }
+
     function updateCards(cards) {
       for (const card of cards) {
         if (!card || !content?.contains(card)) continue;
-        const hide = [...card.querySelectorAll(BADGE_SELECTOR)].some(badge => {
-          if (cardFor(badge) !== card || badge.closest("[hidden]")) return false;
-          return [badge.getAttribute("aria-label"), badge.textContent].some(label =>
-            label && MEMBERS_ONLY.test(label.trim().replace(/\s+/g, " "))
-          );
+        const badges = [...card.querySelectorAll(BADGE_SELECTOR)];
+        if (card.matches?.(BADGE_SELECTOR)) badges.unshift(card);
+        const hide = badges.some(badge => {
+          if (cardFor(badge) !== card || badge.closest('[hidden],[aria-hidden="true"]')) return false;
+          return badgeLabels(badge).some(isMembersOnlyLabel);
         });
         card.classList.toggle(HIDDEN_CLASS, hide);
       }

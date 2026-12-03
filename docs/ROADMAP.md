@@ -124,3 +124,11 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 - Dil/bölge seçimi PREF çerezine ve `hl`/`gl` parametrelerine bağlıdır; IP/hesap ülkesi değişmez.
 - İzleyici Modu arayüz ve bilinen rotaları sınırlar; sunucu tarafı hesap yetkisini iptal etmez.
 - Yeni özellikler Chrome ve Firefox gerçek tarayıcı kabul testi bekler.
+
+
+## 0.1.0-dev.11 — Katıl rozeti algılama düzeltmesi
+
+- [x] Türkçe ve İngilizce üyelik rozeti metinlerini Unicode/Türkçe dil kurallarına uygun normalize et.
+- [x] Erişilebilirlik etiketleri ve YouTube araç ipuçlarını ek algılama kaynağı olarak kullan.
+- [x] Üyelik etiketi eşleştirmesini bağımsız otomatik testlerle doğrula.
+- [ ] Güncellenen Katıl filtresini YouTube üzerinde yeniden kabul testinden geçir.
