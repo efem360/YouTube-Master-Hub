@@ -2,6 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
+  const BUILD_VERSION = "0.1.0-dev.13";
   const storage = globalThis.YTMH.storage;
   const modules = [
     globalThis.YTMH.createPlaybackSpeedModule(storage),
@@ -14,15 +15,20 @@
     globalThis.YTMH.createDisablePictureInPictureModule(),
     globalThis.YTMH.createYouTubeLanguageModule(storage),
     globalThis.YTMH.createYouTubeRegionModule(storage),
-    globalThis.YTMH.createViewerModeModule()
+    globalThis.YTMH.createViewerModeModule(),
+    globalThis.YTMH.createHideCommentsModule(),
+    globalThis.YTMH.createHideMastheadModule(),
+    globalThis.YTMH.createShortsAutoSkipModule(storage)
   ];
+  // Kırmızı işaret yalnızca bu sürümde ilk kez eklenen özelliklerde görünür.
+  for (const module of modules) module.isNew = module.introducedInVersion === BUILD_VERSION;
   const manager = new globalThis.YTMH.ModuleManager(modules, storage);
   async function boot() {
     await manager.restore();
     const panel = globalThis.YTMH.createPanel(manager.list(), (id, enabled) =>
       manager.setEnabled(id, enabled), storage,
       (id, key, value) => manager.configure(id, key, value),
-      "0.1.0-dev.12"
+      BUILD_VERSION
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
