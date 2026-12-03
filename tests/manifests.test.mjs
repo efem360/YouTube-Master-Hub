@@ -45,3 +45,38 @@ test("subscribed-only filter preserves unknown cards and restores its own hidden
   assert.match(source, /async function stop\(\)/);
   assert.doesNotMatch(source, /unsafeWindow|GM_getValue|GM_setValue|@require/);
 });
+
+ 
+test("panel has no in-page launcher and supports toolbar messaging", async () => {
+  const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  const background = await readFile(new URL("../src/background.js", import.meta.url), "utf8");
+  assert.doesNotMatch(panel, /launcher|YouTube Hub/);
+  assert.match(panel, /status-action/);
+  assert.match(panel, /YTMH_SUBSCRIPTIONS_NOT_FOUND/);
+  assert.match(entry, /YTMH_TOGGLE_PANEL/);
+  assert.match(background, /action\.onClicked/);
+});
+
+test("both manifests define a toolbar action and background handler", async () => {
+  for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
+    assert.ok(manifest.action?.default_title);
+    assert.ok(manifest.background);
+    const backgroundFiles = manifest.background.service_worker
+      ? [manifest.background.service_worker]
+      : manifest.background.scripts;
+    assert.ok(backgroundFiles.includes("src/background.js"));
+  }
+});
+
+test("subscription highlighter uses a conspicuous red marker", async () => {
+  const source = await readFile(new URL("../src/modules/subscribed-channel-highlighter.js", import.meta.url), "utf8");
+  assert.match(source, /#d93025/);
+  assert.match(source, /outline:1px solid/);
+});
+
+test("missing subscription data exposes a navigation action code", async () => {
+  const source = await readFile(new URL("../src/modules/subscriptions-only-feed.js", import.meta.url), "utf8");
+  assert.match(source, /YTMH_SUBSCRIPTIONS_NOT_FOUND/);
+});
