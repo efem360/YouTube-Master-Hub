@@ -73,6 +73,7 @@
         description: module.description,
         details: module.details || module.description || "",
         category: module.category || "Diğer",
+        isNew: module.isNew === true,
         enabled: this.isEnabled(module.id)
       }));
     }
