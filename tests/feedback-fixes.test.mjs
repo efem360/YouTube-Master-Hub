@@ -9,7 +9,7 @@ test("rainbow theme animates the visible player scrubber", async () => {
   const source = await read("src/modules/rainbow-theme.js");
   assert.match(source, /\.ytp-scrubber-button::before/);
   assert.match(source, /\.ytp-scrubber-button::after/);
-  assert.match(source, /background-color:#ff3030/);
+  assert.match(source, /background-color:#ff3030;(?!\\s*!important)/);
   assert.match(source, /animation:ytmh-rainbow-progress 10s linear infinite/);
   new vm.Script(source);
 });
