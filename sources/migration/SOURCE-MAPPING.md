@@ -10,7 +10,7 @@ This document maps the upstream userscript inventory to the planned WebExtension
 | `efem360 YouTube Akıllı Otomatik Beğeni.js` | `smart-auto-like` | Like at configured watch percentage; progress marker and statistics | Not started |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Collapse live chat by default and preserve state during navigation | Not started |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Player and UI color transitions / animated effects | Not started |
-| `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | Playback speed controls, 0.5x increments up to 5.0x | Not started |
+| `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | Playback speed controls, 0.5x increments up to 5.0x | Implemented in `src/modules/playback-speed.js`; tests pending |
 | `efem360 YouTube Katıla Özel Videoları Gizle.js` | `hide-members-only` | Hide members-only video cards | Not started |
 | `efem360 YouTube Kompakt İzleme Görünümü.js` | `compact-watch-layout` | Compact watch-page side column and title layout | Not started |
 | `efem360 YouTube Kullanıcı Engelleyici.js` | `channel-user-blocklist` | Hide blacklisted channels/videos/comments; whitelist and Shorts options | Not started |
