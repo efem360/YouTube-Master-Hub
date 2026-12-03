@@ -65,3 +65,8 @@ Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>
 ## 0.1.0-dev.6 özellikleri
 
 İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Arama alanının klavye olayları YouTube kısayollarına sızmasın diye panel input olayları window capture aşamasında ayrıştırılır.
+
+
+## Dev.7 CSS-only görünüm
+
+`compact-watch-layout` yalnızca bir stil öğesi ekler ve kapatıldığında kaldırır. Kaynak userscript'teki 5 saniyelik `setInterval` taraması taşınmamıştır. Yan sütun renderer sınıfları CSS ile hedeflenir; YouTube bu sınıfları değiştirirse stil etkisiz kalabilir.
