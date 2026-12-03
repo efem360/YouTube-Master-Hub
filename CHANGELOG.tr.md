@@ -4,11 +4,21 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 ## [Unreleased]
 
+### Panel ve kullanıcı kabul testi — 0.1.0-dev.5
+- Panel kartları minimal hale getirildi: kartlarda özellik adı, sabitleme kontrolü ve açma/kapama anahtarı bulunur; uzun açıklamalar karttan kaldırıldı.
+- “Master Hub Bilgilendirme” alanı “by Robot efem360” olarak değiştirildi. Bir özellik kartına tıklanınca o özelliğin ayrıntılı tanıtımı bu alanda görüntülenir.
+- Arama alanı marka başlığının hemen yanına alındı ve boyutu küçültüldü.
+- Modüller kategori başlıkları altında gruplanır. Mevcut kategoriler: Oynatıcı ve Abonelikler; yeni modüller için Görünüm ve kişiselleştirme, İçerik kontrolü ve Müzik kategorileri hazırdır.
+- “Sabit” bölümü eklendi. Özellikler yıldızla sabitlenebilir, sabit bölümünde yukarı/aşağı düğmeleriyle sıralanabilir; tercih tarayıcı depolamasında korunur.
+- Yeni özellik noktası yalnızca isNew: true olarak işaretlenen modüllerde görünür; açıklama kartı ikinci kez açıldığında işaret kalıcı olarak kaybolur.
+- Üç modüle kategori ve ayrıntılı açıklama metadata'sı eklendi. Yeni modül ekleme yönergesi geliştirme dokümantasyonuna işlendi.
+- Kullanıcı, panel ve mevcut tüm fonksiyonların Chrome ve Firefox üzerinde başarılı test edildiğini bildirdi. Bu, kullanıcı tarafından bildirilen kabul testidir; asistanın bağımsız tarayıcı testi değildir.
+
 ### Kullanıcı testinden gelen düzeltmeler
 - YouTube sayfasındaki yüzen "YouTube Hub" açma düğmesi kaldırıldı. Panel artık Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılır.
 - Abone Kanal Vurgulayıcı'nın bağlantı işareti yeşilden daha belirgin kırmızı metin/arka plan/çerçeve vurgusuna çevrildi.
 - Abonelik kaydı bulunamadığında hata durumuna doğrudan Abonelikler sayfasına giden düğme eklendi.
-- Kullanıcı Chrome test kaydı: panel kısayolu ve kapatma davranışı ile 0.5x–5.0x hız kontrolü başarılı. Araç çubuğu simgesi, kırmızı vurgu ve yönlendirme düğmesi yeniden test bekliyor.
+- Kullanıcı Chrome test kaydı: panel kısayolu ve kapatma davranışı ile 0.5x–5.0x hız kontrolü başarılı. Panel simgesi, kırmızı vurgu, yönlendirme düğmesi, filtre geri yükleme, SPA gezinmesi ve ayar kalıcılığı kullanıcı tarafından ayrıca başarılı olarak bildirildi.
 
 ### Kaynak denetimi düzeltmeleri
 - Sekmeli Görünüm kaynağının Yaş Sınırı Atlama ile aynı olduğu yönündeki katalog notu düzeltildi; gerçek dosyanın üçüncü taraf Tabview kaynaklarına ve Vanilla JS Dialog bağımlılığına başvurduğu kaydedildi.
@@ -27,7 +37,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - GitHub Actions üzerinden Chrome ve Firefox build artifact yüklemesi.
 
 ### Doğrulama
-- CI run 47124677229 ve 47125152915, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; son kod doğrulaması: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
+- Önceki CI run 47124677229 ve 47125152915, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; son kod doğrulaması: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
 - Gerçek tarayıcı kabul testleri henüz yapılmadı.
 
 ## [0.1.0-dev.1] — İlk altyapı
