@@ -9,7 +9,8 @@
     globalThis.YTMH.createSubscriptionsOnlyModule(storage),
     globalThis.YTMH.createHideMembersOnlyModule(),
     globalThis.YTMH.createHideLiveChatModule(),
-    globalThis.YTMH.createDisableAutoplayModule()
+    globalThis.YTMH.createDisableAutoplayModule(),
+    globalThis.YTMH.createCompactWatchLayoutModule()
   ];
   const manager = new globalThis.YTMH.ModuleManager(modules, storage);
   async function boot() {
