@@ -111,6 +111,8 @@ test("automatic like only clicks once per video, updates the visible counter and
 test("panel exposes collapsible categories, keeps pinned section separate and adds account shortcuts", async () => {
   const panel = await read("src/content/panel.js");
   assert.match(panel, /category-toggle/);
+  assert.match(panel, /auto-like-settings/);
+  assert.match(panel, /grid-template-columns:repeat\\(2,minmax\\(0,1fr\\)\\)/);
   assert.match(panel, /grid.hidden = collapsed/);
   assert.match(panel, /pinnedSection/);
   assert.match(panel, /İzleme Geçmişi/);
