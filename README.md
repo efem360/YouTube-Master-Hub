@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox.
 
-> **Status: 0.1.0-dev.5 — early development snapshot.** Three modules are implemented and the user reports successful acceptance testing in both Chrome and Firefox. The compact panel now groups features by category, shows full descriptions in a branded detail area, supports pinning and custom pin order, and places search beside the creator label.
+> **Status: 0.1.0-dev.6 — early development snapshot.** Three existing features were user-accepted in both Chrome and Firefox. Dev.6 adds three more features and isolates search-field keystrokes from YouTube player shortcuts; live browser acceptance for these changes is pending. The compact panel now groups features by category, shows full descriptions in a branded detail area, supports pinning and custom pin order, and places search beside the creator label.
 
 ## Project goals
 
@@ -63,7 +63,7 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Chrome and Firefox builds are also uploaded as separate GitHub Actions artifacts. Download them from the [latest documented successful run](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47125152915). Artifacts are retained for 14 days. A CI pass does not replace live browser acceptance tests.
+Chrome and Firefox builds are also uploaded as separate GitHub Actions artifacts. Download them from the [latest documented successful run](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241). Artifacts are retained for 14 days. A CI pass does not replace live browser acceptance tests.
 
 ## Licensing
 
