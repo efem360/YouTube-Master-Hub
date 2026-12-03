@@ -43,4 +43,4 @@ Tamamlanması gerekenler: lisans metinlerinin ve upstream telif sahiplerinin do�
 
 ## Panel görsel dili atfı
 
-YouTube Master Hub panelinin 0.1.0-dev.4 sürümündeki görsel düzen ve stil dili, proje sahibinin [efem360 Google Control Panel](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel) v4.1.9 kaynağından uyarlanmıştır. Kaynak dosyanın başlığında GPL-3.0 lisansı ve Kemal Kalender yazarlığı belirtilir; kaynak depoda GPL lisans metni bulunur. Uyarlama YouTube Hub'ın panel sunumuyla sınırlıdır; Google panelinin işlev kodu kopyalanmamıştır. Kaynak atfı ve lisans koşulları korunmalıdır.
+YouTube Master Hub panelinin 0.1.0-dev.4 sürümündeki görsel düzen ve stil dili, kendi [efem360 Google Control Panel](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel) v4.1.9 kaynağından uyarlanmıştır. Kaynak dosyanın başlığında GPL-3.0 lisansı ve Kemal Kalender yazarlığı belirtilir; kaynak depoda GPL lisans metni bulunur. Uyarlama YouTube Hub'ın panel sunumuyla sınırlıdır; Google panelinin işlev kodu kopyalanmamıştır. Kaynak atfı ve lisans koşulları korunmalıdır.

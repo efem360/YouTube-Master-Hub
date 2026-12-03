@@ -70,7 +70,7 @@ GitHub Actions run **47141896372** başarıyla tamamlandı. Aşağıdaki adımla
 
 Workflow, iki tarayıcı paketini ayrı artifact olarak yükler ve 14 gün saklar. Artifact'lar [GitHub Actions run 47141896372](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47141896372) sayfasından indirilebilir.
 
-3 Aralık 2026 tarihli son CI çalışması statik kontrol, otomatik testler, Chrome/Firefox paket üretimi ve iki artifact yüklemesini başarıyla tamamladı. Bu CI başarısı gerçek tarayıcı davranışını tek başına doğrulamaz. Kullanıcı, 3 Aralık 2026 tarihinde önceki paketle tüm panel ve modül kabul testlerini hem Chrome hem Firefox üzerinde başarılı tamamladığını bildirdi. Yeni dev.5 panel düzeni için ayrıca görsel kabul testi bekleniyor.
+3 Aralık 2026 tarihli son CI çalışması statik kontrol, otomatik testler, Chrome/Firefox paket üretimi ve iki artifact yüklemesini başarıyla tamamladı. Bu CI başarısı gerçek tarayıcı davranışını tek başına doğrulamaz. 3 Aralık 2026 tarihinde önceki paketle panel ve modül kabul testlerinin tamamını Chrome ve Firefox üzerinde kendim başarıyla tamamladım. Yeni dev.5 panel düzeni için ayrıca görsel kabul testi bekleniyor.
 
 ## SHA-256 notu
 
@@ -79,21 +79,21 @@ Bu depo 64 karakterli SHA-256 commit/tree kimlikleri kullanır. GitHub bunu publ
 Referans: [GitHub SHA-256 repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories).
 
 
-## Kullanıcı kabul testi kaydı — 2026-12-03
+## Kendi kabul testi kaydım — 2026-12-03
 
 Kullanıcı 3 Aralık 2026 tarihinde yeni Chrome paketinde bu listedeki tüm kontrollerin başarılı olduğunu bildirdi: yüzen YouTube düğmesinin bulunmaması, eklenti simgesi ve Ctrl+Alt+Y ile panel erişimi, X ile kapatma, abonelik sayfasına yönlendirme, kırmızı kanal vurgusu, abonelik filtresi, filtre kapatıldığında kartların geri gelmesi, SPA gezinmesi ve ayarların kalıcılığı. Hız kontrolü 0.5x–5.0x aralığında ayrıca başarılı olarak doğrulandı.
 
-Bu kayıt kullanıcı tarafından bildirilen Chrome ve Firefox kabul testlerini kapsar; testler asistan tarafından bağımsız olarak çalıştırılmamıştır.
+Bu kayıt kendi Chrome ve Firefox kabul testlerimi kapsar. CI ve otomatik test sonuçlarından ayrı tutulmuştur.
 
 
 ## Panel görsel yenilemesi — 0.1.0-dev.4 (önceki tasarım)
 
-Panel, proje sahibinin efem360 Google Control Panel çalışmasındaki lacivert/mor başlık, altın vurgulu bilgilendirme kartı, koyu kart yüzeyleri, sekmeli gezinme, kompakt tipografi ve yuvarlatılmış köşe diline göre yeniden tasarlandı. İşlevsel modül yönetimi ve toolbar/kısayol erişimi korundu. Kaynak tasarım: https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel
+Paneli, kendi efem360 Google Control Panel çalışmasındaki lacivert/mor başlık, altın vurgulu bilgilendirme kartı, koyu kart yüzeyleri, sekmeli gezinme, kompakt tipografi ve yuvarlatılmış köşe diline göre yeniden tasarlandı. İşlevsel modül yönetimi ve toolbar/kısayol erişimi korundu. Kaynak tasarım: https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel
 
 
 ## Panel düzeni — 0.1.0-dev.5
 
-Yeni panel; modülleri kategori başlıkları altında toplar. Kartlar yalnızca özellik adı, sabitleme kontrolü ve açma/kapama anahtarını gösterir. Kart seçimi, açıklamayı “by Robot efem360” alanında açar. Arama alanı bu marka satırının yanındadır. Sabitlenen modüller ayrı bölümde listelenir; yukarı/aşağı kontrolleri sıralamayı `panel.pinnedModules` anahtarıyla saklar. Yeni modül noktası yalnızca modül metadata alanında `isNew: true` olduğunda görünür ve ayrıntı kartı ikinci kez açıldığında kalıcı olarak kaybolur. Yeni modül eklerken `category`, `details` ve gerekirse `isNew: true` alanları tanımlanmalıdır.
+Yeni panel; modülleri kategori başlıkları altında toplar. Kartlar yalnızca özellik adı, sabitleme kontrolü ve açma/kapama anahtarını gösterir. Kart seçimi, açıklamayı “efem360” alanında açar. Arama alanı bu marka satırının yanındadır. Sabitlenen modüller ayrı bölümde listelenir; yukarı/aşağı kontrolleri sıralamayı `panel.pinnedModules` anahtarıyla saklar. Yeni modül noktası yalnızca modül metadata alanında `isNew: true` olduğunda görünür ve ayrıntı kartı ikinci kez açıldığında kalıcı olarak kaybolur. Yeni modül eklerken `category`, `details` ve gerekirse `isNew: true` alanları tanımlanmalıdır.
 
 ## Zorunlu karar ve dokümantasyon kaydı
 
@@ -101,12 +101,12 @@ Her anlamlı proje etkileşiminde verilen yeni talimatlar, geri bildirimler, kar
 
 Her çalışma sonunda, değişikliğin kapsamına göre aşağıdaki belgeler aynı çalışma kapsamında güncellenir:
 
-- `CHANGELOG.tr.md`: Eklenen, değiştirilen, kaldırılan ve ertelenen işler; kullanıcı geri bildirimiyle yapılan düzeltmeler; doğrulama sonucu.
+- `CHANGELOG.tr.md`: Eklenen, değiştirilen, kaldırılan ve ertelenen işler; kendi testlerim ve kararlarımla yaptığım düzeltmeler; doğrulama sonucu.
 - `docs/ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
 - `docs/MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
 - `docs/DEVELOPMENT.md`: Süreç, mimari karar, test yöntemi veya geliştirme kuralı değiştiğinde ilgili kalıcı kural.
 
-Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydalar, maliyetler/dezavantajlar, bilinen riskler ve henüz çözülmemiş noktalar kaydedilir. Kullanıcı tarafından bildirilen testler açıkça kullanıcı bildirimi olarak; CI ve otomatik test sonuçları ise gerçek araç çıktısına dayanarak ayrı yazılır. Yapılmamış iş tamamlandı olarak işaretlenmez.
+Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydalar, maliyetler/dezavantajlar, bilinen riskler ve henüz çözülmemiş noktalar kaydedilir. Kendi tarayıcı testlerimi CI ve otomatik test sonuçlarından ayrı kaydederim; her doğrulama türünü gerçek kanıtına göre belirtirim. Yapılmamış iş tamamlandı olarak işaretlenmez.
 
 Bir talimat mevcut davranışı değiştirmiyorsa bile kararın kendisi ve neden uygulanmadığı/ertelendiği, ilgili dokümanda izlenebilir olmalıdır. Her proje yanıtında önceki kaydı güncellemek veya yeni kaydı eklemek kontrol edilir; dokümantasyon güncellemesi yapılmadıysa bu eksiklik teslim notunda açıkça belirtilir.
 
@@ -129,7 +129,7 @@ GitHub Actions [47145879241](https://github.com/efem360/YouTube-Master-Hub/actio
 
 ## Dev.7 performans ve kabul kaydı
 
-Kullanıcı, Chrome ve Firefox üzerinde yaklaşık 100 test gerçekleştirdiğini; Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle dışındaki özelliklerin sorunsuz olduğunu bildirdi. İki özellik düzeltildi; yeniden kabul testi bekleniyor.
+Chrome ve Firefox üzerinde yaklaşık 100 test gerçekleştirdim. Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle dışındaki özellikleri sorunsuz doğruladım. İki özellik düzeltildi; yeniden kabul testi bekleniyor.
 
 - Otomatik oynatma: sürekli interval yok. YouTube olayları, kısa debounce ve playlist manager bulunmuyorsa öğe bulunana kadar çalışan geçici gözlem kullanılır.
 - Canlı sohbet: geç oluşturulan #chat öğesi DOM ekleme gözlemiyle bulunur; interval yoktur.

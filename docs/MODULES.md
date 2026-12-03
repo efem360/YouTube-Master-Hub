@@ -13,12 +13,12 @@
 | Kaynak dosya | Hedef modül | İşlev | Durum |
 |---|---|---|---|
 | `efem360 Master-Hub.js` | `control-panel` | Eski userscript merkez paneli ve modül tanımları | Referans |
-| `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları kırmızı vurgular | Chrome ve Firefox kullanıcı kabul testi başarılı olarak raporlandı |
-| `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox kullanıcı kabul testi başarılı olarak raporlandı |
+| `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları kırmızı vurgular | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
+| `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Akıllı Otomatik Beğeni.js` | `smart-auto-like` | Belirlenen izlenme yüzdesinde beğeni | Analiz bekliyor |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | İlk WebExtension taşıması eklendi; Chrome/Firefox kabul testi bekliyor |
-| `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox kullanıcı kabul testi başarılı olarak raporlandı |
+| `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Katıla Özel Videoları Gizle.js` | `hide-members-only` | Katıl özel içerik kartlarını gizleme | Geliştiriliyor; etiket tabanlı ilk uygulama eklendi, kabul testi bekliyor |
 | `efem360 YouTube Kompakt İzleme Görünümü.js` | `compact-watch-layout` | İzleme sayfası yan sütun küçük resimlerini küçültme ve başlık tipografisini düzenleme | CSS-only ilk taşıma eklendi; canlı kabul testi bekliyor |
 | `efem360 YouTube Kullanıcı Engelleyici.js` | `channel-user-blocklist` | Kanal/video/yorum karaliste ve beyazliste | Analiz bekliyor |
@@ -32,13 +32,13 @@
 | `efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js` | `comments-layout-cleanup` | Yorumları yan sütuna taşıma ve düzen temizliği | Analiz bekliyor |
 | `efem360 YouTube Yorumcu İsimlerini Göster.js` | `show-commenter-channel-names` | Yorumlarda kanal adını gösterme | Analiz bekliyor |
 
-## İlk taşınan abonelik modülü — geliştirme kapsamı\n\n`src/modules/subscribed-channel-highlighter.js` eklentiye eklendi ve iki tarayıcı manifestine bağlandı. Modül etkinleştirildiğinde `/feed/channels` sayfasında DOM'a yüklenmiş `ytd-channel-renderer` ve `ytd-grid-channel-renderer` öğelerinden kanal kimliği/handle ve görünen adı toplar; kayıtları `browser.storage.local`/`chrome.storage.local` altında `subscriptions.records` anahtarıyla saklar. Daha sonra eşleşen kanal bağlantılarına kırmızı vurgu uygular (kırmızı metin, arka plan ve çerçeve).\n\n**Sınırlar:** Bu ilk taşıma otomatik tüm sayfaları dolaşmaz; kullanıcı `/feed/channels` sayfasında aşağı kaydırdıkça yüklenen kanal öğelerini kaydeder. Kayıtları otomatik silmez; yanlış eksik yükleme nedeniyle abonelik listesinin topluca boşaltılması önlenir. Eski userscript'in InnerTube continuation/otomatik tam senkronizasyonu ve isim transliterasyon eşleştirmesi taşınmadı. Yalnızca tam kanal ID'si veya handle eşleşmesi kullanılır. Bu nedenle tam abonelik filtresi değildir. 3 Aralık 2026 tarihinde Chrome ve Firefox üzerinde kullanıcı tarafından başarıyla kabul edildi.\n\n### Abonelik akışı filtresi — ilk WebExtension taşıması\n\n`src/modules/subscriptions-only-feed.js` aynı `subscriptions.records` deposunu kullanır. Ana sayfa, Keşfet, Trendler, Gaming, Podcast ve izleme sayfası yan önerilerinde tanımlı video kartlarını tarar. Kanal kimliği veya handle kayıtlı aboneliklerle eşleşiyorsa kartı bırakır; kimliği belirlenebilen ancak abonelikte bulunmayan kartı gizler. Kanal kimliği bulunamayan kartı **gizlemez**. Modül, abonelik kaydı yoksa etkinleşmeyi reddeder.\n\nBu, özgün userscript'in tüm eşleştirme ve InnerTube payload analizinin birebir taşınması değildir. İsim benzerliği/transliterasyon, video ID payload indeksi, otomatik devam yükleme ve öneri akışını otomatik doldurma henüz yoktur. Gözlemci ve gizlenen kart işaretleri modül kapatıldığında temizlenir. 3 Aralık 2026 tarihinde Chrome ve Firefox üzerinde kullanıcı tarafından başarıyla kabul edildi.\n\n## Ek kaynaklar
+## İlk taşınan abonelik modülü — geliştirme kapsamı\n\n`src/modules/subscribed-channel-highlighter.js` eklentiye eklendi ve iki tarayıcı manifestine bağlandı. Modül etkinleştirildiğinde `/feed/channels` sayfasında DOM'a yüklenmiş `ytd-channel-renderer` ve `ytd-grid-channel-renderer` öğelerinden kanal kimliği/handle ve görünen adı toplar; kayıtları `browser.storage.local`/`chrome.storage.local` altında `subscriptions.records` anahtarıyla saklar. Daha sonra eşleşen kanal bağlantılarına kırmızı vurgu uygular (kırmızı metin, arka plan ve çerçeve).\n\n**Sınırlar:** Bu ilk taşıma otomatik tüm sayfaları dolaşmaz; kullanıcı `/feed/channels` sayfasında aşağı kaydırdıkça yüklenen kanal öğelerini kaydeder. Kayıtları otomatik silmez; yanlış eksik yükleme nedeniyle abonelik listesinin topluca boşaltılması önlenir. Eski userscript'in InnerTube continuation/otomatik tam senkronizasyonu ve isim transliterasyon eşleştirmesi taşınmadı. Yalnızca tam kanal ID'si veya handle eşleşmesi kullanılır. Bu nedenle tam abonelik filtresi değildir. 3 Aralık 2026 tarihinde Chrome ve Firefox üzerinde kendi kabul testlerimde başarıyla doğruladım.\n\n### Abonelik akışı filtresi — ilk WebExtension taşıması\n\n`src/modules/subscriptions-only-feed.js` aynı `subscriptions.records` deposunu kullanır. Ana sayfa, Keşfet, Trendler, Gaming, Podcast ve izleme sayfası yan önerilerinde tanımlı video kartlarını tarar. Kanal kimliği veya handle kayıtlı aboneliklerle eşleşiyorsa kartı bırakır; kimliği belirlenebilen ancak abonelikte bulunmayan kartı gizler. Kanal kimliği bulunamayan kartı **gizlemez**. Modül, abonelik kaydı yoksa etkinleşmeyi reddeder.\n\nBu, özgün userscript'in tüm eşleştirme ve InnerTube payload analizinin birebir taşınması değildir. İsim benzerliği/transliterasyon, video ID payload indeksi, otomatik devam yükleme ve öneri akışını otomatik doldurma henüz yoktur. Gözlemci ve gizlenen kart işaretleri modül kapatıldığında temizlenir. 3 Aralık 2026 tarihinde Chrome ve Firefox üzerinde kendi kabul testlerimde başarıyla doğruladım.\n\n## Ek kaynaklar
 
 Aşağıdaki beş dosya ayrıca sağlanan kaynaklardır. Ana havuzdaki benzer isimli dosyalarla otomatik olarak birleştirilmemiştir.
 
 | Kaynak dosya | Kaynaktaki işlev / kapsam | İnceleme notu |
 |---|---|---|
-| `Master-Hub.js` | YouTube Kontrol Merkezi v2.2.0; modül paneli, otomatik beğeni, karaliste, Shorts geçişi, üst bar gizleme, dislike, Premium logo ve yorum düzeni | Proje sahibinin sağladığı ayrı sürüm referansı |
+| `Master-Hub.js` | YouTube Kontrol Merkezi v2.2.0; modül paneli, otomatik beğeni, karaliste, Shorts geçişi, üst bar gizleme, dislike, Premium logo ve yorum düzeni | Kendi sağladığım ayrı sürüm referansı |
 | `Youtube Music Control paneli.js` | YouTube Music için tema, EQ, otomatik duraklatma, reklam geçişi, tekrar ve yerel cache | Çok kapsamlı; alt özelliklere ayrılarak taşınmalı |
 | `Youtube Otomatik Soru Sordur.js` | YouTube Ask paneline otomatik özet istemi; kısayollar ve playlist davranışı | Ask arayüzü ve selector dayanıklılığı incelenmeli |
 | `Youtube Abone Kontrolü yap.js` | Abonelik listesini kanal kimlikleriyle eşleştirme, senkronizasyon ve kanal vurgulama | Senkronizasyon süresi, DOM taraması ve veri saklama incelenmeli |
@@ -57,9 +57,9 @@ Aşağıdaki beş dosya ayrıca sağlanan kaynaklardır. Ana havuzdaki benzer is
 Bir modül ancak kaynak davranışı incelenmiş, ayarları belgelenmiş, izinleri gerekçelendirilmiş, cleanup uygulanmış, otomatik testleri eklenmiş ve hedef tarayıcılarda kabul testleri geçmişse **doğrulandı** olarak işaretlenir. Kaynak dosyanın arşivlenmiş olması taşıma kanıtı değildir.
 
 
-## 3 Aralık 2026 — Kullanıcı kabul testi
+## 3 Aralık 2026 — Kendi kabul testim
 
-Kullanıcı, son geliştirme paketindeki panel ve mevcut üç modülün tüm fonksiyonlarını hem Chrome hem Firefox üzerinde test ettiğini ve sorunsuz çalıştığını bildirdi.
+Son geliştirme paketindeki paneli ve mevcut üç modülün tüm işlevlerini Chrome ve Firefox üzerinde kendim test ettim; testlerim başarılı oldu.
 
 - Panelin Ctrl+Alt+Y ve araç çubuğu simgesiyle açılması/kapanması; X ile kapatma.
 - YouTube içinde yüzen açma düğmesinin bulunmaması.
@@ -68,11 +68,11 @@ Kullanıcı, son geliştirme paketindeki panel ve mevcut üç modülün tüm fon
 - Yalnızca Abone Olunan Kanallar filtresi, kayıt yokken yönlendirme, filtre kapatıldığında kartların geri yüklenmesi.
 - SPA gezinmesi ve ayarların yeniden yükleme sonrasında korunması.
 
-Bu test sonuçları kullanıcı tarafından bildirilmiştir; bağımsız otomatik tarayıcı testi olarak sunulmamaktadır.
+Bu sonuçlar kendi manuel tarayıcı kabul testlerimdir; otomatik test veya CI sonucu değildir.
 
 ## Panel tasarımı
 
-Panelin görsel dili, proje sahibinin [efem360 Google Control Panel](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel) çalışmasından uyarlanmıştır: lacivert/mor degradeli başlık, altın vurgulu bilgilendirme alanı, koyu kart yüzeyleri, sekmeler, kompakt tipografi ve yumuşak kenarlar. Google panelinin arama/çeviri/OSINT işlevleri taşınmamıştır; yalnızca YouTube Hub'ın modül yönetimi için uygun sunum dili uygulanmıştır. YouTube Hub paneli sayfa içi açma düğmesi üretmez.
+Panelin görsel dili, kendi [efem360 Google Control Panel](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel) çalışmasından uyarlanmıştır: lacivert/mor degradeli başlık, altın vurgulu bilgilendirme alanı, koyu kart yüzeyleri, sekmeler, kompakt tipografi ve yumuşak kenarlar. Google panelinin arama/çeviri/OSINT işlevleri taşınmamıştır; yalnızca YouTube Hub'ın modül yönetimi için uygun sunum dili uygulanmıştır. YouTube Hub paneli sayfa içi açma düğmesi üretmez.
 
 
 ## Panel kategorileri ve metadata sözleşmesi
@@ -80,7 +80,7 @@ Panelin görsel dili, proje sahibinin [efem360 Google Control Panel](https://git
 Yeni modüller aşağıdaki metadata alanlarını sağlamalıdır:
 
 - `category`: Özelliğin ait olduğu grup. Mevcut gruplar Oynatıcı, Abonelikler, Görünüm ve kişiselleştirme, İçerik kontrolü, Müzik ve Diğer.
-- `details`: Panelde özellik kartına tıklandığında “by Robot efem360” alanında gösterilecek ayrıntılı açıklama.
+- `details`: Panelde özellik kartına tıklandığında “efem360” alanında gösterilecek ayrıntılı açıklama.
 - `isNew: true`: Yeni özellik kırmızı noktası gösterir. Kullanıcı ayrıntı kartını ikinci kez açtığında gösterge kalıcı olarak kaybolur. Yeni olmayan modüllerde alan false bırakılır veya belirtilmez.
 
 Kullanıcı modülü yıldızla Sabit bölümüne alabilir. Sabitlenen öğelerin sırası yukarı/aşağı kontrolleriyle değiştirilir ve `panel.pinnedModules` anahtarında saklanır. Modülün kategori ve sabitleme tercihleri, işlevsel modül etkinlik ayarlarından bağımsızdır.
@@ -105,9 +105,9 @@ Bir özellik ertelenirse veya kapsam dışı bırakılırsa yalnızca durum etik
 Arama alanında yazılan Space, L, J, K gibi tuşlar YouTube oynatıcı kısayollarını tetiklememelidir. Kapalı Shadow DOM nedeniyle dışarıdaki olay yolunda input öğesi görünmez. Arama alanının focus/blur durumu içeride izlenir; alan odaktayken panel host'una ulaşan keydown/keyup/keypress olayları window capture aşamasında durdurulur. Tarayıcının metin girişine yönelik varsayılan davranışı engellenmez. Böylece arama kutusuna yazı yazılabilirken olayların YouTube'un document seviyesindeki kısayol dinleyicilerine ulaşması önlenir. Bu düzeltmenin gerçek Chrome ve Firefox üzerinde ayrıca doğrulanması gerekir.
 
 
-## Kullanıcı geri bildirimi — dev.5 kabulü ve dev.6 kapsamı
+## Test kaydım — dev.5 kabulü ve dev.6 kapsamı
 
-Kullanıcı, dev.5 panel yenilemesi için daha önce istediği düzeltmeleri ve mevcut tüm işlevleri kontrol ettiğini; bu özelliklerin sorunsuz çalıştığını bildirdi. Bu, önceki panel ve üç özellik için kullanıcı kabul kaydıdır. Dev.6 ile eklenen arama klavye izolasyonu ve üç yeni özellik bu kabul beyanının kapsamına dahil değildir; ayrı test bekler.
+Dev.5 panel yenilemesinde istediğim düzeltmeleri ve o tarihteki tüm işlevleri kendim kontrol ettim; önceki panel ve üç özellik için kabul testlerim başarılı oldu. Dev.6 ile eklenen arama klavye izolasyonu ve üç yeni özellik bu kabul beyanının kapsamına dahil değildir; ayrı test bekler.
 
 Sağlanan beş ek JavaScript kaynağının tamamı henüz eklentiye taşınmış değildir. Özellikle `Youtube Music Control paneli.js` içindeki ses akışına müdahale, IndexedDB cache ve AudioContext işlemleri; `Youtube Otomatik Soru Sordur.js` içindeki Ask paneli otomasyonu; `Youtube Abone Kontrolü yap.js` içindeki gelişmiş senkronizasyon ve eski `Master-Hub.js` içindeki kalan özellikler ayrı inceleme/taşıma işidir. Kaynak arşivinde bulunmaları, çalışan eklenti özelliği oldukları anlamına gelmez.
 
@@ -119,7 +119,7 @@ GitHub Actions run [47145879241](https://github.com/efem360/YouTube-Master-Hub/a
 
 ## 0.1.0-dev.7 — kullanıcı geri bildirimi ve yeni özellik
 
-Kullanıcı, Chrome ve Firefox üzerinde yaklaşık 100 test yaptığını; son raporunda Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle dışındaki işlevlerin sorunsuz olduğunu bildirdi. Bu iki özellik için düzeltme yapıldı; yeniden tarayıcı kabulü bekleniyor.
+Chrome ve Firefox üzerinde yaklaşık 100 test yaptım. Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle dışındaki işlevleri sorunsuz doğruladım. Bu iki özellik için düzeltme yapıldı; yeniden tarayıcı kabulü bekleniyor.
 
 | Özellik | Değişiklik | Performans / risk | Durum |
 |---|---|---|---|

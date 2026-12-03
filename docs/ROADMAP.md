@@ -14,7 +14,7 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Paneli efem360 Google Control Panel görsel diline göre yenile.
 - [x] Özellikleri kategorilere ayır, ayrıntıları marka alanında göster ve aramayı bu alanın yanına taşı.
 - [x] Sabit özellikler, kullanıcı sıralaması ve iki görüntülemeden sonra kaybolan yeni özellik işareti.
-- [x] Chrome ve Firefox kullanıcı kabul testi: panel ve ilk üç modül başarılı olarak raporlandı.
+- [x] Paneli ve ilk üç özelliği Chrome ve Firefox üzerinde kendim başarıyla kabul testinden geçirdim.
 - [ ] Yeni panel düzeni için görsel kabul testini tamamla.
 
 ## 0.2.x — Günlük kullanım özellikleri
@@ -58,7 +58,7 @@ Kaynakta bulunan her özellik otomatik olarak dağıtım kapsamına alınmaz. G�
 
 ## Süreç gereksinimi — sürekli dokümantasyon
 
-- [x] Her anlamlı geliştirme etkileşiminde kararları ve kullanıcı geri bildirimlerini Markdown kayıtlarına işleme kuralı tanımlandı.
+- [x] Her anlamlı geliştirme etkileşiminde kararları ve kendi test sonuçlarımı ve proje kararlarımı Markdown kayıtlarına işleme kuralı tanımlandı.
 - [x] Her yeni değişiklikte changelog, yol haritası ve etkilenen modül belgesini aynı teslimat içinde güncel tutma kuralı uygulandı.
 - [x] Her özellik için gerekçe, artılar, eksiler, riskler, sınırlamalar ve doğrulama durumunu kaydetme kuralı uygulandı.
 - [x] Kullanıcı bildirimi, otomatik test/CI sonucu ve bağımsız tarayıcı testi kanıtlarını birbirinden ayırma.
@@ -66,7 +66,7 @@ Kaynakta bulunan her özellik otomatik olarak dağıtım kapsamına alınmaz. G�
 Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksinim oluşan proje oturumlarında geçerlidir. Doküman güncellemesi yapılmadan iş tamamlandı olarak raporlanmaz.
 
 
-## 0.1.0-dev.6 — Kullanıcı geri bildirimi ve yeni özellikler
+## 0.1.0-dev.6 — Test sonuçlarım ve yeni özellikler
 
 - [x] Panel arama alanında klavye olaylarını YouTube oynatıcı kısayollarından ayır.
 - [x] Paneldeki açıklamaları günlük Türkçeye yaklaştır; "modül" yerine "özellik" ifadesini kullan.
@@ -103,7 +103,7 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 
 ## İlk genel sürüm kararı
 
-İlk paylaşım hedefi korunuyor. Ancak dev.7 düzeltmeleri gerçek tarayıcıda henüz doğrulanmadığından kararlı 0.1.0 etiketi oluşturulmayacak. Kullanıcı kabulü, CI ve performans profili ayrı yayın kapılarıdır.
+İlk paylaşım hedefini koruyorum. Dev.7 düzeltmeleri gerçek tarayıcıda doğrulanmadan kararlı 0.1.0 etiketi oluşturmayacağım. Kendi kabul testlerim, CI ve performans profili ayrı yayın kapılarıdır.
 
 ## 0.1.0-dev.8 — yeni istekler ve uygulama durumu
 
@@ -116,8 +116,8 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 - [x] Panel kartı ayrıntısında ayar seçicileri için genel altyapı.
 
 ### Ertelendi
-- [ ] Canlı Sohbeti Varsayılan Olarak Gizle — kullanıcı testinde hâlâ çalışmadı; aktif panel ve manifestten çıkarıldı, kaynak korundu.
-- [ ] Otomatik Oynatmayı Kapat — kullanıcı testinde hâlâ çalışmadı; aktif panel ve manifestten çıkarıldı, kaynak korundu.
+- [ ] Canlı Sohbeti Varsayılan Olarak Gizle — yaptığım testlerde çalışmadı; aktif panel ve manifestten çıkardım, kaynağı korudum.
+- [ ] Otomatik Oynatmayı Kapat — yaptığım testlerde çalışmadı; aktif panel ve manifestten çıkardım, kaynağı korudum.
 
 ### Kabul ve risk notları
 - PiP kapatma yalnızca PiP çıkışını engellemeyi hedefler; Chrome'un otomatik PiP davranışı ayrıca doğrulanmalıdır.

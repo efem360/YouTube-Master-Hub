@@ -38,5 +38,5 @@ This file records user-visible and repository-structure changes. Newest entries 
 - Added a PiP blocking module that keeps playback in the YouTube tab.
 - Added panel selectors for YouTube UI language and region.
 - Added Viewer Mode to hide creator UI entry points and redirect known Studio/upload routes.
-- Deferred live-chat hiding and autoplay disabling after user-reported failures; source files remain archived.
+- Deferred live-chat hiding and autoplay disabling after I confirmed they were not working in my browser tests; source files remain archived.
 - Chrome and Firefox browser acceptance testing is pending.

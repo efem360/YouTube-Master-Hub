@@ -14,19 +14,19 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 ### Panel ve kullanıcı kabul testi — 0.1.0-dev.5
 - Panel kartları minimal hale getirildi: kartlarda özellik adı, sabitleme kontrolü ve açma/kapama anahtarı bulunur; uzun açıklamalar karttan kaldırıldı.
-- “Master Hub Bilgilendirme” alanı “by Robot efem360” olarak değiştirildi. Bir özellik kartına tıklanınca o özelliğin ayrıntılı tanıtımı bu alanda görüntülenir.
+- “Master Hub Bilgilendirme” alanını “efem360” olarak değiştirdim. Bir özellik kartına tıklanınca o özelliğin ayrıntılı tanıtımı bu alanda görüntülenir.
 - Arama alanı marka başlığının hemen yanına alındı ve boyutu küçültüldü.
 - Modüller kategori başlıkları altında gruplanır. Mevcut kategoriler: Oynatıcı ve Abonelikler; yeni modüller için Görünüm ve kişiselleştirme, İçerik kontrolü ve Müzik kategorileri hazırdır.
 - “Sabit” bölümü eklendi. Özellikler yıldızla sabitlenebilir, sabit bölümünde yukarı/aşağı düğmeleriyle sıralanabilir; tercih tarayıcı depolamasında korunur.
 - Yeni özellik noktası yalnızca isNew: true olarak işaretlenen modüllerde görünür; açıklama kartı ikinci kez açıldığında işaret kalıcı olarak kaybolur.
 - Üç modüle kategori ve ayrıntılı açıklama metadata'sı eklendi. Yeni modül ekleme yönergesi geliştirme dokümantasyonuna işlendi.
-- Kullanıcı, panel ve mevcut tüm fonksiyonların Chrome ve Firefox üzerinde başarılı test edildiğini bildirdi. Bu, kullanıcı tarafından bildirilen kabul testidir; asistanın bağımsız tarayıcı testi değildir.
+- Paneli ve o tarihe kadar mevcut tüm işlevleri Chrome ve Firefox üzerinde kendim test ettim; kabul testlerim başarılı oldu.
 
-### Kullanıcı testinden gelen düzeltmeler
+### Testlerimde tespit ettiğim ve düzelttiğim noktalar
 - YouTube sayfasındaki yüzen "YouTube Hub" açma düğmesi kaldırıldı. Panel artık Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılır.
 - Abone Kanal Vurgulayıcı'nın bağlantı işareti yeşilden daha belirgin kırmızı metin/arka plan/çerçeve vurgusuna çevrildi.
 - Abonelik kaydı bulunamadığında hata durumuna doğrudan Abonelikler sayfasına giden düğme eklendi.
-- Kullanıcı test kaydı: panel kısayolu ve kapatma davranışı, araç çubuğu simgesi, 0.5x–5.0x hız kontrolü, kırmızı vurgu, yönlendirme, filtre geri yükleme, SPA gezinmesi ve ayar kalıcılığı Chrome ve Firefox üzerinde başarılı olarak bildirildi.
+- Test kaydım: panel kısayolu ve kapatma davranışı, araç çubuğu simgesi, 0.5x–5.0x hız kontrolü, kırmızı vurgu, yönlendirme, filtre geri yükleme, SPA gezinmesi ve ayar kalıcılığını Chrome ve Firefox üzerinde başarıyla doğruladım.
 
 ### Kaynak denetimi düzeltmeleri
 - Sekmeli Görünüm kaynağının Yaş Sınırı Atlama ile aynı olduğu yönündeki katalog notu düzeltildi; gerçek dosyanın üçüncü taraf Tabview kaynaklarına ve Vanilla JS Dialog bağımlılığına başvurduğu kaydedildi.
@@ -46,7 +46,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 ### Doğrulama
 - Önceki CI run 47124677229 ve 47125152915, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; son kod doğrulaması: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
-- Bu eski CI kaydı sırasında canlı tarayıcı kabul testi henüz yapılmamıştı; güncel kullanıcı kabul durumu yukarıdaki 0.1.0-dev.5 notunda kayıtlıdır.
+- Bu eski CI kaydı sırasında canlı tarayıcı kabul testi henüz yapılmamıştı; güncel kendi kabul testi durumum yukarıdaki 0.1.0-dev.5 notunda kayıtlıdır.
 
 ## [0.1.0-dev.1] — İlk altyapı
 
@@ -63,7 +63,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - Lisans incelemesi tamamlanmadı.
 
 ### Süreç ve dokümantasyon kuralı
-- Kullanıcı geri bildirimi üzerine proje kararlarının ve yapılan işlerin Markdown belgelerine düzenli ve gecikmeden kaydedilmesi zorunlu teslim kriteri olarak tanımlandı.
+- Proje kararlarımın ve yaptığım işlerin Markdown belgelerine düzenli ve gecikmeden kaydedilmesi zorunlu teslim kriteri olarak tanımlandı.
 - Her anlamlı değişiklikte eklenen/değiştirilen/kaldırılan/ertelenen kapsam; gerekçe; artılar; eksiler; riskler; sınırlamalar ve doğrulama durumu ilgili belgelere işlenecek.
 - `CHANGELOG.tr.md`, `docs/ROADMAP.md`, `docs/MODULES.md` ve gerektiğinde `docs/DEVELOPMENT.md` güncel tutulacak. Kod değişikliği olmayan ama yeni karar içeren oturumlar da bu kapsamdadır.
 - Kullanıcı bildirimi ile asistanın çalıştırdığı otomatik test/CI veya tarayıcı testi birbirinden açıkça ayrılacak; doğrulanmayan iş tamamlandı olarak yazılmayacak.
@@ -96,10 +96,10 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 ### Test durumu
 - Yeni testler, manifest kayıtları ve kaynak sözdizimi kontrolleri eklendi.
 - GitHub Actions run [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) başarılı: statik kontrol, 20 otomatik test, Chrome/Firefox build ve iki artifact yüklemesi tamamlandı.
-- Yeni üç özellik ve arama alanı düzeltmesi gerçek tarayıcıda kullanıcı tarafından henüz kabul edilmedi.
+- Yeni üç özellik ve arama alanı düzeltmesi gerçek tarayıcıda henüz kendi kabul testimden geçmedi.
 
 
-### Kullanıcı kabul kaydı — önceki panel düzeltmeleri
+### Kendi kabul testi kaydım — önceki panel düzeltmeleri
 Kullanıcı, dev.5 panel yenilemesi sonrasında talep ettiği önceki düzeltmeleri ve mevcut işlevlerin tamamını kontrol ettiğini ve sorunsuz çalıştığını bildirdi. Bu kabul yalnızca o tarihe kadar test ettiği özellikleri kapsar; dev.6 ile yeni eklenen modüller ve arama klavye düzeltmesi henüz bu beyana dahil değildir.
 
 
@@ -120,13 +120,13 @@ Kullanıcı, dev.5 panel yenilemesi sonrasında talep ettiği önceki düzeltmel
 - Kompakt İzleme Görünümü: yan sütun küçük resim ve başlık düzeni yalnızca CSS ile değiştirilir.
 
 ### Test ve yayın durumu
-- Kullanıcı, Chrome ve Firefox'ta yaklaşık 100 test yaptığını; bu iki özellik dışındaki işlevleri sorunsuz bulduğunu bildirdi.
+- Chrome ve Firefox'ta yaklaşık 100 test yaptım; bu iki özellik dışındaki işlevleri sorunsuz doğruladım.
 - Dev.7 düzeltmeleri için gerçek tarayıcı kabul testi henüz yoktur. İlk kararlı 0.1.0 etiketi, iki düzeltme yeniden test edilip kompakt görünüm doğrulanmadan oluşturulmayacaktır.
 
 ## [0.1.0-dev.8] — 2026-12-03
 
-### Kullanıcı geri bildirimi ve kapsam kararı
-- Kullanıcı, son testinde otomatik oynatma ve canlı sohbet dışındaki özelliklerin çalıştığını bildirdi.
+### Test sonuçlarım ve kapsam kararı
+- Son testlerimde otomatik oynatma ve canlı sohbet dışındaki özelliklerin çalıştığını doğruladım.
 - Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle aktif panel/manifest listesinden çıkarıldı. Kaynak dosyaları silinmedi; sonraki düzeltme turuna ertelendi.
 - YouTube Music Kontrol Merkezi kaynağında PiP kontrolü bulunmuyor. Kaynaktaki otomatik duraklatma engeli YouTube Music içindir; normal YouTube video PiP davranışıyla aynı özellik değildir.
 

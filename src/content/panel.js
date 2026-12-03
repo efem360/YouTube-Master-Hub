@@ -129,7 +129,7 @@
     creatorTop.className = "creator-top";
     const creatorName = document.createElement("strong");
     creatorName.className = "creator-name";
-    creatorName.textContent = "by Robot efem360";
+    creatorName.textContent = "efem360";
     const search = document.createElement("input");
     search.className = "search"; search.type = "search";
     search.placeholder = "⌕ Özellik ara";

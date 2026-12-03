@@ -54,7 +54,7 @@ Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu
 
 ## İlk genel sürüm kapısı — 0.1.0
 
-İlk genel sürüm hedeflenmektedir. Dev.7'de düzeltilen autoplay ve canlı sohbet davranışları Chrome/Firefox üzerinde yeniden kullanıcı kabulünden geçmeli, kompakt görünüm gerçek izleme sayfasında doğrulanmalı ve modüller açık/kapalı performans profili alınmalıdır. Bu kapılar tamamlanmadan kararlı etiket ve yayın paketi oluşturulmaz.
+İlk genel sürümü hedefliyorum. Dev.7'de düzelttiğim autoplay ve canlı sohbet davranışlarını Chrome/Firefox üzerinde yeniden kabul testinden geçirmeli, kompakt görünümü gerçek izleme sayfasında doğrulamalı ve modüller açık/kapalı performans profili almalıyım. Bu kapılar tamamlanmadan kararlı etiket ve yayın paketi oluşturmayacağım.
 
 ## 0.1.0-dev.8 yayın kapıları
 
