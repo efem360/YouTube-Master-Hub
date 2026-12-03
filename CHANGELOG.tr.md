@@ -18,7 +18,9 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Özellik açıklamalarını teknik uygulama ayrıntılarından arındırıp daha anlaşılır Türkçeyle yeniden yazdım.
 
 ### Doğrulama
-- Otomatik test ve Chrome/Firefox CI sonuçları henüz alınmadı.
+- GitHub Actions run [47197629409](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47197629409) başarılı.
+- `npm run check` başarılı; 49 otomatik testin tamamı geçti.
+- Chrome ve Firefox paketlemeleri ile iki artifact yüklemesi başarılı.
 - dev.14 canlı tarayıcı kabulü henüz yapılmadı.
 
 ---
