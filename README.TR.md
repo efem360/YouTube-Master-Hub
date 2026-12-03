@@ -74,7 +74,7 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Chrome ve Firefox derlemeleri GitHub Actions üzerinde ayrı artifact olarak da üretilir. [Son başarılı CI çalıştırmasından](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47125152915) indirilebilir. Artifact'lar 14 gün saklanır. Paketleri ilgili tarayıcının uzantı yönetim ekranından geliştirici modu ile yükleyebilirsiniz.
+Chrome ve Firefox derlemeleri GitHub Actions üzerinde ayrı artifact olarak da üretilir. [Son başarılı CI çalıştırmasından](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47137891979) indirilebilir. Artifact'lar 14 gün saklanır. Paketleri ilgili tarayıcının uzantı yönetim ekranından geliştirici modu ile yükleyebilirsiniz.
 
 Kısayol: **Ctrl+Alt+Y**.
 
