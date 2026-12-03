@@ -21,7 +21,7 @@
     }
     return {id:"disable-picture-in-picture",label:"Arka Plan PiP Penceresini Kapat",category:"Oynatıcı",isNew:true,
       description:"Videonun sekme dışına ayrı PiP penceresi olarak çıkmasını engeller.",
-      details:"Video oynatımını durdurmaz; ses ve görüntü YouTube sekmesinde kalır. Dinamik video öğeleri tek bir DOM gözlemcisiyle işlenir. Kapatıldığında önceki video ayarları geri yüklenir.",
+      details: "Videonun ayrı ve küçük bir pencereye taşınmasını engeller. Video YouTube sekmesinde normal şekilde oynatılmaya devam eder.",
       defaultEnabled:false,start,stop};
   }
   globalThis.YTMH.createDisablePictureInPictureModule=createDisablePictureInPictureModule;
