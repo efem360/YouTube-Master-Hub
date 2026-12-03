@@ -102,7 +102,9 @@ test("automatic like only clicks once per video, updates the visible counter and
   assert.match(source, /autoLikeAtProgress\.total/);
   assert.match(source, /type: "info"/);
   assert.match(source, /type: "number"/);
-  assert.match(source, /settings\[1\]\.onUpdate/);\n  assert.match(source, /key === "resetTotal"/);\n  assert.match(source, /autoLikeAtProgress\.total", 0/);
+  assert.match(source, /settings\[1\]\.onUpdate/);
+  assert.match(source, /key === "resetTotal"/);
+  assert.match(source, /autoLikeAtProgress\.total", 0/);
   assert.match(source, /handledVideoIds\.has\(videoId\)/);
   assert.match(source, /removeEventListener\("timeupdate"/);
   assert.doesNotMatch(source, /setInterval/);
