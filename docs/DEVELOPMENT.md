@@ -57,9 +57,9 @@ Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. 
 
 ## CI doğrulaması
 
-**Doğrulanan son CI commit'i:** `dceddc3254ea83da476985ad9a8d885f59d1567906b5ca3d213188a1766c54ec`.
+**Doğrulanan son CI commit'i:** `668e06fcda7229aece740166fb60442fb721f186bb94098bf16873951dfe044a`.
 
-GitHub Actions run **47137891979** başarıyla tamamlandı. Aşağıdaki adımların tümü yeşil:
+GitHub Actions run **47141896372** başarıyla tamamlandı. Aşağıdaki adımların tümü yeşil:
 - `actions/checkout@v7`
 - `actions/setup-node@v6`
 - `npm run check`
@@ -68,9 +68,9 @@ GitHub Actions run **47137891979** başarıyla tamamlandı. Aşağıdaki adımla
 - `npm run build:firefox`
 - Chrome ve Firefox build artifact yüklemeleri
 
-Workflow, iki tarayıcı paketini ayrı artifact olarak yükler ve 14 gün saklar. Artifact'lar [GitHub Actions run 47137891979](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47137891979) sayfasından indirilebilir.
+Workflow, iki tarayıcı paketini ayrı artifact olarak yükler ve 14 gün saklar. Artifact'lar [GitHub Actions run 47141896372](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47141896372) sayfasından indirilebilir.
 
-3 Aralık 2026 tarihli son CI çalışması statik kontrol, otomatik testler, Chrome/Firefox paket üretimi ve iki artifact yüklemesini başarıyla tamamladı. Bu CI başarısı gerçek tarayıcı davranışını tek başına doğrulamaz. Kullanıcı, 3 Aralık 2026 tarihinde tüm panel ve modül kabul testlerini hem Chrome hem Firefox üzerinde başarılı tamamladığını bildirdi.
+3 Aralık 2026 tarihli son CI çalışması statik kontrol, otomatik testler, Chrome/Firefox paket üretimi ve iki artifact yüklemesini başarıyla tamamladı. Bu CI başarısı gerçek tarayıcı davranışını tek başına doğrulamaz. Kullanıcı, 3 Aralık 2026 tarihinde önceki paketle tüm panel ve modül kabul testlerini hem Chrome hem Firefox üzerinde başarılı tamamladığını bildirdi. Yeni dev.5 panel düzeni için ayrıca görsel kabul testi bekleniyor.
 
 ## SHA-256 notu
 
