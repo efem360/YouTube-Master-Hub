@@ -98,3 +98,36 @@ test("panel follows the efem360 Google Control Panel visual language", async () 
   assert.match(source, /else if \(panel\.classList\.contains\("minimized"\)\)/);
   assert.doesNotMatch(source, /id = "goai-launch"|id="goai-launch"/);
 });
+
+
+test("compact panel has branded inline search, selectable details, categories and pin ordering", async () => {
+  const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  const manager = await readFile(new URL("../src/shared/module-manager.js", import.meta.url), "utf8");
+  assert.match(panel, /by Robot efem360/);
+  assert.match(panel, /creatorTop\.append\(creatorName, search\)/);
+  assert.match(panel, /updateDetail\(module\)/);
+  assert.match(panel, /module\.details/);
+  assert.match(panel, /panel\.pinnedModules/);
+  assert.match(panel, /movePinned\(module\.id, -1\)/);
+  assert.match(panel, /movePinned\(module\.id, 1\)/);
+  assert.match(panel, /panel\.moduleSeen\./);
+  assert.match(panel, /module\.isNew !== true/);
+  assert.match(entry, /manager\.list\(\), \(id, enabled\) =>[\s\S]*?storage/);
+  assert.match(manager, /category: module\.category/);
+  assert.match(manager, /isNew: module\.isNew === true/);
+});
+
+test("current modules have explicit categories and detailed descriptions", async () => {
+  const files = [
+    ["../src/modules/playback-speed.js", "Oynatıcı"],
+    ["../src/modules/subscribed-channel-highlighter.js", "Abonelikler"],
+    ["../src/modules/subscriptions-only-feed.js", "Abonelikler"]
+  ];
+  for (const [path, category] of files) {
+    const source = await readFile(new URL(path, import.meta.url), "utf8");
+    assert.ok(source.includes(`category: "${category}"`));
+    assert.match(source, /details: "[^"]{100,}"/);
+    assert.match(source, /isNew: false/);
+  }
+});
