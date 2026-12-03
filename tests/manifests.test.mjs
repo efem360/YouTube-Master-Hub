@@ -138,7 +138,7 @@ test("panel search isolates keyboard input from YouTube player shortcuts", async
   assert.match(panel, /isolatePanelInputKeys/);
   assert.match(panel, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
   assert.match(panel, /event\.stopImmediatePropagation\(\)/);
-  assert.match(panel, /path\.some\(part => part instanceof Element && part\.id === "ytmh-panel-host"\)/);
+  assert.match(panel, /panelSearchFocused && path\.includes\(host\)/);\n  assert.match(panel, /search\.addEventListener\("focus"/);\n  assert.match(panel, /search\.addEventListener\("blur"/);
 });
 
 test("additional content and player features are registered and clean up", async () => {
