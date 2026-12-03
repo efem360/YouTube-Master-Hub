@@ -26,7 +26,7 @@ This file records user-visible changes and repository history. Newest entries ap
 ### User acceptance feedback
 - The dev.14 live test confirmed automatic likes, immediate counter increments and the compact threshold/counter layout.
 - The user reported that category contents did not collapse, most shortcuts were incorrect, and the Info Cards control only opened the settings page. These defects are addressed in dev.15.
-- Automated CI and live Chrome/Firefox acceptance for dev.15 had not completed when this entry was written.
+- GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) passed: `npm run check`, all 56 automated tests, Chrome/Firefox builds and both artifact uploads. Live Chrome/Firefox acceptance remains pending.
 
 ## [0.1.0-dev.14] — Panel layout and automatic-like counter
 
