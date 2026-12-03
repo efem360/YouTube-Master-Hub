@@ -7,10 +7,10 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 const entry = await read("src/content/entry.js");
 
 const modules = [
-  ["disable-autoplay", "createDisableAutoplayModule", "src/modules/disable-autoplay.js"],
-  ["hide-live-chat", "createHideLiveChatModule", "src/modules/hide-live-chat.js"],
   ["hide-shorts", "createHideShortsModule", "src/modules/hide-shorts.js"],
-  ["comments-side", "createCommentsSideModule", "src/modules/comments-side.js"]
+  ["comments-side", "createCommentsSideModule", "src/modules/comments-side.js"],
+  ["hide-community-posts", "createHideCommunityPostsModule", "src/modules/hide-community-posts.js"],
+  ["hide-feed-ads", "createHideFeedAdsModule", "src/modules/hide-feed-ads.js"]
 ];
 
 for (const [id, factory, file] of modules) {
@@ -43,4 +43,15 @@ test("comments side layout is restricted to wide screens and removes its stylesh
   assert.match(source, /@media \(min-width: 1100px\)/);
   assert.match(source, /ytd-comments/);
   assert.match(source, /style\?\.remove\(\)/);
+});
+
+test("community posts and feed ad filters use removable CSS only", async () => {
+  const posts = await read("src/modules/hide-community-posts.js");
+  assert.match(posts, /ytd-post-renderer/);
+  assert.match(posts, /display: none !important/);
+  assert.match(posts, /style\?\.remove\(\)/);
+  const ads = await read("src/modules/hide-feed-ads.js");
+  assert.match(ads, /ytd-in-feed-ad-layout-renderer/);
+  assert.match(ads, /ytd-promoted-sparkles-web-renderer/);
+  assert.match(ads, /style\?\.remove\(\)/);
 });
