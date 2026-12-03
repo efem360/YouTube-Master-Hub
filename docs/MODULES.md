@@ -12,10 +12,10 @@
 
 | Kaynak dosya | Hedef modül | İşlev | Durum |
 |---|---|---|---|
-| `efem360 Master-Hub.js` | `control-panel` | Eski userscript merkez paneli ve modül tanımları | Referans |
+| `efem360 Master-Hub.js` | `control-panel` | Eski userscript merkez paneli ve modül tanımları | Referans; v2.2.0 içindeki Shorts, masthead ve otomatik beğeni işlevlerinden üçü dev.13'te ayrı modüllere taşındı |
 | `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları kırmızı vurgular | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
-| `efem360 YouTube Akıllı Otomatik Beğeni.js` | `smart-auto-like` | Belirlenen izlenme yüzdesinde beğeni | Analiz bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `auto-like-at-progress` | Seçilen izlenme yüzdesinde video başına bir kez otomatik beğeni | dev.13 eklendi; canlı kabul testi bekliyor |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | dev.12: scrubber animasyonu düzeltildi; Chrome/Firefox kabul testi bekliyor |
 | `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
@@ -29,8 +29,11 @@
 | `efem360 YouTube Sekmeli Görünüm.js` | `tabbed-view` | Sekmeli izleme arayüzü; üçüncü taraf CSS/JavaScript ve Vanilla JS Dialog bağımlılığı içerir | Engelli: bağımlılık ve lisans denetimi gerekli |
 | `efem360 YouTube Yapay Zeka İçerik Filtresi.js` | `ai-content-filter` | AI etiketi taşıyan içerikleri filtreleme | Analiz bekliyor |
 | `efem360 YouTube Yaş Sınırı Atlama.js` | `age-restriction-bypass` | Harici proxy üzerinden yaş kısıtlaması aşma girişimi | Güvenlik incelemesi gerekli |
-| `efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js` | `comments-layout-cleanup` | Yorumları yan sütuna taşıma ve düzen temizliği | Analiz bekliyor |
+| `efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js` | `comments-layout-cleanup` | Yorumları yan sütuna taşıma ve düzen temizliği | Analiz/lisans uyumluluğu bekliyor; GPL-3.0 kaynağı |
 | `efem360 YouTube Yorumcu İsimlerini Göster.js` | `show-commenter-channel-names` | Yorumlarda kanal adını gösterme | Analiz bekliyor |
+| Kullanıcı isteği (dev.13) | `hide-comments` | YouTube yorum kapsayıcılarını ve desteklenen yorum renderer'larını gizle/göster | dev.13 eklendi; canlı kabul testi bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-masthead` | Üst çubuğu saydamlaştır; hover/klavye odağında göster | dev.13 eklendi; canlı kabul testi bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; canlı kabul testi bekliyor |
 
 ## İlk taşınan abonelik modülü — geliştirme kapsamı\n\n`src/modules/subscribed-channel-highlighter.js` eklentiye eklendi ve iki tarayıcı manifestine bağlandı. Modül etkinleştirildiğinde `/feed/channels` sayfasında DOM'a yüklenmiş `ytd-channel-renderer` ve `ytd-grid-channel-renderer` öğelerinden kanal kimliği/handle ve görünen adı toplar; kayıtları `browser.storage.local`/`chrome.storage.local` altında `subscriptions.records` anahtarıyla saklar. Daha sonra eşleşen kanal bağlantılarına kırmızı vurgu uygular (kırmızı metin, arka plan ve çerçeve).\n\n**Sınırlar:** Bu ilk taşıma otomatik tüm sayfaları dolaşmaz; kullanıcı `/feed/channels` sayfasında aşağı kaydırdıkça yüklenen kanal öğelerini kaydeder. Kayıtları otomatik silmez; yanlış eksik yükleme nedeniyle abonelik listesinin topluca boşaltılması önlenir. Eski userscript'in InnerTube continuation/otomatik tam senkronizasyonu ve isim transliterasyon eşleştirmesi taşınmadı. Yalnızca tam kanal ID'si veya handle eşleşmesi kullanılır. Bu nedenle tam abonelik filtresi değildir. 3 Aralık 2026 tarihinde Chrome ve Firefox üzerinde kendi kabul testlerimde başarıyla doğruladım.\n\n### Abonelik akışı filtresi — ilk WebExtension taşıması\n\n`src/modules/subscriptions-only-feed.js` aynı `subscriptions.records` deposunu kullanır. Ana sayfa, Keşfet, Trendler, Gaming, Podcast ve izleme sayfası yan önerilerinde tanımlı video kartlarını tarar. Kanal kimliği veya handle kayıtlı aboneliklerle eşleşiyorsa kartı bırakır; kimliği belirlenebilen ancak abonelikte bulunmayan kartı gizler. Kanal kimliği bulunamayan kartı **gizlemez**. Modül, abonelik kaydı yoksa etkinleşmeyi reddeder.\n\nBu, özgün userscript'in tüm eşleştirme ve InnerTube payload analizinin birebir taşınması değildir. İsim benzerliği/transliterasyon, video ID payload indeksi, otomatik devam yükleme ve öneri akışını otomatik doldurma henüz yoktur. Gözlemci ve gizlenen kart işaretleri modül kapatıldığında temizlenir. 3 Aralık 2026 tarihinde Chrome ve Firefox üzerinde kendi kabul testlerimde başarıyla doğruladım.\n\n## Ek kaynaklar
 
@@ -81,7 +84,7 @@ Yeni modüller aşağıdaki metadata alanlarını sağlamalıdır:
 
 - `category`: Özelliğin ait olduğu grup. Mevcut gruplar Oynatıcı, Abonelikler, Görünüm ve kişiselleştirme, İçerik kontrolü, Müzik ve Diğer.
 - `details`: Panelde özellik kartına tıklandığında “efem360” alanında gösterilecek ayrıntılı açıklama.
-- `isNew: true`: Yeni özellik kırmızı noktası gösterir. Kullanıcı ayrıntı kartını ikinci kez açtığında gösterge kalıcı olarak kaybolur. Yeni olmayan modüllerde alan false bırakılır veya belirtilmez.
+- `introducedInVersion`: Özelliğin ilk eklendiği geliştirme sürümünü belirtir. `entry.js`, yalnızca bu değer mevcut paket sürümüyle aynıysa `isNew` işaretini etkinleştirir. Böylece önceki sürümlerde eklenen özellikler sonraki güncellemelerde yeniden kırmızı işaret almaz. Yeni işaret, ayrıntı kartı ikinci kez açıldığında kalıcı olarak kaybolur.
 
 Kullanıcı modülü yıldızla Sabit bölümüne alabilir. Sabitlenen öğelerin sırası yukarı/aşağı kontrolleriyle değiştirilir ve `panel.pinnedModules` anahtarında saklanır. Modülün kategori ve sabitleme tercihleri, işlevsel modül etkinlik ayarlarından bağımsızdır.
 
@@ -164,3 +167,31 @@ Her iki modül varsayılan olarak kapalıdır. Stil etiketleri modül kapatıld�
 - “Kısayollar ve bilgi” sekmesindeki “Panel kullanımı” açıklamasını kaldırdım; ortak API anahtarı alanını aynı sekmeye taşıdım.
 - Ortak anahtar `settings.apiKey` depolama anahtarında tutulur. Modüller `YTMH.storage.apiKey.get()`, `set(value)` ve `clear()` arayüzünü kullanmalıdır. Anahtar eklenti yerel depolamasında düz metin olarak saklanır; modüller dışında hiçbir yere otomatik gönderilmez.
 - Otomatik Özetleyici kaynak kodunda Türkçe Ask/Soru ve özet düğmesi etiketlerini genişlettim. Türkçe arayüz dili için Türkçe istem ekledim. Bu kaynak değişikliği henüz WebExtension modülü değildir; canlı YouTube kabul testi yapılmadan `src/modules/` altına taşınmayacak ve manifestlere eklenmeyecektir.
+
+
+## 0.1.0-dev.13 — yeni işlevler
+
+- `hide-comments`: İstek üzerine geliştirilen bağımsız CSS modülü. Watch, yorum dizileri, yanıtlar ve desteklenen mobil/Studio yorum renderer'larını hedefler. Kapatıldığında yalnızca kendi stilini kaldırır; yorum verisini değiştirmez.
+- `hide-masthead`: `efem360 Master-Hub.js` v2.2.0 (MIT) içindeki Üst Bar Gizle işlevinin bağımsız WebExtension uyarlaması.
+- `shorts-auto-skip`: Aynı Master Hub kaynağındaki Shorts otomatik geçiş işlevinin olay odaklı uyarlaması. Kaynaktaki 150 ms polling yerine video `timeupdate` ve `ended` olaylarını kullanır; gecikme ayarı eklenti depolamasında tutulur.
+- `auto-like-at-progress`: Aynı MIT Master Hub kaynağındaki otomatik beğeni işlevinin bağımsız uyarlaması. Varsayılan eşik %50, ayar seçenekleri %25–%95; video başına tek işlem ve yerel toplam sayaç.
+- Bu dört yeni modül Chrome ve Firefox manifestlerine eklendi. Ek host/clipboard/ağ izni gerektirmez.
+- Yeni kırmızı nokta yalnızca `introducedInVersion === BUILD_VERSION` olan modüllerde görünür. Önceki özelliklerin eski `isNew: true` tanımları artık sürüm karşılaştırmasıyla bastırılır.
+- dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testleri kullanıcı tarafından başarılı olarak doğrulandı. dev.13 modüllerinin canlı kabulü bekleniyor.
+
+### Master Hub v2.2.0 kaynak havuzundan henüz taşınmayan ana işlevler
+
+| Kaynak işlevi | Durum / sonraki işlem |
+|---|---|
+| Karaliste / beyazliste | Ayrı veri modeli, kullanıcı arayüzü, eşleştirme ve kaynak temizliği gerekiyor; kaynakta yoğun DOM taraması var. |
+| Return YouTube Dislike | Harici Return YouTube Dislike API çağrısı, istek sınırları, hata/önbellek davranışı ve izinler incelenmeden taşınmayacak. |
+| Yorumları Yana Taşı | Ana kaynak GPL-3.0 yorum sütunu betiğiyle benzer davranış içeriyor; lisans ve CSS çakışması çözülmeden taşınmayacak. |
+| Premium Logo | dev.9/dev.12 hattında ayrı modül olarak taşındı; dev.12 canlı Chrome/Firefox kabulü başarılı. |
+
+### Diğer kaynak havuzundaki önemli bekleyen işler
+
+- YouTube Music Kontrol Merkezi: tema, EQ, tekrar, reklam geçişi, otomatik duraklatma ve cache birbirinden ayrı alt özellikler olarak incelenecek. Ses akışına müdahale ve IndexedDB davranışı ayrı güvenlik/perf ölçümü gerektirir.
+- Otomatik Özetleyici: ortak API anahtarı ve Ask paneliyle ilişkili kaynak düzeltmeleri var; canlı işlev doğrulaması ve izin gereksinimi tamamlanmadan etkin modül yapılmayacak.
+- Abone Kontrolü: tam sayfalama, ilerleme, iptal ve kısmi hata korumalı senkronizasyon sonraki abonelik altyapısı işi.
+- AI içerik filtresi: kaynak davranışı ve upstream MIT atfı/lisansı doğrulanacak.
+- Yorumcu isimlerini göster: kaynakta sabit API anahtarı yer tutucusu ve çoklu YouTube host kapsamı bulunuyor; anahtar/host ve API tasarımı çözülmeden taşınmayacak.
