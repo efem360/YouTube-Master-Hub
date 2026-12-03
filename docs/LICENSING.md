@@ -25,3 +25,17 @@ Her kaynak için aşağıdakiler kaydedilmelidir:
 Lisans uyumluluğu tamamlanmadan kaynaklardan türetilmiş tüm kodu tek bir dağıtılabilir pakette birleştirmek doğru değildir. Lisansı belirsiz dosyalar dağıtım için temizlenmiş kabul edilmez. Gerekli lisans metinleri, telif ve atıf bildirimleri pakette korunmalıdır.
 
 Bu belge hukuki görüş değildir; dağıtım öncesi lisans uyumluluğunun teknik kaydını tutar.
+
+
+## Kaynak başlıklarından yapılan ilk envanter (2026-12-03)
+
+Bu kontrol yalnızca userscript metadata başlıklarını ve başlıklarda açıkça görülen bağımlılık bildirimlerini kapsar; hukuki uygunluk onayı değildir.
+
+- Ana 19 dosyadan 16'sında `@license GPL 3.0`, iki Master Hub dosyasında `@license MIT` bildirimi görülür. Ana havuzdaki `efem360 YouTube Sekmeli Görünüm.js` dosyasında lisans bildirimi yoktur.
+- Beş ek dosyadan `Master-Hub.js` ve `Youtube Music Control paneli.js` MIT bildirimi taşır. `Youtube Otomatik Soru Sordur.js`, `Youtube Abone Kontrolü yap.js` ve `YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js` başlıklarında lisans bildirimi görülmez.
+- Sekmeli Görünüm, uzaktaki GitHub CSS/JavaScript kaynaklarına ve GreasyFork üzerindeki Vanilla JS Dialog betiğine başvurur. Sabitleme ve lisans/atıf incelemesi olmadan taşınmamalıdır.
+- Kullanıcı Engelleyici harici GM4 polyfill kullanır; eklentiye uzaktan çalıştırılabilir kod eklenmemelidir.
+- Yapay Zeka İçerik Filtresi kaynak açıklamasında MIT lisanslı bir projeden fork edildiğini belirtir; upstream lisansı ve atıf yükümlülükleri ayrıca doğrulanmalıdır.
+- Yaş Sınırı Atlama proxy/harici ağ davranışı içerir. Güvenlik ve gizlilik incelemesi tamamlanmadan dağıtım kapsamına alınmamalıdır.
+
+Tamamlanması gerekenler: lisans metinlerinin ve upstream telif sahiplerinin doğrulanması, türetilmiş kod/bağımlılık lisanslarının incelenmesi, gerekli LICENSE/NOTICE kayıtlarının pakete eklenmesi. Metadata başlığındaki ifade tek başına lisans uyumluluğunu kanıtlamaz.
