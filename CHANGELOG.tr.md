@@ -17,7 +17,7 @@
 
 ### Doğrulama
 - Otomatik testler ve Chrome/Firefox paketleme sonucu bekleniyor.
-- dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testlerini başarıyla tamamladım. Bu kabul, dev.13'te eklenen yeni özellikleri kapsamaz.
+- dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testleri kullanıcı tarafından başarıyla tamamlandı. Bu kabul, dev.13'te eklenen yeni özellikleri kapsamaz.
 
 ---
 
