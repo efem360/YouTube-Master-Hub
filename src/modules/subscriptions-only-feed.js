@@ -160,8 +160,8 @@
       label: "Yalnızca Abone Olunan Kanallar",
       category: "Abonelikler",
       isNew: false,
-      description: "Ana sayfa ve izleme önerilerinde yalnızca abone olduğunuz kanalları gösterir.",
-      details: "Abone Kanal Vurgulayıcı modülünün topladığı kanal kayıtlarını kullanarak ana sayfa ve izleme önerilerindeki video kartlarını denetler. Kanal kimliği veya tanıtıcısı kayıtlı aboneliklerle eşleşmeyen kartları gizler; kimliği güvenilir biçimde belirlenemeyen kartlara dokunmaz. İlk kullanım öncesinde Abone Kanal Vurgulayıcı özelliğini açın ve Abonelikler sayfasında kanal listesinin yüklenmesini sağlayın. Filtreyi kapattığınızda yalnızca bu modülün gizlediği kartlar geri getirilir.",
+      description: "Ana sayfada ve video önerilerinde abone olmadığınız kanalların videolarını gizler.",
+      details: "Abone Kanal Vurgulayıcı özelliğinin kaydettiği kanal listesini kullanır. Ana sayfada ve video izlerken çıkan önerilerde, abone olmadığınız kanallara ait olduğu belirlenen videoları gizler. Hangi kanala ait olduğu anlaşılamayan videoları gizlemez. Kullanmadan önce Abone Kanal Vurgulayıcı özelliğini açın ve Abonelikler sayfasında kanal listesinin yüklenmesini sağlayın. Bu özelliği kapattığınızda gizlediği videolar yeniden görünür.",
       defaultEnabled: false,
       start,
       stop
