@@ -61,11 +61,11 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new marker is derived from the current build version, not hardcoded true flags", async () => {
-  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.14"/);
+  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\\?.15"/);
   assert.match(entry, /module\.isNew = module\.introducedInVersion === BUILD_VERSION/);
-  assert.ok(entry.includes('"0.1.0-dev.14"'));
+  assert.ok(entry.includes('"0.1.0-dev.15"'));
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('version = "0.1.0-dev.14"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.15"'));
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
   const manager = await read("src/shared/module-manager.js");
@@ -102,23 +102,26 @@ test("automatic like only clicks once per video, updates the visible counter and
   assert.match(source, /autoLikeAtProgress\.total/);
   assert.match(source, /type: "info"/);
   assert.match(source, /type: "number"/);
-  assert.match(source, /settings\[1\]\.onUpdate/);
+  assert.match(source, /settings\[1\]\.onUpdate/);\n  assert.match(source, /key === "resetTotal"/);\n  assert.match(source, /autoLikeAtProgress\.total", 0/);
   assert.match(source, /handledVideoIds\.has\(videoId\)/);
   assert.match(source, /removeEventListener\("timeupdate"/);
   assert.doesNotMatch(source, /setInterval/);
 });
 
 
-test("panel exposes collapsible categories, keeps pinned section separate and adds account shortcuts", async () => {
+test("panel collapses category content, leaves pinned section open and keeps only watch history shortcut", async () => {
   const panel = await read("src/content/panel.js");
   assert.match(panel, /category-toggle/);
   assert.match(panel, /auto-like-settings/);
   assert.match(panel, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(panel, /grid.hidden = collapsed/);
+  assert.match(panel, /module-grid\[hidden\].*display:none !important/);
+  assert.match(panel, /new-dot\[hidden\].*display:none !important/);
   assert.match(panel, /pinnedSection/);
+  assert.match(panel, /pinnedTitle\.className = "section-title"/);
   assert.match(panel, /İzleme Geçmişi/);
-  assert.match(panel, /Bilgi Kartlarını Gizle \/ Göster/);
-  assert.match(panel, /Shorts Süre Sınırı/);
-  assert.match(panel, /Kullanıcı Kimliğini Kopyala/);
-  assert.match(panel, /Kanal Kimliğini Kopyala/);
+  assert.doesNotMatch(panel, /Bilgi Kartlarını Gizle/);
+  assert.doesNotMatch(panel, /Shorts Süre Sınırı/);
+  assert.doesNotMatch(panel, /Kullanıcı Kimliğini Kopyala/);
+  assert.doesNotMatch(panel, /addShortcut\("Abonelikler"/);
 });
