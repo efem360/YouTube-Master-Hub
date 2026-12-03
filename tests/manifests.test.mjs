@@ -53,6 +53,7 @@ test("panel has no in-page launcher and supports toolbar messaging", async () =>
   const background = await readFile(new URL("../src/background.js", import.meta.url), "utf8");
   assert.doesNotMatch(panel, /launcher|YouTube Hub/);
   assert.match(panel, /status-action/);
+  assert.match(panel, /Abonelikler sayfasını aç/);
   assert.match(panel, /YTMH_SUBSCRIPTIONS_NOT_FOUND/);
   assert.match(entry, /YTMH_TOGGLE_PANEL/);
   assert.match(background, /action\.onClicked/);
