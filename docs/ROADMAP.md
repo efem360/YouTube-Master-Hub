@@ -85,3 +85,8 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 4. YouTube Ask otomatik özetleme özelliğini kendi ayarları ve kısayollarıyla ayrı özellik olarak taşımak.
 5. YouTube Music kaynağını ayrı host izni ve ayrı çalışma alanıyla ele almak. EQ, tema, tekrar, reklam ve cache özelliklerini birbirinden bağımsız değerlendirmek; ağ isteklerine müdahale ve cache davranışı güvenlik/perfomans incelemesinden geçmeden etkinleştirilmemeli.
 6. Her taşıma öncesi kaynak lisansı, harici bağımlılık, izin ve veri davranışı incelenmeli. Kaynağın arşivde bulunması entegrasyon tamamlandı anlamına gelmez.
+
+
+### Dev.6 otomatik doğrulama
+- [x] GitHub Actions [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) başarılı: statik kontrol, 20 test, Chrome/Firefox paketleri ve artifact yüklemeleri.
+- [ ] Panel arama düzeltmesi ve yeni üç özellik için canlı Chrome/Firefox kabul testi.
