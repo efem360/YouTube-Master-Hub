@@ -7,7 +7,7 @@
     async function loadSettings(){settings[0].value=await storage.get("preference.youtube.region","TR");}
     function stop(){}
     async function setSetting(key,value){if(key!=="region"||!OPTIONS.some(x=>x[0]===value))throw Error("Geçersiz ülke.");settings[0].value=value;await storage.set("preference.youtube.region",value);cookie(value);const u=new URL(location.href);u.searchParams.set("gl",value);location.assign(u.href);}
-    return {id:"youtube-region",label:"YouTube Ülkesini Değiştir",category:"Kişiselleştirme",isNew:true,description:"YouTube arama ve öneri bölgesini panelden seçer.",details:"PREF çerezindeki gl ve sayfa parametresi üzerinden uygulanır. IP adresini veya Google hesabının gerçek ülkesini değiştirmez.",defaultEnabled:false,settings,loadSettings,start(){},stop(){},setSetting};
+    return {id:"youtube-region",label:"YouTube Ülkesini Değiştir",category:"Kişiselleştirme",isNew:true,description:"YouTube arama ve öneri bölgesini panelden seçer.",details:"YouTube'un arama sonuçları ve önerilerinde kullanacağı ülke veya bölgeyi seçmeni sağlar. IP adresini ya da Google hesabının kayıtlı ülkesini değiştirmez.",defaultEnabled:false,settings,loadSettings,start(){},stop(){},setSetting};
   }
   globalThis.YTMH.createYouTubeRegionModule=createYouTubeRegionModule;
 })();
