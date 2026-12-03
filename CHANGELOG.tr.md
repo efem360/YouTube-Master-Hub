@@ -1,152 +1,207 @@
-## 0.1.0-dev.10
+# Değişiklik Günlüğü
 
-- “Kısayollar ve bilgi” sekmesindeki “Panel kullanımı” bölümünü kaldırdım.
-- Aynı sekmeye ortak API anahtarı alanı ekledim. API kullanan modüller anahtarı `YTMH.storage.apiKey.get()` üzerinden alacak; anahtar tek noktadan kaydedilecek veya temizlenecek.
-- API anahtarını tarayıcının yerel eklenti depolamasında tutuyorum. Bu depolama şifreli değildir; anahtar hiçbir API modülüne kendiliğinden gönderilmez.
-- Otomatik Özetleyici kaynak kodunda Türkçe “Yapay zekaya sor / Soru sor” ve “Videoyu özetle” etiketlerini tanımayı genişlettim. Özet düğmesi algılamasını yalnızca chip öğeleriyle sınırlı olmaktan çıkardım ve Türkçe arayüz için Türkçe özet istemi ekledim.
-- Otomatik Özetleyici bu geliştirme sürümünde **eklentiye eklenmedi**. Gerçek YouTube arayüzünde Chrome ve Firefox kabul testi tamamlanmadan etkin modül listesine alınmayacak.
+Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
+
+## 0.1.0-dev.10 — 2026-12-03
+
+### Eklendi
+- **Ortak API anahtarı ayarı:** “Kısayollar ve bilgi” sekmesine tek bir API anahtarı alanı ekledim. API kullanan modüller anahtarı ortak depolamadan `YTMH.storage.apiKey.get()` üzerinden alacak; her modül için ayrı anahtar alanı oluşturulmayacak.
+- API anahtarı için göster/gizle, kaydet ve temizle kontrollerini ekledim.
+
+### Değiştirildi
+- Otomatik Özetleyici kaynağında Türkçe YouTube arayüzü etiketlerini tanımayı genişlettim. “Yapay zekâya sor”, “Soru sor”, “Videoyu özetle” ve benzeri ifadeler algılama listesine eklendi.
+- Özet düğmesi aramasını yalnızca chip türündeki öğelerle sınırlı olmaktan çıkardım; görünür panel kontrollerini de tarayacak şekilde genişlettim.
+- Türkçe arayüz için Türkçe özet istemi ekledim.
+
+### Kaldırıldı
+- “Kısayollar ve bilgi” sekmesindeki “Panel kullanımı” açıklama bölümünü kaldırdım.
+
+### Güvenlik ve saklama notu
+- API anahtarını tarayıcının yerel eklenti depolamasında tutuyorum. Bu depolama şifreli değildir. Anahtar, yalnızca onu kullanan bir modül tarafından açıkça istendiğinde okunur; YouTube'a kendiliğinden gönderilmez.
+
+### Ertelenen özellik
+- Otomatik Özetleyici bu sürümde etkin modül listesine eklenmedi. Türkçe algılama ve düğme bulma kodunu iyileştirdim; ancak YouTube'un gerçek Ask panelinde canlı kabul testi tamamlanmadan modül olarak sunmayacağım.
+
+### Otomatik doğrulama
+- GitHub Actions run [47172159109](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47172159109) başarılı.
+- Statik kontrol, 30 otomatik test ve Chrome/Firefox paketlemeleri başarılı; iki tarayıcı için artifact üretildi.
+- Bu CI sonucu gerçek YouTube arayüzündeki canlı kabul testinin yerine geçmez.
 
 ---
 
 ## 0.1.0-dev.9 — 2026-12-03
 
-- Kaynak klasöründeki Premium Logo davranışı, Premium erişimi sağlamayan kozmetik bir logo etiketi olarak taşındı.
-- Gökkuşağı Teması'nın oynatıcı ilerleme çubuğu, düğme hover ve küçük resim efektleri hedefli CSS ile taşındı.
-- İki modül de varsayılan kapalıdır; durdurulduklarında stillerini temizler.
-- Her iki modül Chrome ve Firefox manifestlerine ve panel kayıt listesine eklendi.
-- Canlı tarayıcı kabul testi bekleniyor.
-
-# Değişiklik Günlüğü
-
-Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli değişiklikleri kaydeder. En yeni kayıt en üstte tutulur.
-
-## [Unreleased]
-
-### Panel ve kullanıcı kabul testi — 0.1.0-dev.5
-- Panel kartları minimal hale getirildi: kartlarda özellik adı, sabitleme kontrolü ve açma/kapama anahtarı bulunur; uzun açıklamalar karttan kaldırıldı.
-- “Master Hub Bilgilendirme” alanını “efem360” olarak değiştirdim. Bir özellik kartına tıklanınca o özelliğin ayrıntılı tanıtımı bu alanda görüntülenir.
-- Arama alanı marka başlığının hemen yanına alındı ve boyutu küçültüldü.
-- Modüller kategori başlıkları altında gruplanır. Mevcut kategoriler: Oynatıcı ve Abonelikler; yeni modüller için Görünüm ve kişiselleştirme, İçerik kontrolü ve Müzik kategorileri hazırdır.
-- “Sabit” bölümü eklendi. Özellikler yıldızla sabitlenebilir, sabit bölümünde yukarı/aşağı düğmeleriyle sıralanabilir; tercih tarayıcı depolamasında korunur.
-- Yeni özellik noktası yalnızca isNew: true olarak işaretlenen modüllerde görünür; açıklama kartı ikinci kez açıldığında işaret kalıcı olarak kaybolur.
-- Üç modüle kategori ve ayrıntılı açıklama metadata'sı eklendi. Yeni modül ekleme yönergesi geliştirme dokümantasyonuna işlendi.
-- Paneli ve o tarihe kadar mevcut tüm işlevleri Chrome ve Firefox üzerinde kendim test ettim; kabul testlerim başarılı oldu.
-
-### Testlerimde tespit ettiğim ve düzelttiğim noktalar
-- YouTube sayfasındaki yüzen "YouTube Hub" açma düğmesi kaldırıldı. Panel artık Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılır.
-- Abone Kanal Vurgulayıcı'nın bağlantı işareti yeşilden daha belirgin kırmızı metin/arka plan/çerçeve vurgusuna çevrildi.
-- Abonelik kaydı bulunamadığında hata durumuna doğrudan Abonelikler sayfasına giden düğme eklendi.
-- Test kaydım: panel kısayolu ve kapatma davranışı, araç çubuğu simgesi, 0.5x–5.0x hız kontrolü, kırmızı vurgu, yönlendirme, filtre geri yükleme, SPA gezinmesi ve ayar kalıcılığını Chrome ve Firefox üzerinde başarıyla doğruladım.
-
-### Kaynak denetimi düzeltmeleri
-- Sekmeli Görünüm kaynağının Yaş Sınırı Atlama ile aynı olduğu yönündeki katalog notu düzeltildi; gerçek dosyanın üçüncü taraf Tabview kaynaklarına ve Vanilla JS Dialog bağımlılığına başvurduğu kaydedildi.
-- Lisans metadata başlıklarının ilk envanteri çıkarıldı. Lisans bildirimi bulunmayan kaynaklar ve doğrulanması gereken upstream/üçüncü taraf bileşenler belgelendi; lisans incelemesi henüz tamamlanmış sayılmıyor.
-- Bu değişiklikler henüz yeni özellik modülü taşındığı veya canlı tarayıcı kabul testi yapıldığı anlamına gelmez.
+### Eklendi
+- **Premium Tarzı Logo:** YouTube arayüzüne kozmetik Premium tarzı logo etiketi ekledim. Bu özellik Premium aboneliği veya Premium erişimi sağlamaz.
+- **Gökkuşağı Teması:** Oynatıcı ilerleme çubuğu, düğme üzerine gelme ve küçük resim efektleri için hedefli CSS tabanlı tema ekledim.
 
 ### Değiştirildi
-- Kaynak arşivi tek bir düz `sources/` klasöründe birleştirildi. 19 ana kaynak ve 5 ek JavaScript dosyası artık aynı dizindedir.
-- Kaynak dosyaların özgün içerikleri korunarak eski `original/` ve `incoming/` klasörlerinden taşındı.
-- Proje belgeleri daha az sayıda, kapsamı net dokümanda toplandı.
-- Oynatma hızı modülünün DOM gözlem alanı tüm belge yerine YouTube oynatıcı köküyle sınırlandırıldı; eski video referansları modül değişiminde serbest bırakılır.
+- Her iki özelliği de mevcut modül yaşam döngüsüne bağladım. Özellik kapatıldığında eklediği stiller temizlenir.
+- Hareket azaltma tercihini dikkate alan tema davranışını korudum.
+
+### Varsayılan durum
+- İki özellik de varsayılan olarak kapalıdır.
+
+### Doğrulama durumu
+- Kaynak kontrolleri, otomatik testler ve Chrome/Firefox derlemeleri CI kapsamında doğrulandı.
+- Bu iki yeni özelliğin canlı tarayıcı kabul durumu, benim Chrome ve Firefox üzerinde yaptığım gerçek kullanım testleriyle ayrıca belirlenir.
+
+---
+
+## 0.1.0-dev.8 — 2026-12-03
 
 ### Eklendi
-- Kaynak arşivi için tek giriş noktası ve kaynak köken açıklamaları.
-- Mimari, geliştirme/test/CI, modül envanteri, yol haritası, yayın ve lisans belgelerinin birleştirilmiş sürümleri.
-- GitHub Actions üzerinden Chrome ve Firefox build artifact yüklemesi.
+- **Arka Plan PiP Penceresini Kapat:** Video oynatımını durdurmadan YouTube'un PiP özelliğini devre dışı bırakma ve PiP düğmesini gizleme kontrolü ekledim.
+- **YouTube Dilini Değiştir:** Paneldeki özellik ayrıntısına dil seçicisi ekledim. YouTube'un `hl` tercihini ve ilgili URL parametrelerini kullanır.
+- **YouTube Ülkesini Değiştir:** Panelde ayrı ülke/bölge seçicisi ekledim. YouTube'un `gl` tercihini ve ilgili URL parametrelerini kullanır.
+- **İzleyici Modu:** Standart Oluştur/Yükle/Studio girişlerini gizleyen ve bilinen Studio/Yükleme rotalarını ana sayfaya yönlendiren görünüm kontrolü ekledim.
+- Panel için genel özellik ayarı seçicisinin altyapısını ve dört ek kaynak userscript dosyasını ekledim.
 
-### Doğrulama
-- Önceki CI run 47124677229 ve 47125152915, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; son kod doğrulaması: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
-- Bu eski CI kaydı sırasında canlı tarayıcı kabul testi henüz yapılmamıştı; güncel kendi kabul testi durumum yukarıdaki 0.1.0-dev.5 notunda kayıtlıdır.
+### Kaldırıldı / ertelendi
+- **Otomatik Oynatmayı Kapat** ve **Canlı Sohbeti Gizle** özelliklerini etkin panel ve manifest kayıtlarından çıkardım. Kaynak dosyalarını silmedim; düzeltme ve yeniden kabul testi için arşivde bıraktım.
 
-## [0.1.0-dev.1] — İlk altyapı
+### Davranış ve sınırlamalar
+- İzleyici Modu, YouTube hesabının sunucu tarafındaki yetkilerini iptal etmez. Doğrudan API veya alternatif yollarla içerik üretimini kesin olarak engellemez.
+- Dil ve ülke tercihleri YouTube'un PREF çerezi ile `hl`/`gl` parametrelerinin kabulüne bağlıdır; IP adresini veya hesap ülkesini değiştirmez.
+- PiP kontrolü video oynatımını durdurmaz; yalnızca PiP davranışını engellemeyi hedefler.
 
-### Eklendi
-- Chrome ve Firefox Manifest V3 yapılandırmaları.
-- Modül yaşam döngüsü yöneticisi ve tarayıcı yerel depolama adaptörü.
-- Ctrl+Alt+Y ile açılan kompakt kontrol paneli.
-- 0.5x–5.0x oynatma hızı modülünün ilk WebExtension uygulaması.
-- Statik kontrol, test iskeleti ve GitHub Actions workflow.
+### Doğrulama durumu
+- Yeni özelliklerin otomatik kontrolleri ve Chrome/Firefox paketlemeleri CI ile doğrulanır. YouTube üzerindeki gerçek davranış için kendi canlı tarayıcı kabul testim esas alınır.
 
-### Bilinen eksikler
-- Kaynak havuzundaki diğer modüller henüz taşınmadı.
-- Chrome/Firefox canlı tarayıcı kabul testleri yapılmadı.
-- Lisans incelemesi tamamlanmadı.
-
-### Süreç ve dokümantasyon kuralı
-- Proje kararlarımın ve yaptığım işlerin Markdown belgelerine düzenli ve gecikmeden kaydedilmesi zorunlu teslim kriteri olarak tanımlandı.
-- Her anlamlı değişiklikte eklenen/değiştirilen/kaldırılan/ertelenen kapsam; gerekçe; artılar; eksiler; riskler; sınırlamalar ve doğrulama durumu ilgili belgelere işlenecek.
-- `CHANGELOG.tr.md`, `docs/ROADMAP.md`, `docs/MODULES.md` ve gerektiğinde `docs/DEVELOPMENT.md` güncel tutulacak. Kod değişikliği olmayan ama yeni karar içeren oturumlar da bu kapsamdadır.
-- Kullanıcı bildirimi ile asistanın çalıştırdığı otomatik test/CI veya tarayıcı testi birbirinden açıkça ayrılacak; doğrulanmayan iş tamamlandı olarak yazılmayacak.
-- **Fayda:** kararların oturumlar arasında kaybolmasını önler, kapsam ve gerekçeyi izlenebilir kılar.
-- **Maliyet/dezavantaj:** her değişiklikte ek dokümantasyon ve tutarlılık kontrolü gerekir; küçük değişikliklerin teslim süresi ve bakım yükü artar. Bu maliyet, karar kaybını ve tekrar iş yapmayı azaltmak için kabul edilmiştir.
-
-
-## [0.1.0-dev.6] — Arama alanı düzeltmesi ve üç yeni özellik
-
-### Düzeltildi
-- Paneldeki "Özellik ara" alanına yazılan Space, L, J ve benzeri tuşların YouTube oynatıcı kısayollarını da tetiklemesi sorunu ele alındı. Arama alanı odaktayken klavye olayları window capture aşamasında sayfa kısayollarından ayrılıyor. Kapalı Shadow DOM nedeniyle odak içeride izleniyor; metin girişinin varsayılan davranışı engellenmiyor.
-- Panelin kullanıcıya dönük açıklamalarında teknik "modül" dili yerine "özellik" ve günlük Türkçe tercih edildi.
-
-### Eklendi
-- **Katıl'a Özel Videoları Gizle:** Üyelere özel içerik rozetini taşıyan video kartlarını gizler.
-- **Canlı Sohbeti Gizle:** Canlı yayın sohbetini sayfa verisi yüklenirken kapalı başlatır ve YouTube gezinmelerinde kullanıcının açık/kapalı durumunu korur.
-- **Otomatik Oynatmayı Kapat:** Oynatma listesi otomatik geçişini kapatır, ana sayfa önizlemesini gizler, kanal tanıtım videosunu durdurur ve Shorts tekrarını devre dışı bırakır.
-
-### Artılar
-- Arama alanı ile video oynatıcı klavye kontrollerinin birbirine karışması önlenir.
-- Üyelik gerektiren içerik, canlı sohbet ve otomatik oynatma ayrı ayrı yönetilebilir.
-- Her özellik bağımsız açılıp kapatılır; varsayılan olarak kapalıdır.
-
-### Eksiler ve riskler
-- Katıl filtresi YouTube'un rozet metnine ve diline bağlıdır; tüm yerel ayarlarda aynı kapsama sahip olduğu garanti edilmez.
-- Canlı sohbet ve otomatik oynatma seçicileri YouTube arayüz güncellemelerinden etkilenebilir.
-- Otomatik oynatma anahtarı bulunamazsa özellik bunu değiştiremez.
-- Kapalı Shadow DOM'daki odak takibi ve klavye olay izolasyonu otomatik testlerle kontrol edilir; gerçek tuş davranışı için Chrome ve Firefox kabul testi gerekir.
-
-### Test durumu
-- Yeni testler, manifest kayıtları ve kaynak sözdizimi kontrolleri eklendi.
-- GitHub Actions run [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) başarılı: statik kontrol, 20 otomatik test, Chrome/Firefox build ve iki artifact yüklemesi tamamlandı.
-- Yeni üç özellik ve arama alanı düzeltmesi gerçek tarayıcıda henüz kendi kabul testimden geçmedi.
-
-
-### Kendi kabul testi kaydım — önceki panel düzeltmeleri
-Dev.5 panel yenilemesinde istediğim önceki düzeltmeleri ve mevcut işlevleri kendim kontrol ettim; sorunsuz çalıştıklarını doğruladım. Bu kabul yalnızca o tarihe kadar test ettiğim özellikleri kapsar; dev.6 ile eklenen modüller ve arama klavye düzeltmesi bu test kapsamına dahil değildir.
-
-
-### CI sonucu
-- Run: [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241)
-- Commit: `b7b951a53c19317099ac853c20d69baabe579e20d337fba0b109633628d85077`
-- Sonuç: başarılı — statik kontrol, 20 test, Chrome ve Firefox paketleri ve artifact yüklemeleri.
-- Gerçek tarayıcı kabul testi: bekliyor.
-
+---
 
 ## 0.1.0-dev.7 — 2026-12-03
 
+### Eklendi
+- **Kompakt İzleme Görünümü:** İzleme sayfasındaki yan sütun küçük resim ve başlık düzenini CSS ile daha kompakt hale getiren özellik ekledim.
+
 ### Düzeltildi
-- Otomatik oynatma: oynatma listesi yöneticisine ek olarak oynatıcı autonav anahtarı da kapatılır. Manager keşif observer'ı öğe bulunduğunda kaldırılır; sürekli polling yoktur.
-- Canlı sohbet: ilk sayfa verisinden sonra eklenen #chat öğesi de yakalanır; SPA geçişlerinde mevcut durum korunur.
+- **Otomatik oynatma:** Oynatma listesi yöneticisinin yanında oynatıcıdaki autonav anahtarını da kontrol edecek şekilde düzelttim. Oynatıcı yeniden oluşturulduğunda önceki durumun geri yüklenmesini sağladım ve gereksiz gözlem süresini azalttım.
+- **Canlı sohbet:** İlk sayfa yüklemesinden sonra DOM'a eklenen sohbet öğesinin de yakalanmasını ve YouTube SPA gezinmelerinde açık/kapalı durumunun korunmasını sağladım.
+
+### Doğrulama durumu
+- Bu sürümdeki otomatik oynatma ve canlı sohbet düzeltmeleri için gerçek YouTube davranışı ayrıca kabul testine tabidir.
+- Önceki sürümdeki panel ve özellik davranışlarını Chrome ve Firefox üzerinde kendim test ettim. Bu kabul, dev.7 ile değişen iki özelliğin test edildiği anlamına gelmez.
+
+---
+
+## 0.1.0-dev.6 — 2026-12-03
 
 ### Eklendi
-- Kompakt İzleme Görünümü: yan sütun küçük resim ve başlık düzeni yalnızca CSS ile değiştirilir.
+- **Katıl'a Özel Videoları Gizle:** Üyelere özel içerik rozetini taşıyan video kartlarını gizleyen özellik ekledim.
+- **Canlı Sohbeti Gizle:** Canlı yayın sohbetini sayfa yüklenirken kapalı başlatan ve gezinmelerde kullanıcının durumunu korumayı hedefleyen özellik ekledim.
+- **Otomatik Oynatmayı Kapat:** Oynatma listesi otomatik geçişini, ana sayfa önizlemesini, kanal tanıtım videosunu ve Shorts tekrarını kontrol eden özellik ekledim.
 
-### Test ve yayın durumu
-- Chrome ve Firefox'ta yaklaşık 100 test yaptım; bu iki özellik dışındaki işlevleri sorunsuz doğruladım.
-- Dev.7 düzeltmeleri için gerçek tarayıcı kabul testi henüz yoktur. İlk kararlı 0.1.0 etiketi, iki düzeltme yeniden test edilip kompakt görünüm doğrulanmadan oluşturulmayacaktır.
+### Düzeltildi
+- Paneldeki “Özellik ara” alanına yazılan Space, L, J ve benzeri tuşların YouTube oynatıcı kısayollarını tetiklemesi sorununu giderdim. Panel araması odaktayken klavye olaylarını sayfa kısayollarından ayırdım; metin girişinin normal davranışını korudum.
+- Kapalı Shadow DOM içindeki odak takibini dikkate alacak şekilde klavye olaylarının yakalanmasını düzelttim.
+- Kullanıcıya dönük açıklamalarda teknik “modül” ifadesi yerine “özellik” dilini kullandım.
 
-## [0.1.0-dev.8] — 2026-12-03
+### Teknik iyileştirmeler
+- Oynatma listesi ve Shorts otomatik oynatma durumunun özellik kapatıldığında geri yüklenmesini sağladım.
+- Canlı sohbet ve otomatik oynatma davranışlarını kaynak userscript'lerin gerçek kapsamına daha yakın hale getirdim.
+- Gözlem ve DOM tarama davranışlarını gereksiz arka plan işini azaltacak şekilde düzenledim.
 
-### Test sonuçlarım ve kapsam kararı
-- Son testlerimde otomatik oynatma ve canlı sohbet dışındaki özelliklerin çalıştığını doğruladım.
-- Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle aktif panel/manifest listesinden çıkarıldı. Kaynak dosyaları silinmedi; sonraki düzeltme turuna ertelendi.
-- YouTube Music Kontrol Merkezi kaynağında PiP kontrolü bulunmuyor. Kaynaktaki otomatik duraklatma engeli YouTube Music içindir; normal YouTube video PiP davranışıyla aynı özellik değildir.
+### Risk ve sınırlamalar
+- Katıl filtresi YouTube'un rozet metnine ve diline bağlıdır; her yerel ayarda aynı kapsama sahip olduğu garanti edilmez.
+- Canlı sohbet ve otomatik oynatma seçicileri YouTube arayüz değişikliklerinden etkilenebilir.
+- YouTube'un otomatik oynatma anahtarı bulunamazsa ilgili durum değiştirilemeyebilir.
+
+### Otomatik doğrulama
+- GitHub Actions run [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) başarılı: statik kontrol, 20 otomatik test, Chrome/Firefox derlemeleri ve artifact yüklemeleri tamamlandı.
+- Otomatik testler, gerçek YouTube arayüzündeki canlı davranışın yerine geçmez.
+
+---
+
+## 0.1.0-dev.5 — 2026-12-03
+
+### Değiştirildi
+- Kontrol panelini kategori başlıkları altında gruplanan, daha kompakt bir düzene geçirdim.
+- Özellik kartlarını sadeleştirdim. Kartlarda özellik adı, sabitleme kontrolü ve açma/kapama anahtarı bulunur; uzun açıklamaları kartlardan kaldırdım.
+- “Master Hub Bilgilendirme” alanını “efem360” olarak düzenledim. Bir özellik kartı seçildiğinde o özelliğin ayrıntılı açıklaması bu alanda gösterilir.
+- Arama alanını marka başlığının yanına taşıdım ve boyutunu küçülttüm.
+- Kategori yapısını Oynatıcı ve Abonelikler başlıklarıyla düzenledim; Görünüm ve kişiselleştirme, İçerik kontrolü ve Müzik kategorileri için altyapı hazırladım.
+- Kaynak arşivini tek bir `sources/` klasöründe topladım. 19 ana kaynak ve 5 ek JavaScript dosyasını aynı dizine taşıdım; özgün kaynak içeriklerini korudum.
+- Proje belgelerini kapsamları daha net olacak şekilde birleştirdim.
+- Oynatma hızı modülünün DOM gözlem alanını tüm belge yerine YouTube oynatıcı köküyle sınırladım; eski video referanslarının modül değişiminde bırakılmasını sağladım.
 
 ### Eklendi
-- Arka Plan PiP Penceresini Kapat: `disablePictureInPicture` ve YouTube PiP düğmesi gizleme; video oynatımı durdurulmaz.
-- YouTube Dilini Değiştir ve YouTube Ülkesini Değiştir: panel kartı ayrıntılarında ayrı seçiciler; PREF çerezindeki `hl`/`gl` ve URL parametreleri kullanılır.
-- İzleyici Modu: standart Oluştur/Yükle/Studio girişlerini gizler, bilinen Studio/Upload rotalarını ana sayfaya yönlendirir.
-- Panel için genel ayar seçicisi altyapısı ve dört yeni kaynak userscript dosyası eklendi.
+- **Sabit Özellikler:** Özellikleri yıldızla sabitleme, sabitler bölümünde yukarı/aşağı taşıyarak sıralama ve tercihi tarayıcı depolamasında koruma desteği ekledim.
+- **Yeni özellik göstergesi:** Yeni işareti yalnızca yeni olarak tanımladığım özelliklerde görünür. Özellik ayrıntısı ilk kez açıldığında işaret kalıcı olarak kaldırılır.
+- Özellik kategorileri ve ayrıntılı açıklama metadata'sı ekledim.
+- Kaynak arşivi için giriş noktası ve kaynak köken açıklamaları ekledim.
+- Mimari, geliştirme/test/CI, özellik envanteri, yol haritası, yayın ve lisans belgelerini birleştirilmiş sürümleriyle düzenledim.
+- GitHub Actions üzerinden Chrome ve Firefox paketlerini artifact olarak üretme ve yükleme akışını ekledim.
 
-### Risk ve doğrulama
-- İzleyici Modu sunucu tarafı hesap yetkilerini iptal etmez; doğrudan API veya alternatif yollarla içerik üretimini kesin olarak engelleyemez.
-- Dil/bölge tercihi YouTube PREF çerezi ve `hl`/`gl` parametrelerinin kabulüne bağlıdır; IP veya hesap ülkesini değiştirmez.
-- Yeni özellikler Chrome/Firefox gerçek tarayıcı kabul testini bekliyor. CI sonucu gerçek YouTube davranışını kanıtlamaz.
+### Düzeltildi
+- YouTube sayfasındaki yüzen “YouTube Hub” açma düğmesini kaldırdım. Paneli Ctrl+Alt+Y kısayolu veya tarayıcı araç çubuğundaki eklenti simgesiyle açılacak şekilde düzenledim.
+- Abone Kanal Vurgulayıcı işaretini yeşil yerine daha belirgin kırmızı metin, arka plan ve çerçeve vurgusuna çevirdim.
+- Abonelik kaydı bulunamadığında doğrudan Abonelikler sayfasına yönlendiren düğme ekledim.
+
+### Kaynak ve lisans denetimi
+- Sekmeli Görünüm kaynağına ilişkin katalog bilgisini düzelttim; kaynağın üçüncü taraf Tabview kodu ve Vanilla JS Dialog bağımlılığı kullandığını belgeledim.
+- Lisans bildirimlerinin ilk envanterini çıkardım. Lisans bildirimi bulunmayan kaynakları ve doğrulanması gereken upstream/üçüncü taraf bileşenleri işaretledim. Bu aşamada lisans incelemesini tamamlanmış saymadım.
+
+### Kendi canlı kabul testim
+- Panelin yeni düzenini ve o tarihe kadar mevcut işlevleri Chrome ve Firefox üzerinde kendim test ettim.
+- Panel kısayolu ve kapatma davranışı, araç çubuğu simgesi, 0.5x–5.0x hız kontrolü, kırmızı abone vurgusu, abonelik yönlendirmesi, filtre geri yükleme, SPA gezinmesi ve ayar kalıcılığını doğruladım.
+- Bu kabul kaydı dev.5 kapsamındaki testler içindir; sonraki sürümlerde eklenen özelliklerin test edildiği anlamına gelmez.
+
+### Otomatik doğrulama
+- CI üzerinde statik kontrol, otomatik testler, Chrome/Firefox paketlemeleri ve artifact yüklemeleri başarılı oldu.
+- Bu sürümde kaynak arşivinin taşınması veya belgelerin düzenlenmesi, kaynakların tümünün eklenti modülü olarak etkinleştirildiği anlamına gelmez.
+
+---
+
+## 0.1.0-dev.4 — 2026-12-03
+
+### Eklendi
+- **Abone Kanal Vurgulayıcı:** Abonelik akışındaki kanal kimliği/handle bilgilerini kaydeden ve abone olunan kanalları YouTube sayfalarında vurgulayan modül ekledim.
+- **Yalnızca Abone Olunan Kanallar:** Kaydedilmiş abonelik listesini kullanarak desteklenen akış ve video kartlarında abone olunmayan kanalları gizleyen filtre ekledim.
+- Paneli efem360 Google Control Panel görsel diline uyarladım.
+- Panelin açılıp kapanması için tarayıcı araç çubuğu eklenti simgesini ekledim. YouTube sayfasındaki yüzen açma düğmesini kaldırdım.
+
+### Değiştirildi
+- İlk basit paneli kategori ve özellik kartları kullanan daha kapsamlı bir panele dönüştürdüm.
+- Panelde özelliklerin bağımsız açılıp kapatılmasını ve kayıtlı ayarlarla çalışmasını sağlayan entegrasyonu geliştirdim.
+
+### Canlı kabul testi
+- Oynatma hızı, abone kanal vurgulama ve yalnızca abonelik kanallarını gösterme özelliklerini Chrome üzerinde kendim test edip onayladım.
+- Firefox manuel kabul testi bu sürüm kaydında henüz raporlanmamıştı.
+
+---
+
+## 0.1.0-dev.2 — 2026-12-03
+
+### Eklendi
+- **Abone Kanal Vurgulayıcı:** Abonelikler sayfasında görünen kanal kimliği ve handle bilgilerini yerel depolamaya kaydeden ilk modülü ekledim.
+- Abone olunan kanalların kimliklerini kullanarak sayfalardaki kanal bağlantılarını tanıma ve vurgulama altyapısını oluşturdum.
+- **Yalnızca Abone Olunan Kanallar** filtresinin ilk sürümünü ekledim. Filtre, abonelik kaydındaki kanal kimlikleri ve handle bilgileriyle eşleşen içerikleri korur.
+- Modül kayıtlarını panel ve tarayıcı paketlerine bağladım.
+
+### Teknik iyileştirmeler
+- Abonelik kaydını yalnızca ilgili kanal renderer öğelerinden toplamaya odakladım.
+- Kanal kimliği ve handle eşleştirmesini ortak abonelik kaydı üzerinden yürüttüm.
+- Özelliklerin kapatılmasında gözlemcilerin, olay dinleyicilerinin ve eklenen işaretlerin temizlenmesini sağlayan yaşam döngüsü davranışını ekledim.
+
+---
+
+## 0.1.0-dev.1 — İlk altyapı
+
+### Eklendi
+- Chrome ve Firefox için Manifest V3 yapılandırmalarını oluşturdum.
+- Modül yaşam döngüsü yöneticisini ve tarayıcı yerel depolama adaptörünü ekledim.
+- Ctrl+Alt+Y kısayoluyla açılan kompakt kontrol panelini oluşturdum.
+- **Oynatma Hızı:** YouTube oynatıcısında 0.5x–5.0x aralığında, 0.5 artışlı hız kontrolünün ilk WebExtension uygulamasını ekledim.
+- Statik kontrol, otomatik test iskeleti ve GitHub Actions paketleme akışını oluşturdum.
+
+### İlk sürümdeki sınırlamalar
+- Kaynak havuzundaki diğer özellikler henüz eklentiye taşınmamıştı.
+- Gerçek Chrome/Firefox kabul testleri henüz yapılmamıştı.
+- Lisans incelemesi tamamlanmamıştı.
+
+---
+
+## Sürüm geçmişi hakkında not
+
+Git geçmişinde 0.1.0-dev.3 için ayrı bir sürüm numarası/artış kaydı bulamadım. Bu nedenle dev.3 için özellik veya değişiklik uydurup ayrı bir sürüm bölümü oluşturmadım.
