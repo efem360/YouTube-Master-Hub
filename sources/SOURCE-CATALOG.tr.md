@@ -1,6 +1,6 @@
 # Ana Kaynak Kataloğu — efem360 YouTube Kontrol Paneli
 
-Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **19 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Böylece arşivde toplam 28 JavaScript dosyası vardır.
+Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **19 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Böylece arşivde toplam 24 JavaScript dosyası vardır.
 
 Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur. Bu dosyalar referans kaynağıdır; YouTube Master Hub WebExtension tarafından doğrudan yüklenmez.
 
