@@ -2,72 +2,62 @@
 
 Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Durum: 0.1.0-dev.6 — erken geliştirme sürümü.** Önceki üç özellik Chrome ve Firefox üzerinde kullanıcı tarafından başarıyla test edilmiştir. Bu sürümde üç yeni özellik ve panel arama alanı klavye düzeltmesi eklendi; yeni değişiklikler için tarayıcı kabul testi beklenmektedir. Yeni panelde özellikler kategorilere ayrılır; kartlar kompakt ad/anahtar görünümündedir, ayrıntılı tanıtım “by Robot efem360” alanında açılır. Arama bu başlığın yanında yer alır; özellikler sabitlenebilir ve sıralanabilir.
+> **Durum: 0.1.0-dev.7 — ilk paylaşım öncesi geliştirme sürümü.** Panel, abonelik yönetimi, oynatma hızı, içerik filtreleme ve görünüm kontrollerini tek noktada toplar. Dev.7; otomatik oynatma ve canlı sohbet düzeltmelerini, ayrıca CSS tabanlı kompakt izleme görünümünü içerir. İki düzeltmenin gerçek tarayıcı kabul testi henüz tamamlanmamıştır.
 
-## Hedef
+## Projenin amacı
 
-Master Hub; farklı userscript'lerde dağınık halde bulunan YouTube yardımcı özelliklerini tek bir eklenti altında toplamak için geliştirilmektedir. Hedef yalnızca özellikleri bir araya getirmek değil, bunları düşük kaynak tüketimiyle, birbirinden bağımsız açılıp kapanabilen ve tarayıcıyla uyumlu modüller olarak sunmaktır.
+Master Hub, farklı userscript'lerde bulunan YouTube yardımcı özelliklerini tek bir tarayıcı eklentisinde birleştirir. Amaç yalnızca özellik sayısını artırmak değil; her özelliği bağımsız açılıp kapanabilen, düşük kaynak tüketen ve gerektiğinde tamamen temizlenebilen bir yapı içinde sunmaktır.
 
-Temel ilkeler:
-- Minimal arayüz ve az sayıda kullanıcı etkileşimi.
-- Varsayılan olarak kapalı modüller; yalnızca kullanılan özellik çalışır.
-- Gereksiz polling, tekrar eden MutationObserver ve sürekli arka plan işi yok.
-- En az izin ve mümkün olduğunca yerel kod.
-- Chrome ve Firefox için ayrı paket doğrulaması.
-- Her modül için kapatma sırasında eksiksiz kaynak temizliği.
-- Kaynak kod, test ve dokümantasyon arasında izlenebilirlik.
+Öncelikler:
+- Minimal panel ve düşük boşta CPU tüketimi.
+- Sürekli polling yerine olay odaklı çalışma.
+- Kullanılmayan özelliklerin hiçbir arka plan işi yapmaması.
+- Her özelliğin kapatıldığında listener, observer, timer, stil ve DOM değişikliklerini temizlemesi.
+- En az tarayıcı izni ve yerel kod.
+- Chrome ve Firefox için ayrı paket ve kabul testleri.
 
-## İlk geliştirme sürümünde bulunanlar
+## Mevcut özellikler
 
-- Ctrl+Alt+Y veya araç çubuğu eklenti simgesiyle açılan kompakt panel; kategoriler, ayrıntı alanı, minimal arama, sabitlenmiş özellikler ve sıralama.
-- Modül yaşam döngüsü yöneticisi ve tarayıcı yerel depolama adaptörü.
-- 0.5x–5.0x aralığında, 0.5 artışlı oynatma hızı kontrol modülü.
-- Abonelik kanal kimliği/handle kayıt ve kırmızı vurgulama modülü.
-- Abone olunmayan kanallara ait tanımlanabilen video kartlarını gizleyen filtre.
+### Panel ve kontrol
+- **Ctrl+Alt+Y** veya araç çubuğu simgesiyle paneli açma/kapatma.
+- Kategorilere ayrılmış kompakt özellik kartları.
+- Arama, ayrıntı alanı, sabitleme ve özel sıralama.
+- Ayarların tarayıcı yerel depolamasında saklanması.
+
+### Oynatıcı
+- 0.5x–5.0x arasında, 0.5x artışlı oynatma hızı.
+- Otomatik oynatmayı kapatma: oynatma listesi ilerlemesi ve oynatıcı autonav kontrolü.
+- Shorts döngüsünü ve bazı önizleme videolarını engelleme.
+
+### Abonelikler
+- Abone olunan kanalları kanal kimliği/handle ile kaydetme ve kırmızı vurgulama.
+- Ana sayfa ve önerilerde yalnızca kayıtlı abonelere ait kanalları gösterme.
+- Kimliği belirlenemeyen kartları güvenli tarafta kalmak için gizlememe.
+
+### İçerik kontrolü
 - Katıl'a özel video kartlarını gizleme.
-- Canlı sohbet alanını gizleme.
-- Otomatik oynatmayı kapalı tutma.
-- Chrome ve Firefox Manifest V3 yapılandırmaları.
-- Statik kontrol, otomatik test ve iki tarayıcı için paketleme akışı.
 
-Tüm özellikler varsayılan olarak kapalıdır. Kullanıcı, hız kontrolü, kanal vurgulaması, abonelik filtresi ve panel davranışlarını hem Chrome hem Firefox üzerinde başarılı olarak test ettiğini bildirmiştir.
+### Görünüm ve kişiselleştirme
+- Canlı sohbeti varsayılan kapalı başlatma.
+- İzleme sayfasındaki yan sütun küçük resimlerini küçültme ve başlıkları okunaklı tutma.
+
+Tüm özellikler varsayılan olarak kapalıdır. Kullanıcı, Chrome ve Firefox'ta yaklaşık 100 test yaptığını; son bildiriminde otomatik oynatma ve canlı sohbet dışındaki özelliklerin sorunsuz çalıştığını bildirmiştir. Bu iki özellik için dev.7 düzeltmeleri yapılmıştır ve yeniden kullanıcı testi beklenmektedir.
+
+## Performans yaklaşımı
+
+Kompakt izleme görünümü yalnızca CSS kullanır; timer veya MutationObserver başlatmaz. Canlı sohbet özelliği sohbet öğesinin geç eklenmesini DOM ekleme olayıyla yakalar; polling yapmaz. Otomatik oynatma özelliği YouTube olaylarıyla yeniden kontrol edilir ve playlist manager keşif gözlemcisini öğe bulunduğunda kapatır. Performans ilkesi, panelin veya kapalı özelliklerin sürekli CPU tüketmemesidir.
 
 ## Depo yapısı
 
-```text
-.
-├── .github/workflows/   # CI ve tarayıcı paketlerinin artifact olarak sunulması
-├── docs/                # Mimari, geliştirme, modül envanteri, yol haritası, yayın ve lisans
-├── scripts/             # Kontrol ve paketleme betikleri
-├── sources/             # 24 özgün JavaScript kaynak dosyası; hepsi aynı klasörde
-├── src/                 # Eklentinin gerçek çalışma kodu
-├── tests/               # Otomatik testler
-├── manifest.chrome.json
-├── manifest.firefox.json
-└── package.json
-```
+- `src/`: Eklentinin çalıştırdığı kaynak kod.
+- `sources/`: Özgün userscript arşivi; doğrudan çalıştırılmaz.
+- `tests/`: Statik ve otomatik testler.
+- `docs/`: Mimari, modüller, yol haritası, geliştirme ve yayın kayıtları.
+- `manifest.chrome.json` / `manifest.firefox.json`: Tarayıcı yapılandırmaları.
 
-### Kaynak dosyalar
+24 kaynak dosyasının tamamı doğrudan [sources/](sources/) klasöründedir.
 
-24 JavaScript kaynak dosyasının tamamı doğrudan [sources/](sources/) klasöründedir; 19 ana kaynak ve ayrıca sağlanan 5 kaynak aynı dizinde tutulur. Alt klasör veya ayrı bir incoming/original havuzu yoktur. Dosyalar arşiv niteliğindedir, değiştirilmeden korunur ve eklenti tarafından doğrudan çalıştırılmaz.
-
-- [Kaynak klasörü](sources/)
-- [Kaynakların açıklaması](sources/README.md)
-- [Ana kaynak kataloğu](sources/SOURCE-CATALOG.md)
-- [Ek beş kaynağın köken bilgisi](sources/ADDITIONAL-SOURCES.md)
-
-### Belgeler
-
-- [Mimari ve klasör yapısı](docs/ARCHITECTURE.md)
-- [Geliştirme, test ve CI](docs/DEVELOPMENT.md)
-- [Özellik envanteri ve taşıma durumu](docs/MODULES.md)
-- [Yol haritası](docs/ROADMAP.md)
-- [Sürümleme ve yayın süreci](docs/RELEASE.md)
-- [Lisans ve atıf incelemesi](docs/LICENSING.md)
-
-## Kurulum ve geliştirme
-
-Henüz kararlı bir mağaza paketi yayımlanmamıştır. Geliştirme sürümünü derlemek için:
+## Geliştirme derlemesi
 
 ```bash
 npm install
@@ -77,10 +67,22 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Chrome ve Firefox derlemeleri GitHub Actions üzerinde ayrı artifact olarak da üretilir. [Son başarılı CI çalıştırmasından](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) indirilebilir. Artifact'lar 14 gün saklanır. Paketleri ilgili tarayıcının uzantı yönetim ekranından geliştirici modu ile yükleyebilirsiniz.
+CI paketleri GitHub Actions üzerinden ayrı Chrome ve Firefox artifact'ları olarak üretir. CI başarısı YouTube üzerinde gerçek çalışma veya CPU tüketimi ölçümü yerine geçmez.
 
-Kısayol: **Ctrl+Alt+Y**.
+## İlk genel sürüm
+
+İlk 0.1.0 paylaşımı hedeflenmektedir. Ancak dev.7'de düzeltilen otomatik oynatma ve canlı sohbet özellikleri Chrome/Firefox üzerinde yeniden doğrulanmalı; kompakt görünüm kontrol edilmeli ve açık/kapalı özellik performansı incelenmelidir. Bu kapılar geçmeden kararlı sürüm etiketi yayımlanmayacaktır.
+
+## Belgeler
+
+- [Mimari](docs/ARCHITECTURE.md)
+- [Geliştirme ve test](docs/DEVELOPMENT.md)
+- [Özellik envanteri](docs/MODULES.md)
+- [Yol haritası](docs/ROADMAP.md)
+- [Sürümleme ve yayın](docs/RELEASE.md)
+- [Lisans incelemesi](docs/LICENSING.md)
+- [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
 
 ## Lisans
 
-Kaynak dosyaların her biri kendi yazar ve lisans bildirimini taşır. Projenin tüm kaynakları için tek bir lisans varsayılmaz. Lisans uyumluluğu tamamlanmadan tüm kaynaklardan türetilmiş tek bir paket dağıtılmayacaktır. Ayrıntı: [Lisans incelemesi](docs/LICENSING.md).
+Kaynak dosyaların her biri kendi lisans ve yazar bildirimini taşır. Tüm arşiv için tek bir lisans varsayılmaz. Dağıtım öncesi [lisans incelemesi](docs/LICENSING.md) dikkate alınmalıdır.
