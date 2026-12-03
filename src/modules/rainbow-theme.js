@@ -34,11 +34,11 @@
           animation:ytmh-rainbow-progress 10s linear infinite !important;
         }
         .ytp-scrubber-button {
-          background-color:#ff3030 !important;
+          background-color:#ff3030;
           box-shadow:0 0 8px rgba(255,48,48,.55) !important;
         }
         .ytp-scrubber-button::before,
-        .ytp-scrubber-button::after { background-color:inherit !important; }
+        .ytp-scrubber-button::after { background-color:inherit; }
         .ytp-play-button,
         .ytp-settings-button,
         .ytp-fullscreen-button,
