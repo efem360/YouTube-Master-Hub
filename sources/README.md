@@ -14,3 +14,8 @@ Bu dosyalar özgün userscript kaynaklarıdır; eklenti tarafından doğrudan y�
 ## Bütünlük ve lisans
 
 Kaynak dosyaların başlıkları, yazar bilgileri ve mevcut lisans bildirimleri özgün halleriyle korunur. Her kaynak için lisans uyumluluğu doğrulanmadan bu kaynakların kodunu tek bir dağıtılabilir pakette birleştirdiğimiz varsayılmaz. Lisans incelemesi tamamlanana kadar kaynak arşivi ile eklenti uygulaması ayrı tutulur.
+
+
+## dev.15 migration note
+
+Four optional modules were reimplemented from the MIT-licensed Master Hub source: Shorts card hiding, comments side column, community post hiding and feed ad hiding. Their source-to-module mapping and live acceptance status are recorded in [docs/MODULES.md](../docs/MODULES.md).
