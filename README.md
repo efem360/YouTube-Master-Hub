@@ -22,9 +22,11 @@ Design priorities:
 - Search beside “by Robot efem360”, pinned features with custom ordering, and a new-feature marker that expires after two detail views.
 - Shared module lifecycle manager and browser storage adapter.
 - Playback speed control from 0.5x to 5.0x in 0.5x increments, subscribed-channel highlighting, and subscriptions-only feed filtering.
+- Members-only video card filtering, live-chat default collapse, and autoplay prevention for playlist advance, homepage previews, channel previews and Shorts looping.
+- Search-field keystrokes are isolated from YouTube player shortcuts while preserving normal text entry.
 - Chrome and Firefox Manifest V3 build configurations, static checks, automated tests and browser-specific packaging.
 
-All three modules are off by default. The user reports that all module and panel tests passed in both Chrome and Firefox.
+All six features are off by default. The first three features and the previous panel behavior were user-accepted in both Chrome and Firefox. Dev.6 additions still require live browser acceptance.
 
 ## Repository layout
 
