@@ -1,0 +1,53 @@
+# Yol Haritası
+
+Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik beyanı değildir. Durumlar kod, test ve tarayıcı kabul kanıtıyla güncellenir.
+
+## 0.1.x — Temel altyapı
+
+- [x] GitHub deposunu ve ilk klasör yapısını oluştur.
+- [x] 19 ana userscript kaynağını ve kaynak kataloglarını arşivle.
+- [x] Beş ek kaynağı ayrı köken bilgisiyle arşivle.
+- [x] Chrome ve Firefox Manifest V3 başlangıç yapılandırmalarını ekle.
+- [x] Depolama adaptörü ve modül yaşam döngüsü yöneticisini ekle.
+- [x] Minimal paneli ve Ctrl+Alt+Y kısayolunu ekle.
+- [x] İlk oynatma hızı modülünü taşı.
+- [ ] CI'nin güncel main üzerinde yeşil çalışmasını doğrula.
+- [ ] Chrome ve Firefox'ta ilk kabul testini tamamla.
+
+## 0.2.x — Günlük kullanım özellikleri
+
+- [ ] Abone kanal vurgulama ve abonelik tabanlı öneri filtresi.
+- [ ] Katıl özel video filtresi.
+- [ ] Canlı sohbeti varsayılan gizleme.
+- [ ] Otomatik oynatmayı kapatma.
+- [ ] Yorum sütunu ve yorumcu adı düzenlemeleri.
+- [ ] Her modül için sade ayar yüzeyi ve kalıcı ayarlar.
+
+## 0.3.x — Gelişmiş filtre ve otomasyon
+
+- [ ] Karaliste / beyazliste ve Shorts kapsamı.
+- [ ] Yapay zeka içerik filtresi.
+- [ ] İzlenme yüzdesine göre otomatik beğeni.
+- [ ] Ask paneli otomatik özetleme ve özel istem.
+- [ ] Büyük feed ve kanal listelerinde performans profili.
+
+## 0.4.x — YouTube Music ve görsel modüller
+
+- [ ] Music kontrol merkezinin bağımsız yeteneklere ayrılması.
+- [ ] EQ ve ses önayarlarının kaynak/CPU maliyeti ölçümü.
+- [ ] Tekrar, otomatik duraklatma ve reklam geçişi davranışlarının ayrı değerlendirilmesi.
+- [ ] Tema, Premium tarzı logo ve kompakt izleme düzeni.
+- [ ] Erişilebilirlik ve reduced-motion kontrolleri.
+
+## 1.0.0 — Kararlı sürüm kapısı
+
+- [ ] Dahil edilen tüm özellikler için kaynak eşlemesi ve kabul kriterleri tamamlandı.
+- [ ] Chrome ve Firefox test matrisi geçti.
+- [ ] Panel ve modüller kapalıyken düşük boşta kaynak tüketimi ölçüldü.
+- [ ] Yüksek öncelikli güvenlik ve lisans engeli kalmadı.
+- [ ] Ayar yükseltme ve geri alma testleri geçti.
+- [ ] Tekrarlanabilir paketler, SHA-256 checksum ve ayrıntılı sürüm notları üretildi.
+
+## Kapsam kararı
+
+Kaynakta bulunan her özellik otomatik olarak dağıtım kapsamına alınmaz. Güvenlik, lisans, platform politikası veya kaynağın doğruluğu nedeniyle bir özellik ertelenebilir ya da dışarıda bırakılabilir. Böyle bir karar modül envanterinde gerekçesiyle belirtilir.
