@@ -17,7 +17,10 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - API kontrollerini küçülttüm ve **Kaydet / Yapıştır / Temizle / Göster-Gizle** düzenine aldım. Yapıştır düğmesi için Chrome ve Firefox manifestlerine pano okuma izni ekledim.
 
 ### Doğrulama
-- Otomatik test ve Chrome/Firefox CI sonuçları tamamlanınca buraya eklenecek. Canlı YouTube kabulü henüz bu kaydın parçası değildir.
+- GitHub Actions run [47178391988](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47178391988) başarılı.
+- `npm run check` başarılı; 38 otomatik testin tamamı geçti.
+- Chrome ve Firefox paketlemeleri ile iki artifact yüklemesi başarılı.
+- Bu sonuçlar otomatik test/derleme doğrulamasıdır; yeni görünüm düzeltmelerinin canlı YouTube kabulü henüz bekliyor.
 
 ---
 
