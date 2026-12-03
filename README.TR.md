@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
-> **Güncel geliştirme sürümü: 0.1.0-dev.13.** Bu sürümde Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni özelliklerini ekledim. dev.12 düzeltmelerini Chrome ve Firefox üzerinde canlı test ederek başarıyla doğruladım. dev.13 için `npm run check`, 48 otomatik test ve Chrome/Firefox paketlemeleri CI'da başarılı. Dört yeni özelliğin canlı kabul testleri bekleniyor.
+> **Güncel geliştirme sürümü: 0.1.0-dev.14.** dev.13'te eklenen Otomatik Beğeni, Shorts'ları Otomatik Geç, Üst Barı Gizle ve Yorumları Gizle özellikleri canlı kullanımda denendi. Otomatik Beğeni işlemi çalışıyor; toplam sayacın panelde anlık güncellenmesi için düzeltme yapıyorum. dev.14; sayaç güncellemesini, elle yüzde girişi ve daha dar ayar görünümünü, daraltılabilir kategori başlıklarını ve YouTube hızlı erişim bağlantılarını içerir. Bu sürümün otomatik kontrolleri ve tarayıcı paketleri CI ile ayrıca doğrulanacaktır.
 
 ## Projenin amacı
 
