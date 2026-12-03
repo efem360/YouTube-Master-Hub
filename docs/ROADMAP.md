@@ -21,7 +21,8 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] dev.14 kategori daraltma ve kısayol hatalarını kullanıcı canlı testinde tespit etti; dev.15 düzeltmesine aldım.
 - [x] dev.15 kategori gizleme CSS çakışmasını, yeni işaretlerinin gizlenmesini, sayaç sıfırlama ve kısayol sadeleştirmesini düzelttim.
 - [x] dev.15 dört MIT kaynak özelliğini ekledim: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
-- [x] dev.15 Chrome/Firefox otomatik CI tamamlandı: 56/56 test ve iki paketleme başarılı (run 47202026124).\n- [ ] dev.15 yeni özelliklerini Chrome/Firefox üzerinde canlı kabul testinden geçir.
+- [x] dev.15 Chrome/Firefox otomatik CI tamamlandı: 56/56 test ve iki paketleme başarılı (run 47202026124).
+- [ ] dev.15 yeni özelliklerini Chrome/Firefox üzerinde canlı kabul testinden geçir.
 
 ## 0.2.x — Günlük kullanım özellikleri
 
