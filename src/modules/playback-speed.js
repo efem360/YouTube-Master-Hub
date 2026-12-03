@@ -188,7 +188,7 @@
       category: "Oynatıcı",
       isNew: false,
       description: "Video hızını 0.5x–5.0x arasında ayarlar.",
-      details: "Video oynatıcısının altındaki kontrol bölümüne hız azaltma, mevcut hızı gösterme ve artırma düğmeleri ekler. Hız 0.5x adımlarla 0.5x ile 5.0x arasında değişir. Ortadaki değere tıklarsanız normal hız olan 1.0x'e dönersiniz. Seçtiğiniz hız kaydedilir ve sonraki videolarda da kullanılır. Özelliği kapattığınızda eklenen düğmeler kaldırılır.",
+      details: "Videonun hızını 0,5x ile 5x arasında ayarlayabilirsin. Eksi ve artı düğmeleriyle hızı değiştir; ortadaki hıza dokunarak 1x'e dön. Seçtiğin hız sonraki videolarda da korunur.",
       defaultEnabled: false,
       start,
       stop
