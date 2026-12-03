@@ -59,9 +59,9 @@ Kaynakta bulunan her özellik otomatik olarak dağıtım kapsamına alınmaz. G�
 ## Süreç gereksinimi — sürekli dokümantasyon
 
 - [x] Her anlamlı geliştirme etkileşiminde kararları ve kullanıcı geri bildirimlerini Markdown kayıtlarına işleme kuralı tanımlandı.
-- [ ] Her yeni değişiklikte changelog, yol haritası ve etkilenen modül belgesinin aynı teslimat içinde güncel tutulmasını uygulama.
-- [ ] Her özellik için gerekçe, artılar, eksiler, riskler, sınırlamalar ve doğrulama durumunu kaydetme.
-- [ ] Kullanıcı bildirimi, otomatik test/CI sonucu ve bağımsız tarayıcı testi kanıtlarını birbirinden ayırma.
+- [x] Her yeni değişiklikte changelog, yol haritası ve etkilenen modül belgesini aynı teslimat içinde güncel tutma kuralı uygulandı.
+- [x] Her özellik için gerekçe, artılar, eksiler, riskler, sınırlamalar ve doğrulama durumunu kaydetme kuralı uygulandı.
+- [x] Kullanıcı bildirimi, otomatik test/CI sonucu ve bağımsız tarayıcı testi kanıtlarını birbirinden ayırma.
 
 Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksinim oluşan proje oturumlarında geçerlidir. Doküman güncellemesi yapılmadan iş tamamlandı olarak raporlanmaz.
 
@@ -75,3 +75,13 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 - [x] Otomatik oynatmayı kapalı tutma özelliğini ekle.
 - [ ] Yeni özellikleri Chrome ve Firefox üzerinde kullanıcı kabul testinden geçir.
 - [ ] Arama alanında Space, L/J/K ve diğer YouTube kısayollarının tetiklenmediğini gerçek tarayıcıda doğrula.
+
+
+## Sonraki kaynak taşıma sırası
+
+1. Abonelik kontrol kaynağındaki daha kapsamlı kanal eşleştirme ve senkronizasyon davranışını mevcut `subscriptions.records` yapısına güvenli biçimde taşımak.
+2. Eski Master Hub kaynağındaki bağımsız ve düşük riskli özellikleri ayırmak: üst barı gizleme, Shorts otomatik geçişi ve yorum düzeni.
+3. Otomatik beğeni ve karaliste/beyazliste özelliklerini ayarları, geri alma davranışı ve performans sınırlarıyla taşımak.
+4. YouTube Ask otomatik özetleme özelliğini kendi ayarları ve kısayollarıyla ayrı özellik olarak taşımak.
+5. YouTube Music kaynağını ayrı host izni ve ayrı çalışma alanıyla ele almak. EQ, tema, tekrar, reklam ve cache özelliklerini birbirinden bağımsız değerlendirmek; ağ isteklerine müdahale ve cache davranışı güvenlik/perfomans incelemesinden geçmeden etkinleştirilmemeli.
+6. Her taşıma öncesi kaynak lisansı, harici bağımlılık, izin ve veri davranışı incelenmeli. Kaynağın arşivde bulunması entegrasyon tamamlandı anlamına gelmez.
