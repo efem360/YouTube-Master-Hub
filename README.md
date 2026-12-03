@@ -23,7 +23,7 @@ Design priorities:
 - Playback speed control from 0.5x to 5.0x in 0.5x increments.
 - Subscribed-channel highlighting and subscriptions-only feed filtering.
 - Members-only video card filtering, compact watch layout, comment hiding and hover-to-reveal masthead.
-- Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, Shorts auto-skip and opt-in automatic likes at a selected watch percentage.
+- Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, Shorts auto-skip and opt-in automatic likes at a selected watch percentage, with a resettable total counter.
 - Premium-style logo label and Rainbow Theme.
 - New dev.15 options: hide Shorts cards, move comments beside the player on wide screens, hide community posts and hide feed ad cards.
 
