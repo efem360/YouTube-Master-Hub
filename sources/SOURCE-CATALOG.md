@@ -84,3 +84,12 @@ Current WebExtension migration status is maintained in [docs/MODULES.md](../docs
 ## dev.13 migration notes
 
 Three independent behaviors from `efem360 Master-Hub.js` v2.2.0 were reimplemented as WebExtension modules: Hide Masthead, Shorts Auto Skip and Automatic Like at Watch Progress. Hide Comments is a separate CSS-only module written for the user's request; it is not a direct port of a source feature. The archived userscript files remain unchanged. See [module inventory](../docs/MODULES.md) and [licensing notes](../docs/LICENSING.md) for migration scope and attribution.
+
+
+## 0.1.0-dev.8 additional source inputs
+
+Five separately uploaded files are archived in the same directory and documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md): an additional Master Hub snapshot, a third-party YouTube Music suite, an Auto Summarize/Ask automation, a subscribed-channel checker and a subscriptions-only filter. They are retained as inputs and are not automatically loaded by the extension.
+
+## dev.15 source migration notes
+
+Four independent CSS modules were reimplemented from the MIT-licensed `efem360 Master-Hub.js` v2.2.0 source: Hide Shorts Cards, Move Comments to Side Column, Hide Community Posts and Hide Feed Ads. The original source remains unchanged. Their live YouTube acceptance is pending. The separate GPL-3.0 Comment Column and Layout Cleanup script was not copied.
