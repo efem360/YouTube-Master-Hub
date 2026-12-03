@@ -21,8 +21,8 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 
 - [x] İlk abonelik kanal vurgulama ve öneri filtresi uygulaması eklendi; Chrome ve Firefox kullanıcı kabul testleri başarılı olarak raporlandı.
 - [x] Katıl'a özel video kartlarını gizleme (etiket metnine dayalı; farklı etiket biçimleri gözden kaçabilir).
-- [x] Canlı sohbet alanını gizleme.
-- [x] Otomatik oynatmayı kapalı tutma (YouTube anahtarı bulunabildiğinde).
+- [ ] Canlı sohbet alanını gizleme — dev.8'de aktif paketten çıkarıldı; düzeltme bekliyor.
+- [ ] Otomatik oynatmayı kapalı tutma — dev.8'de aktif paketten çıkarıldı; düzeltme bekliyor.
 - [ ] Yorum sütunu ve yorumcu adı düzenlemeleri.
 - [ ] Her modül için sade ayar yüzeyi ve kalıcı ayarlar.
 
