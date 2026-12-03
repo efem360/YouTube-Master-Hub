@@ -2,6 +2,25 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
+## 0.1.0-dev.12 — 2026-12-03
+
+### Düzeltildi
+- **Gökkuşağı Teması:** Oynatıcı ilerleme çubuğu ve scrubber animasyonunu daha doğrudan hedefledim; scrubber'ın görünür renk/parlama katmanlarını da kapsama aldım.
+- **Premium Tarzı Logo:** Yanına ayrıca “Premium” yazısı ekleyen CSS yaklaşımını kaldırdım. Kaynak Premium Logo betiğindeki SVG tasarımını YouTube logosunun yerine uygulayacak şekilde yeniden düzenledim. Özellik kapatıldığında orijinal SVG niteliklerini ve içeriğini geri yükler.
+- **İzleyici Modu:** “YouTube Studio” metnini ve `yt-formatted-string#label` gibi iç etiketleri tanımayı ekledim. Eşleşen menü satırını/bağlantı kapsayıcısını gizler.
+- **Panel depolaması:** Eklenti yeniden yüklenirken veya bağlam geçersizleşirken oluşabilen `Extension context invalidated` hatasını normal depolama hatalarından ayırdım; bu durumda gereksiz “seen state save failed” uyarısı üretmez.
+
+### Panel ve API alanı
+- Başlığa tıklanınca tam geliştirme sürümünü gösteren küçük bilgi düğmesi ekledim: `0.1.0-dev.12`.
+- Ortak API anahtarı açıklamasını başlangıçta gizledim; API alanındaki küçük bilgi düğmesine basılınca açılır.
+- API anahtarı girişine odaklanıldığında klavye olaylarını YouTube kısayollarından ayırdım.
+- API kontrollerini küçülttüm ve **Kaydet / Yapıştır / Temizle / Göster-Gizle** düzenine aldım. Yapıştır düğmesi için Chrome ve Firefox manifestlerine pano okuma izni ekledim.
+
+### Doğrulama
+- Otomatik test ve Chrome/Firefox CI sonuçları tamamlanınca buraya eklenecek. Canlı YouTube kabulü henüz bu kaydın parçası değildir.
+
+---
+
 ## 0.1.0-dev.11 — 2026-12-03
 
 ### Düzeltildi
