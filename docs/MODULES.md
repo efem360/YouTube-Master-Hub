@@ -220,4 +220,4 @@ CI run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/
 - Oynatıcı ve Abonelikler dahil kategori başlıkları daraltılıp açılabilir; ilk açılışta kapalıdır. Sabit bölümü ayrı ve açık kalır.
 - Kısayollar ve bilgi alanına YouTube sayfa bağlantıları, hesap ayarları ve kimlik kopyalama düğmeleri eklendi.
 - Özellik açıklamalarını günlük kullanıcı diline sadeleştirdim.
-- dev.14 otomatik test ve tarayıcı kabul durumu CI sonucu alındıktan sonra güncellenecek.
+- GitHub Actions run [47197629409](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47197629409) başarılı; `npm run check`, 49/49 test ve Chrome/Firefox paketlemeleri geçti. Canlı kabul bekliyor.
