@@ -20,7 +20,16 @@
       .panel[hidden] { display:none; }
       .head { flex:0 0 auto; padding:11px 12px; background:linear-gradient(120deg,#1b2850,#29265a);
         display:flex; align-items:center; justify-content:space-between; gap:8px; }
-      .brand strong { display:block; color:#fff; font-size:13px; letter-spacing:.25px; }
+      .brand strong { display:inline-block; color:#fff; font-size:13px; letter-spacing:.25px; }
+      .brand-title-row { display:flex; align-items:center; gap:5px; }
+      .brand { position:relative; min-width:0; }
+      .version-info-button,.api-info-button { width:17px; height:17px; padding:0; border:1px solid #64749a;
+        border-radius:50%; background:#263353; color:#dbe5ff; font-size:10px; line-height:15px;
+        font-weight:800; cursor:pointer; }
+      .version-info { position:absolute; z-index:2; top:43px; left:12px; padding:6px 9px;
+        border:1px solid #64749a; border-radius:7px; background:#101626; color:#eaf0ff;
+        box-shadow:0 5px 18px #0008; font-size:10px; }
+      .version-info[hidden] { display:none; }
       .brand small { display:block; color:#b7c4ed; margin-top:3px; font-size:10px; }
       .head-actions { flex:0 0 auto; display:flex; gap:5px; }
       .icon { min-width:31px; height:29px; padding:3px 8px; border:1px solid #53618b;
@@ -84,11 +93,13 @@
       .about-card[hidden] { display:none; }
       .api-title { color:#e8efff; font-size:11px; font-weight:800; }
       .api-description { margin:0; color:#aebcdb; }
+      .api-description[hidden] { display:none; }
+      .api-title-row { display:flex; align-items:center; gap:6px; }
       .api-input { width:100%; min-width:0; padding:8px 9px; border:1px solid #465777; border-radius:7px;
         background:#101626; color:#eef2ff; font-size:11px; }
-      .api-actions { display:flex; gap:6px; }
-      .api-action { padding:6px 9px; border:1px solid #465777; border-radius:7px;
-        background:#1c2944; color:#eef2ff; font-size:10px; font-weight:700; cursor:pointer; }
+      .api-actions { display:flex; flex-wrap:wrap; gap:4px; }
+      .api-action { padding:5px 7px; border:1px solid #465777; border-radius:6px;
+        background:#1c2944; color:#eef2ff; font-size:9px; line-height:1.2; font-weight:700; cursor:pointer; white-space:nowrap; }
       .api-action.primary { background:#344b87; border-color:#849cff; }
       .api-action:disabled { opacity:.55; cursor:wait; }
       .footer { flex:0 0 auto; min-height:34px; padding:7px 11px; border-top:1px solid #263650; background:#0d1729; }
@@ -111,11 +122,25 @@
     head.className = "head";
     const brand = document.createElement("div");
     brand.className = "brand";
+    const brandTitleRow = document.createElement("div");
+    brandTitleRow.className = "brand-title-row";
     const brandTitle = document.createElement("strong");
     brandTitle.textContent = "✦ YouTube Master Hub";
+    const versionInfoButton = document.createElement("button");
+    versionInfoButton.type = "button";
+    versionInfoButton.className = "version-info-button";
+    versionInfoButton.textContent = "i";
+    versionInfoButton.title = "Sürüm bilgisi: " + version;
+    versionInfoButton.setAttribute("aria-label", "Sürüm bilgisi");
+    const versionInfo = document.createElement("span");
+    versionInfo.className = "version-info";
+    versionInfo.textContent = "Sürüm " + version;
+    versionInfo.hidden = true;
+    versionInfoButton.addEventListener("click", () => { versionInfo.hidden = !versionInfo.hidden; });
+    brandTitleRow.append(brandTitle, versionInfoButton);
     const brandSubtitle = document.createElement("small");
     brandSubtitle.textContent = "YouTube deneyiminin kontrol merkezi";
-    brand.append(brandTitle, brandSubtitle);
+    brand.append(brandTitleRow, brandSubtitle, versionInfo);
 
     const headActions = document.createElement("div");
     headActions.className = "head-actions";
@@ -183,12 +208,23 @@
     const about = document.createElement("section");
     about.hidden = true;
     about.className = "about-card";
+    const apiTitleRow = document.createElement("div");
+    apiTitleRow.className = "api-title-row";
     const apiTitle = document.createElement("strong");
     apiTitle.className = "api-title";
     apiTitle.textContent = "Ortak API anahtarı";
+    const apiInfoButton = document.createElement("button");
+    apiInfoButton.type = "button";
+    apiInfoButton.className = "api-info-button";
+    apiInfoButton.textContent = "i";
+    apiInfoButton.title = "API anahtarı hakkında bilgi";
+    apiInfoButton.setAttribute("aria-label", "API anahtarı hakkında bilgi");
     const apiDescription = document.createElement("p");
     apiDescription.className = "api-description";
     apiDescription.textContent = "API anahtarı isteyen özellikler anahtarı yalnızca bu ortak ayardan alır. Anahtar tarayıcının eklenti depolamasında saklanır; şifrelenmez ve YouTube'a otomatik olarak gönderilmez.";
+    apiDescription.hidden = true;
+    apiInfoButton.addEventListener("click", () => { apiDescription.hidden = !apiDescription.hidden; });
+    apiTitleRow.append(apiTitle, apiInfoButton);
     const apiInput = document.createElement("input");
     apiInput.className = "api-input";
     apiInput.type = "password";
@@ -200,13 +236,15 @@
     apiActions.className = "api-actions";
     const apiSave = document.createElement("button");
     apiSave.type = "button"; apiSave.className = "api-action primary"; apiSave.textContent = "Kaydet";
+    const apiPaste = document.createElement("button");
+    apiPaste.type = "button"; apiPaste.className = "api-action"; apiPaste.textContent = "Yapıştır";
     const apiClear = document.createElement("button");
     apiClear.type = "button"; apiClear.className = "api-action"; apiClear.textContent = "Temizle";
     const apiReveal = document.createElement("button");
     apiReveal.type = "button"; apiReveal.className = "api-action"; apiReveal.textContent = "Göster";
     apiReveal.setAttribute("aria-label", "API anahtarını göster");
-    apiActions.append(apiSave, apiClear, apiReveal);
-    about.append(apiTitle, apiDescription, apiInput, apiActions);
+    apiActions.append(apiSave, apiPaste, apiClear, apiReveal);
+    about.append(apiTitleRow, apiDescription, apiInput, apiActions);
 
     const controls = new Map();
     const cards = new Map();
