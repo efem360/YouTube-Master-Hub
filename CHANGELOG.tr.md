@@ -2,7 +2,7 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
-## 0.1.0-dev.15 — Panel hataları ve dört yeni kaynak özelliği
+## [Yayınlanmamış]\n\n## 0.1.0-dev.15 — Panel hataları ve dört yeni kaynak özelliği
 
 ### Düzeltildi
 - Kategori başlıklarının yalnızca simge değiştirmesine neden olan CSS çakışması giderildi. Gizli kategori ızgaralarına açık `display:none !important` kuralı eklendi.
