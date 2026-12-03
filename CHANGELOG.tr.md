@@ -1,3 +1,11 @@
+## 0.1.0-dev.9 — 2026-12-03
+
+- Kaynak klasöründeki Premium Logo davranışı, Premium erişimi sağlamayan kozmetik bir logo etiketi olarak taşındı.
+- Gökkuşağı Teması'nın oynatıcı ilerleme çubuğu, düğme hover ve küçük resim efektleri hedefli CSS ile taşındı.
+- İki modül de varsayılan kapalıdır; durdurulduklarında stillerini temizler.
+- Her iki modül Chrome ve Firefox manifestlerine ve panel kayıt listesine eklendi.
+- Canlı tarayıcı kabul testi bekleniyor.
+
 # Değişiklik Günlüğü
 
 Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli değişiklikleri kaydeder. En yeni kayıt en üstte tutulur.

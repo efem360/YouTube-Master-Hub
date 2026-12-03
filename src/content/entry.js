@@ -9,6 +9,8 @@
     globalThis.YTMH.createSubscriptionsOnlyModule(storage),
     globalThis.YTMH.createHideMembersOnlyModule(),
     globalThis.YTMH.createCompactWatchLayoutModule(),
+    globalThis.YTMH.createPremiumStyleLogoModule(),
+    globalThis.YTMH.createRainbowThemeModule(),
     globalThis.YTMH.createDisablePictureInPictureModule(),
     globalThis.YTMH.createYouTubeLanguageModule(storage),
     globalThis.YTMH.createYouTubeRegionModule(storage),
