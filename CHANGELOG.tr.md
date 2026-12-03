@@ -16,7 +16,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - GitHub Actions üzerinden Chrome ve Firefox build artifact yüklemesi.
 
 ### Doğrulama
-- CI run 47124677229, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
+- CI run 47124677229 ve 47125152915, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; son kod doğrulaması: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
 - Gerçek tarayıcı kabul testleri henüz yapılmadı.
 
 ## [0.1.0-dev.1] — İlk altyapı
