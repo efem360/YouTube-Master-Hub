@@ -15,7 +15,7 @@
 | `efem360 Master-Hub.js` | `control-panel` | Eski userscript merkez paneli ve modül tanımları | Referans; v2.2.0 içindeki Shorts, masthead ve otomatik beğeni işlevlerinden üçü dev.13'te ayrı modüllere taşındı |
 | `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları kırmızı vurgular | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
-| `efem360 Master-Hub.js` (MIT, v2.2.0) | `auto-like-at-progress` | Seçilen izlenme yüzdesinde video başına bir kez otomatik beğeni | dev.13 eklendi; canlı kabul testi bekliyor |
+| `efem360 YouTube Akıllı Otomatik Beğeni.js` | — | Ayrı GPL-3.0 userscript; kendi sayaç/ayar uygulaması | Taşınmadı; Master Hub MIT sürümünden bağımsız kaynak incelemesi bekliyor |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `auto-like-at-progress` | Seçilen izlenme yüzdesinde video başına bir kez otomatik beğeni | dev.13 eklendi; canlı kabul testi bekliyor |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | dev.12 düzeltmesi Chrome ve Firefox canlı kabulünden geçti |
 | `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
