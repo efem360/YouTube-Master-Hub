@@ -12,7 +12,7 @@
     let totalLikes = 0;
     let video = null;
     let videoId = "";
-    let handledVideoId = "";
+    const handledVideoIds = new Set();
     let timeUpdateHandler = null;
     let endedHandler = null;
     let navigationHandler = null;
@@ -50,10 +50,10 @@
     }
 
     async function performLike() {
-      if (!enabled || !videoId || handledVideoId === videoId) return;
+      if (!enabled || !videoId || handledVideoIds.has(videoId)) return;
       const button = findLikeButton();
       if (!button) return;
-      handledVideoId = videoId;
+      handledVideoIds.add(videoId);
       if (isAlreadyLiked(button)) return;
       button.click();
       totalLikes += 1;
@@ -83,7 +83,7 @@
       const nextVideo = document.querySelector("#movie_player video, #shorts-player video, video.html5-main-video");
       if (nextId !== videoId) {
         videoId = nextId;
-        handledVideoId = "";
+
       }
       if (!nextVideo || nextVideo === video) {
         checkProgress();
@@ -132,7 +132,7 @@
       navigationHandler = null;
       unbindVideo();
       videoId = "";
-      handledVideoId = "";
+
     }
 
     return {
