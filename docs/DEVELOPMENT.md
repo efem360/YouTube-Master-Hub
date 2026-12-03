@@ -115,7 +115,7 @@ Bu kuralın amacı karar kaybını önlemek, artı/eksi ve kapsam bilgisini koru
 
 ## Panel arama alanı ve YouTube kısayolları
 
-Panelin Shadow DOM içindeki arama alanı YouTube sayfasının parçası olarak görünse de klavye olayları composed event olarak sayfaya yayılabilir. Yalnızca input seviyesinde bubble listener eklemek, YouTube'un document capture dinleyicilerinden önce davranmayı garanti etmez. Paneldeki düzenlenebilir alanlara ait klavye olayları bu nedenle `window` üzerinde capture aşamasında, olay yolu `#ytmh-panel-host` içeriyorsa durdurulur. `preventDefault()` çağrılmaz; böylece metin girişi korunur. Gerçek tarayıcı kabul testinde Space, L, J ve K tuşları arama alanına yazılmalı, oynatıcı davranışını değiştirmemelidir.
+Panelin Shadow DOM içindeki arama alanı YouTube sayfasının parçası olarak görünse de klavye olayları composed event olarak sayfaya yayılabilir. Yalnızca input seviyesinde bubble listener eklemek, YouTube'un document capture dinleyicilerinden önce davranmayı garanti etmez. Kapalı Shadow DOM nedeniyle dışarıdan `composedPath()` ile arama input'u görülemez. Arama alanının focus/blur durumu Shadow DOM içinde izlenir; `window` capture dinleyicisinde odak arama alanındaysa ve olay yolu panel host'unu içeriyorsa klavye olayı durdurulur. `preventDefault()` çağrılmaz; böylece metin girişi korunur. Gerçek tarayıcı kabul testinde Space, L, J ve K tuşları arama alanına yazılmalı, oynatıcı davranışını değiştirmemelidir.
 
 ## 0.1.0-dev.6 doğrulama sınırı
 
