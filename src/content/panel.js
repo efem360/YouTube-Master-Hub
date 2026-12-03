@@ -48,7 +48,11 @@
       .detail-title { display:block; color:#fff0c9; font-size:11px; font-weight:800; margin-bottom:4px; }
       .detail-text { margin:0; color:#e4ddc8; font-size:10px; line-height:1.5; white-space:pre-line; }
       .detail-text:empty { display:none; }
-      .settings-box { display:grid; gap:6px; margin-top:8px; }\n      .settings-box.auto-like-settings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }\n      .auto-like-settings .setting-row { flex-direction:column; align-items:stretch; gap:4px; }\n      .auto-like-settings .setting-control { justify-content:flex-start; }\n      .auto-like-settings .setting-number { flex:1; width:100%; }
+      .settings-box { display:grid; gap:6px; margin-top:8px; }
+      .settings-box.auto-like-settings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+      .auto-like-settings .setting-row { flex-direction:column; align-items:stretch; gap:4px; }
+      .auto-like-settings .setting-control { justify-content:flex-start; }
+      .auto-like-settings .setting-number { flex:1; width:100%; }
       .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; color:#cbd6ee; font-size:10px; }
       .setting-row select { min-width:0; width:48%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }\n      .setting-control { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }\n      .setting-number { width:62px; min-width:0; padding:5px 6px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }\n      .setting-apply { padding:5px 8px; border:1px solid #849cff; border-radius:6px; background:#344b87; color:#fff; font-size:9px; font-weight:750; cursor:pointer; white-space:nowrap; }\n      .setting-apply:disabled { opacity:.55; cursor:wait; }
       .setting-row select:disabled { opacity:.55; }
