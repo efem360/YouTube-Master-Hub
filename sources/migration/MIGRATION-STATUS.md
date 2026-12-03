@@ -9,13 +9,13 @@ This ledger distinguishes source preservation from feature migration. An archive
 | Milestone | Status | Evidence / exit criteria |
 |---|---|---|
 | Repository bootstrap | Complete | Target GitHub repository exists and is writable |
-| Original source snapshot | Complete | 19 JavaScript files and 2 README files copied to `sources/original/` |
-| Source inventory and mapping | In progress | Mapping document created; per-module code review remains |
-| WebExtension architecture | Not started | Runtime, content-script, storage, permissions and UI contracts documented and implemented |
-| Feature migration | Not started | Each module migrated and individually tested |
+| Original source snapshot | Complete | 19 JavaScript files and 2 README files copied to `sources/original/`; five separately uploaded files archived under `sources/incoming/2026-12-03/` |
+| Source inventory and mapping | In progress | Mapping document created; additional source inputs catalogued; per-module code review remains |
+| WebExtension architecture | In progress | MV3 manifests, storage adapter, module manager, content entry point and compact panel committed; broader API and UI contracts remain |
+| Feature migration | In progress | Playback speed module implemented; automated and live browser acceptance still pending |
 | Chrome acceptance | Not started | Install, navigation, storage, keyboard shortcut and module tests |
 | Firefox acceptance | Not started | Install, navigation, storage, keyboard shortcut and module tests |
-| Release automation | Not started | CI, packaging, artifact validation and release workflow |
+| Release automation | In progress | GitHub Actions CI and Chrome/Firefox build scripts committed; release packaging, signing and artifacts remain |
 
 ## Source-specific risks discovered in upstream documentation
 
