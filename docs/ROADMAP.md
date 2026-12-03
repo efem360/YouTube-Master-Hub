@@ -51,3 +51,4 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 ## Kapsam kararı
 
 Kaynakta bulunan her özellik otomatik olarak dağıtım kapsamına alınmaz. Güvenlik, lisans, platform politikası veya kaynağın doğruluğu nedeniyle bir özellik ertelenebilir ya da dışarıda bırakılabilir. Böyle bir karar modül envanterinde gerekçesiyle belirtilir.
+\n\n## Sonraki geliştirme sırası\n\n1. Abonelik altyapısına güvenli tam senkronizasyon ve ilerleme/iptal durumu eklemek; mevcut ilk vurgulayıcı sürümünü canlı Chrome/Firefox üzerinde doğrulamak.\n2. Aynı kayıt deposunu kullanarak abonelik akışı filtresini eklemek. Filtre varsayılan kapalı kalmalı ve kimliği doğrulanamayan kartları gizlememelidir.\n3. Bağımsız ve düşük riskli modülleri taşımak: canlı sohbeti gizleme, otomatik oynatmayı kapatma, Katıl özel içeriklerini gizleme ve kompakt görünüm.\n4. Her modül için izin, performans, cleanup ve tarayıcı kabul kriterlerini tamamlamak.\n
