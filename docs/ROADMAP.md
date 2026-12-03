@@ -17,8 +17,11 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Paneli ve ilk özellikleri Chrome ve Firefox üzerinde kabul testinden geçirdim.
 - [x] dev.12 görünüm, Premium logo, İzleyici Modu ve panel düzeltmelerini kullanıcı Chrome ve Firefox üzerinde başarıyla kabul etti.
 - [x] dev.13 yorum gizleme, masthead gizleme, Shorts otomatik geçişi ve otomatik beğeni modüllerini ekledim; kullanıcı canlı testinde dört özellik de çalıştı, sayaç güncellemesi dev.14 kapsamına alındı.
-- [x] dev.14 otomatik beğeni sayacı, elle eşik girişi, kategori daraltma ve YouTube hızlı erişim bağlantılarını ekledim; CI başarılı; canlı kabul bekliyor.
-- [ ] dev.14 panel düzeni ve hızlı erişim kontrollerini Chrome/Firefox üzerinde canlı kabul testinden geçir.
+- [x] dev.14 otomatik beğeni sayacı ve elle eşik girişini ekledim; kullanıcı canlı testinde ikisini doğruladı.
+- [x] dev.14 kategori daraltma ve kısayol hatalarını kullanıcı canlı testinde tespit etti; dev.15 düzeltmesine aldım.
+- [x] dev.15 kategori gizleme CSS çakışmasını, yeni işaretlerinin gizlenmesini, sayaç sıfırlama ve kısayol sadeleştirmesini düzelttim.
+- [x] dev.15 dört MIT kaynak özelliğini ekledim: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
+- [ ] dev.15 Chrome/Firefox otomatik CI ve canlı kabul testlerini tamamla.
 
 ## 0.2.x — Günlük kullanım özellikleri
 
@@ -156,3 +159,14 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 6. [ ] Yorum sütunu ve yorumcu adı kaynaklarını lisans/DOM uyumluluğu açısından değerlendir.
 7. [ ] YouTube Music kaynak betiğini alt özelliklerine ayırarak incele.
 
+
+
+## 0.1.0-dev.15 — kullanıcı testinden çıkan düzeltmeler ve kaynak taşıma
+
+- [x] Kategori başlıklarının yalnızca simge değiştirmesine neden olan CSS `[hidden]` çakışmasını gider.
+- [x] Sabit bölümünün bağımsız ve açık kalmasını koru.
+- [x] Otomatik Beğeni sayacına Sıfırla düğmesi ekle.
+- [x] Kısayolları yalnızca İzleme Geçmişi bağlantısına indir; Bilgi Kartları düğmesini kaldır.
+- [x] Yeni özellik işaretlerinin gizlenmesini engelleyen CSS kuralını düzelt.
+- [x] MIT Master Hub kaynağından dört bağımsız görünüm/akış özelliğini ekle.
+- [ ] Yeni özellikleri Chrome ve Firefox'ta canlı kabul testinden geçir.
