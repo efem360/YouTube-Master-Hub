@@ -33,8 +33,8 @@ test("hide comments targets full comment containers and restores them by removin
   const source = await read("src/modules/hide-comments.js");
   for (const selector of [
     "ytd-comments", "ytd-comment-thread-renderer", "ytd-comment-view-model",
-    "ytd-comment-replies-renderer", "ytm-comment-section-renderer",
-    "ytm-comment-thread-renderer", "ytcp-comments", "ytcp-comment"
+    "ytd-comment-replies-renderer", "ytd-comment-renderer", "ytm-comment-section-renderer",
+    "ytm-comment-thread-renderer", "ytm-comment-renderer", "ytm-comment-replies-renderer", "ytcp-comments", "ytcp-comment", "ytcp-comment-thread"
   ]) assert.ok(source.includes(selector), selector);
   assert.match(source, /display:none !important/);
   assert.match(source, /style\?\.remove\(\)/);
