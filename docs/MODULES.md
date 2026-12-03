@@ -17,7 +17,7 @@
 | `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Akıllı Otomatik Beğeni.js` | `smart-auto-like` | Belirlenen izlenme yüzdesinde beğeni | Analiz bekliyor |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
-| `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | İlk WebExtension taşıması eklendi; Chrome/Firefox kabul testi bekliyor |
+| `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | dev.12: scrubber animasyonu düzeltildi; Chrome/Firefox kabul testi bekliyor |
 | `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Katıla Özel Videoları Gizle.js` | `hide-members-only` | Katıl özel içerik kartlarını gizleme | Rozet algılama düzeltildi; otomatik eşleştirme testleri eklendi, canlı yeniden kabul testi bekliyor |
 | `efem360 YouTube Kompakt İzleme Görünümü.js` | `compact-watch-layout` | İzleme sayfası yan sütun küçük resimlerini küçültme ve başlık tipografisini düzenleme | CSS-only ilk taşıma eklendi; canlı kabul testi bekliyor |
@@ -25,7 +25,7 @@
 | `efem360 YouTube Music Kontrol Merkezi.js` | `youtube-music-control` | Music kontrol paneli, EQ, tema, tekrar, cache ve ek kontroller | Analiz bekliyor |
 | `efem360 YouTube Otomatik Oynatmayı Kapat.js` | `disable-autoplay` | Otomatik oynatmayı kapatma | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Otomatik Özetleyici.js` | `auto-summarize` | Ask paneline özet istemi gönderme | Analiz bekliyor |
-| `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Oturum açmış masaüstü YouTube'da logoya Premium tarzı etiket ekleme | İlk WebExtension taşıması eklendi; Chrome/Firefox kabul testi bekliyor |
+| `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Oturum açmış masaüstü YouTube'da logoya Premium tarzı etiket ekleme | dev.12: kaynak SVG YouTube logosunun yerine uygulanıyor; Chrome/Firefox kabul testi bekliyor |
 | `efem360 YouTube Sekmeli Görünüm.js` | `tabbed-view` | Sekmeli izleme arayüzü; üçüncü taraf CSS/JavaScript ve Vanilla JS Dialog bağımlılığı içerir | Engelli: bağımlılık ve lisans denetimi gerekli |
 | `efem360 YouTube Yapay Zeka İçerik Filtresi.js` | `ai-content-filter` | AI etiketi taşıyan içerikleri filtreleme | Analiz bekliyor |
 | `efem360 YouTube Yaş Sınırı Atlama.js` | `age-restriction-bypass` | Harici proxy üzerinden yaş kısıtlaması aşma girişimi | Güvenlik incelemesi gerekli |
@@ -134,7 +134,7 @@ Chrome ve Firefox üzerinde yaklaşık 100 test yaptım. Otomatik Oynatmayı Kap
 | `efem360 YouTube Resim İçinde Resim Kontrolü.js` | `disable-picture-in-picture` | PiP penceresini engeller; video sekmede oynar | İlk taşıma eklendi; kabul testi bekliyor |
 | `efem360 YouTube Dil Seçimi.js` | `youtube-language` | Panelden YouTube arayüz dili seçimi | İlk taşıma eklendi; PREF/hl testi bekliyor |
 | `efem360 YouTube Ülke Seçimi.js` | `youtube-region` | Panelden YouTube ülke/bölge seçimi | İlk taşıma eklendi; bölgesel sonuç testi bekliyor |
-| `efem360 YouTube İzleyici Modu.js` | `viewer-mode` | Oluştur/Yükle/Studio girişlerini gizleme | İlk taşıma eklendi; selector/rota testi bekliyor |
+| `efem360 YouTube İzleyici Modu.js` | `viewer-mode` | Oluştur/Yükle/Studio girişlerini gizleme | dev.12: YouTube Studio iç etiket/kapsayıcı eşleştirmesi genişletildi; Chrome/Firefox kabul testi bekliyor |
 
 ### PiP kontrolü
 Video öğelerinin `disablePictureInPicture` özelliği ve `disablepictureinpicture` niteliği kullanılır. Dinamik video öğeleri tek DOM gözlemcisiyle yakalanır. PiP düğmesi gizlenir. Kapatıldığında önceki video ayarları geri yüklenir. Video oynatımı durdurulmaz. Chrome otomatik PiP davranışı ayrıca test edilmelidir.
