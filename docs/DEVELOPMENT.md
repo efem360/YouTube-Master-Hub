@@ -171,3 +171,21 @@ Yeni bir özellik eklerken modül nesnesine `introducedInVersion: BUILD_VERSION`
 - Shorts geçişinin yalnızca `/shorts/` rotasında, `timeupdate`/`ended` olaylarıyla çalışması; gecikme ayarı ve listener temizliği.
 - Otomatik beğeninin eşik, video başına tek işlem, beğenmeme düğmesini dışlama ve yerel sayaç davranışı.
 - Her iki manifestte dosya sırası ve entry kayıtları.
+
+
+## 0.1.0-dev.15 doğrulama kapsamı
+
+dev.14 canlı kullanım geri bildirimi:
+- Otomatik Beğeni işlemi ve sayaç artışı başarılı; sayaç sıfırlama kontrolü eksikti.
+- Eşik ve toplam sayaç yan yana görünümü kullanıcı tarafından uygun bulundu.
+- Kategori başlıkları simgeyi değiştiriyor ancak içerik CSS `display:grid` nedeniyle gizlenmiyordu.
+- İzleme Geçmişi dışındaki kısayollar hatalı bulundu; Bilgi Kartları düğmesi yalnızca `/account_playback` sayfasını açıyordu.
+
+dev.15 otomatik testleri:
+- Kategori ızgarası ve yeni özellik işareti için `[hidden]` CSS önceliği.
+- Sabit bölümünde daraltma kontrolü bulunmaması.
+- Otomatik Beğeni `resetTotal` eylemi ve depolama sıfırlaması.
+- Yalnızca İzleme Geçmişi kısayolunun kalması.
+- Dört yeni modülün entry kaydı, Chrome/Firefox manifest sırası, varsayılan kapalı durumu ve stil temizliği.
+
+Otomatik test/CI sonucu YouTube canlı DOM davranışını doğrulamaz. Dört yeni özellik için Chrome ve Firefox canlı kabulü beklenir.
