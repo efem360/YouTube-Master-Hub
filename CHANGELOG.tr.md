@@ -16,7 +16,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - YouTube rozetinin erişilebilirlik/araç ipucu nitelikleri sonradan güncellendiğinde de kartın yeniden taranmasını sağlayan attribute observer kapsamını genişlettim.
 
 ### Otomatik doğrulama
-- GitHub Actions run [47174475796](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47174475796) başarılı.
+- GitHub Actions run [47174822153](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47174822153) başarılı.
 - `npm run check` başarılı; 32 otomatik testin tamamı geçti.
 - Chrome ve Firefox paketlemeleri ile iki artifact yüklemesi başarılı.
 - Canlı tarayıcıda daha önce başarısız olan Katıl filtresi davranışını bu düzeltme sonrasında yeniden kabul testinden geçirmek üzere bıraktım.
