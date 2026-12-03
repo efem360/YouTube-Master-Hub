@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Durum: 0.1.0-dev.4 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılan efem360 Google Control Panel görsel diline uyarlanmış panel ve oynatma hızı modülü bulunmaktadır. Hız kontrolü, abone kanal vurgulayıcı ve yalnızca abonelik kanallarını gösteren filtre Chrome üzerinde kullanıcı tarafından başarıyla test edilmiştir. Firefox manuel kabul testi henüz raporlanmamıştır.
+> **Durum: 0.1.0-dev.4 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılan efem360 Google Control Panel görsel diline uyarlanmış panel ve üç çalışan modül bulunmaktadır. Hız kontrolü, abone kanal vurgulayıcı ve yalnızca abonelik kanallarını gösteren filtre Chrome üzerinde kullanıcı tarafından başarıyla test edilmiştir. Firefox manuel kabul testi henüz raporlanmamıştır.
 
 ## Hedef
 
@@ -19,7 +19,7 @@ Temel ilkeler:
 
 ## İlk geliştirme sürümünde bulunanlar
 
-- Ctrl+Alt+Y veya araç çubuğu eklenti simgesiyle açılıp kapanan kompakt panel (YouTube sayfasında yüzen açma düğmesi yoktur).
+- Ctrl+Alt+Y veya araç çubuğu eklenti simgesiyle açılıp kapanan, efem360 Google Control Panel tasarım diline uyarlanmış panel (YouTube sayfasında yüzen açma düğmesi yoktur).
 - Modül yaşam döngüsü yöneticisi ve tarayıcı yerel depolama adaptörü.
 - 0.5x–5.0x aralığında, 0.5 artışlı oynatma hızı kontrol modülü.
 - Abonelik kanal kimliği/handle kayıt ve kırmızı vurgulama modülü.
