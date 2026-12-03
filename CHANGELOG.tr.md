@@ -18,7 +18,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - YouTube sayfasındaki yüzen "YouTube Hub" açma düğmesi kaldırıldı. Panel artık Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılır.
 - Abone Kanal Vurgulayıcı'nın bağlantı işareti yeşilden daha belirgin kırmızı metin/arka plan/çerçeve vurgusuna çevrildi.
 - Abonelik kaydı bulunamadığında hata durumuna doğrudan Abonelikler sayfasına giden düğme eklendi.
-- Kullanıcı Chrome test kaydı: panel kısayolu ve kapatma davranışı ile 0.5x–5.0x hız kontrolü başarılı. Panel simgesi, kırmızı vurgu, yönlendirme düğmesi, filtre geri yükleme, SPA gezinmesi ve ayar kalıcılığı kullanıcı tarafından ayrıca başarılı olarak bildirildi.
+- Kullanıcı test kaydı: panel kısayolu ve kapatma davranışı, araç çubuğu simgesi, 0.5x–5.0x hız kontrolü, kırmızı vurgu, yönlendirme, filtre geri yükleme, SPA gezinmesi ve ayar kalıcılığı Chrome ve Firefox üzerinde başarılı olarak bildirildi.
 
 ### Kaynak denetimi düzeltmeleri
 - Sekmeli Görünüm kaynağının Yaş Sınırı Atlama ile aynı olduğu yönündeki katalog notu düzeltildi; gerçek dosyanın üçüncü taraf Tabview kaynaklarına ve Vanilla JS Dialog bağımlılığına başvurduğu kaydedildi.
@@ -38,7 +38,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 ### Doğrulama
 - Önceki CI run 47124677229 ve 47125152915, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; son kod doğrulaması: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
-- Gerçek tarayıcı kabul testleri henüz yapılmadı.
+- Bu eski CI kaydı sırasında canlı tarayıcı kabul testi henüz yapılmamıştı; güncel kullanıcı kabul durumu yukarıdaki 0.1.0-dev.5 notunda kayıtlıdır.
 
 ## [0.1.0-dev.1] — İlk altyapı
 
