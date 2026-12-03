@@ -114,4 +114,4 @@ Sağlanan beş ek JavaScript kaynağının tamamı henüz eklentiye taşınmış
 
 ## CI doğrulaması — 0.1.0-dev.6
 
-GitHub Actions run [47145380735](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145380735) commit `6f9c0e4e74e0cdf215f59e3d04bf580fdd9108220fd40a41677ca9ea827b3b3a` üzerinde başarılı tamamlandı. `npm run check`, `npm test` (20 test), Chrome build, Firefox build ve iki artifact yüklemesi başarılıdır. Bu sonuçlar kod/test/paket doğrulamasıdır; YouTube üzerinde gerçek Chrome/Firefox kullanıcı kabul testinin yerine geçmez.
+GitHub Actions run [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) commit `b7b951a53c19317099ac853c20d69baabe579e20d337fba0b109633628d85077` üzerinde başarılı tamamlandı. `npm run check`, `npm test` (20 test), Chrome build, Firefox build ve iki artifact yüklemesi başarılıdır. Bu sonuçlar kod/test/paket doğrulamasıdır; YouTube üzerinde gerçek Chrome/Firefox kullanıcı kabul testinin yerine geçmez.
