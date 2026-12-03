@@ -64,3 +64,10 @@ PiP, dil, ülke ve İzleyici Modu için gerçek Chrome/Firefox kabul testi gerek
 ## 0.1.0-dev.13 durumu
 
 Dört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni. Hepsi varsayılan olarak kapalıdır. Otomatik beğeni YouTube hesabında gerçek etkileşim oluşturur; kullanıcı açıkça etkinleştirmedikçe çalışmaz. Yeni özellik kırmızı noktası yalnızca `introducedInVersion` değeri geçerli paket sürümüyle eşleşen modüllerde görünür. dev.12 düzeltmelerinin Chrome ve Firefox canlı kabulü kullanıcı tarafından başarılı olarak bildirildi; dev.13 için GitHub Actions run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47187243209) başarılıdır: statik kontrol, 48 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri geçti. dev.13 özelliklerinin canlı kabulü ayrıca yapılmalıdır.
+
+
+## 0.1.0-dev.15 yayın durumu
+
+dev.15, kullanıcı tarafından dev.14 üzerinde bildirilen kategori daraltma, hatalı kısayollar ve yeni işaretleri görünürlük sorunlarını düzeltir. Otomatik Beğeni sayacı sıfırlama eylemi eklenmiştir. Kısayollar alanında yalnızca İzleme Geçmişi tutulur; Bilgi Kartları kontrolü kaldırılmıştır.
+
+Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar MIT lisanslı Master Hub kaynağından yeniden yazılmıştır. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
