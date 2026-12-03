@@ -16,7 +16,7 @@
 | `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları kırmızı vurgular | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Akıllı Otomatik Beğeni.js` | — | Ayrı GPL-3.0 userscript; kendi sayaç/ayar uygulaması | Taşınmadı; Master Hub MIT sürümünden bağımsız kaynak incelemesi bekliyor |
-| `efem360 Master-Hub.js` (MIT, v2.2.0) | `auto-like-at-progress` | Seçilen izlenme yüzdesinde video başına bir kez otomatik beğeni | dev.13 eklendi; canlı testte beğeni işlemi çalıştı, dev.14 sayaç güncellemesini düzeltiyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `auto-like-at-progress` | Seçilen izlenme yüzdesinde video başına bir kez otomatik beğeni | dev.13 beğeni işlemi canlı testte çalıştı; dev.14 panel sayacını anlık güncelliyor |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | dev.12 düzeltmesi Chrome ve Firefox canlı kabulünden geçti |
 | `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
@@ -34,7 +34,7 @@
 | `efem360 YouTube Yorumcu İsimlerini Göster.js` | `show-commenter-channel-names` | Yorumlarda kanal adını gösterme | Analiz bekliyor |
 | Kullanıcı isteği (dev.13) | `hide-comments` | YouTube yorum kapsayıcılarını ve desteklenen yorum renderer'larını gizle/göster | dev.13 eklendi; canlı testte çalıştığı doğrulandı |
 | `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-masthead` | Üst çubuğu saydamlaştır; hover/klavye odağında göster | dev.13 eklendi; canlı testte çalıştığı doğrulandı |
-| `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; canlı kabul testi bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; kullanıcı canlı testinde çalıştığı doğrulandı |
 
 ## İlk taşınan abonelik modülü — geliştirme kapsamı
 
@@ -187,7 +187,7 @@ Her iki modül varsayılan olarak kapalıdır. Stil etiketleri modül kapatıld�
 - `hide-comments`: İstek üzerine geliştirilen bağımsız CSS modülü. Watch, yorum dizileri, yanıtlar ve desteklenen mobil/Studio yorum renderer'larını hedefler. Kapatıldığında yalnızca kendi stilini kaldırır; yorum verisini değiştirmez.
 - `hide-masthead`: `efem360 Master-Hub.js` v2.2.0 (MIT) içindeki Üst Bar Gizle işlevinin bağımsız WebExtension uyarlaması.
 - `shorts-auto-skip`: Aynı Master Hub kaynağındaki Shorts otomatik geçiş işlevinin olay odaklı uyarlaması. Kaynaktaki 150 ms polling yerine video `timeupdate` ve `ended` olaylarını kullanır; gecikme ayarı eklenti depolamasında tutulur.
-- `auto-like-at-progress`: Aynı MIT Master Hub kaynağındaki otomatik beğeni işlevinin bağımsız uyarlaması. Varsayılan eşik %50, ayar seçenekleri %25–%95; video başına tek işlem ve yerel toplam sayaç.
+- `auto-like-at-progress`: Aynı MIT Master Hub kaynağındaki otomatik beğeni işlevinin bağımsız uyarlaması. Varsayılan eşik %50, elle girilen eşik %1–%100; video başına tek işlem ve yerel toplam sayaç.
 - Bu dört yeni modül Chrome ve Firefox manifestlerine eklendi. Ek host/clipboard/ağ izni gerektirmez.
 - Yeni kırmızı nokta yalnızca `introducedInVersion === BUILD_VERSION` olan modüllerde görünür. Önceki özelliklerin eski `isNew: true` tanımları artık sürüm karşılaştırmasıyla bastırılır.
 - dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testleri kullanıcı tarafından başarılı olarak doğrulandı. dev.13 modüllerinin canlı kabulü bekleniyor.
