@@ -111,3 +111,12 @@ Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydala
 Bir talimat mevcut davranışı değiştirmiyorsa bile kararın kendisi ve neden uygulanmadığı/ertelendiği, ilgili dokümanda izlenebilir olmalıdır. Her proje yanıtında önceki kaydı güncellemek veya yeni kaydı eklemek kontrol edilir; dokümantasyon güncellemesi yapılmadıysa bu eksiklik teslim notunda açıkça belirtilir.
 
 Bu kuralın amacı karar kaybını önlemek, artı/eksi ve kapsam bilgisini korumak, yeni oturumlarda aynı gereksinimleri tekrar toplama ihtiyacını azaltmak ve kod ile proje kayıtlarının tutarlı kalmasını sağlamaktır.
+
+
+## Panel arama alanı ve YouTube kısayolları
+
+Panelin Shadow DOM içindeki arama alanı YouTube sayfasının parçası olarak görünse de klavye olayları composed event olarak sayfaya yayılabilir. Yalnızca input seviyesinde bubble listener eklemek, YouTube'un document capture dinleyicilerinden önce davranmayı garanti etmez. Paneldeki düzenlenebilir alanlara ait klavye olayları bu nedenle `window` üzerinde capture aşamasında, olay yolu `#ytmh-panel-host` içeriyorsa durdurulur. `preventDefault()` çağrılmaz; böylece metin girişi korunur. Gerçek tarayıcı kabul testinde Space, L, J ve K tuşları arama alanına yazılmalı, oynatıcı davranışını değiştirmemelidir.
+
+## 0.1.0-dev.6 doğrulama sınırı
+
+Yeni Katıl'a özel içerik filtresi, canlı sohbet gizleme ve otomatik oynatmayı kapatma özellikleri statik test ve paketleme kapsamına eklenmiştir. YouTube'un güncel DOM yapısına bağlı olduklarından Chrome ve Firefox üzerinde gerçek kabul testi yapılmadan doğrulanmış sayılmazlar. Üyelik filtresi görünen rozet metinlerini kullandığı için dil/etiket varyasyonları ayrıca test edilmelidir.
