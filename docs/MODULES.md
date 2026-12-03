@@ -13,7 +13,7 @@
 | Kaynak dosya | Hedef modül | İşlev | Durum |
 |---|---|---|---|
 | `efem360 Master-Hub.js` | `control-panel` | Eski userscript merkez paneli ve modül tanımları | Referans |
-| `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abone olunan kanalları vurgulama | Analiz bekliyor |
+| `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları vurgular | Geliştiriliyor; sayfalama ve canlı tarayıcı kabulü bekliyor |
 | `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Önerileri aboneliklerle sınırlama | Analiz bekliyor |
 | `efem360 YouTube Akıllı Otomatik Beğeni.js` | `smart-auto-like` | Belirlenen izlenme yüzdesinde beğeni | Analiz bekliyor |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti varsayılan gizleme | Analiz bekliyor |
@@ -32,7 +32,7 @@
 | `efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js` | `comments-layout-cleanup` | Yorumları yan sütuna taşıma ve düzen temizliği | Analiz bekliyor |
 | `efem360 YouTube Yorumcu İsimlerini Göster.js` | `show-commenter-channel-names` | Yorumlarda kanal adını gösterme | Analiz bekliyor |
 
-## Ek kaynaklar
+## İlk taşınan abonelik modülü — geliştirme kapsamı\n\n`src/modules/subscribed-channel-highlighter.js` eklentiye eklendi ve iki tarayıcı manifestine bağlandı. Modül etkinleştirildiğinde `/feed/channels` sayfasında DOM'a yüklenmiş `ytd-channel-renderer` ve `ytd-grid-channel-renderer` öğelerinden kanal kimliği/handle ve görünen adı toplar; kayıtları `browser.storage.local`/`chrome.storage.local` altında `subscriptions.records` anahtarıyla saklar. Daha sonra eşleşen kanal bağlantılarına yeşil vurgu uygular.\n\n**Sınırlar:** Bu ilk taşıma otomatik tüm sayfaları dolaşmaz; kullanıcı `/feed/channels` sayfasında aşağı kaydırdıkça yüklenen kanal öğelerini kaydeder. Kayıtları otomatik silmez; yanlış eksik yükleme nedeniyle abonelik listesinin topluca boşaltılması önlenir. Eski userscript'in InnerTube continuation/otomatik tam senkronizasyonu ve isim transliterasyon eşleştirmesi taşınmadı. Yalnızca tam kanal ID'si veya handle eşleşmesi kullanılır. Bu nedenle tam abonelik filtresi değildir. Chrome/Firefox canlı kabul testi henüz yapılmadı.\n\n## Ek kaynaklar
 
 Aşağıdaki beş dosya ayrıca sağlanan kaynaklardır. Ana havuzdaki benzer isimli dosyalarla otomatik olarak birleştirilmemiştir.
 
