@@ -227,7 +227,7 @@
       category: "Abonelikler",
       isNew: false,
       description: "Abone olduğunuz kanalların adlarını kırmızıyla belirginleştirir.",
-      details: "Abonelikler sayfasında (youtube.com/feed/channels) ekranda yüklenmiş kanalları kaydeder. YouTube'un diğer sayfalarında bu kanallara ait isimleri kırmızı arka plan ve çerçeveyle belirginleştirir. Listenizdeki daha fazla kanalın kaydedilmesi için Abonelikler sayfasında aşağı doğru kaydırıp listenin yüklenmesini sağlayın. Sayfa henüz yüklemediği kanalları kendiliğinden bulamaz.",
+      details: "Abonelikler sayfasında yüklenen kanalları kaydeder ve YouTube'un diğer bölümlerinde bu kanalların adlarını kırmızıyla belirginleştirir. Daha fazla kanalın kaydedilmesi için Abonelikler sayfasında listenin sonuna kadar aşağı kaydır. Henüz yüklenmemiş kanalları kendi kendine bulamaz.",
       defaultEnabled: false,
       start,
       stop
