@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Durum: 0.1.0-dev.2 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılan kompakt panel ve oynatma hızı modülü bulunmaktadır. Kaynak havuzundaki diğer özelliklerin tamamı henüz eklentiye taşınmamıştır. CI test ve iki tarayıcı için paketleme adımları başarıyla tamamlanmıştır; gerçek Chrome/Firefox kabul testleri henüz yapılmamıştır.
+> **Durum: 0.1.0-dev.4 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılan efem360 Google Control Panel görsel diline uyarlanmış panel ve oynatma hızı modülü bulunmaktadır. Hız kontrolü, abone kanal vurgulayıcı ve yalnızca abonelik kanallarını gösteren filtre Chrome üzerinde kullanıcı tarafından başarıyla test edilmiştir. Firefox manuel kabul testi henüz raporlanmamıştır.
 
 ## Hedef
 
@@ -22,10 +22,12 @@ Temel ilkeler:
 - Ctrl+Alt+Y veya araç çubuğu eklenti simgesiyle açılıp kapanan kompakt panel (YouTube sayfasında yüzen açma düğmesi yoktur).
 - Modül yaşam döngüsü yöneticisi ve tarayıcı yerel depolama adaptörü.
 - 0.5x–5.0x aralığında, 0.5 artışlı oynatma hızı kontrol modülü.
+- Abonelik kanal kimliği/handle kayıt ve kırmızı vurgulama modülü.
+- Abone olunmayan kanallara ait tanımlanabilen video kartlarını gizleyen filtre.
 - Chrome ve Firefox Manifest V3 yapılandırmaları.
 - Statik kontrol, otomatik test ve iki tarayıcı için paketleme akışı.
 
-Oynatma hızı modülü varsayılan olarak kapalıdır. Panelden etkinleştirildiğinde YouTube oynatıcısının kontrol alanına eklenir. Modülün gerçek YouTube üzerinde Chrome ve Firefox kabul testi henüz kaydedilmemiştir.
+Üç modül de varsayılan olarak kapalıdır. Chrome kullanıcı kabul testinde hız kontrolü, kanal vurgulaması ve abonelik filtresi başarılı sonuç vermiştir. Firefox manuel kabul testi beklemektedir.
 
 ## Depo yapısı
 
