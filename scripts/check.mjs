@@ -1,0 +1,38 @@
+import { access, readFile } from "node:fs/promises";
+import path from "node:path";
+
+const root = process.cwd();
+const manifestFiles = ["manifest.chrome.json", "manifest.firefox.json"];
+const errors = [];
+
+for (const filename of manifestFiles) {
+  const manifest = JSON.parse(await readFile(path.join(root, filename), "utf8"));
+  if (manifest.manifest_version !== 3) errors.push(`${filename}: manifest_version must be 3`);
+  if (!manifest.content_scripts?.length) errors.push(`${filename}: missing content_scripts`);
+
+  for (const script of manifest.content_scripts ?? []) {
+    for (const file of script.js ?? []) {
+      try {
+        await access(path.join(root, file));
+      } catch {
+        errors.push(`${filename}: missing content script ${file}`);
+      }
+    }
+  }
+
+  if ((manifest.host_permissions ?? []).some((host) => host === "<all_urls>")) {
+    errors.push(`${filename}: broad <all_urls> host permission is not allowed`);
+  }
+}
+
+const firefox = JSON.parse(await readFile(path.join(root, "manifest.firefox.json"), "utf8"));
+if (!firefox.browser_specific_settings?.gecko?.data_collection_permissions?.required?.includes("none")) {
+  errors.push("manifest.firefox.json: declare the current no-data-collection state");
+}
+
+if (errors.length) {
+  console.error(errors.join("\n"));
+  process.exit(1);
+}
+
+console.log("Manifest and source-path checks passed.");
