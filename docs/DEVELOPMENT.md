@@ -81,6 +81,11 @@ Referans: [GitHub SHA-256 repositories](https://docs.github.com/en/repositories/
 
 ## Kullanıcı kabul testi kaydı — 2026-12-03
 
-Chrome'da kullanıcı tarafından doğrulananlar: panel Ctrl+Alt+Y ile açılıp kapanıyor; X ile kapanıyor; oynatma hızı kontrolü 0.5x artışlı 0.5x–5.0x aralığında çalışıyor. Kullanıcı ayrıca panelin sayfa içine enjekte edilen yüzen açma düğmesini istemediğini bildirdi. Bu sürümde düğme kaldırıldı; eklenti araç çubuğu simgesi için action mesajlaşması eklendi.
+Kullanıcı 3 Aralık 2026 tarihinde yeni Chrome paketinde bu listedeki tüm kontrollerin başarılı olduğunu bildirdi: yüzen YouTube düğmesinin bulunmaması, eklenti simgesi ve Ctrl+Alt+Y ile panel erişimi, X ile kapatma, abonelik sayfasına yönlendirme, kırmızı kanal vurgusu, abonelik filtresi, filtre kapatıldığında kartların geri gelmesi, SPA gezinmesi ve ayarların kalıcılığı. Hız kontrolü 0.5x–5.0x aralığında ayrıca başarılı olarak doğrulandı.
 
-Açık doğrulamalar: araç çubuğu simgesine tıklama ile panelin açılması henüz kullanıcı tarafından test edilmedi; abonelik vurgusunun kırmızı görünürlüğü henüz doğrulanmadı; abonelik kaydı yokken yönlendirme düğmesinin davranışı henüz doğrulanmadı. Firefox kabul testi yapılmadı.
+Bu kayıt kullanıcı tarafından bildirilen Chrome kabul testini kapsar. Firefox üzerinde manuel kabul testi henüz raporlanmamıştır.
+
+
+## Panel görsel yenilemesi — 0.1.0-dev.4
+
+Panel, proje sahibinin efem360 Google Control Panel çalışmasındaki lacivert/mor başlık, altın vurgulu bilgilendirme kartı, koyu kart yüzeyleri, sekmeli gezinme, kompakt tipografi ve yuvarlatılmış köşe diline göre yeniden tasarlandı. İşlevsel modül yönetimi ve toolbar/kısayol erişimi korundu. Kaynak tasarım: https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel
