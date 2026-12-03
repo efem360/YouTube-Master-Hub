@@ -1,69 +1,94 @@
 (() => {
   "use strict";
 
+  const PREVIEW_STYLE_ID = "ytmh-disable-autoplay-preview-style";
+
   function createDisableAutoplayModule() {
     let observer = null;
     let navigationHandler = null;
+    let pageDataHandler = null;
+    let popupHandler = null;
     let timer = null;
     let enabled = false;
-    let clicking = false;
+    let playlistManager = null;
+    let previousAutoAdvance = null;
+    const watchedShorts = new Map();
+    const previewStyle = document.createElement("style");
+    previewStyle.id = PREVIEW_STYLE_ID;
+    previewStyle.textContent = "#video-preview{display:none!important}";
 
-    const SELECTORS = [
-      "#movie_player .ytp-autonav-toggle-button",
-      "ytd-compact-autoplay-renderer #toggle",
-      "ytd-watch-flexy #autoplay yt-toggle-button-renderer",
-      "ytd-watch-flexy #autoplay button"
-    ];
-
-    function isOn(toggle) {
-      const state = toggle.getAttribute("aria-checked") ||
-        toggle.getAttribute("aria-pressed") ||
-        toggle.getAttribute("checked");
-      if (state !== null) return state === "true" || state === "checked";
-      return toggle.classList.contains("ytp-autonav-toggle-button") &&
-        toggle.classList.contains("ytp-autonav-toggle-button-checked");
+    function disablePlaylistAdvance() {
+      const manager = document.querySelector("yt-playlist-manager");
+      if (!manager) return;
+      if (manager !== playlistManager) {
+        playlistManager = manager;
+        previousAutoAdvance = manager.canAutoAdvance_;
+      }
+      try {
+        if (typeof manager.set === "function") manager.set("canAutoAdvance_", false);
+        else manager.canAutoAdvance_ = false;
+      } catch (error) {
+        console.warn("[YTMH] playlist autoplay could not be disabled:", error);
+      }
     }
 
-    function disable() {
+    function disableShortsLoop() {
+      const video = document.querySelector("#shorts-player video");
+      if (!video || watchedShorts.has(video)) return;
+      watchedShorts.set(video, video.loop);
+      video.loop = false;
+      const shortsObserver = new MutationObserver(() => {
+        if (enabled && video.loop) video.loop = false;
+      });
+      shortsObserver.observe(video, { attributes: true, attributeFilter: ["loop"] });
+      watchedShorts.set(video, { loop: false, observer: shortsObserver });
+    }
+
+    function pauseChannelPreview() {
+      const renderer = document.querySelector("ytd-channel-video-player-renderer");
+      const video = renderer?.player;
+      if (!video || video.__ytmhAutoPlayGuard) return;
+      const handler = event => {
+        event.currentTarget.pause();
+        event.currentTarget.removeEventListener("play", handler, true);
+        delete event.currentTarget.__ytmhAutoPlayGuard;
+      };
+      video.__ytmhAutoPlayGuard = handler;
+      video.addEventListener("play", handler, true);
+    }
+
+    function onPopupOpened(event) {
+      if (!enabled || event.target?.is !== "ytd-sponsorships-offer-renderer") return;
+      event.target.playerElement?.pause?.();
+    }
+
+    function enforce() {
       timer = null;
-      if (!enabled || clicking) return;
-      for (const selector of SELECTORS) {
-        const toggle = document.querySelector(selector);
-        if (!toggle || !isOn(toggle)) continue;
-        clicking = true;
-        toggle.click();
-        setTimeout(() => { clicking = false; }, 250);
-        break;
-      }
+      if (!enabled) return;
+      disablePlaylistAdvance();
+      disableShortsLoop();
+      pauseChannelPreview();
+      if (!previewStyle.isConnected) (document.head || document.documentElement).append(previewStyle);
     }
 
     function schedule() {
       if (!enabled || timer) return;
-      timer = setTimeout(disable, 160);
-    }
-
-    function observe() {
-      observer?.disconnect();
-      const root = document.querySelector("#movie_player") ||
-        document.querySelector("ytd-watch-flexy") || document.body;
-      observer = new MutationObserver(schedule);
-      observer.observe(root, {
-        childList: true, subtree: true, attributes: true,
-        attributeFilter: ["aria-checked", "aria-pressed", "checked", "class"]
-      });
+      timer = setTimeout(enforce, 120);
     }
 
     function start() {
       if (enabled) return;
       enabled = true;
-      observe();
-      navigationHandler = () => {
-        if (!enabled) return;
-        observe();
-        schedule();
-      };
+      observer = new MutationObserver(schedule);
+      observer.observe(document.documentElement, {
+        childList: true, subtree: true
+      });
+      navigationHandler = schedule;
+      pageDataHandler = schedule;
+      popupHandler = onPopupOpened;
       document.addEventListener("yt-navigate-finish", navigationHandler);
-      window.addEventListener("popstate", navigationHandler);
+      document.addEventListener("yt-page-data-updated", pageDataHandler);
+      document.addEventListener("yt-popup-opened", popupHandler);
       schedule();
     }
 
@@ -72,14 +97,36 @@
       enabled = false;
       observer?.disconnect();
       observer = null;
-      if (navigationHandler) {
-        document.removeEventListener("yt-navigate-finish", navigationHandler);
-        window.removeEventListener("popstate", navigationHandler);
-      }
-      navigationHandler = null;
+      if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
+      if (pageDataHandler) document.removeEventListener("yt-page-data-updated", pageDataHandler);
+      if (popupHandler) document.removeEventListener("yt-popup-opened", popupHandler);
+      navigationHandler = pageDataHandler = popupHandler = null;
       clearTimeout(timer);
       timer = null;
-      clicking = false;
+      if (playlistManager && previousAutoAdvance !== null) {
+        try {
+          if (typeof playlistManager.set === "function") {
+            playlistManager.set("canAutoAdvance_", previousAutoAdvance);
+          } else playlistManager.canAutoAdvance_ = previousAutoAdvance;
+        } catch {}
+      }
+      playlistManager = null;
+      previousAutoAdvance = null;
+      for (const [video, state] of watchedShorts) {
+        if (state && typeof state === "object") {
+          state.observer?.disconnect();
+          video.loop = Boolean(state.loop);
+        } else video.loop = Boolean(state);
+      }
+      watchedShorts.clear();
+      document.querySelectorAll("video").forEach(video => {
+        const handler = video.__ytmhAutoPlayGuard;
+        if (handler) {
+          video.removeEventListener("play", handler, true);
+          delete video.__ytmhAutoPlayGuard;
+        }
+      });
+      previewStyle.remove();
     }
 
     return {
@@ -87,8 +134,8 @@
       label: "Otomatik Oynatmayı Kapat",
       category: "Oynatıcı",
       isNew: true,
-      description: "Bir video bittiğinde sonraki videonun kendiliğinden başlamasını engeller.",
-      details: "YouTube oynatıcısındaki otomatik oynatma anahtarını kapalı tutar. Yeni videoya geçildiğinde de ayarı yeniden kontrol eder. YouTube'un oynatıcı düğmesi bulunamazsa işlem yapmaz. Özelliği kapatmak, otomatik oynatma anahtarını kendiliğinden açmaz; son durum YouTube'da kaldığı gibi korunur.",
+      description: "Videoların kendiliğinden başlamasını ve sıradaki videoya geçmesini engeller.",
+      details: "Oynatma listelerinde videodan sonraki videoya otomatik geçişi kapatır, ana sayfa video önizlemelerini gizler, kanal tanıtım videosunun ve Shorts tekrarının otomatik çalışmasını engeller. YouTube'un desteklediği oynatıcı öğeleri bulunduğunda canlı yayın/üyelik tanıtımı penceresindeki videonun da kendiliğinden başlamasını durdurur. Özelliği kapattığınızda değiştirdiği oynatma listesi ve Shorts ayarlarını önceki durumuna döndürür.",
       defaultEnabled: false,
       start,
       stop
