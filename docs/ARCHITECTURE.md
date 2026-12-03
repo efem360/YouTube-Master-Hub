@@ -1,0 +1,62 @@
+# Mimari ve Proje Yapısı
+
+## Amaç
+
+YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, küçük ve yönetilebilir bir tarayıcı eklentisinde birleştirir. Mimari; düşük çalışma maliyeti, en az izin, modül izolasyonu, tarayıcılar arası uyumluluk ve geri alınabilir davranış üzerine kuruludur.
+
+## Depo düzeni
+
+```text
+.
+├── .github/workflows/       # Otomatik kontrol ve derleme
+├── docs/                    # Mimari, geliştirme, modüller, yol haritası ve yayın belgeleri
+├── scripts/                 # Derleme ve statik kontrol betikleri
+├── sources/                 # 24 özgün userscript + kaynak katalogları
+├── src/
+│   ├── content/              # YouTube sayfası entegrasyonu ve kontrol paneli
+│   ├── modules/              # Bağımsız özellik modülleri
+│   └── shared/               # Depolama, çalışma zamanı ve modül yöneticisi
+├── tests/                   # Otomatik testler
+├── manifest.chrome.json
+├── manifest.firefox.json
+└── package.json
+```
+
+## Çalışma zamanı katmanları
+
+- **Content entry:** YouTube sayfasında bir kez başlatılır; paneli ve modül yöneticisini hazırlar.
+- **Panel:** Ctrl+Alt+Y kısayoluyla açılıp kapanan kompakt arayüzdür. Özelliklerin kendisini uygulamaz; modül durumlarını yönetir.
+- **Module manager:** Etkinleştirme, devre dışı bırakma, başlangıç durumunu geri yükleme ve hata izolasyonunu yönetir.
+- **Feature modules:** Tek bir sorumluluğa sahip, bağımsız başlatılıp durdurulabilen özelliklerdir.
+- **Storage adapter:** Tarayıcının yerel eklenti depolamasını kullanır; Tampermonkey GM API'lerine bağımlı değildir.
+- **Build layer:** Ortak kaynak kodunu Chrome ve Firefox için ayrı manifestlerle paketler.
+
+## Modül sözleşmesi
+
+Her modül şu kuralları izlemelidir:
+
+1. Değişmeyen bir modül kimliği kullanır; görünen ad değişebilir.
+2. Varsayılan olarak kapalıdır; güvenli olduğu ve açıkça istenildiği belgelenmedikçe otomatik etkinleşmez.
+3. `start(context)` ve `stop(context)` yaşam döngüsüne sahiptir.
+4. Başlattığı observer, timer, event listener, stil ve DOM öğelerini kapatırken temizler.
+5. YouTube SPA gezinmesini dikkate alır; aynı sayfada tekrar tekrar başlatıldığında çoğalmaz.
+6. Kendi hatasını izole eder; bir modülün hatası paneli veya diğer modülleri durdurmaz.
+7. Kaynak dosya, desteklenen sayfalar, ayarlar, izinler ve bilinen sınırlamalarla belgelenir.
+
+## Performans ilkeleri
+
+- Sürekli çalışan kısa aralıklı polling yerine olay, tekil observer ve debounce kullanılır.
+- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; ortak gözlemci ve hedefli izleme tercih edilir.
+- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır.
+- Görünmeyen sayfada veya kullanılmayan özellikte gereksiz işlem yapılmaz.
+- Ağ çağrısı, önbellek, ses işleme veya arka plan işi yalnızca ilgili modül açıkken çalışır.
+- Büyük veri kümeleri sınırlanır; önbellek için TTL ve üst boyut belirlenir.
+- Animasyonlarda reduced-motion tercihi gözetilir.
+
+## Güvenlik ve izinler
+
+Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>` erişimi, gereksiz host izni, uzaktan JavaScript, gizli veri aktarımı ve kaynağı belirsiz polyfill kullanılmaz. YouTube sayfasından alınan metin ve DOM verileri güvenilmeyen girdi kabul edilir.
+
+## Kaynak ve uygulama ayrımı
+
+`sources/` arşivdir; eklenti bu dosyaları doğrudan yüklemez. Eklentinin çalıştırdığı kod yalnızca `src/` ve derleme çıktısıdır. Kaynakta yapılacak düzeltme veya tarayıcı uyarlaması ayrı bir modülde gerçekleştirilir. Böylece kaynak ile yeni uygulama arasındaki farklar denetlenebilir.
