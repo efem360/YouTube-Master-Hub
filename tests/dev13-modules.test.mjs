@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+const entry = await read("src/content/entry.js");
+
+const modules = [
+  ["hide-comments", "createHideCommentsModule", "src/modules/hide-comments.js"],
+  ["hide-masthead", "createHideMastheadModule", "src/modules/hide-masthead.js"],
+  ["shorts-auto-skip", "createShortsAutoSkipModule", "src/modules/shorts-auto-skip.js"]
+];
+
+for (const [id, factory, file] of modules) {
+  test(`${id} is registered and packaged for Chrome and Firefox`, async () => {
+    assert.ok(entry.includes(factory));
+    for (const manifestFile of ["manifest.chrome.json", "manifest.firefox.json"]) {
+      const manifest = JSON.parse(await read(manifestFile));
+      assert.ok(manifest.content_scripts[0].js.includes(file), manifestFile);
+    }
+    const source = await read(file);
+    assert.ok(source.includes(`id: "${id}"`));
+    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.13"'));
+    assert.match(source, /function start\(\)/);
+    assert.match(source, /function stop\(\)/);
+    new vm.Script(source);
+  });
+}
+
+test("hide comments targets full comment containers and restores them by removing its style", async () => {
+  const source = await read("src/modules/hide-comments.js");
+  for (const selector of [
+    "ytd-comments", "ytd-comment-thread-renderer", "ytd-comment-view-model",
+    "ytd-comment-replies-renderer", "ytm-comment-section-renderer",
+    "ytm-comment-thread-renderer", "ytcp-comments", "ytcp-comment"
+  ]) assert.ok(source.includes(selector), selector);
+  assert.match(source, /display:none !important/);
+  assert.match(source, /style\?\.remove\(\)/);
+  assert.doesNotMatch(source, /setInterval|MutationObserver/);
+});
+
+test("masthead visibility follows hover and keyboard focus", async () => {
+  const source = await read("src/modules/hide-masthead.js");
+  assert.match(source, /#masthead-container \{ opacity:0/);
+  assert.match(source, /:hover, #masthead-container:focus-within/);
+  assert.match(source, /document\.getElementById\(STYLE_ID\)\?\.remove/);
+});
+
+test("Shorts auto skip is event-driven, configurable and limited to Shorts pages", async () => {
+  const source = await read("src/modules/shorts-auto-skip.js");
+  assert.match(source, /location\.pathname\.startsWith\("\/shorts\/"\)/);
+  assert.match(source, /timeupdate/);
+  assert.match(source, /ended/);
+  assert.match(source, /currentTime \/ video\.duration >= 0\.98/);
+  assert.match(source, /shortsAutoSkip\.delay/);
+  assert.match(source, /navigation-button-down/);
+  assert.match(source, /removeEventListener\("timeupdate"/);
+  assert.doesNotMatch(source, /setInterval/);
+});
+
+test("new marker is derived from the current build version, not hardcoded true flags", async () => {
+  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.13"/);
+  assert.match(entry, /module\.isNew = module\.introducedInVersion === BUILD_VERSION/);
+  assert.match(entry, /"0\.1\.0-dev\.13"/);
+  const manager = await read("src/shared/module-manager.js");
+  assert.match(manager, /isNew: module\.isNew === true/);
+});
+
+test("old migrated features no longer request a new-feature marker", async () => {
+  for (const file of [
+    "src/modules/playback-speed.js",
+    "src/modules/subscribed-channel-highlighter.js",
+    "src/modules/subscriptions-only-feed.js",
+    "src/modules/hide-members-only.js",
+    "src/modules/compact-watch-layout.js",
+    "src/modules/premium-style-logo.js",
+    "src/modules/rainbow-theme.js",
+    "src/modules/disable-picture-in-picture.js",
+    "src/modules/youtube-language.js",
+    "src/modules/youtube-region.js",
+    "src/modules/viewer-mode.js"
+  ]) {
+    const source = await read(file);
+    assert.doesNotMatch(source, /introducedInVersion: "0\.1\.0-dev\.13"/, file);
+  }
+});
