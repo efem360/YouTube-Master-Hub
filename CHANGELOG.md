@@ -4,6 +4,24 @@ This file records user-visible and repository-structure changes. Newest entries 
 
 ## [Unreleased]
 
+## [0.1.0-dev.14] — Panel layout, shortcuts and counter fix
+
+### Fixed
+- Update the visible automatic-like counter immediately when an automatic like is triggered.
+- Track handled video IDs for the current session to avoid counting the same video again after navigating away and returning.
+
+### Changed
+- Replace the automatic-like threshold dropdown with a numeric field (1–100) and an explicit Apply button.
+- Put the threshold and total counter into a compact horizontal layout.
+- Make feature categories collapsible and collapsed on first open; keep the pinned section independent and visible.
+- Add YouTube quick links for watch history, subscriptions, Watch Later, liked videos, playlists, library, playback settings, Shorts time management and account management.
+- Add user/channel ID copy controls for the advanced account settings page.
+- Simplify feature descriptions for everyday users and remove implementation/source-history explanations.
+
+### Verification
+- Automated checks, tests and Chrome/Firefox packaging are pending.
+- Live dev.14 browser acceptance is pending.
+
 ## [0.1.0-dev.13] — New source features and comment controls
 
 ### Added
