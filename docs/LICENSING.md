@@ -44,4 +44,11 @@ Tamamlanması gerekenler: lisans metinlerinin ve upstream telif sahiplerinin do�
 ## Panel görsel dili atfı
 
 YouTube Master Hub panelinin 0.1.0-dev.4 sürümündeki görsel düzen ve stil dili, kendi [efem360 Google Control Panel](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel) v4.1.9 kaynağından uyarlanmıştır. Kaynak dosyanın başlığında GPL-3.0 lisansı ve Kemal Kalender yazarlığı belirtilir; kaynak depoda GPL lisans metni bulunur. Uyarlama YouTube Hub'ın panel sunumuyla sınırlıdır; Google panelinin işlev kodu kopyalanmamıştır. Kaynak atfı ve lisans koşulları korunmalıdır.
-\n\n## dev.13 kaynak eşlemesi\n\n- `hide-masthead`, `shorts-auto-skip` ve `auto-like-at-progress` davranışları `sources/efem360 Master-Hub.js` v2.2.0 dosyasındaki MIT lisanslı Master Hub kaynağına dayanır. Uygulamalar WebExtension mimarisi için bağımsız olarak yeniden yazılmıştır; kaynak dosya değiştirilmemiştir. MIT telif/lisans bildirimi dağıtım paketinde korunmalıdır.\n- `hide-comments`, kullanıcının talebine göre bu depoda bağımsız yazılmış CSS tabanlı bir görünüm modülüdür; başka bir kaynak dosyadan kod kopyalamaz.\n- `comments-layout-cleanup` için ayrı kaynak dosya GPL-3.0 bildirimi taşır. Master Hub içindeki yorumları yana taşıma işleviyle benzerlik bulunduğundan lisans/atıf değerlendirmesi tamamlanmadan bu modül taşınmayacaktır.\n- `auto-like-at-progress`, GPL-3.0 bildirimi taşıyan ayrı `efem360 YouTube Akıllı Otomatik Beğeni.js` dosyasından değil, MIT lisanslı Master Hub 2.2.0 içindeki otomatik beğeni işlevinden yeniden uygulanmıştır.\n
+
+
+## dev.13 kaynak eşlemesi
+
+- `hide-masthead`, `shorts-auto-skip` ve `auto-like-at-progress` davranışları `sources/efem360 Master-Hub.js` v2.2.0 dosyasındaki MIT lisanslı Master Hub kaynağına dayanır. Uygulamalar WebExtension mimarisi için bağımsız olarak yeniden yazılmıştır; kaynak dosya değiştirilmemiştir. MIT telif/lisans bildirimi dağıtım paketinde korunmalıdır.
+- `hide-comments`, kullanıcının talebine göre bu depoda bağımsız yazılmış CSS tabanlı bir görünüm modülüdür; başka bir kaynak dosyadan kod kopyalamaz.
+- `comments-layout-cleanup` için ayrı kaynak dosya GPL-3.0 bildirimi taşır. Master Hub içindeki yorumları yana taşıma işleviyle benzerlik bulunduğundan lisans/atıf değerlendirmesi tamamlanmadan bu modül taşınmayacaktır.
+- `auto-like-at-progress`, GPL-3.0 bildirimi taşıyan ayrı `efem360 YouTube Akıllı Otomatik Beğeni.js` dosyasından değil, MIT lisanslı Master Hub 2.2.0 içindeki otomatik beğeni işlevinden yeniden uygulanmıştır.
