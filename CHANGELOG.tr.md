@@ -100,3 +100,17 @@ Kullanıcı, dev.5 panel yenilemesi sonrasında talep ettiği önceki düzeltmel
 - Commit: `b7b951a53c19317099ac853c20d69baabe579e20d337fba0b109633628d85077`
 - Sonuç: başarılı — statik kontrol, 20 test, Chrome ve Firefox paketleri ve artifact yüklemeleri.
 - Gerçek tarayıcı kabul testi: bekliyor.
+
+
+## 0.1.0-dev.7 — 2026-12-03
+
+### Düzeltildi
+- Otomatik oynatma: oynatma listesi yöneticisine ek olarak oynatıcı autonav anahtarı da kapatılır. Manager keşif observer'ı öğe bulunduğunda kaldırılır; sürekli polling yoktur.
+- Canlı sohbet: ilk sayfa verisinden sonra eklenen #chat öğesi de yakalanır; SPA geçişlerinde mevcut durum korunur.
+
+### Eklendi
+- Kompakt İzleme Görünümü: yan sütun küçük resim ve başlık düzeni yalnızca CSS ile değiştirilir.
+
+### Test ve yayın durumu
+- Kullanıcı, Chrome ve Firefox'ta yaklaşık 100 test yaptığını; bu iki özellik dışındaki işlevleri sorunsuz bulduğunu bildirdi.
+- Dev.7 düzeltmeleri için gerçek tarayıcı kabul testi henüz yoktur. İlk kararlı 0.1.0 etiketi, iki düzeltme yeniden test edilip kompakt görünüm doğrulanmadan oluşturulmayacaktır.
