@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox.
 
-> **Status: 0.1.0-dev.1 — early development snapshot.** The initial WebExtension foundation, compact panel (Ctrl+Alt+Y), and playback-speed module exist. The remaining source features have not all been migrated. This snapshot is not a stable or feature-complete release; live Chrome/Firefox acceptance tests and a green CI run for the current revision are still pending.
+> **Status: 0.1.0-dev.1 — early development snapshot.** The initial WebExtension foundation, compact panel (Ctrl+Alt+Y), and playback-speed module exist. The remaining source features have not all been migrated. CI checks, tests and both browser builds passed for the latest documented workflow run; live Chrome/Firefox acceptance tests are still pending.
 
 ## Project goals
 
@@ -21,7 +21,7 @@ Design priorities:
 - Shared module lifecycle manager and browser storage adapter.
 - Playback speed control from 0.5x to 5.0x in 0.5x increments.
 - Chrome and Firefox Manifest V3 build configurations.
-- Initial static-check and test infrastructure.
+- Static checks, automated tests and browser-specific packaging.
 
 The playback-speed module is off by default. Live-site acceptance testing has not yet been recorded for either browser.
 
@@ -29,8 +29,8 @@ The playback-speed module is off by default. Live-site acceptance testing has no
 
 ```text
 .
-├── .github/workflows/   # CI
-├── docs/                # Architecture, development, module inventory, roadmap, release and licensing
+├── .github/workflows/   # CI and browser build artifacts
+├── docs/                # Architecture, development, modules, roadmap, release and licensing
 ├── scripts/             # Checks and build scripts
 ├── sources/             # All 24 original JavaScript source files in one flat directory
 ├── src/                 # Executable extension implementation
@@ -62,7 +62,7 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-No stable store package is published yet. A successful local build does not replace live browser acceptance tests. Current CI is not confirmed green.
+Chrome and Firefox builds are also uploaded as separate GitHub Actions artifacts. Download them from the [latest documented successful run](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47124677229). Artifacts are retained for 14 days. A CI pass does not replace live browser acceptance tests.
 
 ## Licensing
 
