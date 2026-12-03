@@ -85,3 +85,12 @@ Canlı sohbet ve otomatik oynatma modülleri kaynak kodunda tutulur ancak aktif 
 `src/content/entry.js`, `BUILD_VERSION` değerini panelde gösterilen paket sürümüyle aynı tutar. Her yeni özellik `introducedInVersion` alanında ilk eklendiği geliştirme sürümünü bildirir. Başlatma sırasında `isNew` yalnızca bu alan mevcut paket sürümüyle eşleştiğinde true olur. Panel, bu geçici yeni özellik işaretini kullanıcı ayrıntı kartını iki kez açana kadar gösterir. Böylece eski modüller her paket güncellemesinde tekrar yeni gibi görünmez.
 
 Yorum gizleme modülü yalnızca CSS ekler; YouTube yorum verisini silmez veya değiştirmez. Üst bar gizleme modülü hover ve klavye odağıyla görünürlüğü geri getirir. Shorts otomatik geçiş ve otomatik beğeni modülleri video olaylarını dinler; sürekli kısa aralıklı polling kullanmaz. Otomatik beğeni gerçek hesap etkileşimi yaptığı için varsayılan kapalıdır.
+
+
+## 0.1.0-dev.15 panel ve kaynak modülleri
+
+Kategori ızgaralarında CSS `display:grid` kuralı, tarayıcının `[hidden]` davranışını geçersiz kılabiliyordu. `.module-grid[hidden]` ve `.new-dot[hidden]` için açık `display:none !important` kuralı eklendi. Böylece kategori içerikleri gerçekten gizlenir ve yalnızca mevcut derleme sürümüne ait yeni özellik işaretleri görünür. Sabit bölümünde daraltma kontrolü yoktur; bu alan açık kalır.
+
+Otomatik Beğeni ayarlarına `resetTotal` eylemi eklendi; sayaç sıfırlama yerel depolamadaki toplamı da sıfırlar. Hızlı erişim alanında yalnızca `/feed/history` bağlantısı bulunur.
+
+dev.15 ile MIT lisanslı `sources/efem360 Master-Hub.js` içindeki davranışlardan dört ayrı CSS modülü yeniden uygulandı: Shorts kartlarını gizleme, geniş ekranda yorum sütunu, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Hepsi varsayılan kapalıdır ve kapatıldığında ekledikleri stil öğelerini kaldırır. Yorum sütunu yalnızca 1100 px ve üzerindeki ekranlarda etkin düzen uygular.
