@@ -1,0 +1,52 @@
+# Sürümleme ve Yayın Süreci
+
+## SemVer
+
+Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proje Semantic Versioning kullanır: `MAJOR.MINOR.PATCH`.
+
+- **MAJOR:** uyumsuz ayar şeması, modül sözleşmesi veya davranış değişikliği.
+- **MINOR:** geriye uyumlu yeni özellik veya modül.
+- **PATCH:** geriye uyumlu hata, güvenlik veya metadata düzeltmesi.
+
+Ön sürüm etiketleri: `-dev.N`, `-alpha.N`, `-beta.N`, `-rc.N`. Örnekler: `0.1.0-dev.1`, `0.2.0-alpha.1`, `0.9.0-rc.1`, `1.0.0`.
+
+## Sürüm yaşam döngüsü
+
+1. **Development:** özellikler dal üzerinde geliştirilir; test ve statik kontroller zorunludur.
+2. **Alpha:** mimari ve temel akış vardır; eksikler bilinir; günlük kullanım için kararlı olduğu iddia edilmez.
+3. **Beta:** hedef özellik kümesi büyük ölçüde tamamlanmıştır; regresyon ve tarayıcı uyumluluk testleri yapılır.
+4. **Release Candidate:** özellik dondurma uygulanır; yalnızca yayın engelleyen hatalar düzeltilir.
+5. **Stable:** tüm yayın kapıları geçilir, etiket ve paketler yayınlanır.
+6. **Patch / Hotfix:** kararlı sürümdeki belirli hata için küçük, izole düzeltme hazırlanır.
+
+## Yayın öncesi zorunlu kapılar
+
+- Temiz kurulum ve mevcut sürümden yükseltme testi.
+- Chrome ve Firefox manifest doğrulaması.
+- Otomatik testler ve iki tarayıcı için başarılı paketleme.
+- Gerçek tarayıcı kabul testlerinin kaydı.
+- Modüller kapalıyken ve açıkken performans kontrolü.
+- Kritik/yüksek güvenlik sorunu bulunmaması.
+- İzinlerin ve dış ağ erişiminin belgelenmesi.
+- Lisans ve atıf incelemesinin tamamlanması.
+- İngilizce ve Türkçe changelog.
+- Paket dosyaları ve SHA-256 checksum.
+- Geri alma ve ayar şeması yükseltme notları.
+
+## Dal düzeni
+
+- `main`: entegre ve yayınlanabilir kod.
+- `feature/<ad>`: yeni özellik.
+- `fix/<ad>`: normal hata düzeltmesi.
+- `hotfix/<ad>`: kararlı sürüm için acil düzeltme.
+- `release/<sürüm>`: yayın adayı sabitleme.
+
+Küçük projede gereksiz dallanma oluşturulmaz; ayrı `develop` dalı yalnızca paralel geliştirme gerektiriyorsa açılır.
+
+## Changelog
+
+Her kullanıcıya görünen değişiklik kaydedilir. Başlıklar: Added, Changed, Fixed, Security, Deprecated, Removed. Türkçe changelog aynı içeriği kullanıcı açısından anlaşılır biçimde sunar.
+
+## İlk geliştirme sürümünün durumu
+
+Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu sürüm henüz tüm kaynak özelliklerini sunmaz; CI'nin güncel durumu ve tarayıcı kabul testleri tamamlanmamıştır. Bu nedenle stable veya tam özellikli ilk sürüm olarak etiketlenemez.
