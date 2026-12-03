@@ -35,13 +35,13 @@
     function disableShortsLoop() {
       const video = document.querySelector("#shorts-player video");
       if (!video || watchedShorts.has(video)) return;
-      watchedShorts.set(video, video.loop);
+      const originalLoop = video.loop;
       video.loop = false;
       const shortsObserver = new MutationObserver(() => {
         if (enabled && video.loop) video.loop = false;
       });
       shortsObserver.observe(video, { attributes: true, attributeFilter: ["loop"] });
-      watchedShorts.set(video, { loop: false, observer: shortsObserver });
+      watchedShorts.set(video, { loop: originalLoop, observer: shortsObserver });
     }
 
     function pauseChannelPreview() {
