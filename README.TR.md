@@ -1,31 +1,81 @@
 # YouTube Master Hub
 
-Chrome ve Firefox için geliştirilen modüler YouTube kontrol merkezi.
+Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Proje durumu:** `0.1.0-dev.1` geliştirme anlık görüntüsü. 19 upstream userscript, kaynak README dosyaları ve sohbette ayrıca yüklenen beş kaynak arşivlendi. İlk WebExtension iskeleti ve oynatma hızı modülü eklendi; diğer özelliklerin taşınması ve tarayıcı kabul testleri henüz tamamlanmadı.
+> **Durum: 0.1.0-dev.1 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y ile açılan kompakt panel ve oynatma hızı modülü bulunmaktadır. Kaynak havuzundaki diğer özelliklerin tamamı henüz eklentiye taşınmamıştır. Chrome/Firefox canlı kabul testleri ve güncel CI doğrulaması tamamlanmadan bu sürüm kararlı veya tam özellikli olarak değerlendirilmemelidir.
 
-## Hedefler
+## Hedef
 
-- Her orijinal userscript'i değiştirilmeyen bir geçiş referansı olarak korumak.
-- Özellikleri davranış kaybı olmadan modüler WebExtension mimarisine taşımak.
-- Chrome ve Firefox uyumluluğunu ayrı manifest ve API katmanlarıyla yönetmek.
-- Minimal, klavye ile erişilebilir bir kontrol paneli ve kalıcı modül ayarları sağlamak.
-- Geliştirici düzeyinde dokümantasyon, test, sürümleme ve yayın otomasyonu oluşturmak.
+Master Hub; farklı userscript'lerde dağınık halde bulunan YouTube yardımcı özelliklerini tek bir eklenti altında toplamak için geliştirilmektedir. Hedef yalnızca özellikleri bir araya getirmek değil, bunları düşük kaynak tüketimiyle, birbirinden bağımsız açılıp kapanabilen ve tarayıcıyla uyumlu modüller olarak sunmaktır.
 
-İlk taşınan işlev `src/modules/playback-speed.js` içindedir. Modül varsayılan olarak kapalıdır; **Ctrl+Alt+Y** ile açılan minimal panelden etkinleştirilir.
+Temel ilkeler:
+- Minimal arayüz ve az sayıda kullanıcı etkileşimi.
+- Varsayılan olarak kapalı modüller; yalnızca kullanılan özellik çalışır.
+- Gereksiz polling, tekrar eden MutationObserver ve sürekli arka plan işi yok.
+- En az izin ve mümkün olduğunca yerel kod.
+- Chrome ve Firefox için ayrı paket doğrulaması.
+- Her modül için kapatma sırasında eksiksiz kaynak temizliği.
+- Kaynak kod, test ve dokümantasyon arasında izlenebilirlik.
 
-## Kaynakların aslı
+## İlk geliştirme sürümünde bulunanlar
 
-Orijinal dosyalar [Tampermonkey-Scripts / efem360-YouTube-ControlPanel / Kaynaklar](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-YouTube-ControlPanel/Kaynaklar) klasöründen alınmıştır. Kopyalar `sources/original/` altında tutulur; taşınan kod bu dosyaların üzerine yazmamalıdır.
+- Ctrl+Alt+Y kısayoluyla açılıp kapanan kompakt panel.
+- Modül yaşam döngüsü yöneticisi ve tarayıcı yerel depolama adaptörü.
+- 0.5x–5.0x aralığında, 0.5 artışlı oynatma hızı kontrol modülü.
+- Chrome ve Firefox Manifest V3 yapılandırmaları.
+- Node tabanlı statik kontrol ve test altyapısının başlangıcı.
 
-- [Kaynak eşleştirme tablosu](sources/migration/SOURCE-MAPPING.md)
-- [Taşıma durumu](sources/migration/MIGRATION-STATUS.md)
-- [Sürüm ve yayın süreci](docs/release/RELEASE-PROCESS.md)
+Oynatma hızı modülü varsayılan olarak kapalıdır. Panelden etkinleştirildiğinde YouTube oynatıcısının kontrol alanına eklenir. Bu modülün canlı YouTube üzerinde Chrome ve Firefox kabul testi henüz kaydedilmemiştir.
 
-## Geliştirme durumu
+## Depo yapısı
 
-İlk kilometre taşı kaynakların kayıpsız korunması ve depo yapısının kurulmasıdır. Özelliklerin taşınması, tarayıcı kurulumu ve YouTube üzerinde canlı testler ayrı aşamalar olarak takip edilir. Statik kontrolün başarılı olması gerçek tarayıcı kabul testi yerine geçmez.
+```text
+.
+├── .github/workflows/   # CI
+├── docs/                # Mimari, geliştirme, modül envanteri, yol haritası, yayın ve lisans
+├── scripts/             # Kontrol ve paketleme betikleri
+├── sources/             # 24 özgün JavaScript kaynak dosyası; hepsi aynı klasörde
+├── src/                 # Eklentinin gerçek çalışma kodu
+├── tests/               # Otomatik testler
+├── manifest.chrome.json
+├── manifest.firefox.json
+└── package.json
+```
 
-## Lisans ve atıf
+### Kaynak dosyalar
 
-Kaynak dosyalarının mevcut başlıkları ve lisans bildirimleri korunmuştur. Paketlenmiş sürümleri dağıtmadan önce her kaynağın lisans koşulları ayrıca incelenmelidir.
+24 JavaScript kaynak dosyasının tamamı doğrudan [sources/](sources/) klasöründedir; 19 ana kaynak ve ayrıca sağlanan 5 kaynak aynı dizinde tutulur. Alt klasör veya ayrı bir incoming/original havuzu yoktur. Dosyalar arşiv niteliğindedir, değiştirilmeden korunur ve eklenti tarafından doğrudan çalıştırılmaz.
+
+- [Kaynak klasörü](sources/)
+- [Kaynakların açıklaması](sources/README.md)
+- [Ana kaynak kataloğu](sources/SOURCE-CATALOG.md)
+- [Ek beş kaynağın köken bilgisi](sources/ADDITIONAL-SOURCES.md)
+
+### Belgeler
+
+- [Mimari ve klasör yapısı](docs/ARCHITECTURE.md)
+- [Geliştirme, test ve CI](docs/DEVELOPMENT.md)
+- [Özellik envanteri ve taşıma durumu](docs/MODULES.md)
+- [Yol haritası](docs/ROADMAP.md)
+- [Sürümleme ve yayın süreci](docs/RELEASE.md)
+- [Lisans ve atıf incelemesi](docs/LICENSING.md)
+
+## Kurulum ve geliştirme
+
+Henüz kararlı bir mağaza paketi yayımlanmamıştır. Geliştirme sürümünü denemek için depoyu klonlayıp:
+
+```bash
+npm install
+npm run check
+npm test
+npm run build:chrome
+npm run build:firefox
+```
+
+komutlarını çalıştırın. Üretilen tarayıcı paketleri ilgili tarayıcının geliştirici/uzantı yönetim ekranından yüklenebilir. Build ve test komutlarının güncel CI'da yeşil olduğu henüz doğrulanmamıştır; canlı YouTube testi ayrıca yapılmalıdır.
+
+Kısayol: **Ctrl+Alt+Y**.
+
+## Lisans
+
+Kaynak dosyaların her biri kendi yazar ve lisans bildirimini taşır. Projenin tüm kaynakları için tek bir lisans varsayılmaz. Lisans uyumluluğu tamamlanmadan tüm kaynaklardan türetilmiş tek bir paket dağıtılmayacaktır. Ayrıntı: [Lisans incelemesi](docs/LICENSING.md).
