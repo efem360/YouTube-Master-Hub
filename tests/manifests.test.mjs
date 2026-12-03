@@ -22,7 +22,7 @@ test("subscription modules are included in both browser manifests", async () => 
   for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
     const manifest = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
     assert.ok(
-      manifest.content_scripts.some(script => script.js.includes("src/modules/subscribed-channel-highlighter.js") && script.js.includes("src/modules/subscriptions-only-feed.js")),
+      manifest.content_scripts.some(script => script.js.includes("src/modules/subscribed-channel-highlighter.js") && script.js.includes("src/modules/subscriptions-only-feed.js") && script.js.includes("src/modules/hide-members-only.js") && script.js.includes("src/modules/hide-live-chat.js") && script.js.includes("src/modules/disable-autoplay.js")),
       `${file} must load the subscribed-channel module`
     );
   }
@@ -130,4 +130,36 @@ test("current modules have explicit categories and detailed descriptions", async
     assert.match(source, /details: "[^"]{100,}"/);
     assert.match(source, /isNew: false/);
   }
+});
+
+
+test("panel search isolates keyboard input from YouTube player shortcuts", async () => {
+  const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
+  assert.match(panel, /isolatePanelInputKeys/);
+  assert.match(panel, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
+  assert.match(panel, /event\.stopImmediatePropagation\(\)/);
+  assert.match(panel, /path\.some\(part => part instanceof Element && part\.id === "ytmh-panel-host"\)/);
+});
+
+test("additional content and player features are registered and clean up", async () => {
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  const cases = [
+    ["hide-members-only.js", "createHideMembersOnlyModule", "Üyelere özel"],
+    ["hide-live-chat.js", "createHideLiveChatModule", "ytd-live-chat-frame"],
+    ["disable-autoplay.js", "createDisableAutoplayModule", "ytp-autonav-toggle-button"]
+  ];
+  for (const [file, factory, selector] of cases) {
+    const source = await readFile(new URL("../src/modules/" + file, import.meta.url), "utf8");
+    assert.match(entry, new RegExp(factory));
+    assert.ok(source.includes(selector), file + " must target the intended YouTube control");
+    assert.match(source, /function stop\(\)/);
+    assert.match(source, /isNew: true/);
+  }
+});
+
+test("panel explanations use everyday feature terminology", async () => {
+  const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
+  assert.match(panel, /Özellikler/);
+  assert.match(panel, /Özelliklerde ara/);
+  assert.doesNotMatch(panel, /Modüller varsayılan olarak kapalıdır/);
 });
