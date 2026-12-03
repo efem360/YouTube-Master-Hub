@@ -189,7 +189,8 @@ test("live chat feature handles late chat insertion without polling and preserve
 test("autoplay feature disables playlist manager and player autonav without permanent polling", async () => {
   const source = await readFile(new URL("../src/modules/disable-autoplay.js", import.meta.url), "utf8");
   assert.match(source, /canAutoAdvance_/);
-  assert.match(source, /#autoplay-button/);
+  assert.match(source, /#autoplay-button button/);
+  assert.match(source, /previousPlayerAutoplay/);
   assert.match(source, /#video-preview/);
   assert.match(source, /#shorts-player video/);
   assert.match(source, /previousAutoAdvance/);
