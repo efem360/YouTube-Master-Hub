@@ -16,7 +16,10 @@
     let timeUpdateHandler = null;
     let endedHandler = null;
     let navigationHandler = null;
-    let settings = [\n      { key: "percent", label: "Otomatik beğeni eşiği", value: DEFAULT_PERCENT, options: PERCENT_OPTIONS },\n      { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" }\n    ];
+    let settings = [
+      { key: "percent", label: "Otomatik beğeni eşiği", value: DEFAULT_PERCENT, options: PERCENT_OPTIONS },
+      { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" }
+    ];
 
     function getVideoId() {
       const url = new URL(location.href);
