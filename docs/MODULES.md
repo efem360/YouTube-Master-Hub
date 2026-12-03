@@ -16,14 +16,14 @@
 | `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları kırmızı vurgular | Chrome ve Firefox kullanıcı kabul testi başarılı olarak raporlandı |
 | `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox kullanıcı kabul testi başarılı olarak raporlandı |
 | `efem360 YouTube Akıllı Otomatik Beğeni.js` | `smart-auto-like` | Belirlenen izlenme yüzdesinde beğeni | Analiz bekliyor |
-| `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti varsayılan gizleme | Analiz bekliyor |
+| `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Geliştiriliyor; yeni bağımsız uygulama eklendi, kabul testi bekliyor |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Renk ve animasyon görünümü | Analiz bekliyor |
 | `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox kullanıcı kabul testi başarılı olarak raporlandı |
-| `efem360 YouTube Katıla Özel Videoları Gizle.js` | `hide-members-only` | Katıl özel içerik kartlarını gizleme | Analiz bekliyor |
+| `efem360 YouTube Katıla Özel Videoları Gizle.js` | `hide-members-only` | Katıl özel içerik kartlarını gizleme | Geliştiriliyor; etiket tabanlı ilk uygulama eklendi, kabul testi bekliyor |
 | `efem360 YouTube Kompakt İzleme Görünümü.js` | `compact-watch-layout` | İzleme sayfası düzenini sıkıştırma | Analiz bekliyor |
 | `efem360 YouTube Kullanıcı Engelleyici.js` | `channel-user-blocklist` | Kanal/video/yorum karaliste ve beyazliste | Analiz bekliyor |
 | `efem360 YouTube Music Kontrol Merkezi.js` | `youtube-music-control` | Music kontrol paneli, EQ, tema, tekrar, cache ve ek kontroller | Analiz bekliyor |
-| `efem360 YouTube Otomatik Oynatmayı Kapat.js` | `disable-autoplay` | Otomatik oynatmayı kapatma | Analiz bekliyor |
+| `efem360 YouTube Otomatik Oynatmayı Kapat.js` | `disable-autoplay` | Otomatik oynatmayı kapatma | Geliştiriliyor; oynatıcı anahtarını denetleyen ilk uygulama eklendi, kabul testi bekliyor |
 | `efem360 YouTube Otomatik Özetleyici.js` | `auto-summarize` | Ask paneline özet istemi gönderme | Analiz bekliyor |
 | `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Premium tarzı logo görünümü; Premium erişimi sağlamaz | Analiz bekliyor |
 | `efem360 YouTube Sekmeli Görünüm.js` | `tabbed-view` | Sekmeli izleme arayüzü; üçüncü taraf CSS/JavaScript ve Vanilla JS Dialog bağımlılığı içerir | Engelli: bağımlılık ve lisans denetimi gerekli |
@@ -103,3 +103,10 @@ Bir özellik ertelenirse veya kapsam dışı bırakılırsa yalnızca durum etik
 ### Panel arama alanı klavye izolasyonu
 
 Arama alanında yazılan Space, L, J, K gibi tuşlar YouTube oynatıcı kısayollarını tetiklememelidir. Bu nedenle panel içindeki düzenlenebilir alanlardan gelen keydown/keyup/keypress olayları window capture aşamasında durdurulur; tarayıcının metin girişine yönelik varsayılan davranışı engellenmez. Böylece arama kutusuna yazı yazılabilirken olayların YouTube'un document seviyesindeki kısayol dinleyicilerine ulaşması önlenir. Bu düzeltmenin gerçek Chrome ve Firefox üzerinde ayrıca doğrulanması gerekir.
+
+
+## Kullanıcı geri bildirimi — dev.5 kabulü ve dev.6 kapsamı
+
+Kullanıcı, dev.5 panel yenilemesi için daha önce istediği düzeltmeleri ve mevcut tüm işlevleri kontrol ettiğini; bu özelliklerin sorunsuz çalıştığını bildirdi. Bu, önceki panel ve üç özellik için kullanıcı kabul kaydıdır. Dev.6 ile eklenen arama klavye izolasyonu ve üç yeni özellik bu kabul beyanının kapsamına dahil değildir; ayrı test bekler.
+
+Sağlanan beş ek JavaScript kaynağının tamamı henüz eklentiye taşınmış değildir. Özellikle `Youtube Music Control paneli.js` içindeki ses akışına müdahale, IndexedDB cache ve AudioContext işlemleri; `Youtube Otomatik Soru Sordur.js` içindeki Ask paneli otomasyonu; `Youtube Abone Kontrolü yap.js` içindeki gelişmiş senkronizasyon ve eski `Master-Hub.js` içindeki kalan özellikler ayrı inceleme/taşıma işidir. Kaynak arşivinde bulunmaları, çalışan eklenti özelliği oldukları anlamına gelmez.
