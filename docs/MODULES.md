@@ -16,7 +16,7 @@
 | `efem360 YouTube Abone Kanal Vurgulayıcı.js` | `subscribed-channel-highlighter` | Abonelikler sayfasında yüklenen kanal kimliği/handle kayıtlarını saklar ve eşleşen bağlantıları kırmızı vurgular | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Abonelik Filtresi.js` | `subscriptions-only-feed` | Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizleme | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
 | `efem360 YouTube Akıllı Otomatik Beğeni.js` | — | Ayrı GPL-3.0 userscript; kendi sayaç/ayar uygulaması | Taşınmadı; Master Hub MIT sürümünden bağımsız kaynak incelemesi bekliyor |
-| `efem360 Master-Hub.js` (MIT, v2.2.0) | `auto-like-at-progress` | Seçilen izlenme yüzdesinde video başına bir kez otomatik beğeni | dev.13 eklendi; canlı kabul testi bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `auto-like-at-progress` | Seçilen izlenme yüzdesinde video başına bir kez otomatik beğeni | dev.13 eklendi; 48 test ve Chrome/Firefox CI başarılı, canlı kabul bekliyor |
 | `efem360 YouTube Canlı Sohbeti Varsayılan Olarak Gizle.js` | `hide-live-chat` | Canlı sohbeti gizleme | Ertelendi: dev.8 aktif paketinden çıkarıldı; kaynak korundu |
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu, düğme hover efektleri ve küçük resim animasyonları | dev.12 düzeltmesi Chrome ve Firefox canlı kabulünden geçti |
 | `efem360 YouTube Hız Kontrol Paneli.js` | `playback-speed-panel` | 0.5x–5.0x hız kontrolü | Chrome ve Firefox üzerinde kendi kabul testlerimde başarılı |
@@ -32,7 +32,7 @@
 | `efem360 YouTube Yaş Sınırı Atlama.js` | `age-restriction-bypass` | Harici proxy üzerinden yaş kısıtlaması aşma girişimi | Güvenlik incelemesi gerekli |
 | `efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js` | `comments-layout-cleanup` | Yorumları yan sütuna taşıma ve düzen temizliği | Analiz/lisans uyumluluğu bekliyor; GPL-3.0 kaynağı |
 | `efem360 YouTube Yorumcu İsimlerini Göster.js` | `show-commenter-channel-names` | Yorumlarda kanal adını gösterme | Analiz bekliyor |
-| Kullanıcı isteği (dev.13) | `hide-comments` | YouTube yorum kapsayıcılarını ve desteklenen yorum renderer'larını gizle/göster | dev.13 eklendi; canlı kabul testi bekliyor |
+| Kullanıcı isteği (dev.13) | `hide-comments` | YouTube yorum kapsayıcılarını ve desteklenen yorum renderer'larını gizle/göster | dev.13 eklendi; 48 test ve Chrome/Firefox CI başarılı, canlı kabul bekliyor |
 | `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-masthead` | Üst çubuğu saydamlaştır; hover/klavye odağında göster | dev.13 eklendi; canlı kabul testi bekliyor |
 | `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; canlı kabul testi bekliyor |
 
@@ -208,3 +208,6 @@ Her iki modül varsayılan olarak kapalıdır. Stil etiketleri modül kapatıld�
 - Abone Kontrolü: tam sayfalama, ilerleme, iptal ve kısmi hata korumalı senkronizasyon sonraki abonelik altyapısı işi.
 - AI içerik filtresi: kaynak davranışı ve upstream MIT atfı/lisansı doğrulanacak.
 - Yorumcu isimlerini göster: kaynakta sabit API anahtarı yer tutucusu ve çoklu YouTube host kapsamı bulunuyor; anahtar/host ve API tasarımı çözülmeden taşınmayacak.
+
+
+CI run [47186962817](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47186962817) \\`npm run check\\`, 48 otomatik test, Chrome/Firefox build ve iki artifact yüklemesini başarıyla tamamladı. dev.13 yeni özellikleri için canlı tarayıcı kabulü henüz yapılmadı.
