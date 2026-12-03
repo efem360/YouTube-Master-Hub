@@ -143,7 +143,7 @@
       category: "İçerik kontrolü",
       isNew: true,
       description: "Yalnızca kanal üyelerine açık video kartlarını gizler.",
-      details: "YouTube'un 'Üyelere özel', 'Katıl'a özel' veya 'Members only' rozeti taşıyan video kartlarını gizler. Ana sayfa, arama, oynatma listeleri ve Shorts kartlarında çalışacak şekilde YouTube'un masaüstü ve mobil kart türlerini izler. Normal herkese açık videolara dokunmaz. YouTube'un rozet metni veya sayfa yapısı değişirse bazı içerikler gözden kaçabilir.",
+      details: "Yalnızca kanal üyelerine açık olan videoları ana sayfa, arama sonuçları ve desteklenen video listelerinde gizler. Herkese açık videolar görünmeye devam eder. YouTube bu içeriklerin işaretini değiştirirse bazı videolar gözden kaçabilir.",
       defaultEnabled: false,
       start,
       stop
