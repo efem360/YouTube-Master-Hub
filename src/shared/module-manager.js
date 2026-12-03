@@ -28,10 +28,11 @@
 
     async restore() {
       for (const module of this.modules.values()) {
-        const enabled = await this.storage.get(
+        const stored = await this.storage.get(
           `module.${module.id}.enabled`,
           Boolean(module.defaultEnabled)
         );
+        const enabled = stored === true;
         if (enabled) await this.setEnabled(module.id, true, { persist: false });
         else this.states.set(module.id, false);
       }
@@ -41,19 +42,25 @@
       const module = this.modules.get(id);
       if (!module) throw new Error(`Unknown module: ${id}`);
       const next = Boolean(enabled);
-      if (this.isEnabled(id) === next) return;
+      const previous = this.isEnabled(id);
+      if (previous === next) return;
+
+      const key = `module.${id}.enabled`;
+      if (options.persist !== false) await this.storage.set(key, next);
 
       try {
         if (next) await module.start();
         else await module.stop();
         this.states.set(id, next);
-        if (options.persist !== false) {
-          await this.storage.set(`module.${id}.enabled`, next);
-        }
         this.emit(id, next);
       } catch (error) {
-        this.states.set(id, false);
-        this.emit(id, false, error);
+        this.states.set(id, previous);
+        if (options.persist !== false) {
+          try { await this.storage.set(key, previous); } catch (storageError) {
+            console.error("[YTMH] unable to roll back module setting:", storageError);
+          }
+        }
+        this.emit(id, previous, error);
         console.error(`[YTMH] module lifecycle failed: ${id}`, error);
         throw error;
       }
