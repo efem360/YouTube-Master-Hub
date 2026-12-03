@@ -21,7 +21,8 @@
     await manager.restore();
     const panel = globalThis.YTMH.createPanel(manager.list(), (id, enabled) =>
       manager.setEnabled(id, enabled), storage,
-      (id, key, value) => manager.configure(id, key, value)
+      (id, key, value) => manager.configure(id, key, value),
+      "0.1.0-dev.12"
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
