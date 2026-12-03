@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Durum: 0.1.0-dev.5 — erken geliştirme sürümü.** Üç çalışan modül, Chrome ve Firefox üzerinde kullanıcı tarafından başarıyla test edilmiştir. Yeni panelde özellikler kategorilere ayrılır; kartlar kompakt ad/anahtar görünümündedir, ayrıntılı tanıtım “by Robot efem360” alanında açılır. Arama bu başlığın yanında yer alır; özellikler sabitlenebilir ve sıralanabilir.
+> **Durum: 0.1.0-dev.6 — erken geliştirme sürümü.** Önceki üç özellik Chrome ve Firefox üzerinde kullanıcı tarafından başarıyla test edilmiştir. Bu sürümde üç yeni özellik ve panel arama alanı klavye düzeltmesi eklendi; yeni değişiklikler için tarayıcı kabul testi beklenmektedir. Yeni panelde özellikler kategorilere ayrılır; kartlar kompakt ad/anahtar görünümündedir, ayrıntılı tanıtım “by Robot efem360” alanında açılır. Arama bu başlığın yanında yer alır; özellikler sabitlenebilir ve sıralanabilir.
 
 ## Hedef
 
@@ -24,10 +24,13 @@ Temel ilkeler:
 - 0.5x–5.0x aralığında, 0.5 artışlı oynatma hızı kontrol modülü.
 - Abonelik kanal kimliği/handle kayıt ve kırmızı vurgulama modülü.
 - Abone olunmayan kanallara ait tanımlanabilen video kartlarını gizleyen filtre.
+- Katıl'a özel video kartlarını gizleme.
+- Canlı sohbet alanını gizleme.
+- Otomatik oynatmayı kapalı tutma.
 - Chrome ve Firefox Manifest V3 yapılandırmaları.
 - Statik kontrol, otomatik test ve iki tarayıcı için paketleme akışı.
 
-Üç modül de varsayılan olarak kapalıdır. Kullanıcı, hız kontrolü, kanal vurgulaması, abonelik filtresi ve panel davranışlarını hem Chrome hem Firefox üzerinde başarılı olarak test ettiğini bildirmiştir.
+Tüm özellikler varsayılan olarak kapalıdır. Kullanıcı, hız kontrolü, kanal vurgulaması, abonelik filtresi ve panel davranışlarını hem Chrome hem Firefox üzerinde başarılı olarak test ettiğini bildirmiştir.
 
 ## Depo yapısı
 
