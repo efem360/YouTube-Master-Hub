@@ -60,7 +60,7 @@
       id:"premium-style-logo", label:"Premium Tarzı Logo",
       category:"Görünüm ve kişiselleştirme", isNew:true,
       description:"YouTube logosunu Premium tarzı özel logo ile değiştirir.",
-      details:"Kaynak klasöründeki Premium Logo userscript'inin SVG tasarımını kullanır. Orijinal YouTube logosunun yanına yazı eklemek yerine SVG içeriğini Premium tarzı logo ile değiştirir. Yalnızca oturum açmış masaüstü YouTube arayüzünde uygulanır. Gerçek Premium aboneliği veya Premium hesap yetkisi sağlamaz. Özellik kapatıldığında orijinal SVG ve logo nitelikleri geri yüklenir.",
+      details: "YouTube logosunu Premium tarzında özel bir logoyla değiştirir. Gerçek YouTube Premium üyeliği veya Premium özellikleri sağlamaz. Özelliği kapattığında YouTube'un normal logosu geri gelir.",
       defaultEnabled:false, start, stop
     };
   }
