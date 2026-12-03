@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Master Hub",
+  "version": "0.1.0",
+  "description": "A modular YouTube control center for Chrome and Firefox.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "src/shared/runtime.js",
+        "src/shared/storage.js",
+        "src/shared/module-manager.js",
+        "src/modules/playback-speed.js",
+        "src/content/panel.js",
+        "src/content/entry.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "YouTube Master Hub"
+  }
+}
