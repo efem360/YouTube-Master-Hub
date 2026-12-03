@@ -48,9 +48,9 @@
       .detail-title { display:block; color:#fff0c9; font-size:11px; font-weight:800; margin-bottom:4px; }
       .detail-text { margin:0; color:#e4ddc8; font-size:10px; line-height:1.5; white-space:pre-line; }
       .detail-text:empty { display:none; }
-      .settings-box { display:grid; gap:7px; margin-top:8px; }
-      .setting-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,45%); align-items:center; gap:8px; color:#cbd6ee; font-size:10px; }
-      .setting-row select { min-width:0; width:100%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }
+      .settings-box { display:grid; gap:6px; margin-top:8px; }
+      .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; color:#cbd6ee; font-size:10px; }
+      .setting-row select { min-width:0; width:48%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }\n      .setting-control { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }\n      .setting-number { width:62px; min-width:0; padding:5px 6px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }\n      .setting-apply { padding:5px 8px; border:1px solid #849cff; border-radius:6px; background:#344b87; color:#fff; font-size:9px; font-weight:750; cursor:pointer; white-space:nowrap; }\n      .setting-apply:disabled { opacity:.55; cursor:wait; }
       .setting-row select:disabled { opacity:.55; }
       .tabs { display:flex; gap:5px; }
       .tab { flex:1; padding:7px 5px; border:1px solid #2e3c5b; border-radius:8px;
@@ -60,7 +60,7 @@
       .section[hidden] { display:none; }
       .section-title { display:flex; align-items:center; gap:6px; margin:3px 1px 0;
         color:#9eafd4; font-size:10px; font-weight:900; letter-spacing:.55px; text-transform:uppercase; }
-      .section-title:after { content:""; height:1px; flex:1; background:#293954; }
+      .section-title:after { content:""; height:1px; flex:1; background:#293954; }\n      button.section-title { width:100%; padding:3px 1px 0; border:0; background:transparent; text-align:left; cursor:pointer; }\n      .section-title .collapse-mark { margin-left:auto; color:#8fa2c8; font-size:12px; }
       .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
       .module-card { position:relative; display:flex; align-items:center; gap:6px; min-width:0;
         min-height:42px; padding:6px 7px; border:1px solid #2b3a57; border-radius:9px;
@@ -91,7 +91,7 @@
       .about-card { display:grid; gap:9px; padding:10px; border:1px solid #2b3a57; border-radius:10px;
         background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
       .about-card[hidden] { display:none; }
-      .api-title { color:#e8efff; font-size:11px; font-weight:800; }
+      .api-title { color:#e8efff; font-size:11px; font-weight:800; }\n      .shortcut-group { display:grid; gap:5px; }\n      .shortcut-heading { color:#e8efff; font-size:11px; font-weight:800; }\n      .shortcut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }\n      .shortcut-button { min-width:0; padding:7px 6px; border:1px solid #3a4c70; border-radius:7px; background:#1c2944; color:#eaf0ff; font-size:9px; font-weight:700; cursor:pointer; text-align:center; }\n      .shortcut-button:hover { background:#26395e; border-color:#718bd0; }
       .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#b2c1e2; font-size:10px; }\n      .setting-value { color:#f0c76a; font-weight:800; font-variant-numeric:tabular-nums; }
       .api-description { margin:0; color:#aebcdb; }
       .api-description[hidden] { display:none; }
@@ -245,7 +245,36 @@
     apiReveal.type = "button"; apiReveal.className = "api-action"; apiReveal.textContent = "Göster";
     apiReveal.setAttribute("aria-label", "API anahtarını göster");
     apiActions.append(apiSave, apiPaste, apiClear, apiReveal);
-    about.append(apiTitleRow, apiDescription, apiInput, apiActions);
+    const shortcuts = document.createElement("div"); shortcuts.className = "shortcut-group";
+    const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı erişim";
+    const shortcutGrid = document.createElement("div"); shortcutGrid.className = "shortcut-grid";
+    const addShortcut = (label, path) => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "shortcut-button";
+      button.textContent = label; button.addEventListener("click", () => location.assign(path)); shortcutGrid.append(button);
+    };
+    addShortcut("İzleme Geçmişi", "/feed/history");
+    addShortcut("Abonelikler", "/feed/subscriptions");
+    addShortcut("Daha Sonra İzle", "/playlist?list=WL");
+    addShortcut("Beğenilen Videolar", "/playlist?list=LL");
+    addShortcut("Oynatma Listeleri", "/feed/playlists");
+    addShortcut("Kitaplık", "/feed/library");
+    addShortcut("Bilgi Kartları Ayarı", "/account_playback");
+    addShortcut("Shorts Süre Sınırı", "/account_time_management");
+    addShortcut("Gelişmiş Hesap Ayarları", "/account_advanced");
+    const copyIdentity = (label, expression) => {
+      const button = document.createElement("button"); button.type = "button"; button.className = "shortcut-button"; button.textContent = label;
+      button.addEventListener("click", async () => {
+        const match = document.body.innerText.match(expression);
+        if (!match?.[1]) { setStatus("Kimlik bulunamadı. Önce Gelişmiş Hesap Ayarları sayfasını açın."); return; }
+        try { await navigator.clipboard.writeText(match[1]); setStatus(label + " panoya kopyalandı."); }
+        catch (error) { setStatus("Panoya kopyalanamadı: " + (error?.message || "Tarayıcı izin vermedi.")); }
+      });
+      shortcutGrid.append(button);
+    };
+    copyIdentity("Kullanıcı Kimliğini Kopyala", /(?:YouTube\s*)?(?:kullanıcı|user)\s*kimliği?\s*[:：]?\s*([A-Za-z0-9_-]{10,})/i);
+    copyIdentity("Kanal Kimliğini Kopyala", /(?:YouTube\s*)?(?:kanal|channel)\s*kimliği?\s*[:：]?\s*(UC[A-Za-z0-9_-]{20,})/i);
+    shortcuts.append(shortcutHeading, shortcutGrid);
+    about.append(shortcuts, apiTitleRow, apiDescription, apiInput, apiActions);
 
     const controls = new Map();
     const cards = new Map();
@@ -282,8 +311,30 @@
           const value = document.createElement("span");
           value.className = "setting-value";
           value.textContent = String(setting.value ?? "");
+          setting.onUpdate = nextValue => { value.textContent = String(nextValue ?? ""); };
           row.append(caption, value);
           settingsBox.append(row);
+          continue;
+        }
+        if (setting.type === "number") {
+          const control = document.createElement("div"); control.className = "setting-control";
+          const input = document.createElement("input"); input.className = "setting-number"; input.type = "number";
+          input.min = String(setting.min ?? 1); input.max = String(setting.max ?? 100); input.step = "1";
+          input.value = String(setting.value ?? ""); input.setAttribute("aria-label", setting.label);
+          const apply = document.createElement("button"); apply.type = "button"; apply.className = "setting-apply"; apply.textContent = "Onayla";
+          const save = async () => {
+            const value = input.value.trim();
+            if (!/^\d+$/.test(value) || Number(value) < Number(input.min) || Number(value) > Number(input.max)) {
+              setStatus(setting.label + ": " + input.min + "-" + input.max + " arasında tam sayı girin."); return;
+            }
+            input.disabled = apply.disabled = true;
+            try { await onConfigure(module.id, setting.key, value); setting.value = value; setStatus(setting.label + " kaydedildi."); }
+            catch (error) { input.value = String(setting.value); setStatus("Ayar kaydedilemedi: " + (error?.message || "Bilinmeyen hata")); }
+            finally { input.disabled = apply.disabled = false; }
+          };
+          apply.addEventListener("click", save);
+          input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); save(); } });
+          control.append(input, apply); row.append(caption, control); settingsBox.append(row);
           continue;
         }
         const select = document.createElement("select"); select.setAttribute("aria-label", setting.label);
@@ -435,8 +486,16 @@
       });
       for (const category of ordered) {
         const section = document.createElement("section"); section.className = "section";
-        const heading = document.createElement("h3"); heading.className = "section-title"; heading.textContent = category;
-        const grid = document.createElement("div"); grid.className = "module-grid";
+        const heading = document.createElement("button"); heading.type = "button"; heading.className = "section-title category-toggle";
+        heading.setAttribute("aria-expanded", "false");
+        const headingLabel = document.createElement("span"); headingLabel.textContent = category;
+        const mark = document.createElement("span"); mark.className = "collapse-mark"; mark.textContent = "＋";
+        heading.append(headingLabel, mark);
+        const grid = document.createElement("div"); grid.className = "module-grid"; grid.hidden = true;
+        heading.addEventListener("click", () => {
+          const nextCollapsed = !grid.hidden; grid.hidden = nextCollapsed; mark.textContent = nextCollapsed ? "＋" : "−";
+          heading.setAttribute("aria-expanded", String(!nextCollapsed));
+        });
         for (const module of grouped.get(category)) grid.append(makeCard(module));
         section.append(heading, grid); categoryRoot.append(section);
         categories.set(category, section);
@@ -462,7 +521,16 @@
         if (!card.hidden) visible++;
       }
       for (const section of categoryRoot.querySelectorAll(".section")) {
-        section.hidden = !section.querySelector(".module-card:not([hidden])");
+        const hasVisible = Boolean(section.querySelector(".module-card:not([hidden])"));
+        section.hidden = !hasVisible;
+        const grid = section.querySelector(".module-grid");
+        const heading = section.querySelector(".category-toggle");
+        if (term && hasVisible && grid?.hidden) {
+          grid.hidden = false;
+          heading?.setAttribute("aria-expanded", "true");
+          const mark = heading?.querySelector(".collapse-mark");
+          if (mark) mark.textContent = "−";
+        }
       }
       pinnedSection.hidden = !pinnedList.querySelector(".module-card:not([hidden])");
       let empty = categoryRoot.querySelector(".empty-search");
@@ -481,7 +549,7 @@
     // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
     // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
     const focusedPanelInputs = new Set();
-    for (const input of [search, apiInput]) {
+    for (const input of [search, apiInput, ...settingsBox.querySelectorAll("input")]) {
       input.addEventListener("focus", () => focusedPanelInputs.add(input));
       input.addEventListener("blur", () => focusedPanelInputs.delete(input));
     }
