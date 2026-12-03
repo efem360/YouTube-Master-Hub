@@ -42,7 +42,7 @@
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.13",
       description: "YouTube sayfalarındaki yorum alanlarını tek anahtarla gizler veya geri getirir.",
-      details: "Etkinleştirildiğinde YouTube'un video yorum kapsayıcısını, yorum dizilerini, yanıtları ve desteklenen mobil yorum bileşenlerini CSS ile gizler. Ana sayfa, arama ve öneri kartlarını etkilemez. Özelliği kapattığınızda eklediği stil kaldırılır ve yorumlar tekrar görünür. Yorumları silmez, göndermez veya YouTube hesabınızdaki yorum verilerine dokunmaz. YouTube'un yeni arayüz bileşenleri eklemesi halinde yeni seçiciler gerekebilir.",
+      details: "Video sayfalarındaki yorum alanını gizler. Özelliği kapattığında yorumlar yeniden görünür. Yorumlarını silmez veya hesabındaki yorumlara dokunmaz.",
       defaultEnabled: false,
       start,
       stop
