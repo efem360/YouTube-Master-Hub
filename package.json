@@ -1,0 +1,17 @@
+{
+  "name": "youtube-master-hub",
+  "version": "0.1.0-dev.1",
+  "private": true,
+  "description": "A modular YouTube control center for Chrome and Firefox.",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "build": "npm run check && npm test && npm run build:chrome && npm run build:firefox"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
