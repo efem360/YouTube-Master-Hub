@@ -1,95 +1,137 @@
 # Changelog
 
-This file records user-visible and repository-structure changes. Newest entries appear first.
+This file records user-visible changes and repository history. Newest entries appear first.
 
 ## [Unreleased]
 
-## [0.1.0-dev.14] — Panel layout, shortcuts and counter fix
+## [0.1.0-dev.15] — Panel fixes and four source-based features
 
 ### Fixed
-- Update the visible automatic-like counter immediately when an automatic like is triggered.
-- Track handled video IDs for the current session to avoid counting the same video again after navigating away and returning.
+- Fixed category collapse: the grid's explicit `display:grid` rule overrode the browser's `hidden` behavior. Hidden grids now use `display:none !important`.
+- Fixed the red new-feature marker: `.new-dot { display:inline-block }` overrode `hidden`; hidden markers are now explicitly removed from layout.
+- Kept the Pinned section independent and always expanded.
 
 ### Changed
-- Replace the automatic-like threshold dropdown with a numeric field (1–100) and an explicit Apply button.
-- Put the threshold and total counter into a compact horizontal layout.
-- Make feature categories collapsible and collapsed on first open; keep the pinned section independent and visible.
-- Add YouTube quick links for watch history, subscriptions, Watch Later, liked videos, playlists, library, playback settings, Shorts time management and account management.
-- Add user/channel ID copy controls for the advanced account settings page.
-- Simplify feature descriptions for everyday users and remove implementation/source-history explanations.
+- Added a **Reset** action for the automatic-like total. It updates the visible counter and resets the value in extension storage.
+- Reduced Quick Access to **Watch History** only. Removed subscriptions, playlist/account links, ID-copy controls and the nonfunctional Info Cards control.
+- Category buttons now update both content visibility and `aria-expanded`.
+
+### Added
+- **Hide Shorts Cards:** hides Shorts cards in home, search and recommendation feeds.
+- **Move Comments to Side Column:** positions comments beside the player on screens 1100 px and wider.
+- **Hide Community Posts:** hides community post areas in feeds.
+- **Hide Feed Ads:** hides known YouTube feed ad renderers.
+- All four features are off by default and remove their injected stylesheet when disabled. They are independent WebExtension implementations based on the MIT-licensed `sources/efem360 Master-Hub.js` v2.2.0.
+
+### User acceptance feedback
+- The dev.14 live test confirmed automatic likes, immediate counter increments and the compact threshold/counter layout.
+- The user reported that category contents did not collapse, most shortcuts were incorrect, and the Info Cards control only opened the settings page. These defects are addressed in dev.15.
+- Automated CI and live Chrome/Firefox acceptance for dev.15 had not completed when this entry was written.
+
+## [0.1.0-dev.14] — Panel layout and automatic-like counter
+
+### Fixed
+- Updated the visible automatic-like counter immediately after the like action.
+- Tracked handled video IDs to avoid counting the same video twice after navigating away and returning.
+
+### Changed
+- Replaced the threshold dropdown with a numeric 1–100 field and Apply button.
+- Placed the threshold and total counter in a compact horizontal layout.
+- Added category-collapse controls and multiple YouTube/account shortcuts. The user’s live test later found that category content remained visible, most shortcuts were incorrect, and the Info Cards control did not change the YouTube setting; dev.15 records and fixes those defects.
+- Simplified feature descriptions for everyday users.
 
 ### Verification
 - GitHub Actions run [47197629409](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47197629409) passed.
-- `npm run check` passed; all 49 automated tests passed.
-- Chrome and Firefox builds and both artifact uploads succeeded.
-- Live dev.14 browser acceptance is pending.
+- `npm run check`, all 49 automated tests, Chrome/Firefox builds and both artifact uploads passed.
+- The user’s live test confirmed automatic liking, immediate counter updates and the compact settings layout; other panel controls failed as described above.
 
-## [0.1.0-dev.13] — New source features and comment controls
+## [0.1.0-dev.13] — Comment controls and source features
 
 ### Added
-- Hide Comments: hide YouTube comment containers and renderers with one toggle; remove the injected stylesheet to restore them.
-- Hide Masthead: port the behavior from Master Hub 2.2.0; reveal the transparent header on hover or keyboard focus.
-- Shorts Auto Skip: event-driven implementation of the Master Hub 2.2.0 Shorts progression behavior; advance at 98% or video end with a configurable delay.
-- Automatic Like at Watch Progress: opt-in, once-per-video like at a configurable threshold, defaulting to 50%.
-- Scope the red “new” indicator to modules whose introducedInVersion matches the current build.
-
-### Verification
-- GitHub Actions run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47187243209) passed.
-- `npm run check` passed; all 48 automated tests passed.
-- Chrome and Firefox builds and both artifact uploads succeeded.
-- I completed live Chrome and Firefox acceptance for the dev.12 fixes; that acceptance does not include these dev.13 additions.
+- Hide Comments, Hide Masthead, Shorts Auto Skip and Automatic Like at Watch Progress.
+- Scoped the red new-feature marker to modules whose `introducedInVersion` matches the current build.
 
 ### Changed
-- Consolidated all 24 JavaScript source files into one flat `sources/` directory; source contents were verified unchanged by Git blob IDs.
-- Removed the former `original/` and `incoming/` source split.
-- Consolidated project documentation into a smaller set of focused documents.
-- Scoped the playback-speed module's DOM observer to the YouTube player and released references to replaced video elements.
-
-### Added
-- A single source archive index and provenance notes.
-- Consolidated architecture, development/testing/CI, module inventory, roadmap, release and licensing documentation.
-- GitHub Actions uploads for separate Chrome and Firefox build artifacts.
+- Consolidated the 24 JavaScript source files into one flat `sources/` directory and retained the original source contents.
+- Consolidated architecture, development/testing, module inventory, roadmap, release and licensing documentation.
+- Scoped the playback-speed observer to the YouTube player and released replaced video references.
 
 ### Verification
-- CI run 47124677229 and 47125152915 passed checks, tests, both browser builds and both artifact uploads for commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; latest code validation: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed`.
-- Live browser acceptance tests remain pending.
+- GitHub Actions run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47187243209) passed 48 tests and Chrome/Firefox builds.
+- The dev.12 fixes had passed user acceptance in Chrome and Firefox; dev.13 additions awaited separate live acceptance.
+
+## [0.1.0-dev.12] — Visual and panel fixes
+
+- Fixed Rainbow Theme scrubber styling and reduced-motion behavior.
+- Replaced the YouTube logo SVG with the Premium-style SVG and restored the original SVG when disabled.
+- Improved Viewer Mode matching for YouTube Studio labels and menu rows.
+- Suppressed noisy storage warnings after extension-context invalidation.
+- Added version information, shared API-key information, keyboard isolation and compact Paste controls.
+- CI passed 38 tests and Chrome/Firefox packaging; the user completed live Chrome/Firefox acceptance.
+
+## [0.1.0-dev.11] — Members-only badge detection
+
+- Improved Turkish/English members-only badge matching, Unicode normalization, apostrophes, whitespace and accessibility labels.
+- Added independent tests for localized badge text and manifest script ordering.
+- CI passed 32 tests and Chrome/Firefox builds; live retesting of the updated filter remained pending.
+
+## [0.1.0-dev.10] — Shared API key and summarizer source fixes
+
+- Added a shared API-key field with show/hide, save and clear controls.
+- Improved Turkish Ask-panel labels and summary-button discovery in the archived Auto Summarize source.
+- The Auto Summarize feature remained outside the active module list pending live Ask-panel validation.
+- Documented that extension storage does not encrypt the API key.
+
+## [0.1.0-dev.9] — Visual modules
+
+- Added Premium-style logo appearance and Rainbow Theme.
+- Connected both features to module start/stop cleanup and kept them disabled by default.
+- Automated source checks and Chrome/Firefox builds passed; live acceptance was tracked separately.
+
+## [0.1.0-dev.8] — Viewer and preference controls
+
+- Added Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, generic setting controls and four additional archived sources.
+- Deferred live-chat hiding and autoplay disabling after browser testing found them nonfunctional; their source files were retained.
+- Documented that language/region preferences do not change IP or account country and that Viewer Mode is not a server-side account restriction.
+
+## [0.1.0-dev.7] — Compact watch layout and behavior fixes
+
+- Added a CSS-only compact watch layout.
+- Improved autoplay and live-chat module handling for playlist manager state, player controls and late DOM insertion.
+- Live acceptance of those two behaviors remained pending.
+
+## [0.1.0-dev.6] — Members-only, live chat and autoplay prototypes
+
+- Added members-only card hiding, default live-chat collapse and autoplay prevention.
+- Fixed keyboard shortcut leakage from the panel search field and improved lifecycle cleanup.
+- CI run [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) passed 20 tests and Chrome/Firefox builds.
+- YouTube DOM and localized badge matching limitations were documented.
+
+## [0.1.0-dev.5] — Compact panel and source archive
+
+- Reworked the panel into categories with feature details, search, pinning and ordering.
+- Consolidated 19 main and five additional JavaScript sources into `sources/`.
+- Added new-feature indicators, source provenance and consolidated project documentation.
+- Removed the floating page button in favor of Ctrl+Alt+Y and the browser toolbar icon.
+- The panel and then-existing features passed the recorded Chrome/Firefox acceptance tests.
+
+## [0.1.0-dev.4] — Panel navigation
+
+- Added the browser toolbar action and adapted the panel to the efem360 Google Control Panel visual language.
+- No new YouTube feature module was added in this version.
+- Chrome acceptance covered playback speed, subscribed-channel highlighting and subscriptions-only filtering.
+
+## [0.1.0-dev.2] — Subscription modules
+
+- Added subscribed-channel highlighting and the first subscriptions-only feed filter.
+- Added shared channel identity storage and lifecycle cleanup.
 
 ## [0.1.0-dev.1] — Initial foundation
 
-### Added
-- Chrome and Firefox Manifest V3 configurations.
-- Module lifecycle manager and browser-local storage adapter.
-- Compact control panel toggled with Ctrl+Alt+Y.
-- Initial WebExtension playback-speed module supporting 0.5x–5.0x.
-- Static checks, test scaffolding and GitHub Actions workflow.
+- Added Chrome and Firefox Manifest V3 configurations, the module lifecycle manager, browser storage adapter and Ctrl+Alt+Y panel.
+- Added the initial playback-speed control (0.5x–5.0x), static checks, test scaffolding and GitHub Actions.
+- Known gaps included incomplete source migration, pending live acceptance and license review.
 
-### Known gaps
-- The remaining source modules have not yet been migrated.
-- No live Chrome/Firefox browser acceptance tests have been completed.
-- License review is incomplete.
+## Version history note
 
-## [0.1.0-dev.12] — Visual fixes and panel controls
-
-### Fixed
-- Replaced the YouTube logo SVG with the Premium-style source SVG instead of adding a second adjacent label.
-- Expanded Viewer Mode matching for the YouTube Studio menu label and its parent menu row.
-- Improved Rainbow Theme scrubber styling and preserved the progress color cycle under reduced-motion preferences.
-- Suppressed noisy storage warnings when the extension context has already been invalidated.
-
-### Changed
-- Added a version information control to the panel header.
-- Moved the shared API key explanation behind its information control.
-- Isolated keyboard input in the API key field from YouTube player shortcuts.
-- Added a compact Paste control and the required clipboard-read permission.
-
-### Verification
-- CI run 47178774187 passed checks, 38 tests, Chrome/Firefox builds and both artifact uploads.
-- The user completed live Chrome and Firefox acceptance for these fixes.
-
-## 0.1.0-dev.8
-
-- Added a PiP blocking module that keeps playback in the YouTube tab.
-- Added panel selectors for YouTube UI language and region.
-- Added Viewer Mode to hide creator UI entry points and redirect known Studio/upload routes.
-- Deferred live-chat hiding and autoplay disabling after I confirmed they were not working in my browser tests; source files remain archived.
-- Chrome and Firefox browser acceptance testing is pending.
+The repository history did not contain a separate dev.3 version increment. No dev.3 changes are invented or listed.
