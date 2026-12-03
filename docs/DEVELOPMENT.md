@@ -151,3 +151,10 @@ CI sonucu gerçek YouTube davranışını veya fan/CPU tüketimini kanıtlamaz. 
 - İzleyici Modu açıkken bilinen /studio ve /upload rotaları ana sayfaya yönlenmeli.
 - Özellikler kapatıldığında observer, listener, style ve işaretler temizlenmeli.
 - Canlı sohbet ve otomatik oynatma aktif manifestte bulunmamalı.
+
+
+## 0.1.0-dev.10 doğrulama sınırları
+
+Ortak API anahtarı panelin “Kısayollar ve bilgi” sekmesinden yönetilir ve `settings.apiKey` altında saklanır. Eklenti depolaması anahtarı şifrelemez. API kullanan her modül anahtarı yalnızca ortak `YTMH.storage.apiKey.get()` arayüzünden almalıdır; kaynak koduna sabit anahtar yazılmamalıdır.
+
+Otomatik Özetleyici kaynak betiğinde Türkçe etiket algılama ve Türkçe istem düzeltmesi yaptım. Bu aşamada kaynak betik üzerinde sözdizimi ve statik kontroller yapılabilir; YouTube'un canlı DOM/Ask paneli davranışı yalnızca gerçek oturumda doğrulanabilir. Bu doğrulama tamamlanana kadar modülü eklentiye kaydetmiyorum.

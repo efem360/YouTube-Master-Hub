@@ -21,5 +21,25 @@
     await area.set({ [key]: value });
   }
 
-  globalThis.YTMH.storage = Object.freeze({ get, set });
+  async function getApiKey() {
+    return await get("settings.apiKey", "");
+  }
+
+  async function setApiKey(value) {
+    if (typeof value !== "string") throw new TypeError("API anahtarı metin olmalıdır.");
+    const normalized = value.trim();
+    if (!normalized) throw new Error("API anahtarı boş olamaz.");
+    if (normalized.length > 4096) throw new Error("API anahtarı 4096 karakterden uzun olamaz.");
+    await set("settings.apiKey", normalized);
+  }
+
+  async function clearApiKey() {
+    if (!area) throw new Error("Extension storage API is unavailable.");
+    await area.remove("settings.apiKey");
+  }
+
+  globalThis.YTMH.storage = Object.freeze({
+    get, set,
+    apiKey: Object.freeze({ get: getApiKey, set: setApiKey, clear: clearApiKey })
+  });
 })();

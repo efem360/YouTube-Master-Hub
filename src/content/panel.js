@@ -79,10 +79,18 @@
       .order:disabled { opacity:.25; cursor:default; }
       .empty { grid-column:1/-1; padding:12px 8px; text-align:center; color:#93a4c7;
         border:1px dashed #334463; border-radius:9px; font-size:10px; }
-      .about-card { padding:10px; border:1px solid #2b3a57; border-radius:10px;
+      .about-card { display:grid; gap:9px; padding:10px; border:1px solid #2b3a57; border-radius:10px;
         background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
-      .about-card strong { display:block; color:#e8efff; font-size:11px; margin-bottom:5px; }
-      .about-card kbd { padding:2px 5px; border:1px solid #53618b; border-radius:5px; background:#263353; color:#fff; font:10px Consolas,monospace; }
+      .about-card[hidden] { display:none; }
+      .api-title { color:#e8efff; font-size:11px; font-weight:800; }
+      .api-description { margin:0; color:#aebcdb; }
+      .api-input { width:100%; min-width:0; padding:8px 9px; border:1px solid #465777; border-radius:7px;
+        background:#101626; color:#eef2ff; font-size:11px; }
+      .api-actions { display:flex; gap:6px; }
+      .api-action { padding:6px 9px; border:1px solid #465777; border-radius:7px;
+        background:#1c2944; color:#eef2ff; font-size:10px; font-weight:700; cursor:pointer; }
+      .api-action.primary { background:#344b87; border-color:#849cff; }
+      .api-action:disabled { opacity:.55; cursor:wait; }
       .footer { flex:0 0 auto; min-height:34px; padding:7px 11px; border-top:1px solid #263650; background:#0d1729; }
       .status { color:#a8b8d0; font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
       .status-action { display:inline-block; margin-top:5px; padding:5px 8px; border:1px solid #3a4c70;
@@ -175,15 +183,30 @@
     const about = document.createElement("section");
     about.hidden = true;
     about.className = "about-card";
-    const aboutTitle = document.createElement("strong");
-    aboutTitle.textContent = "Panel kullanımı";
-    const aboutText = document.createElement("div");
-    aboutText.append(
-      document.createTextNode("Paneli "),
-      Object.assign(document.createElement("kbd"), { textContent: "Ctrl + Alt + Y" }),
-      document.createTextNode(" ile açıp kapatabilir veya tarayıcı araç çubuğundaki eklenti simgesini kullanabilirsiniz. X paneli kapatır; − paneli küçültür. Özellikler ilk açılışta kapalıdır.")
-    );
-    about.append(aboutTitle, aboutText);
+    const apiTitle = document.createElement("strong");
+    apiTitle.className = "api-title";
+    apiTitle.textContent = "Ortak API anahtarı";
+    const apiDescription = document.createElement("p");
+    apiDescription.className = "api-description";
+    apiDescription.textContent = "API anahtarı isteyen özellikler anahtarı yalnızca bu ortak ayardan alır. Anahtar tarayıcının eklenti depolamasında saklanır; şifrelenmez ve YouTube'a otomatik olarak gönderilmez.";
+    const apiInput = document.createElement("input");
+    apiInput.className = "api-input";
+    apiInput.type = "password";
+    apiInput.autocomplete = "off";
+    apiInput.spellcheck = false;
+    apiInput.placeholder = "API anahtarını gir";
+    apiInput.setAttribute("aria-label", "Ortak API anahtarı");
+    const apiActions = document.createElement("div");
+    apiActions.className = "api-actions";
+    const apiSave = document.createElement("button");
+    apiSave.type = "button"; apiSave.className = "api-action primary"; apiSave.textContent = "Kaydet";
+    const apiClear = document.createElement("button");
+    apiClear.type = "button"; apiClear.className = "api-action"; apiClear.textContent = "Temizle";
+    const apiReveal = document.createElement("button");
+    apiReveal.type = "button"; apiReveal.className = "api-action"; apiReveal.textContent = "Göster";
+    apiReveal.setAttribute("aria-label", "API anahtarını göster");
+    apiActions.append(apiSave, apiClear, apiReveal);
+    about.append(apiTitle, apiDescription, apiInput, apiActions);
 
     const controls = new Map();
     const cards = new Map();
@@ -428,6 +451,36 @@
       state.activeTab = "about"; aboutTab.classList.add("active"); modulesTab.classList.remove("active");
       moduleView.hidden = true; about.hidden = false; search.disabled = true;
     });
+    apiReveal.addEventListener("click", () => {
+      const reveal = apiInput.type === "password";
+      apiInput.type = reveal ? "text" : "password";
+      apiReveal.textContent = reveal ? "Gizle" : "Göster";
+      apiReveal.setAttribute("aria-label", reveal ? "API anahtarını gizle" : "API anahtarını göster");
+    });
+    apiSave.addEventListener("click", async () => {
+      const value = apiInput.value.trim();
+      if (!value) { setStatus("Kaydetmek için API anahtarını gir."); return; }
+      apiSave.disabled = apiClear.disabled = true;
+      try {
+        if (typeof storage?.apiKey?.set !== "function") throw new Error("Ortak API ayar deposu kullanılamıyor.");
+        await storage.apiKey.set(value);
+        apiInput.value = value;
+        setStatus("Ortak API anahtarı kaydedildi.");
+      } catch (error) {
+        setStatus("API anahtarı kaydedilemedi: " + (error?.message || "Bilinmeyen hata"));
+      } finally { apiSave.disabled = apiClear.disabled = false; }
+    });
+    apiClear.addEventListener("click", async () => {
+      apiSave.disabled = apiClear.disabled = true;
+      try {
+        if (typeof storage?.apiKey?.clear !== "function") throw new Error("Ortak API ayar deposu kullanılamıyor.");
+        await storage.apiKey.clear();
+        apiInput.value = "";
+        setStatus("Ortak API anahtarı silindi.");
+      } catch (error) {
+        setStatus("API anahtarı silinemedi: " + (error?.message || "Bilinmeyen hata"));
+      } finally { apiSave.disabled = apiClear.disabled = false; }
+    });
 
     const setOpen = open => { panel.hidden = !open; if (open) panel.classList.remove("minimized"); };
     close.addEventListener("click", () => setOpen(false));
@@ -441,6 +494,7 @@
       try {
         const pinned = await storage?.get("panel.pinnedModules", []);
         state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id)) : [];
+        apiInput.value = await storage?.apiKey?.get?.() || "";
         for (const module of modules) {
           const count = await storage?.get("panel.moduleSeen." + module.id, 0);
           state.seen.set(module.id, Math.max(0, Math.min(2, Number(count) || 0)));

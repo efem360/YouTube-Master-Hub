@@ -157,3 +157,10 @@ Oluştur/Yükle/Studio bağlantılarını DOM değişimlerinde gizler; bilinen `
 | `efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js` | `rainbow-theme` | Oynatıcı ilerleme çubuğu renk döngüsü, bazı oynatıcı düğmelerinde hover parıltısı ve küçük resim büyütme efekti. | Kaynağın tüm sayfaya yayılan scrollbar ve genel stil kuralları taşınmadı. Yalnızca hedefli CSS kullanıldı; `prefers-reduced-motion` dikkate alınır. |
 
 Her iki modül varsayılan olarak kapalıdır. Stil etiketleri modül kapatıldığında kaldırılır. CI statik kontrolleri ve Chrome/Firefox paket üretimi canlı YouTube kabul testinin yerine geçmez.
+
+
+## 0.1.0-dev.10 — ortak API ayarı ve Otomatik Özetleyici düzeltmesi
+
+- “Kısayollar ve bilgi” sekmesindeki “Panel kullanımı” açıklamasını kaldırdım; ortak API anahtarı alanını aynı sekmeye taşıdım.
+- Ortak anahtar `settings.apiKey` depolama anahtarında tutulur. Modüller `YTMH.storage.apiKey.get()`, `set(value)` ve `clear()` arayüzünü kullanmalıdır. Anahtar eklenti yerel depolamasında düz metin olarak saklanır; modüller dışında hiçbir yere otomatik gönderilmez.
+- Otomatik Özetleyici kaynak kodunda Türkçe Ask/Soru ve özet düğmesi etiketlerini genişlettim. Türkçe arayüz dili için Türkçe istem ekledim. Bu kaynak değişikliği henüz WebExtension modülü değildir; canlı YouTube kabul testi yapılmadan `src/modules/` altına taşınmayacak ve manifestlere eklenmeyecektir.
