@@ -71,3 +71,6 @@ Dört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otom
 dev.15, kullanıcı tarafından dev.14 üzerinde bildirilen kategori daraltma, hatalı kısayollar ve yeni işaretleri görünürlük sorunlarını düzeltir. Otomatik Beğeni sayacı sıfırlama eylemi eklenmiştir. Kısayollar alanında yalnızca İzleme Geçmişi tutulur; Bilgi Kartları kontrolü kaldırılmıştır.
 
 Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar MIT lisanslı Master Hub kaynağından yeniden yazılmıştır. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
+
+
+GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) dev.15 için başarılıdır: statik kontrol, 56 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri tamamlandı. Gerçek YouTube sayfasındaki canlı kabul henüz beklenmektedir; bu nedenle sürüm kararlı değildir.
