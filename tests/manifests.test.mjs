@@ -176,18 +176,24 @@ test("members-only filter recognizes localized badges and restores hidden cards"
   assert.match(source, /classList\.remove\(HIDDEN_CLASS\)/);
 });
 
-test("live chat feature changes initial chat state and preserves existing state", async () => {
+test("live chat feature handles late chat insertion without polling and preserves page state", async () => {
   const source = await readFile(new URL("../src/modules/hide-live-chat.js", import.meta.url), "utf8");
   assert.match(source, /yt-page-data-fetched/);
   assert.match(source, /LIVE_CHAT_DISPLAY_STATE_COLLAPSED/);
-  assert.match(source, /chat \? Boolean\(chat\.collapsed\) : true/);
+  assert.match(source, /preferredCollapsed/);
+  assert.match(source, /new MutationObserver\(onDomChanged\)/);
+  assert.match(source, /domObserver\?\.disconnect\(\)/);
+  assert.doesNotMatch(source, /setInterval/);
 });
 
-test("autoplay feature covers playlist advance, previews and Shorts and restores state", async () => {
+test("autoplay feature disables playlist manager and player autonav without permanent polling", async () => {
   const source = await readFile(new URL("../src/modules/disable-autoplay.js", import.meta.url), "utf8");
   assert.match(source, /canAutoAdvance_/);
+  assert.match(source, /#autoplay-button/);
   assert.match(source, /#video-preview/);
   assert.match(source, /#shorts-player video/);
   assert.match(source, /previousAutoAdvance/);
+  assert.match(source, /discoveryObserver\?\.disconnect\(\)/);
   assert.match(source, /video\.loop = Boolean\(state\.loop\)/);
+  assert.doesNotMatch(source, /setInterval/);
 });
