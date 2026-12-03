@@ -149,7 +149,9 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 
 1. [x] Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni modüllerini ekle.
 2. [x] Yeni kırmızı işareti yalnızca mevcut sürümde eklenen özelliklere bağla.
-3. [ ] Dört yeni modülü Chrome ve Firefox üzerinde canlı kabul testinden geçir.
-4. [ ] Master Hub kaynak havuzundaki Karaliste ve Return YouTube Dislike işlevlerini güvenlik/perf değerlendirmesiyle taşı.
-5. [ ] Yorum sütunu ve yorumcu adı kaynaklarını lisans/DOM uyumluluğu açısından değerlendir.
-6. [ ] YouTube Music kaynak betiğini alt özelliklerine ayırarak incele.
+3. [x] `npm run check`, 48 otomatik test, Chrome/Firefox build ve artifact yüklemelerini CI'da tamamla.
+4. [ ] Dört yeni modülü Chrome ve Firefox üzerinde canlı kabul testinden geçir.
+5. [ ] Master Hub kaynak havuzundaki Karaliste ve Return YouTube Dislike işlevlerini güvenlik/perf değerlendirmesiyle taşı.
+6. [ ] Yorum sütunu ve yorumcu adı kaynaklarını lisans/DOM uyumluluğu açısından değerlendir.
+7. [ ] YouTube Music kaynak betiğini alt özelliklerine ayırarak incele.
+
