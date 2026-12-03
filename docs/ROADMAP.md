@@ -10,13 +10,15 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Chrome ve Firefox Manifest V3 başlangıç yapılandırmalarını ekle.
 - [x] Depolama adaptörü ve modül yaşam döngüsü yöneticisini ekle.
 - [x] Minimal paneli, Ctrl+Alt+Y kısayolunu ve araç çubuğu simgesiyle açmayı ekle.
-- [x] İlk oynatma hızı modülünü taşı.
+- [x] İlk oynatma hızı modülünü taşı ve Chrome üzerinde kullanıcı kabulünü tamamla.
+- [x] Paneli efem360 Google Control Panel görsel diline göre yenile.
 - [ ] CI'nin güncel main üzerinde yeşil çalışmasını doğrula.
-- [ ] Chrome ve Firefox kabul test matrisini tamamla (Chrome ilk kullanıcı testi kısmen geçti).
+- [x] Chrome kullanıcı kabul testi: panel ve ilk üç modül başarılı.
+- [ ] Firefox manuel kabul testini tamamla.
 
 ## 0.2.x — Günlük kullanım özellikleri
 
-- [x] İlk abonelik kanal vurgulama ve öneri filtresi uygulaması eklendi; görsel eşleşme ve canlı tarayıcı kabulü açık.
+- [x] İlk abonelik kanal vurgulama ve öneri filtresi uygulaması eklendi; Chrome kullanıcı kabul testi başarılı.
 - [ ] Katıl özel video filtresi.
 - [ ] Canlı sohbeti varsayılan gizleme.
 - [ ] Otomatik oynatmayı kapatma.
