@@ -111,7 +111,7 @@ test("automatic like only clicks once per video, updates the visible counter and
 test("panel exposes collapsible categories, keeps pinned section separate and adds account shortcuts", async () => {
   const panel = await read("src/content/panel.js");
   assert.match(panel, /category-toggle/);
-  assert.match(panel, /grid.hidden = true/);
+  assert.match(panel, /grid.hidden = collapsed/);
   assert.match(panel, /pinnedSection/);
   assert.match(panel, /İzleme Geçmişi/);
   assert.match(panel, /Bilgi Kartlarını Gizle \/ Göster/);
