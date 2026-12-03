@@ -12,9 +12,10 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Minimal paneli, Ctrl+Alt+Y kısayolunu ve araç çubuğu simgesiyle açmayı ekle.
 - [x] İlk oynatma hızı modülünü taşı ve Chrome üzerinde kullanıcı kabulünü tamamla.
 - [x] Paneli efem360 Google Control Panel görsel diline göre yenile.
-- [ ] CI'nin güncel main üzerinde yeşil çalışmasını doğrula.
-- [x] Chrome kullanıcı kabul testi: panel ve ilk üç modül başarılı.
-- [ ] Firefox manuel kabul testini tamamla.
+- [x] Özellikleri kategorilere ayır, ayrıntıları marka alanında göster ve aramayı bu alanın yanına taşı.
+- [x] Sabit özellikler, kullanıcı sıralaması ve iki görüntülemeden sonra kaybolan yeni özellik işareti.
+- [x] Chrome ve Firefox kullanıcı kabul testi: panel ve ilk üç modül başarılı olarak raporlandı.
+- [ ] Yeni panel düzeni için görsel kabul testini tamamla.
 
 ## 0.2.x — Günlük kullanım özellikleri
 
