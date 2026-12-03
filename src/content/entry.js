@@ -18,7 +18,8 @@
     globalThis.YTMH.createViewerModeModule(),
     globalThis.YTMH.createHideCommentsModule(),
     globalThis.YTMH.createHideMastheadModule(),
-    globalThis.YTMH.createShortsAutoSkipModule(storage)
+    globalThis.YTMH.createShortsAutoSkipModule(storage),
+    globalThis.YTMH.createAutoLikeAtProgressModule(storage)
   ];
   // Kırmızı işaret yalnızca bu sürümde ilk kez eklenen özelliklerde görünür.
   for (const module of modules) module.isNew = module.introducedInVersion === BUILD_VERSION;
