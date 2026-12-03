@@ -47,11 +47,11 @@
     function onRateChange(event) {
       const video = event.currentTarget;
       if (index === DEFAULT_INDEX || video.playbackRate !== 1) return;
-      queueMicrotask(() => {
+      setTimeout(() => {
         if (enabled && video.isConnected && video.playbackRate === 1 && index !== DEFAULT_INDEX) {
           video.playbackRate = SPEEDS[index];
         }
-      });
+      }, 200);
     }
 
     function watchVideo(video) {
