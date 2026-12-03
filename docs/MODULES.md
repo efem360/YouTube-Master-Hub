@@ -34,7 +34,11 @@
 | `efem360 YouTube Yorumcu İsimlerini Göster.js` | `show-commenter-channel-names` | Yorumlarda kanal adını gösterme | Analiz bekliyor |
 | Kullanıcı isteği (dev.13) | `hide-comments` | YouTube yorum kapsayıcılarını ve desteklenen yorum renderer'larını gizle/göster | dev.13 eklendi; canlı testte çalıştığı doğrulandı |
 | `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-masthead` | Üst çubuğu saydamlaştır; hover/klavye odağında göster | dev.13 eklendi; canlı testte çalıştığı doğrulandı |
-| `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; kullanıcı canlı testinde çalıştığı doğrulandı |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-shorts` | Akışlardaki Shorts kartlarını gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `comments-side` | Geniş ekranda yorumları yan sütuna taşı | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-community-posts` | Akışlardaki topluluk gönderilerini gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-feed-ads` | YouTube akış reklam kartlarını gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; kullanıcı canlı testinde çalıştığı doğrulandı |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-shorts` | Akışlardaki Shorts kartlarını gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `comments-side` | Geniş ekranda yorumları yan sütuna taşı | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-community-posts` | Akışlardaki topluluk gönderilerini gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-feed-ads` | YouTube akış reklam kartlarını gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |
 
 ## İlk taşınan abonelik modülü — geliştirme kapsamı
 
