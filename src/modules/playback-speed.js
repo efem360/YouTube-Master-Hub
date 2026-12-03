@@ -11,7 +11,7 @@
     let navigationHandler = null;
     let routeTimer = null;
     let enabled = false;
-    const watchedVideos = new Set();
+    const originalRates = new Map();
 
     const currentVideo = () => document.querySelector("video");
 
@@ -42,7 +42,7 @@
 
     function watchVideo(video) {
       if (!video || watchedVideos.has(video)) return;
-      watchedVideos.add(video);
+      originalRates.set(video, video.playbackRate);
       video.addEventListener("ratechange", onRateChange);
       if (index !== DEFAULT_INDEX) video.playbackRate = SPEEDS[index];
     }
@@ -127,11 +127,13 @@
       navigationHandler = null;
       clearTimeout(routeTimer);
       routeTimer = null;
-      watchedVideos.forEach((video) => {
+      originalRates.forEach((originalRate, video) => {
         video.removeEventListener("ratechange", onRateChange);
-        if (video.isConnected) video.playbackRate = 1;
+        if (video.isConnected && video.playbackRate === SPEEDS[index]) {
+          video.playbackRate = originalRate;
+        }
       });
-      watchedVideos.clear();
+      originalRates.clear();
       document.getElementById(CONTROL_ID)?.remove();
       index = DEFAULT_INDEX;
     }
