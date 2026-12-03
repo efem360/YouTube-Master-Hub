@@ -125,3 +125,14 @@ Yeni Katıl'a özel içerik filtresi, canlı sohbet gizleme ve otomatik oynatmay
 ## 0.1.0-dev.6 CI sonucu
 
 GitHub Actions [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) commit `b7b951a53c19317099ac853c20d69baabe579e20d337fba0b109633628d85077` için başarılıdır. Statik kontrol, 20 otomatik test, Chrome paketi, Firefox paketi ve her iki artifact yüklemesi tamamlandı. Bu CI sonucu canlı YouTube sayfasında klavye, sohbet, üyelik rozeti veya autoplay davranışının tarayıcıda test edildiği anlamına gelmez.
+
+
+## Dev.7 performans ve kabul kaydı
+
+Kullanıcı, Chrome ve Firefox üzerinde yaklaşık 100 test gerçekleştirdiğini; Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle dışındaki özelliklerin sorunsuz olduğunu bildirdi. İki özellik düzeltildi; yeniden kabul testi bekleniyor.
+
+- Otomatik oynatma: sürekli interval yok. YouTube olayları, kısa debounce ve playlist manager bulunmuyorsa öğe bulunana kadar çalışan geçici gözlem kullanılır.
+- Canlı sohbet: geç oluşturulan #chat öğesi DOM ekleme gözlemiyle bulunur; interval yoktur.
+- Kompakt görünüm: tek stil öğesi kullanır; timer, polling veya MutationObserver yoktur.
+
+CI sonucu gerçek YouTube davranışını veya fan/CPU tüketimini kanıtlamaz. Performans kabulü için modüller kapalı ve açıkken tarayıcı profili alınmalıdır.
