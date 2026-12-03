@@ -161,7 +161,7 @@
       category: "Abonelikler",
       isNew: false,
       description: "Ana sayfada ve video önerilerinde abone olmadığınız kanalların videolarını gizler.",
-      details: "Abone Kanal Vurgulayıcı özelliğinin kaydettiği kanal listesini kullanır. Ana sayfada ve video izlerken çıkan önerilerde, abone olmadığınız kanallara ait olduğu belirlenen videoları gizler. Hangi kanala ait olduğu anlaşılamayan videoları gizlemez. Kullanmadan önce Abone Kanal Vurgulayıcı özelliğini açın ve Abonelikler sayfasında kanal listesinin yüklenmesini sağlayın. Bu özelliği kapattığınızda gizlediği videolar yeniden görünür.",
+      details: "Abone Kanal Vurgulayıcı özelliğinin kaydettiği listeyi kullanır. Ana sayfada ve video önerilerinde abone olmadığın kanalların videolarını gizler. Hangi kanala ait olduğu anlaşılamayan videolara dokunmaz. Önce Abone Kanal Vurgulayıcı özelliğini açıp abonelik listesini yüklemelisin.",
       defaultEnabled: false,
       start,
       stop
