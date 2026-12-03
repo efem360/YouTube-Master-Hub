@@ -1,21 +1,27 @@
 # Değişiklik Günlüğü
 
+Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
+
 ## 0.1.0-dev.11 — 2026-12-03
 
 ### Düzeltildi
 - **Katıl'a Özel Videoları Gizle:** Rozet algılamasını birkaç sabit metin biçimine bağlı olmaktan çıkardım. Türkçe büyük/küçük harf dönüşümünü, Unicode normalizasyonunu, farklı apostrof ve boşluk karakterlerini dikkate alan ortak bir eşleştirici ekledim.
-- İngilizce \`Members only\` / \`Join to watch\` ifadelerinin yanı sıra Türkçe \`Üyelere özel\`, \`Katıl'a özel\`, \`Katıla özel\` ve benzer etiketleri tanıyacak şekilde algılamayı genişlettim.
-- Rozet metninin yanında \`aria-label\`, \`title\`, \`aria-description\` ve YouTube araç ipucu metinlerini de kontrol edecek şekilde düzenledim.
+- İngilizce `Members only` / `Join to watch` ifadelerinin yanı sıra Türkçe `Üyelere özel`, `Katıl'a özel`, `Katıla özel` ve benzer etiketleri tanıyacak şekilde algılamayı genişlettim.
+- Rozet metninin yanında `aria-label`, `title`, `aria-description` ve YouTube araç ipucu metinlerini de kontrol edecek şekilde düzenledim.
 - Erişilebilirlik etiketi kullanan rozet varyantlarını ve mobil rozet öğelerini algılama kapsamına aldım. Gizli veya erişilebilirlik ağacından çıkarılmış rozetler eşleşme sayılmaz.
 
 ### Test kapsamı
 - Üyelik rozeti metinleri için bağımsız otomatik testler ekledim; Türkçe karakter, farklı apostrof, boşluk, Unicode normalizasyonu ve İngilizce varyantları kapsıyor.
 - Chrome ve Firefox manifestlerinde ortak eşleştiricinin özellik modülünden önce yüklendiğini kontrol eden test ekledim.
-- Canlı tarayıcıda daha önce başarısız olan Katıl filtresi davranışını bu düzeltme sonrasında yeniden kontrol etmek üzere bıraktım.
+- YouTube rozetinin erişilebilirlik/araç ipucu nitelikleri sonradan güncellendiğinde de kartın yeniden taranmasını sağlayan attribute observer kapsamını genişlettim.
+
+### Otomatik doğrulama
+- GitHub Actions run [47174475796](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47174475796) başarılı.
+- `npm run check` başarılı; 32 otomatik testin tamamı geçti.
+- Chrome ve Firefox paketlemeleri ile iki artifact yüklemesi başarılı.
+- Canlı tarayıcıda daha önce başarısız olan Katıl filtresi davranışını bu düzeltme sonrasında yeniden kabul testinden geçirmek üzere bıraktım.
 
 ---
-
-Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
 ## 0.1.0-dev.10 — 2026-12-03
 

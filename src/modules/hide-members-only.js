@@ -18,6 +18,7 @@
     ".yt-badge-shape", ".yt-badge-shape__text",
     '[aria-label*="member" i]', '[aria-label*="üye" i]',
     '[aria-label*="katıl" i]', '[aria-label*="join to watch" i]',
+    '[aria-description]', '[data-tooltip-text]',
     '[title*="member" i]', '[title*="üye" i]', '[title*="katıl" i]'
   ].join(",");
   const isMembersOnlyLabel = globalThis.YTMH.isMembersOnlyLabel;
@@ -103,7 +104,7 @@
       });
       observer.observe(content, {
         childList: true, subtree: true, characterData: true,
-        attributes: true, attributeFilter: ["aria-label", "hidden"]
+        attributes: true, attributeFilter: ["aria-label", "aria-description", "data-tooltip-text", "title", "hidden"]
       });
       scanAll();
     }
