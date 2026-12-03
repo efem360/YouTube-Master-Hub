@@ -24,7 +24,8 @@ Design priorities:
 - Subscribed-channel highlighting and subscriptions-only feed filtering.
 - Members-only video card filtering, compact watch layout, comment hiding and hover-to-reveal masthead.
 - Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, Shorts auto-skip and opt-in automatic likes at a selected watch percentage.
-- Premium-style logo label and Rainbow Theme.\n- New dev.15 options: hide Shorts cards, move comments beside the player on wide screens, hide community posts and hide feed ad cards.
+- Premium-style logo label and Rainbow Theme.
+- New dev.15 options: hide Shorts cards, move comments beside the player on wide screens, hide community posts and hide feed ad cards.
 
 General autoplay prevention and default live-chat collapse remain out of the active build; their source files are archived and are not included in the dev.15 package. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default.
 
