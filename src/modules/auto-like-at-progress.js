@@ -18,7 +18,8 @@
     let navigationHandler = null;
     let settings = [
       { key: "percent", type: "number", label: "Beğeni eşiği (%)", value: DEFAULT_PERCENT, min: 1, max: 100 },
-      { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" },\n      { key: "resetTotal", type: "action", label: "Sayaç", buttonLabel: "Sıfırla" }
+      { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" },
+      { key: "resetTotal", type: "action", label: "Sayaç", buttonLabel: "Sıfırla" }
     ];
 
     function getVideoId() {
@@ -106,6 +107,13 @@
     }
 
     async function setSetting(key, value) {
+      if (key === "resetTotal") {
+        totalLikes = 0;
+        settings[1].value = "0";
+        settings[1].onUpdate?.("0");
+        await storage.set("autoLikeAtProgress.total", 0);
+        return;
+      }
       const numericValue = Number(value);
       if (key !== "percent" || !Number.isInteger(numericValue) || numericValue < 1 || numericValue > 100) {
         throw new Error("Beğeni eşiği 1 ile 100 arasında tam sayı olmalıdır.");
