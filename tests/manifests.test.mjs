@@ -157,7 +157,7 @@ test("additional content and player features are registered and clean up", async
     assert.match(entry, new RegExp(factory));
     assert.ok(source.includes(selector), file + " must target the intended YouTube control");
     assert.match(source, /function stop\(\)/);
-    assert.match(source, /isNew: true/);
+    assert.match(source, /isNew\s*:\s*true/);
   }
 });
 

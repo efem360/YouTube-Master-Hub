@@ -28,6 +28,7 @@
 
     async restore() {
       for (const module of this.modules.values()) {
+        if (typeof module.loadSettings === "function") await module.loadSettings();
         const stored = await this.storage.get(
           `module.${module.id}.enabled`,
           Boolean(module.defaultEnabled)
