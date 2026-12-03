@@ -17,7 +17,7 @@
     let endedHandler = null;
     let navigationHandler = null;
     let settings = [
-      { key: "percent", label: "Otomatik beğeni eşiği", value: DEFAULT_PERCENT, options: PERCENT_OPTIONS },
+      { key: "percent", type: "number", label: "Beğeni eşiği (%)", value: DEFAULT_PERCENT, min: 1, max: 100 },
       { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" }
     ];
 
@@ -58,6 +58,7 @@
       button.click();
       totalLikes += 1;
       settings[1].value = String(totalLikes);
+      settings[1].onUpdate?.(settings[1].value);
       try { await storage.set("autoLikeAtProgress.total", totalLikes); }
       catch (error) { console.warn("[YTMH] automatic like counter could not be saved:", error); }
     }
@@ -99,18 +100,19 @@
 
     async function loadSettings() {
       percent = String(await storage.get("autoLikeAtProgress.percent", Number(DEFAULT_PERCENT)));
-      if (!PERCENT_OPTIONS.some(option => option.value === percent)) percent = DEFAULT_PERCENT;
+      if (!Number.isInteger(Number(percent)) || Number(percent) < 1 || Number(percent) > 100) percent = DEFAULT_PERCENT;
       totalLikes = Number(await storage.get("autoLikeAtProgress.total", 0)) || 0;
       settings[0].value = percent;
     }
 
     async function setSetting(key, value) {
-      if (key !== "percent" || !PERCENT_OPTIONS.some(option => option.value === value)) {
-        throw new Error("Geçersiz otomatik beğeni yüzdesi.");
+      const numericValue = Number(value);
+      if (key !== "percent" || !Number.isInteger(numericValue) || numericValue < 1 || numericValue > 100) {
+        throw new Error("Beğeni eşiği 1 ile 100 arasında tam sayı olmalıdır.");
       }
-      percent = value;
-      settings[0].value = value;
-      await storage.set("autoLikeAtProgress.percent", Number(value));
+      percent = String(numericValue);
+      settings[0].value = percent;
+      await storage.set("autoLikeAtProgress.percent", numericValue);
     }
 
     function start() {
@@ -139,7 +141,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Belirlediğiniz izlenme yüzdesine ulaşıldığında videoyu bir kez beğenir.",
-      details: "Eski Master Hub 2.2.0 içindeki Otomatik Beğeni davranışını olay odaklı WebExtension modülü olarak yeniden uygular. Video belirtilen izlenme yüzdesine ulaştığında YouTube beğeni düğmesine bir kez tıklar. Zaten beğenilmiş videoda ikinci kez tıklamaz. Eşik yüzdesi panelden seçilir; toplam otomatik beğeni sayısı eklenti yerel depolamasında tutulur. Varsayılan eşik %50'dir. Özellik varsayılan olarak kapalıdır; etkinleştirdiğinizde YouTube hesabınızda gerçek beğeni işlemi yapar. Kapatıldığında video olay dinleyicileri kaldırılır.",
+      details: "Video, belirlediğin izlenme yüzdesine ulaştığında otomatik olarak beğenilir. Her video yalnızca bir kez beğenilir. Beğeni eşiğini kendin belirleyebilir ve toplam kaç videonun otomatik beğenildiğini görebilirsin. Varsayılan eşik %50’dir. Özelliği açtığında YouTube hesabında gerçek beğeni işlemi yapılır.",
       defaultEnabled: false,
       settings,
       loadSettings,
