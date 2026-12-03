@@ -62,7 +62,7 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Chrome and Firefox builds are also uploaded as separate GitHub Actions artifacts. Download them from the [latest documented successful run](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47124677229). Artifacts are retained for 14 days. A CI pass does not replace live browser acceptance tests.
+Chrome and Firefox builds are also uploaded as separate GitHub Actions artifacts. Download them from the [latest documented successful run](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47125152915). Artifacts are retained for 14 days. A CI pass does not replace live browser acceptance tests.
 
 ## Licensing
 
