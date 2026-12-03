@@ -163,3 +163,29 @@ test("panel explanations use everyday feature terminology", async () => {
   assert.match(panel, /Özelliklerde ara/);
   assert.doesNotMatch(panel, /Modüller varsayılan olarak kapalıdır/);
 });
+
+
+test("members-only filter recognizes localized badges and restores hidden cards", async () => {
+  const source = await readFile(new URL("../src/modules/hide-members-only.js", import.meta.url), "utf8");
+  assert.match(source, /üyelere özel/);
+  assert.match(source, /members\?\[- \]only/);
+  assert.match(source, /ytd-playlist-video-renderer/);
+  assert.match(source, /ytm-video-with-context-renderer/);
+  assert.match(source, /classList\.remove\(HIDDEN_CLASS\)/);
+});
+
+test("live chat feature changes initial chat state and preserves existing state", async () => {
+  const source = await readFile(new URL("../src/modules/hide-live-chat.js", import.meta.url), "utf8");
+  assert.match(source, /yt-page-data-fetched/);
+  assert.match(source, /LIVE_CHAT_DISPLAY_STATE_COLLAPSED/);
+  assert.match(source, /chat \? Boolean\(chat\.collapsed\) : true/);
+});
+
+test("autoplay feature covers playlist advance, previews and Shorts and restores state", async () => {
+  const source = await readFile(new URL("../src/modules/disable-autoplay.js", import.meta.url), "utf8");
+  assert.match(source, /canAutoAdvance_/);
+  assert.match(source, /#video-preview/);
+  assert.match(source, /#shorts-player video/);
+  assert.match(source, /previousAutoAdvance/);
+  assert.match(source, /video\.loop = Boolean\(state\.loop\)/);
+});
