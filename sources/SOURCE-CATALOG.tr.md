@@ -26,7 +26,7 @@ Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur
 | [efem360 YouTube Akıllı Otomatik Beğeni.js](./efem360%20YouTube%20Ak%C4%B1ll%C4%B1%20Otomatik%20Be%C4%9Feni.js) | 1.0.0 | Belirlenen izlenme yüzdesinde videoyu beğenir; hedef yüzdesini işaretler ve istatistik/ayar paneli sunar. |
 | [efem360 YouTube Gökkuşağı Teması ve Animasyonlar.js](./efem360%20YouTube%20G%C3%B6kku%C5%9Fa%C4%9F%C4%B1%20Temas%C4%B1%20ve%20Animasyonlar.js) | 1.0.0 | Oynatıcı çubuğu, düğmeler, simgeler, beğeni alanları ve küçük resimler için renk geçişleri ve animasyonlu efektler uygular. |
 | [efem360 YouTube Kullanıcı Engelleyici.js](./efem360%20YouTube%20Kullan%C4%B1c%C4%B1%20Engelleyici.js) | 1.0.0 | Kara listedeki kanalların video ve yorumlarını gizler; beyaz liste, Shorts gizleme ve duraklatma/filtreleme seçenekleri sunar. Harici GM4 polyfill yükler. |
-| [efem360 YouTube Sekmeli Görünüm.js](./efem360%20YouTube%20Sekmeli%20G%C3%B6r%C3%BCn%C3%BCm.js) | 1.0.0 | Yorumlar, oynatma listeleri ve video bilgileri için sekmeli izleme arayüzü sunar; üçüncü taraf CSS/JavaScript kaynaklarına ve Vanilla JS Dialog bağımlılığına başvurur. Lisans/bağımlılık incelemesi gerekir. |
+| [efem360 YouTube Sekmeli Görünüm.js](./efem360%20YouTube%20Sekmeli%20G%C3%B6r%C3%BCn%C3%BCm.js) | 1.0.0 | Dosya adı sekmeli görünüm vaat etse de JavaScript gövdesi Yaş Sınırı Atlama kaynağıyla aynıdır; sekmeli arayüz işlevi doğrulanmamıştır. |
 | [efem360 YouTube Yaş Sınırı Atlama.js](./efem360%20YouTube%20Ya%C5%9F%20S%C4%B1n%C4%B1r%C4%B1%20Atlama.js) | 1.0.0 | YouTube, mobil YouTube, YouTube Music ve gömülü oynatıcıdaki yaş/içerik kısıtlamalarını aşmayı hedefler. Üçüncü taraf proxy uç noktaları kullanır. |
 | [efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js](./efem360%20YouTube%20Yorum%20S%C3%BCtunu%20ve%20Temizlik%20D%C3%BCzeni.js) | 1.0.0 | Geniş ekranlarda yorumları ayrı sütuna taşır; reklam alanları, kart ipuçları, topluluk gönderileri ve öneri filtreleri için düzenlemeler uygular. |
 
@@ -60,7 +60,7 @@ Aşağıdaki bilgiler eski Tampermonkey-Scripts projesinin bağlamını açıkla
 - Gökkuşağı Teması bu userscript sürümüne entegre edilmişti.
 - Akıllı Otomatik Beğeni, yerleşik Otomatik Beğeni ile örtüşüyordu.
 - Kullanıcı Engelleyici, yerleşik Karaliste ile örtüşüyor ve harici GM4 polyfill yüklüyordu.
-- Sekmeli Görünüm, kaynak dosyasında açıklanan üçüncü taraf Tabview uygulamasıdır; Yaş Sınırı Atlama ile aynı dosya değildir.
+- Sekmeli Görünüm ve Yaş Sınırı Atlama dosyalarının metadata başlıkları farklıdır ancak `// ==/UserScript==` sonrasındaki JavaScript gövdeleri birebir aynıdır. Sekmeli görünüm işlevi doğrulanmamıştır; bu kaynağı sekmeli arayüz olarak taşımıyorum.
 - Yaş Sınırı Atlama üçüncü taraf proxy uç noktaları kullanıyordu.
 - Yorum Sütunu ve Temizlik Düzeni, mevcut Yorumları Yana Taşı CSS'siyle örtüşüyordu.
 - YouTube Music Kontrol Merkezi `music.youtube.com` alanını hedefliyordu.
@@ -90,3 +90,4 @@ Mevcut WebExtension taşıma durumu [docs/MODULES.md](../docs/MODULES.md) içind
 | [efem360 YouTube İzleyici Modu.js](./efem360%20YouTube%20%C4%B0zleyici%20Modu.js) | Oluştur/Yükle/Studio arayüz girişlerini gizler. |
 
 Bu dört dosya kaynak arşivine eklendi. Çalışan WebExtension karşılıkları `src/modules/` altındadır. Arşivdeki userscript dosyaları eklenti tarafından doğrudan yüklenmez.
+\n\n## dev.13 kaynak taşıma kaydı\n\n`efem360 Master-Hub.js` v2.2.0 içindeki bağımsız işlevlerden Üst Barı Gizle, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni ayrı WebExtension modülleri olarak yeniden uygulandı. Yorum gizleme ise kullanıcı talebiyle bağımsız CSS modülü olarak yazıldı. Kaynak arşivindeki Master Hub dosyaları değiştirilmedi. Taşıma ve lisans eşlemesi için [docs/MODULES.md](../docs/MODULES.md) ve [docs/LICENSING.md](../docs/LICENSING.md) kayıtlarını esas alıyorum.\n
