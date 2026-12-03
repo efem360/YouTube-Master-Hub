@@ -60,3 +60,8 @@ Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>
 ## Kaynak ve uygulama ayrımı
 
 `sources/` arşivdir; eklenti bu dosyaları doğrudan yüklemez. Eklentinin çalıştırdığı kod yalnızca `src/` ve derleme çıktısıdır. Kaynakta yapılacak düzeltme veya tarayıcı uyarlaması ayrı bir modülde gerçekleştirilir. Böylece kaynak ile yeni uygulama arasındaki farklar denetlenebilir.
+
+
+## 0.1.0-dev.6 özellikleri
+
+İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Arama alanının klavye olayları YouTube kısayollarına sızmasın diye panel input olayları window capture aşamasında ayrıştırılır.
