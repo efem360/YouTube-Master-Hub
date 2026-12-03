@@ -16,7 +16,7 @@ This file records user-visible and repository-structure changes. Newest entries 
 - GitHub Actions uploads for separate Chrome and Firefox build artifacts.
 
 ### Verification
-- CI run 47124677229 passed checks, tests, both browser builds and both artifact uploads for commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db`.
+- CI run 47124677229 and 47125152915 passed checks, tests, both browser builds and both artifact uploads for commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db; latest code validation: 2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed`.
 - Live browser acceptance tests remain pending.
 
 ## [0.1.0-dev.1] — Initial foundation
