@@ -14,7 +14,9 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Paneli efem360 Google Control Panel görsel diline göre yenile.
 - [x] Özellikleri kategorilere ayır, ayrıntıları marka alanında göster ve aramayı bu alanın yanına taşı.
 - [x] Sabit özellikler, kullanıcı sıralaması ve iki görüntülemeden sonra kaybolan yeni özellik işareti.
-- [x] Paneli ve ilk üç özelliği Chrome ve Firefox üzerinde kendim başarıyla kabul testinden geçirdim.
+- [x] Paneli ve ilk özellikleri Chrome ve Firefox üzerinde kabul testinden geçirdim.
+- [x] dev.12 görünüm, Premium logo, İzleyici Modu ve panel düzeltmelerini kullanıcı Chrome ve Firefox üzerinde başarıyla kabul etti.
+- [x] dev.13 yorum gizleme, masthead gizleme, Shorts otomatik geçişi ve otomatik beğeni modüllerini ekledim; canlı kabul bekliyor.
 - [ ] Yeni panel düzeni için görsel kabul testini tamamla.
 
 ## 0.2.x — Günlük kullanım özellikleri
@@ -23,6 +25,7 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 - [x] Katıl'a özel video kartlarını gizleme (etiket metnine dayalı; farklı etiket biçimleri gözden kaçabilir).
 - [ ] Canlı sohbet alanını gizleme — dev.8'de aktif paketten çıkarıldı; düzeltme bekliyor.
 - [ ] Otomatik oynatmayı kapalı tutma — dev.8'de aktif paketten çıkarıldı; düzeltme bekliyor.
+- [x] Yorumları tek anahtarla gizle/göster özelliğini dev.13'e ekle.
 - [ ] Yorum sütunu ve yorumcu adı düzenlemeleri.
 - [ ] Her modül için sade ayar yüzeyi ve kalıcı ayarlar.
 
@@ -30,7 +33,7 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 
 - [ ] Karaliste / beyazliste ve Shorts kapsamı.
 - [ ] Yapay zeka içerik filtresi.
-- [ ] İzlenme yüzdesine göre otomatik beğeni.
+- [x] İzlenme yüzdesine göre otomatik beğeniyi dev.13'e ekle; canlı kabul bekliyor.
 - [ ] Ask paneli otomatik özetleme ve özel istem.
 - [ ] Büyük feed ve kanal listelerinde performans profili.
 
@@ -54,7 +57,7 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 ## Kapsam kararı
 
 Kaynakta bulunan her özellik otomatik olarak dağıtım kapsamına alınmaz. Güvenlik, lisans, platform politikası veya kaynağın doğruluğu nedeniyle bir özellik ertelenebilir ya da dışarıda bırakılabilir. Böyle bir karar modül envanterinde gerekçesiyle belirtilir.
-\n\n## Sonraki geliştirme sırası\n\n1. Abonelik altyapısına güvenli tam senkronizasyon ve ilerleme/iptal durumu eklemek; mevcut ilk vurgulayıcı sürümünü canlı Chrome/Firefox üzerinde doğrulamak.\n2. Aynı kayıt deposunu kullanarak abonelik akışı filtresini eklemek. Filtre varsayılan kapalı kalmalı ve kimliği doğrulanamayan kartları gizlememelidir.\n3. Bağımsız ve düşük riskli modülleri taşımak: canlı sohbeti gizleme, otomatik oynatmayı kapatma, Katıl özel içeriklerini gizleme ve kompakt görünüm.\n4. Her modül için izin, performans, cleanup ve tarayıcı kabul kriterlerini tamamlamak.\n
+\n\n## Sonraki geliştirme sırası\n\n1. Abonelik altyapısına güvenli tam senkronizasyon ve ilerleme/iptal durumu eklemek; mevcut ilk vurgulayıcı sürümünü canlı Chrome/Firefox üzerinde doğrulamak.\n2. Aynı kayıt deposunu kullanarak abonelik akışı filtresini eklemek. Filtre varsayılan kapalı kalmalı ve kimliği doğrulanamayan kartları gizlememelidir.\n3. Master Hub 2.2.0 içindeki kalan işlevleri taşımak: Karaliste/beyazliste, Return YouTube Dislike ve yorumları yana taşıma. Her biri ayrı izin, lisans, performans ve geri alma incelemesinden geçecek.\n4. Her modül için izin, performans, cleanup ve tarayıcı kabul kriterlerini tamamlamak.\n
 
 ## Süreç gereksinimi — sürekli dokümantasyon
 
@@ -132,3 +135,4 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 - [x] Erişilebilirlik etiketleri ve YouTube araç ipuçlarını ek algılama kaynağı olarak kullan.
 - [x] Üyelik etiketi eşleştirmesini bağımsız otomatik testlerle doğrula.
 - [ ] Güncellenen Katıl filtresini YouTube üzerinde yeniden kabul testinden geçir.
+\n\n## 0.1.0-dev.13 güncel çalışma sırası\n\n1. [x] Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni modüllerini ekle.\n2. [x] Yeni kırmızı işareti yalnızca mevcut sürümde eklenen özelliklere bağla.\n3. [ ] Dört yeni modülü Chrome ve Firefox üzerinde canlı kabul testinden geçir.\n4. [ ] Master Hub kaynak havuzundaki Karaliste ve Return YouTube Dislike işlevlerini güvenlik/perf değerlendirmesiyle taşı.\n5. [ ] Yorum sütunu ve yorumcu adı kaynaklarını lisans/DOM uyumluluğu açısından değerlendir.\n6. [ ] YouTube Music kaynak betiğini alt özelliklerine ayırarak incele.\n
