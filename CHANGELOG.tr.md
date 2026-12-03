@@ -4,6 +4,11 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 ## [Unreleased]
 
+### Kaynak denetimi düzeltmeleri
+- Sekmeli Görünüm kaynağının Yaş Sınırı Atlama ile aynı olduğu yönündeki katalog notu düzeltildi; gerçek dosyanın üçüncü taraf Tabview kaynaklarına ve Vanilla JS Dialog bağımlılığına başvurduğu kaydedildi.
+- Lisans metadata başlıklarının ilk envanteri çıkarıldı. Lisans bildirimi bulunmayan kaynaklar ve doğrulanması gereken upstream/üçüncü taraf bileşenler belgelendi; lisans incelemesi henüz tamamlanmış sayılmıyor.
+- Bu değişiklikler henüz yeni özellik modülü taşındığı veya canlı tarayıcı kabul testi yapıldığı anlamına gelmez.
+
 ### Değiştirildi
 - Kaynak arşivi tek bir düz `sources/` klasöründe birleştirildi. 19 ana kaynak ve 5 ek JavaScript dosyası artık aynı dizindedir.
 - Kaynak dosyaların özgün içerikleri korunarak eski `original/` ve `incoming/` klasörlerinden taşındı.
