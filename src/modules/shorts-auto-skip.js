@@ -139,7 +139,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Shorts videosu sona yaklaşınca otomatik olarak sonraki videoya geçer.",
-      details: "Kaynak Master Hub 2.2.0 içindeki Shorts otomatik geçiş işlevini taşır. Video %98'e ulaştığında veya sona erdiğinde sonraki Shorts düğmesine basar; düğme bulunamazsa Shorts akışını aşağı kaydırır. Sürekli interval taraması yerine video timeupdate/ended olaylarını kullanır. Yalnızca /shorts/ sayfasında çalışır. Geçiş gecikmesini ayarlayabilirsiniz. Özellik kapatıldığında video dinleyicileri ve bekleyen zamanlayıcı kaldırılır.",
+      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. İstersen geçişten önce kısa bir bekleme süresi belirleyebilirsin. Yalnızca Shorts izlerken çalışır.",
       defaultEnabled: false,
       settings,
       loadSettings,
