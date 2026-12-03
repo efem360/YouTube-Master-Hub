@@ -52,3 +52,10 @@ YouTube Master Hub panelinin 0.1.0-dev.4 sürümündeki görsel düzen ve stil d
 - `hide-comments`, kullanıcının talebine göre bu depoda bağımsız yazılmış CSS tabanlı bir görünüm modülüdür; başka bir kaynak dosyadan kod kopyalamaz.
 - `comments-layout-cleanup` için ayrı kaynak dosya GPL-3.0 bildirimi taşır. Master Hub içindeki yorumları yana taşıma işleviyle benzerlik bulunduğundan lisans/atıf değerlendirmesi tamamlanmadan bu modül taşınmayacaktır.
 - `auto-like-at-progress`, GPL-3.0 bildirimi taşıyan ayrı `efem360 YouTube Akıllı Otomatik Beğeni.js` dosyasından değil, MIT lisanslı Master Hub 2.2.0 içindeki otomatik beğeni işlevinden yeniden uygulanmıştır.
+
+
+## dev.15 kaynak taşıma kaydı
+
+dev.15'te eklenen `hide-shorts`, `comments-side`, `hide-community-posts` ve `hide-feed-ads` modülleri, başlığında MIT bildirimi bulunan `sources/efem360 Master-Hub.js` v2.2.0 içindeki CSS davranışlarından yeniden yazıldı. Dört modül de kaynak dosyadan ayrı WebExtension uygulamasıdır; kaynak arşivi değiştirilmedi. MIT lisansının telif ve lisans bildirimi yükümlülükleri dağıtımda korunmalıdır.
+
+Canlı sohbeti gizleme ve otomatik oynatmayı kapatma için arşivde bulunan modül taslakları aktif manifestte değildir. Bu kaynakların lisans/uyumluluk ve canlı kabul engelleri çözülmeden dev.15 paketine alınmamıştır. GPL-3.0 lisanslı ayrı Yorum Sütunu ve Temizlik Düzeni kaynağı da taşınmamıştır.
