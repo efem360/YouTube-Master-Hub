@@ -93,7 +93,7 @@ test("old migrated features no longer request a new-feature marker", async () =>
 test("automatic like only clicks once per video, updates the visible counter and accepts a numeric threshold", async () => {
   const source = await read("src/modules/auto-like-at-progress.js");
   assert.match(source, /currentTime \/ video\.duration >= Number\(percent\) \/ 100/);
-  assert.match(source, /handledVideoId === videoId/);
+  assert.match(source, /handledVideoIds\.has\(videoId\)/);
   assert.match(source, /aria-pressed/);
   assert.match(source, /dislike|beğenmeme/);
   assert.match(source, /autoLikeAtProgress\.total/);
@@ -101,8 +101,8 @@ test("automatic like only clicks once per video, updates the visible counter and
   assert.match(source, /autoLikeAtProgress\.total/);
   assert.match(source, /type: "info"/);
   assert.match(source, /type: "number"/);
-  assert.match(source, /settings\\[1\\]\\.onUpdate/);
-  assert.match(source, /handledVideoIds\\.has\\(videoId\\)/);
+  assert.match(source, /settings\[1\]\.onUpdate/);
+  assert.match(source, /handledVideoIds\.has\(videoId\)/);
   assert.match(source, /removeEventListener\("timeupdate"/);
   assert.doesNotMatch(source, /setInterval/);
 });
@@ -114,7 +114,7 @@ test("panel exposes collapsible categories, keeps pinned section separate and ad
   assert.match(panel, /grid.hidden = true/);
   assert.match(panel, /pinnedSection/);
   assert.match(panel, /İzleme Geçmişi/);
-  assert.match(panel, /Bilgi Kartları Ayarı/);
+  assert.match(panel, /Bilgi Kartlarını Gizle \/ Göster/);
   assert.match(panel, /Shorts Süre Sınırı/);
   assert.match(panel, /Kullanıcı Kimliğini Kopyala/);
   assert.match(panel, /Kanal Kimliğini Kopyala/);
