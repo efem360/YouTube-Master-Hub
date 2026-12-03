@@ -197,3 +197,18 @@ test("autoplay feature disables playlist manager and player autonav without perm
   assert.match(source, /video\.loop = Boolean\(state\.loop\)/);
   assert.doesNotMatch(source, /setInterval/);
 });
+
+
+test("compact watch layout uses CSS only and removes its style on disable", async () => {
+  const source = await readFile(new URL("../src/modules/compact-watch-layout.js", import.meta.url), "utf8");
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL("../" + file, import.meta.url), "utf8"));
+    assert.ok(manifest.content_scripts.some(script => script.js.includes("src/modules/compact-watch-layout.js")));
+  }
+  assert.match(entry, /createCompactWatchLayoutModule/);
+  assert.match(source, /ytLockupViewModelContentImage/);
+  assert.match(source, /ytLockupMetadataViewModelTitle/);
+  assert.match(source, /style\?\.remove\(\)/);
+  assert.doesNotMatch(source, /setInterval|MutationObserver/);
+});
