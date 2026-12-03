@@ -8,10 +8,16 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - Kaynak arşivi tek bir düz `sources/` klasöründe birleştirildi. 19 ana kaynak ve 5 ek JavaScript dosyası artık aynı dizindedir.
 - Kaynak dosyaların özgün içerikleri korunarak eski `original/` ve `incoming/` klasörlerinden taşındı.
 - Proje belgeleri daha az sayıda, kapsamı net dokümanda toplandı.
+- Oynatma hızı modülünün DOM gözlem alanı tüm belge yerine YouTube oynatıcı köküyle sınırlandırıldı; eski video referansları modül değişiminde serbest bırakılır.
 
 ### Eklendi
 - Kaynak arşivi için tek giriş noktası ve kaynak köken açıklamaları.
 - Mimari, geliştirme/test/CI, modül envanteri, yol haritası, yayın ve lisans belgelerinin birleştirilmiş sürümleri.
+- GitHub Actions üzerinden Chrome ve Firefox build artifact yüklemesi.
+
+### Doğrulama
+- CI run 47124677229, commit `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db` için check, test, Chrome build, Firefox build ve artifact yüklemelerini başarıyla tamamladı.
+- Gerçek tarayıcı kabul testleri henüz yapılmadı.
 
 ## [0.1.0-dev.1] — İlk altyapı
 
@@ -25,5 +31,4 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 ### Bilinen eksikler
 - Kaynak havuzundaki diğer modüller henüz taşınmadı.
 - Chrome/Firefox canlı tarayıcı kabul testleri yapılmadı.
-- Güncel CI çalıştırması yeşil olarak doğrulanmadı.
 - Lisans incelemesi tamamlanmadı.
