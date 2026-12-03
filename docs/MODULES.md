@@ -34,7 +34,7 @@
 | `efem360 YouTube Yorumcu İsimlerini Göster.js` | `show-commenter-channel-names` | Yorumlarda kanal adını gösterme | Analiz bekliyor |
 | Kullanıcı isteği (dev.13) | `hide-comments` | YouTube yorum kapsayıcılarını ve desteklenen yorum renderer'larını gizle/göster | dev.13 eklendi; canlı testte çalıştığı doğrulandı |
 | `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-masthead` | Üst çubuğu saydamlaştır; hover/klavye odağında göster | dev.13 eklendi; canlı testte çalıştığı doğrulandı |
-| `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; kullanıcı canlı testinde çalıştığı doğrulandı |
+| `efem360 Master-Hub.js` (MIT, v2.2.0) | `shorts-auto-skip` | Shorts %98'e ulaştığında veya bittiğinde sonraki videoya geç | dev.13 eklendi; kullanıcı canlı testinde çalıştığı doğrulandı |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-shorts` | Akışlardaki Shorts kartlarını gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `comments-side` | Geniş ekranda yorumları yan sütuna taşı | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-community-posts` | Akışlardaki topluluk gönderilerini gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |\n| `efem360 Master-Hub.js` (MIT, v2.2.0) | `hide-feed-ads` | YouTube akış reklam kartlarını gizle | dev.15 eklendi; otomatik test var, canlı kabul bekliyor |
 
 ## İlk taşınan abonelik modülü — geliştirme kapsamı
 
@@ -221,3 +221,19 @@ CI run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/
 - Kısayollar ve bilgi alanına YouTube sayfa bağlantıları, hesap ayarları ve kimlik kopyalama düğmeleri eklendi.
 - Özellik açıklamalarını günlük kullanıcı diline sadeleştirdim.
 - GitHub Actions run [47197629409](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47197629409) başarılı; `npm run check`, 49/49 test ve Chrome/Firefox paketlemeleri geçti. Canlı kabul bekliyor.
+
+
+## 0.1.0-dev.15 — panel düzeltmeleri ve dört yeni özellik
+
+| Modül | Kaynak | Davranış | Durum |
+|---|---|---|---|
+| `hide-shorts` | `sources/efem360 Master-Hub.js` (MIT) | Ana sayfa/arama/öneri kartlarındaki Shorts alanlarını CSS ile gizler | Varsayılan kapalı; stil temizliği ve kaynak eşlemesi otomatik testli; canlı kabul bekliyor |
+| `comments-side` | `sources/efem360 Master-Hub.js` (MIT) | 1100 px ve üzeri ekranlarda yorumları öneri sütunundan önceki yan alana yerleştirir | Varsayılan kapalı; stil temizliği otomatik testli; canlı kabul bekliyor |
+| `hide-community-posts` | `sources/efem360 Master-Hub.js` (MIT) | Akışlardaki topluluk gönderisi renderer'larını gizler | Varsayılan kapalı; stil temizliği otomatik testli; canlı kabul bekliyor |
+| `hide-feed-ads` | `sources/efem360 Master-Hub.js` (MIT) | Bilinen YouTube akış reklam renderer'larını gizler | Varsayılan kapalı; stil temizliği otomatik testli; canlı kabul bekliyor |
+
+Bu dört modül eski Master Hub kaynak davranışından bağımsız WebExtension modülleri olarak yeniden yazıldı. Kaynak userscript dosyaları değiştirilmedi. Yorum sütunu için ayrıca arşivlenen GPL-3.0 lisanslı “Yorum Sütunu ve Temizlik Düzeni” kaynağı kopyalanmadı; bu modül MIT lisanslı Master Hub 2.2.0 içindeki ayrı CSS davranışına dayanır.
+
+Panel tarafında kategori ızgarasının `display:grid` kuralının `hidden` niteliğini geçersiz kılması düzeltildi. Yeni özellik işaretindeki `display:inline-block` / `hidden` çakışması da giderildi. Otomatik Beğeni sayacı için kalıcı depolamayı da sıfırlayan Sıfırla eylemi eklendi. Hızlı erişim alanında yalnızca İzleme Geçmişi kaldı.
+
+Kullanıcı dev.14 canlı testinde otomatik beğeniyi, anlık sayaç artışını ve kompakt eşik/sayaç düzenini doğruladı; kategori daraltma ve kısayol hatalarını bildirdi. dev.15'in canlı kabulü henüz yapılmadı.
