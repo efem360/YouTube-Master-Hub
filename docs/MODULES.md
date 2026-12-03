@@ -92,7 +92,7 @@ Yeni bir modül eklendiğinde veya mevcut modülün davranışı değiştirildi�
 Bir özellik ertelenirse veya kapsam dışı bırakılırsa yalnızca durum etiketi değiştirilmez; gerekçe ve yeniden değerlendirme koşulu da yazılır. Kaynakta bulunan ancak ürüne taşınmayan davranışlar taşınmış gibi gösterilmez. Kullanıcı kabulü, otomatik test ve CI kanıtları ayrı tanımlanır.
 
 
-## 0.1.0-dev.6 ile eklenen özellikler
+## 0.1.0-dev.7 ile eklenen ve düzeltilen özellikler
 
 | Özellik | Kaynak / uygulama | Davranış | Gerekçe ve fayda | Dezavantaj / risk | Doğrulama |
 |---|---|---|---|---|---|
@@ -115,3 +115,15 @@ Sağlanan beş ek JavaScript kaynağının tamamı henüz eklentiye taşınmış
 ## CI doğrulaması — 0.1.0-dev.6
 
 GitHub Actions run [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) commit `b7b951a53c19317099ac853c20d69baabe579e20d337fba0b109633628d85077` üzerinde başarılı tamamlandı. `npm run check`, `npm test` (20 test), Chrome build, Firefox build ve iki artifact yüklemesi başarılıdır. Bu sonuçlar kod/test/paket doğrulamasıdır; YouTube üzerinde gerçek Chrome/Firefox kullanıcı kabul testinin yerine geçmez.
+
+
+## 0.1.0-dev.7 — kullanıcı geri bildirimi ve yeni özellik
+
+Kullanıcı, Chrome ve Firefox üzerinde yaklaşık 100 test yaptığını; son raporunda Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle dışındaki işlevlerin sorunsuz olduğunu bildirdi. Bu iki özellik için düzeltme yapıldı; yeniden tarayıcı kabulü bekleniyor.
+
+| Özellik | Değişiklik | Performans / risk | Durum |
+|---|---|---|---|
+| Otomatik Oynatmayı Kapat | Oynatma listesi yöneticisi ve oynatıcı autonav anahtarı kontrol edilir. Manager keşfi tamamlanınca geçici observer kaldırılır. | Sürekli polling yok; YouTube olayları ve kısa debounce. Platform selector değişiklikleri risktir. | Düzeltildi; Chrome/Firefox yeniden testi bekliyor |
+| Canlı Sohbeti Gizle | Geç oluşturulan #chat öğesi DOM ekleme gözlemiyle yakalanır; sayfa geçişlerinde sohbet durumu taşınır. | Interval yok; DOM ekleme observer'ı. | Düzeltildi; Chrome/Firefox yeniden testi bekliyor |
+| Kompakt İzleme Görünümü | Yan sütun küçük resimleri %33 genişliğe çekilir, başlık tipi düzenlenir. | CSS-only; timer/observer yok. YouTube sınıf değişimi riski var. | Eklendi; canlı kabul bekliyor |
+
