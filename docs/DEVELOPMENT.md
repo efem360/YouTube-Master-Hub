@@ -57,9 +57,9 @@ Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. 
 
 ## CI doğrulaması
 
-**Doğrulanan son CI commit'i:** `9b11ca7621d47edf6f497f8df6cd49c91c3b108b6f46b34ae2191cdb3bcfe7db`.
+**Doğrulanan son CI commit'i:** `2c17f70194d077ea94ceec295a32699c1372f2c8784f4515d5fb3811310076ed`.
 
-GitHub Actions run **47124677229** başarıyla tamamlandı. Aşağıdaki adımların tümü yeşil:
+GitHub Actions run **47125152915** başarıyla tamamlandı. Aşağıdaki adımların tümü yeşil:
 - `actions/checkout@v7`
 - `actions/setup-node@v6`
 - `npm run check`
