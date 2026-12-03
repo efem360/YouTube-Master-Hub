@@ -12,7 +12,7 @@
   async function boot() {
     await manager.restore();
     const panel = globalThis.YTMH.createPanel(manager.list(), (id, enabled) =>
-      manager.setEnabled(id, enabled)
+      manager.setEnabled(id, enabled), storage
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
