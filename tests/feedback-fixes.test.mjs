@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("rainbow theme animates the visible player scrubber", async () => {
+  const source = await read("src/modules/rainbow-theme.js");
+  assert.match(source, /\.ytp-scrubber-button::before/);
+  assert.match(source, /\.ytp-scrubber-button::after/);
+  assert.match(source, /background-color:#ff3030/);
+  assert.match(source, /animation:ytmh-rainbow-progress 10s linear infinite/);
+  new vm.Script(source);
+});
+
+test("Premium logo replaces and restores the original SVG", async () => {
+  const source = await read("src/modules/premium-style-logo.js");
+  assert.match(source, /SVG_MARKUP/);
+  assert.match(source, /svg\.replaceChildren/);
+  assert.match(source, /original\.children/);
+  assert.doesNotMatch(source, /ytd-logo::after/);
+  assert.match(source, /viewBox", "0 0 101 20/);
+  new vm.Script(source);
+});
+
+test("viewer mode matches Studio label descendants and hides their row", async () => {
+  const source = await read("src/modules/viewer-mode.js");
+  assert.match(source, /yt-formatted-string#label/);
+  assert.match(source, /youtube studio/);
+  assert.match(source, /ytd-compact-link-renderer,ytd-guide-entry-renderer/);
+  assert.match(source, /target\.classList\.add\("ytmh-viewer-hidden"\)/);
+  new vm.Script(source);
+});
+
+test("API input is isolated from YouTube shortcuts and has compact paste controls", async () => {
+  const source = await read("src/content/panel.js");
+  assert.match(source, /for \(const input of \[search, apiInput\]\)/);
+  assert.match(source, /focusedPanelInputs/);
+  assert.match(source, /event\.stopImmediatePropagation\(\)/);
+  assert.match(source, /apiPaste\.addEventListener\("click"/);
+  assert.match(source, /navigator\.clipboard\?\.readText/);
+  assert.match(source, /apiActions\.append\(apiSave, apiPaste, apiClear, apiReveal\)/);
+  assert.match(source, /apiDescription\.hidden = true/);
+  assert.match(source, /apiInfoButton\.addEventListener/);
+  assert.match(source, /versionInfo\.textContent = "Sürüm " \+ version/);
+  assert.match(source, /isInvalidExtensionContext/);
+  new vm.Script(source);
+});
+
+test("both browser manifests grant clipboard read for the explicit Paste button", async () => {
+  for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await read(path));
+    assert.ok(manifest.permissions.includes("clipboardRead"), path);
+  }
+});
+
+test("panel receives the complete development version", async () => {
+  const pkg = JSON.parse(await read("package.json"));
+  const entry = await read("src/content/entry.js");
+  const panel = await read("src/content/panel.js");
+  assert.equal(pkg.version, "0.1.0-dev.12");
+  assert.ok(entry.includes('"0.1.0-dev.12"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.12"'));
+});
