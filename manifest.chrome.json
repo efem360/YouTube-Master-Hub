@@ -39,6 +39,10 @@
         "src/modules/hide-masthead.js",
         "src/modules/shorts-auto-skip.js",
         "src/modules/auto-like-at-progress.js",
+        "src/modules/disable-autoplay.js",
+        "src/modules/hide-live-chat.js",
+        "src/modules/hide-shorts.js",
+        "src/modules/comments-side.js",
         "src/content/panel.js",
         "src/content/entry.js"
       ],
