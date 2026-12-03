@@ -1,23 +1,23 @@
-# Security Policy
+# Güvenlik Politikası
 
-## Supported versions
+## Desteklenen sürümler
 
-Security fixes target the latest development branch and the latest published stable release. No stable release has been published yet.
+Güvenlik düzeltmeleri en güncel geliştirme dalını ve yayımlanmış en güncel kararlı sürümü hedefler. Henüz kararlı sürüm yayımlanmamıştır.
 
-## Reporting a vulnerability
+## Güvenlik açığı bildirimi
 
-Do not publish exploit details in a public issue. Use GitHub's private vulnerability reporting for this repository when available. Include affected files/modules, impact, reproduction steps and any relevant logs. Do not include personal account data or session tokens.
+Açık ayrıntılarını herkese açık issue içinde yayımlamayın. Depoda GitHub private vulnerability reporting kullanılabiliyorsa özel bildirim yolunu tercih edin. Etkilenen dosya/modül, etki, yeniden üretme adımları ve ilgili logları ekleyin. Oturum çerezi, token veya kişisel hesap verisi göndermeyin.
 
-## Security design
+## Güvenlik tasarım ilkeleri
 
-- Request the minimum browser permissions and site access.
-- Do not collect or transmit browsing data unless a feature explicitly requires it, the behavior is documented, and the user is informed.
-- Do not execute remote JavaScript or load remote polyfills at runtime.
-- Review third-party proxy endpoints, API calls, update URLs and external dependencies before migration.
-- Keep authentication cookies, tokens and private account data out of logs and storage.
-- Validate imported settings and reject malformed or oversized payloads.
-- Treat YouTube page content and DOM data as untrusted input.
+- Yalnızca gerekli tarayıcı izinleri ve site erişimi istenir.
+- Özellik açıkça gerektirmedikçe gezinme verisi toplanmaz veya dışarı aktarılmaz.
+- Çalışma zamanında uzaktan JavaScript ve polyfill yüklenmez.
+- Proxy, API, reklam geçişi, update URL ve dış servisler taşınmadan önce incelenir.
+- Kimlik doğrulama verileri loglara veya genel depolamaya yazılmaz.
+- İçe aktarılan ayarlar doğrulanır; hatalı ve aşırı büyük girdiler reddedilir.
+- YouTube DOM içeriği güvenilmeyen girdi kabul edilir.
 
-## Known review items
+## Bilinen inceleme alanları
 
-See [Known Issues](docs/project/ISSUES.md), especially the age-restriction proxy and external GM4 polyfill findings.
+Kaynak seviyesindeki riskler ve taşıma engelleri [Modül envanteri](docs/MODULES.md) ile [Lisans incelemesi](docs/LICENSING.md) içinde tutulur.
