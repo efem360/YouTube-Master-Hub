@@ -6,7 +6,10 @@
   const modules = [
     globalThis.YTMH.createPlaybackSpeedModule(storage),
     globalThis.YTMH.createSubscribedChannelModule(storage),
-    globalThis.YTMH.createSubscriptionsOnlyModule(storage)
+    globalThis.YTMH.createSubscriptionsOnlyModule(storage),
+    globalThis.YTMH.createHideMembersOnlyModule(),
+    globalThis.YTMH.createHideLiveChatModule(),
+    globalThis.YTMH.createDisableAutoplayModule()
   ];
   const manager = new globalThis.YTMH.ModuleManager(modules, storage);
   async function boot() {
