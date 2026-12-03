@@ -120,3 +120,8 @@ Panelin Shadow DOM içindeki arama alanı YouTube sayfasının parçası olarak 
 ## 0.1.0-dev.6 doğrulama sınırı
 
 Yeni Katıl'a özel içerik filtresi, canlı sohbet gizleme ve otomatik oynatmayı kapatma özellikleri statik test ve paketleme kapsamına eklenmiştir. YouTube'un güncel DOM yapısına bağlı olduklarından Chrome ve Firefox üzerinde gerçek kabul testi yapılmadan doğrulanmış sayılmazlar. Üyelik filtresi görünen rozet metinlerini kullandığı için dil/etiket varyasyonları ayrıca test edilmelidir.
+
+
+## 0.1.0-dev.6 CI sonucu
+
+GitHub Actions [47145380735](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145380735) commit `6f9c0e4e74e0cdf215f59e3d04bf580fdd9108220fd40a41677ca9ea827b3b3a` için başarılıdır. Statik kontrol, 20 otomatik test, Chrome paketi, Firefox paketi ve her iki artifact yüklemesi tamamlandı. Bu CI sonucu canlı YouTube sayfasında klavye, sohbet, üyelik rozeti veya autoplay davranışının tarayıcıda test edildiği anlamına gelmez.
