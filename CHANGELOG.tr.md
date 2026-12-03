@@ -71,8 +71,8 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 ### Eklendi
 - **Katıl'a Özel Videoları Gizle:** Üyelere özel içerik rozetini taşıyan video kartlarını gizler.
-- **Canlı Sohbeti Gizle:** Canlı sohbet alanını ve tekrar panelini gizler.
-- **Otomatik Oynatmayı Kapat:** YouTube oynatıcı otomatik oynatma anahtarını kapalı tutar ve gezinme sonrası yeniden kontrol eder.
+- **Canlı Sohbeti Gizle:** Canlı yayın sohbetini sayfa verisi yüklenirken kapalı başlatır ve YouTube gezinmelerinde kullanıcının açık/kapalı durumunu korur.
+- **Otomatik Oynatmayı Kapat:** Oynatma listesi otomatik geçişini kapatır, ana sayfa önizlemesini gizler, kanal tanıtım videosunu durdurur ve Shorts tekrarını devre dışı bırakır.
 
 ### Artılar
 - Arama alanı ile video oynatıcı klavye kontrollerinin birbirine karışması önlenir.
