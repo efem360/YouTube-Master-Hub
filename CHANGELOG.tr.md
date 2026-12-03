@@ -66,7 +66,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 ## [0.1.0-dev.6] — Arama alanı düzeltmesi ve üç yeni özellik
 
 ### Düzeltildi
-- Paneldeki "Özellik ara" alanına yazılan Space, L, J ve benzeri tuşların YouTube oynatıcı kısayollarını da tetiklemesi sorunu ele alındı. Panel içindeki düzenlenebilir alanlardan gelen klavye olayları window capture aşamasında sayfa kısayollarından ayrılıyor; metin girişinin varsayılan davranışı engellenmiyor.
+- Paneldeki "Özellik ara" alanına yazılan Space, L, J ve benzeri tuşların YouTube oynatıcı kısayollarını da tetiklemesi sorunu ele alındı. Arama alanı odaktayken klavye olayları window capture aşamasında sayfa kısayollarından ayrılıyor. Kapalı Shadow DOM nedeniyle odak içeride izleniyor; metin girişinin varsayılan davranışı engellenmiyor.
 - Panelin kullanıcıya dönük açıklamalarında teknik "modül" dili yerine "özellik" ve günlük Türkçe tercih edildi.
 
 ### Eklendi
@@ -83,7 +83,7 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - Katıl filtresi YouTube'un rozet metnine ve diline bağlıdır; tüm yerel ayarlarda aynı kapsama sahip olduğu garanti edilmez.
 - Canlı sohbet ve otomatik oynatma seçicileri YouTube arayüz güncellemelerinden etkilenebilir.
 - Otomatik oynatma anahtarı bulunamazsa özellik bunu değiştiremez.
-- Klavye olay izolasyonu otomatik testle statik olarak kontrol edilebilir; gerçek tuş davranışı için Chrome ve Firefox kabul testi gerekir.
+- Kapalı Shadow DOM'daki odak takibi ve klavye olay izolasyonu otomatik testlerle kontrol edilir; gerçek tuş davranışı için Chrome ve Firefox kabul testi gerekir.
 
 ### Test durumu
 - Yeni testler, manifest kayıtları ve kaynak sözdizimi kontrolleri eklendi.
