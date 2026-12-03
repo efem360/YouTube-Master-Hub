@@ -18,8 +18,10 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Yeni özellikler için manifestlere ek izin eklenmedi.
 
 ### Doğrulama
-- Otomatik testler ve Chrome/Firefox paketleme sonucu bekleniyor.
-- dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testleri kullanıcı tarafından başarıyla tamamlandı. Bu kabul, dev.13'te eklenen yeni özellikleri kapsamaz.
+- GitHub Actions run [47186962817](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47186962817) başarılı.
+- `npm run check` başarılı; 48 otomatik testin tamamı geçti.
+- Chrome ve Firefox paketlemeleri ile iki artifact yüklemesi başarılı.
+- dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testleri kullanıcı tarafından başarıyla tamamlandı. dev.13'te eklenen dört yeni özelliğin canlı kabulü ayrıca bekleniyor.
 
 ---
 
