@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirilen modüler YouTube kontrol merkezi.
 
-> **Proje durumu:** Depo başlangıcı ve orijinal kaynakların korunması tamamlandı. Kaynak userscript'ler `sources/original/` altında değiştirilmeden saklanır. Bu aşama, tüm özelliklerin WebExtension'a taşındığı veya uzantının kullanıma hazır olduğu anlamına gelmez.
+> **Proje durumu:** `0.1.0-dev.1` geliştirme anlık görüntüsü. 19 upstream userscript, kaynak README dosyaları ve sohbette ayrıca yüklenen beş kaynak arşivlendi. İlk WebExtension iskeleti ve oynatma hızı modülü eklendi; diğer özelliklerin taşınması ve tarayıcı kabul testleri henüz tamamlanmadı.
 
 ## Hedefler
 
@@ -11,6 +11,8 @@ Chrome ve Firefox için geliştirilen modüler YouTube kontrol merkezi.
 - Chrome ve Firefox uyumluluğunu ayrı manifest ve API katmanlarıyla yönetmek.
 - Minimal, klavye ile erişilebilir bir kontrol paneli ve kalıcı modül ayarları sağlamak.
 - Geliştirici düzeyinde dokümantasyon, test, sürümleme ve yayın otomasyonu oluşturmak.
+
+İlk taşınan işlev `src/modules/playback-speed.js` içindedir. Modül varsayılan olarak kapalıdır; **Ctrl+Alt+Y** ile açılan minimal panelden etkinleştirilir.
 
 ## Kaynakların aslı
 
