@@ -91,7 +91,8 @@
       .about-card { display:grid; gap:9px; padding:10px; border:1px solid #2b3a57; border-radius:10px;
         background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
       .about-card[hidden] { display:none; }
-      .api-title { color:#e8efff; font-size:11px; font-weight:800; }\n      .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#b2c1e2; font-size:10px; }\n      .setting-value { color:#f0c76a; font-weight:800; font-variant-numeric:tabular-nums; }
+      .api-title { color:#e8efff; font-size:11px; font-weight:800; }
+      .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#b2c1e2; font-size:10px; }\n      .setting-value { color:#f0c76a; font-weight:800; font-variant-numeric:tabular-nums; }
       .api-description { margin:0; color:#aebcdb; }
       .api-description[hidden] { display:none; }
       .api-title-row { display:flex; align-items:center; gap:6px; }
