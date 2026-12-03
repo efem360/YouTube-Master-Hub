@@ -8,7 +8,7 @@ for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
     assert.equal(manifest.manifest_version, 3);
     assert.ok(manifest.content_scripts.length > 0);
     assert.ok(manifest.permissions.includes("storage"));
-    assert.ok(!manifest.host_permissions.includes("<all_urls>"));
+    assert.ok(!(manifest.host_permissions ?? []).includes("<all_urls>"));
   });
 }
 
