@@ -2,7 +2,7 @@
 
 A cross-browser YouTube control center for Chrome and Firefox.
 
-> **Project status:** repository bootstrap and original-source preservation. The original userscripts are archived verbatim under `sources/original/`. They are not yet all migrated to WebExtension modules. Do not treat this repository state as a feature-complete browser extension.
+> **Project status:** development snapshot `0.1.0-dev.1`. The 19 upstream userscripts, source READMEs and five additional conversation uploads are archived. The first WebExtension shell and playback-speed module are implemented; broader feature migration and browser acceptance testing remain incomplete.
 
 ## Project goals
 
@@ -15,6 +15,8 @@ A cross-browser YouTube control center for Chrome and Firefox.
 ## Source of truth
 
 Original files are copied from [Tampermonkey-Scripts / efem360-YouTube-ControlPanel / Kaynaklar](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-YouTube-ControlPanel/Kaynaklar). The copies in `sources/original/` are reference snapshots; future changes to migrated modules must not overwrite them.
+
+The first migrated runtime feature is the playback-speed control (`src/modules/playback-speed.js`). It is disabled by default and is controlled from the compact panel with **Ctrl+Alt+Y**.
 
 See:
 - [Migration mapping](sources/migration/SOURCE-MAPPING.md)
