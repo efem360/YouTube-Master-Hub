@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Durum: 0.1.0-dev.4 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılan efem360 Google Control Panel görsel diline uyarlanmış panel ve üç çalışan modül bulunmaktadır. Hız kontrolü, abone kanal vurgulayıcı ve yalnızca abonelik kanallarını gösteren filtre Chrome üzerinde kullanıcı tarafından başarıyla test edilmiştir. Firefox manuel kabul testi henüz raporlanmamıştır.
+> **Durum: 0.1.0-dev.5 — erken geliştirme sürümü.** Üç çalışan modül, Chrome ve Firefox üzerinde kullanıcı tarafından başarıyla test edilmiştir. Yeni panelde özellikler kategorilere ayrılır; kartlar kompakt ad/anahtar görünümündedir, ayrıntılı tanıtım “by Robot efem360” alanında açılır. Arama bu başlığın yanında yer alır; özellikler sabitlenebilir ve sıralanabilir.
 
 ## Hedef
 
@@ -19,7 +19,7 @@ Temel ilkeler:
 
 ## İlk geliştirme sürümünde bulunanlar
 
-- Ctrl+Alt+Y veya araç çubuğu eklenti simgesiyle açılıp kapanan, efem360 Google Control Panel tasarım diline uyarlanmış panel (YouTube sayfasında yüzen açma düğmesi yoktur).
+- Ctrl+Alt+Y veya araç çubuğu eklenti simgesiyle açılan kompakt panel; kategoriler, ayrıntı alanı, minimal arama, sabitlenmiş özellikler ve sıralama.
 - Modül yaşam döngüsü yöneticisi ve tarayıcı yerel depolama adaptörü.
 - 0.5x–5.0x aralığında, 0.5 artışlı oynatma hızı kontrol modülü.
 - Abonelik kanal kimliği/handle kayıt ve kırmızı vurgulama modülü.
@@ -27,7 +27,7 @@ Temel ilkeler:
 - Chrome ve Firefox Manifest V3 yapılandırmaları.
 - Statik kontrol, otomatik test ve iki tarayıcı için paketleme akışı.
 
-Üç modül de varsayılan olarak kapalıdır. Chrome kullanıcı kabul testinde hız kontrolü, kanal vurgulaması ve abonelik filtresi başarılı sonuç vermiştir. Firefox manuel kabul testi beklemektedir.
+Üç modül de varsayılan olarak kapalıdır. Kullanıcı, hız kontrolü, kanal vurgulaması, abonelik filtresi ve panel davranışlarını hem Chrome hem Firefox üzerinde başarılı olarak test ettiğini bildirmiştir.
 
 ## Depo yapısı
 
