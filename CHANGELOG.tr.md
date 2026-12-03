@@ -2,6 +2,27 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
+## 0.1.0-dev.14 — Panel düzeni, hızlı erişim ve sayaç düzeltmesi
+
+### Düzeltildi
+- Otomatik Beğeni sayacı, özellik ayrıntısı açıkken beğeni gerçekleştiği anda ekranda güncellenir.
+- Aynı videoya tekrar dönüldüğünde aynı oturum içinde ikinci kez sayılmasını önlemek için video kimliği bazında tekrar kontrolü ekledim.
+
+### Değiştirildi
+- Beğeni eşiği artık açılır listeden seçilmek yerine 1–100 arasında elle girilir ve Onayla düğmesiyle kaydedilir.
+- Beğeni eşiği ve toplam sayaç daha dar, yatay bir düzende gösterilir.
+- Oynatıcı ve Abonelikler dahil özellik kategorileri ilk açılışta daraltılmıştır; Sabit bölümü bu davranışın dışındadır. Kategori başlıkları açılıp kapanabilir.
+- Kısayollar ve bilgi bölümüne İzleme Geçmişi, Abonelikler, Daha Sonra İzle, Beğenilen Videolar, Oynatma Listeleri, Kitaplık, Bilgi Kartları ayarı, Shorts süre sınırı ve hesap yönetimi bağlantıları eklendi.
+- Kullanıcı ve kanal kimliği kopyalama kontrolleri eklendi. Kimlik kopyalama için önce YouTube Gelişmiş Hesap Ayarları sayfasında bulunmak gerekir.
+- Bilgi Kartları kontrolü, YouTube'un kendi ayar sayfasındaki gerçek seçeneği değiştirir. Shorts günlük süre sınırı için ilgili YouTube ayar sayfasına kısayol eklendi.
+- Özellik açıklamalarını teknik uygulama ayrıntılarından arındırıp daha anlaşılır Türkçeyle yeniden yazdım.
+
+### Doğrulama
+- Otomatik test ve Chrome/Firefox CI sonuçları henüz alınmadı.
+- dev.14 canlı tarayıcı kabulü henüz yapılmadı.
+
+---
+
 ## 0.1.0-dev.13 — Yeni kaynak özellikleri ve yorum kontrolü
 
 ### Eklendi
