@@ -24,7 +24,8 @@ YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bi
 - **Abonelikler:** Abone kanal vurgulama ve yalnızca aboneliklerdeki kanalları gösteren akış filtresi.
 - **İçerik kontrolü:** Katıl'a özel video kartlarını gizleme.
 - **Görünüm:** Kompakt izleme düzeni, Premium tarzı logo, Gökkuşağı Teması, yorumları gizleme ve üst çubuğu fare/klavye odağında gösterme.
-- **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni.\n- **dev.15:** Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
+- **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni.
+- **dev.15:** Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
 
 Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
 
