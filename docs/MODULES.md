@@ -26,7 +26,7 @@
 | `efem360 YouTube Otomatik Oynatmayı Kapat.js` | `disable-autoplay` | Otomatik oynatmayı kapatma | Analiz bekliyor |
 | `efem360 YouTube Otomatik Özetleyici.js` | `auto-summarize` | Ask paneline özet istemi gönderme | Analiz bekliyor |
 | `efem360 YouTube Premium Logo.js` | `premium-style-logo` | Premium tarzı logo görünümü; Premium erişimi sağlamaz | Analiz bekliyor |
-| `efem360 YouTube Sekmeli Görünüm.js` | `tabbed-view` | Kaynak README, dosya gövdesinin yaş sınırı betiğiyle aynı olduğunu bildiriyor | Engelli: kaynak çakışması |
+| `efem360 YouTube Sekmeli Görünüm.js` | `tabbed-view` | Sekmeli izleme arayüzü; üçüncü taraf CSS/JavaScript ve Vanilla JS Dialog bağımlılığı içerir | Engelli: bağımlılık ve lisans denetimi gerekli |
 | `efem360 YouTube Yapay Zeka İçerik Filtresi.js` | `ai-content-filter` | AI etiketi taşıyan içerikleri filtreleme | Analiz bekliyor |
 | `efem360 YouTube Yaş Sınırı Atlama.js` | `age-restriction-bypass` | Harici proxy üzerinden yaş kısıtlaması aşma girişimi | Güvenlik incelemesi gerekli |
 | `efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js` | `comments-layout-cleanup` | Yorumları yan sütuna taşıma ve düzen temizliği | Analiz bekliyor |
@@ -46,7 +46,7 @@ Aşağıdaki beş dosya ayrıca sağlanan kaynaklardır. Ana havuzdaki benzer is
 
 ## Bilinen kaynak riskleri
 
-1. **Sekmeli Görünüm:** Kaynak kataloğunda dosyanın Yaş Sınırı Atlama betiğiyle byte-byte aynı olduğu yazıyor. Gerçek sekmeli görünüm kodu doğrulanmadan bu modül uygulanamaz.
+1. **Sekmeli Görünüm:** Kaynak, başka bir projeden alınmış transpile edilmiş kod olduğunu açıkça belirtiyor; ayrıca uzaktaki CSS/JavaScript kaynaklarına ve üçüncü taraf Vanilla JS Dialog betiğine referans veriyor. Önceki katalogdaki “Yaş Sınırı Atlama ile byte-byte aynı” notu yanlıştı. Bağımlılıkların sabitlenmesi, lisanslarının doğrulanması ve uzaktan kod çalıştırma gereksiniminin kaldırılması değerlendirilmeden taşınmayacak.
 2. **Yaş Sınırı Atlama:** Proxy uç noktaları, veri aktarımı ve platform kuralları güvenlik incelemesi gerektirir. Bu davranış varsayılan kapsamda etkinleştirilmeyecek.
 3. **Kullanıcı Engelleyici:** Eski sürümde harici GM4 polyfill bağımlılığı bulunduğu bildirilmiştir. Uzaktan çalıştırılabilir kod kullanılmadan yeniden tasarlanmalıdır.
 4. **Otomatik Özetleyici:** YouTube Ask panelinin dinamik DOM yapısına bağlıdır; arayüz değişikliklerine karşı test gerekir.
