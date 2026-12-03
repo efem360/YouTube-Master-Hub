@@ -4,6 +4,7 @@
   const SPEEDS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
   const DEFAULT_INDEX = 1;
   const CONTROL_ID = "ytmh-playback-speed";
+  const STYLE_ID = "ytmh-playback-speed-style";
 
   function createPlaybackSpeedModule(storage) {
     let index = DEFAULT_INDEX;
@@ -14,6 +15,19 @@
     const originalRates = new Map();
 
     const currentVideo = () => document.querySelector("video");
+
+    function injectStyle() {
+      if (document.getElementById(STYLE_ID)) return;
+      const style = document.createElement("style");
+      style.id = STYLE_ID;
+      style.textContent = [
+        "#"+CONTROL_ID+" { display:inline-flex; align-items:center; gap:3px; margin:0 6px; height:100%; vertical-align:middle; }",
+        "#"+CONTROL_ID+" button { border:0; border-radius:3px; padding:2px 7px; background:rgba(255,255,255,.12); color:#fff; cursor:pointer; font:700 15px/1 Arial,sans-serif; transition:background .15s ease; }",
+        "#"+CONTROL_ID+" button:hover { background:rgba(255,255,255,.25); }",
+        "#"+CONTROL_ID+" [data-speed-value] { min-width:40px; text-align:center; font-size:13px; user-select:none; }"
+      ].join("\n");
+      (document.head || document.documentElement).append(style);
+    }
 
     function updateDisplay() {
       const value = document.querySelector(`#${CONTROL_ID} [data-speed-value]`);
@@ -103,6 +117,7 @@
     async function start() {
       if (enabled) return;
       enabled = true;
+      injectStyle();
       const saved = await storage.get("playbackSpeed.index", DEFAULT_INDEX);
       index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
       observe();
@@ -135,6 +150,7 @@
       });
       originalRates.clear();
       document.getElementById(CONTROL_ID)?.remove();
+      document.getElementById(STYLE_ID)?.remove();
       index = DEFAULT_INDEX;
     }
 
