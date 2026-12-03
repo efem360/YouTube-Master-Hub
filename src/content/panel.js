@@ -319,7 +319,11 @@
     });
 
     return {
-      toggle: () => setOpen(panel.hidden),
+      toggle: () => {
+        if (panel.hidden) setOpen(true);
+        else if (panel.classList.contains("minimized")) panel.classList.remove("minimized");
+        else setOpen(false);
+      },
       setModuleState: (id, enabled, error = null) => {
         const control = controls.get(id);
         if (control) control.checkbox.checked = Boolean(enabled);
