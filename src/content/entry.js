@@ -19,7 +19,9 @@
     globalThis.YTMH.createHideCommentsModule(),
     globalThis.YTMH.createHideMastheadModule(),
     globalThis.YTMH.createShortsAutoSkipModule(storage),
-    globalThis.YTMH.createAutoLikeAtProgressModule(storage),\n    globalThis.YTMH.createDisableAutoplayModule(),\n    globalThis.YTMH.createHideLiveChatModule(),\n    globalThis.YTMH.createHideShortsModule(),\n    globalThis.YTMH.createCommentsSideModule(),
+    globalThis.YTMH.createAutoLikeAtProgressModule(storage),
+    globalThis.YTMH.createHideShortsModule(),
+    globalThis.YTMH.createCommentsSideModule(),
     globalThis.YTMH.createHideCommunityPostsModule(),
     globalThis.YTMH.createHideFeedAdsModule()
   ];
