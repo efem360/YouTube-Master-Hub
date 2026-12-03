@@ -208,7 +208,7 @@
       const next = Math.min(2, (state.seen.get(module.id) || 0) + 1);
       state.seen.set(module.id, next);
       const dot = cards.get(module.id)?.dot;
-      if (dot) dot.hidden = next >= 2;
+      if (dot) dot.hidden = module.isNew !== true || next >= 2;
       try { await storage?.set(key, next); } catch (error) { console.warn("[YTMH] seen state save failed:", error); }
     }
 
