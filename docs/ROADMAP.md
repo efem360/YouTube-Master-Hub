@@ -19,7 +19,7 @@ Bu yol haritası hedeflenen iş sırasını gösterir; tamamlanmış özellik be
 
 ## 0.2.x — Günlük kullanım özellikleri
 
-- [x] İlk abonelik kanal vurgulama ve öneri filtresi uygulaması eklendi; Chrome kullanıcı kabul testi başarılı.
+- [x] İlk abonelik kanal vurgulama ve öneri filtresi uygulaması eklendi; Chrome ve Firefox kullanıcı kabul testleri başarılı olarak raporlandı.
 - [ ] Katıl özel video filtresi.
 - [ ] Canlı sohbeti varsayılan gizleme.
 - [ ] Otomatik oynatmayı kapatma.
