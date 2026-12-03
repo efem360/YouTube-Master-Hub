@@ -91,12 +91,11 @@
           const target = record.target instanceof Element
             ? record.target : record.target.parentElement;
           if (!target) continue;
-          if (target.closest(BADGE_SELECTOR) || record.removedNodes.length) {
+          if (target.closest(BADGE_SELECTOR) || record.removedNodes.length ||
+              record.type === "attributes") {
             cards.add(cardFor(target));
           }
-          if (record.type === "attributes" && record.attributeName !== "aria-label") {
-            collectCards(target, cards);
-          }
+          if (record.type === "attributes") collectCards(target, cards);
           for (const node of record.addedNodes) collectCards(node, cards);
           if (record.type === "characterData") cards.add(cardFor(target));
         }
