@@ -17,6 +17,7 @@
         "src/shared/storage.js",
         "src/shared/module-manager.js",
         "src/modules/playback-speed.js",
+        "src/modules/subscribed-channel-highlighter.js",
         "src/content/panel.js",
         "src/content/entry.js"
       ],
