@@ -3,7 +3,7 @@
   "name": "YouTube Master Hub",
   "version": "0.1.0",
   "description": "A modular YouTube control center for Chrome and Firefox.",
-  "permissions": ["storage"],
+  "permissions": ["storage", "clipboardRead"],
   "background": { "scripts": ["src/background.js"] },
   "action": { "default_title": "YouTube Master Hub panelini aç/kapat" },
   "content_scripts": [{
