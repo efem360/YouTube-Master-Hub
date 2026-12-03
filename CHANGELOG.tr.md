@@ -1,5 +1,26 @@
 # Değişiklik Günlüğü
 
+## 0.1.0-dev.13 — Yeni kaynak özellikleri ve yorum kontrolü
+
+### Eklendi
+- **Yorumları Gizle:** YouTube yorum kapsayıcılarını ve yorum renderer'larını tek anahtarla gizler; kapatıldığında CSS'i kaldırıp yorumları geri getirir.
+- **Üst Barı Gizle:** Kaynak Master Hub 2.2.0 içindeki davranışı taşır. Masthead normal durumda saydamdır; fare üzerine geldiğinde veya klavye odağı aldığında görünür.
+- **Shorts'ları Otomatik Geç:** Kaynak Master Hub 2.2.0 içindeki Shorts geçişini olay odaklı biçimde yeniden uygular. %98 izlenme veya video sonu sonrası ayarlanabilir gecikmeyle sonraki Shorts'a geçer.
+- **İzlenme Yüzdesinde Otomatik Beğeni:** Kaynak Master Hub 2.2.0 içindeki otomatik beğeni davranışını yeniden uygular. Varsayılan %50 eşiğinde, video başına bir kez beğeni gönderir; eşik panelden değiştirilebilir.
+- Yeni özellik kırmızı işareti artık introducedInVersion değeri mevcut geliştirme sürümüyle eşleşen özelliklerde görünür. Önceki sürümlerde eklenmiş özelliklerde işaret gösterilmez.
+
+### Tasarım ve güvenlik
+- Dört özellik varsayılan olarak kapalıdır. Otomatik beğeni YouTube hesabında gerçek beğeni işlemi yaptığı için yalnızca açıkça etkinleştirildiğinde çalışır.
+- Shorts geçişi 150 ms interval taraması yerine video timeupdate ve ended olaylarını kullanır.
+- Yorum gizleme yalnızca görünümü etkiler; yorumları silmez veya hesap verisini değiştirmez.
+- Yeni özellikler için manifestlere ek izin eklenmedi.
+
+### Doğrulama
+- Otomatik testler ve Chrome/Firefox paketleme sonucu bekleniyor.
+- dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testlerini başarıyla tamamladım. Bu kabul, dev.13'te eklenen yeni özellikleri kapsamaz.
+
+---
+
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
 ## 0.1.0-dev.12 — 2026-12-03
