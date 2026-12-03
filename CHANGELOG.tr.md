@@ -53,3 +53,11 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - Kaynak havuzundaki diğer modüller henüz taşınmadı.
 - Chrome/Firefox canlı tarayıcı kabul testleri yapılmadı.
 - Lisans incelemesi tamamlanmadı.
+
+### Süreç ve dokümantasyon kuralı
+- Kullanıcı geri bildirimi üzerine proje kararlarının ve yapılan işlerin Markdown belgelerine düzenli ve gecikmeden kaydedilmesi zorunlu teslim kriteri olarak tanımlandı.
+- Her anlamlı değişiklikte eklenen/değiştirilen/kaldırılan/ertelenen kapsam; gerekçe; artılar; eksiler; riskler; sınırlamalar ve doğrulama durumu ilgili belgelere işlenecek.
+- `CHANGELOG.tr.md`, `docs/ROADMAP.md`, `docs/MODULES.md` ve gerektiğinde `docs/DEVELOPMENT.md` güncel tutulacak. Kod değişikliği olmayan ama yeni karar içeren oturumlar da bu kapsamdadır.
+- Kullanıcı bildirimi ile asistanın çalıştırdığı otomatik test/CI veya tarayıcı testi birbirinden açıkça ayrılacak; doğrulanmayan iş tamamlandı olarak yazılmayacak.
+- **Fayda:** kararların oturumlar arasında kaybolmasını önler, kapsam ve gerekçeyi izlenebilir kılar.
+- **Maliyet/dezavantaj:** her değişiklikte ek dokümantasyon ve tutarlılık kontrolü gerekir; küçük değişikliklerin teslim süresi ve bakım yükü artar. Bu maliyet, karar kaybını ve tekrar iş yapmayı azaltmak için kabul edilmiştir.
