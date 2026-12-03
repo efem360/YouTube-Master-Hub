@@ -95,5 +95,6 @@ test("panel follows the efem360 Google Control Panel visual language", async () 
     "YTMH_SUBSCRIPTIONS_NOT_FOUND"
   ]) assert.ok(source.includes(token), `panel must include visual token: ${token}`);
   assert.match(source, /createPanel/);
+  assert.match(source, /else if \(panel\.classList\.contains\("minimized"\)\)/);
   assert.doesNotMatch(source, /id = "goai-launch"|id="goai-launch"/);
 });
