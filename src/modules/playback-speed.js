@@ -55,7 +55,7 @@
     }
 
     function watchVideo(video) {
-      if (!video || watchedVideos.has(video)) return;
+      if (!video || originalRates.has(video)) return;
       originalRates.set(video, video.playbackRate);
       video.addEventListener("ratechange", onRateChange);
       if (index !== DEFAULT_INDEX) video.playbackRate = SPEEDS[index];
