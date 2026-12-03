@@ -22,7 +22,7 @@ for (const [id, factory, file] of modules) {
     }
     const source = await read(file);
     assert.ok(source.includes(`id: "${id}"`));
-    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.13"'));
+    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.14"'));
     assert.match(source, /function start\(\)/);
     assert.match(source, /function stop\(\)/);
     new vm.Script(source);
@@ -90,7 +90,7 @@ test("old migrated features no longer request a new-feature marker", async () =>
   }
 });
 
-test("automatic like only clicks the like control once per video after the selected threshold", async () => {
+test("automatic like only clicks once per video, updates the visible counter and accepts a numeric threshold", async () => {
   const source = await read("src/modules/auto-like-at-progress.js");
   assert.match(source, /currentTime \/ video\.duration >= Number\(percent\) \/ 100/);
   assert.match(source, /handledVideoId === videoId/);
@@ -100,6 +100,22 @@ test("automatic like only clicks the like control once per video after the selec
   assert.match(source, /autoLikeAtProgress\.percent/);
   assert.match(source, /autoLikeAtProgress\.total/);
   assert.match(source, /type: "info"/);
+  assert.match(source, /type: "number"/);
+  assert.match(source, /settings\\[1\\]\\.onUpdate/);
+  assert.match(source, /handledVideoIds\\.has\\(videoId\\)/);
   assert.match(source, /removeEventListener\("timeupdate"/);
   assert.doesNotMatch(source, /setInterval/);
+});
+
+
+test("panel exposes collapsible categories, keeps pinned section separate and adds account shortcuts", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /category-toggle/);
+  assert.match(panel, /grid.hidden = true/);
+  assert.match(panel, /pinnedSection/);
+  assert.match(panel, /İzleme Geçmişi/);
+  assert.match(panel, /Bilgi Kartları Ayarı/);
+  assert.match(panel, /Shorts Süre Sınırı/);
+  assert.match(panel, /Kullanıcı Kimliğini Kopyala/);
+  assert.match(panel, /Kanal Kimliğini Kopyala/);
 });
