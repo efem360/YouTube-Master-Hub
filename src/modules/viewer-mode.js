@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   function createViewerModeModule(){
-    let observer=null,style=null;const marked=new Set();const blocked=/(?:^|\b)(?:create|oluştur|upload|video yükle)(?:\b|$)/i;
+    let observer=null,style=null;const marked=new Set();const blocked=/(?:^|\b)(?:create|oluştur|upload|video yükle|studio|youtube studio)(?:\b|$)/i;
     const selectors='a[href^="/studio"],a[href^="/upload"],a[href^="/create"],ytd-topbar-menu-button-renderer,yt-formatted-string#label,yt-formatted-string,[aria-label],[title]';
     function scan(root){const nodes=[];if(root.matches?.(selectors))nodes.push(root);root.querySelectorAll?.(selectors).forEach(x=>nodes.push(x));for(const el of nodes){const href=el.getAttribute("href")||"";const label=[el.getAttribute("aria-label"),el.getAttribute("title"),el.innerText,el.textContent].filter(Boolean).join(" ");if(/^\/(studio|upload|create)(\/|$)/i.test(href)||blocked.test(label)){const target=el.closest("ytd-compact-link-renderer,ytd-guide-entry-renderer,ytd-mini-guide-entry-renderer,ytd-button-renderer,ytd-topbar-menu-button-renderer,a")||el;target.classList.add("ytmh-viewer-hidden");marked.add(target);}}}
     function guard(){if(/^\/(studio|upload|create)(\/|$)/i.test(location.pathname))location.replace("/");}
