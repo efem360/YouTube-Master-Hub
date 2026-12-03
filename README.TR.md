@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Durum: 0.1.0-dev.1 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y ile açılan kompakt panel ve oynatma hızı modülü bulunmaktadır. Kaynak havuzundaki diğer özelliklerin tamamı henüz eklentiye taşınmamıştır. CI test ve iki tarayıcı için paketleme adımları başarıyla tamamlanmıştır; gerçek Chrome/Firefox kabul testleri henüz yapılmamıştır.
+> **Durum: 0.1.0-dev.2 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y ile açılan kompakt panel ve oynatma hızı modülü bulunmaktadır. Kaynak havuzundaki diğer özelliklerin tamamı henüz eklentiye taşınmamıştır. CI test ve iki tarayıcı için paketleme adımları başarıyla tamamlanmıştır; gerçek Chrome/Firefox kabul testleri henüz yapılmamıştır.
 
 ## Hedef
 
