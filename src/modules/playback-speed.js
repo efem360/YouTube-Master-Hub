@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  // Behavior reference: sources/original/efem360 YouTube Hız Kontrol Paneli.js (v1.0.0).
+  // Behavior reference: sources/efem360 YouTube Hız Kontrol Paneli.js (v1.0.0).
   // The source declares GPL-3.0; this WebExtension implementation is independently structured.
 
   const SPEEDS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
@@ -13,10 +13,12 @@
     let observer = null;
     let navigationHandler = null;
     let routeTimer = null;
+    let mutationFrame = 0;
+    let watchedVideo = null;
+    let originalRate = null;
     let enabled = false;
-    const originalRates = new Map();
 
-    const currentVideo = () => document.querySelector("video");
+    const currentVideo = () => document.querySelector("#movie_player video, .html5-video-player video, video");
 
     function injectStyle() {
       if (document.getElementById(STYLE_ID)) return;
@@ -36,31 +38,49 @@
       if (value) value.textContent = `${SPEEDS[index].toFixed(1)}x`;
     }
 
-    function applySpeed(nextIndex) {
-      index = Math.max(0, Math.min(SPEEDS.length - 1, nextIndex));
-      const video = currentVideo();
-      if (video) video.playbackRate = SPEEDS[index];
+    function persistIndex() {
       storage.set("playbackSpeed.index", index).catch((error) => {
         console.error("[YTMH] unable to persist playback speed:", error);
       });
-      updateDisplay();
+    }
+
+    function releaseWatchedVideo() {
+      if (!watchedVideo) return;
+      watchedVideo.removeEventListener("ratechange", onRateChange);
+      if (watchedVideo.isConnected && watchedVideo.playbackRate === SPEEDS[index]) {
+        watchedVideo.playbackRate = originalRate;
+      }
+      watchedVideo = null;
+      originalRate = null;
     }
 
     function onRateChange(event) {
       const video = event.currentTarget;
       if (index === DEFAULT_INDEX || video.playbackRate !== 1) return;
       setTimeout(() => {
-        if (enabled && video.isConnected && video.playbackRate === 1 && index !== DEFAULT_INDEX) {
+        if (enabled && video === watchedVideo && video.isConnected &&
+            video.playbackRate === 1 && index !== DEFAULT_INDEX) {
           video.playbackRate = SPEEDS[index];
         }
       }, 200);
     }
 
     function watchVideo(video) {
-      if (!video || originalRates.has(video)) return;
-      originalRates.set(video, video.playbackRate);
+      if (!video || video === watchedVideo) return;
+      releaseWatchedVideo();
+      watchedVideo = video;
+      originalRate = video.playbackRate;
       video.addEventListener("ratechange", onRateChange);
       if (index !== DEFAULT_INDEX) video.playbackRate = SPEEDS[index];
+    }
+
+    function applySpeed(nextIndex) {
+      index = Math.max(0, Math.min(SPEEDS.length - 1, nextIndex));
+      const video = currentVideo();
+      if (video && video !== watchedVideo) watchVideo(video);
+      if (video) video.playbackRate = SPEEDS[index];
+      persistIndex();
+      updateDisplay();
     }
 
     function makeButton(label, title, action) {
@@ -100,20 +120,28 @@
 
     function inject() {
       if (!enabled || document.getElementById(CONTROL_ID)) return;
-      const controls = document.querySelector(".ytp-right-controls");
+      const controls = document.querySelector("#movie_player .ytp-right-controls, .html5-video-player .ytp-right-controls");
       if (!controls) return;
       controls.prepend(buildControls());
       updateDisplay();
       watchVideo(currentVideo());
     }
 
-    function observe() {
-      if (observer || !document.documentElement) return;
+    function observePlayer() {
+      if (observer) observer.disconnect();
+      observer = null;
+      const player = document.querySelector("#movie_player, .html5-video-player");
+      if (!player) return;
       observer = new MutationObserver(() => {
-        if (!document.getElementById(CONTROL_ID)) inject();
-        watchVideo(currentVideo());
+        if (mutationFrame) return;
+        mutationFrame = requestAnimationFrame(() => {
+          mutationFrame = 0;
+          if (!enabled) return;
+          inject();
+          watchVideo(currentVideo());
+        });
       });
-      observer.observe(document.documentElement, { childList: true, subtree: true });
+      observer.observe(player, { childList: true, subtree: true });
     }
 
     async function start() {
@@ -122,14 +150,16 @@
       injectStyle();
       const saved = await storage.get("playbackSpeed.index", DEFAULT_INDEX);
       index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
-      observe();
+      observePlayer();
       navigationHandler = () => {
         clearTimeout(routeTimer);
         routeTimer = setTimeout(() => {
-          const old = document.getElementById(CONTROL_ID);
-          if (old) old.remove();
+          if (!enabled) return;
+          document.getElementById(CONTROL_ID)?.remove();
+          observePlayer();
           inject();
-        }, 500);
+          watchVideo(currentVideo());
+        }, 450);
       };
       document.addEventListener("yt-navigate-finish", navigationHandler);
       inject();
@@ -144,13 +174,9 @@
       navigationHandler = null;
       clearTimeout(routeTimer);
       routeTimer = null;
-      originalRates.forEach((originalRate, video) => {
-        video.removeEventListener("ratechange", onRateChange);
-        if (video.isConnected && video.playbackRate === SPEEDS[index]) {
-          video.playbackRate = originalRate;
-        }
-      });
-      originalRates.clear();
+      if (mutationFrame) cancelAnimationFrame(mutationFrame);
+      mutationFrame = 0;
+      releaseWatchedVideo();
       document.getElementById(CONTROL_ID)?.remove();
       document.getElementById(STYLE_ID)?.remove();
       index = DEFAULT_INDEX;
