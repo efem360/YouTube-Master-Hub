@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox.
 
-> **Status: 0.1.0-dev.1 — early development snapshot.** The initial WebExtension foundation, compact panel (Ctrl+Alt+Y), and playback-speed module exist. The remaining source features have not all been migrated. CI checks, tests and both browser builds passed for the latest documented workflow run; live Chrome/Firefox acceptance tests are still pending.
+> **Status: 0.1.0-dev.5 — early development snapshot.** Three modules are implemented and the user reports successful acceptance testing in both Chrome and Firefox. The compact panel now groups features by category, shows full descriptions in a branded detail area, supports pinning and custom pin order, and places search beside the creator label.
 
 ## Project goals
 
@@ -17,13 +17,14 @@ Design priorities:
 
 ## Current development build
 
-- Compact panel toggled with **Ctrl+Alt+Y**.
+- Compact panel toggled with **Ctrl+Alt+Y** or the toolbar icon.
+- Categorized module cards with compact names and switches; selecting a card opens its detailed description.
+- Search beside “by Robot efem360”, pinned features with custom ordering, and a new-feature marker that expires after two detail views.
 - Shared module lifecycle manager and browser storage adapter.
-- Playback speed control from 0.5x to 5.0x in 0.5x increments.
-- Chrome and Firefox Manifest V3 build configurations.
-- Static checks, automated tests and browser-specific packaging.
+- Playback speed control from 0.5x to 5.0x in 0.5x increments, subscribed-channel highlighting, and subscriptions-only feed filtering.
+- Chrome and Firefox Manifest V3 build configurations, static checks, automated tests and browser-specific packaging.
 
-The playback-speed module is off by default. Live-site acceptance testing has not yet been recorded for either browser.
+All three modules are off by default. The user reports that all module and panel tests passed in both Chrome and Firefox.
 
 ## Repository layout
 
