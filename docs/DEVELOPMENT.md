@@ -77,3 +77,10 @@ Bu CI başarısı statik kontrol, test komutu ve paket üretimini doğrular; You
 Bu depo 64 karakterli SHA-256 commit/tree kimlikleri kullanır. GitHub bunu public preview olarak belgelendirir. Yerel Git kullanırken SHA-256 uyumlu, güncel Git sürümü gerekir. Bu durum yayın ZIP dosyalarının SHA-256 checksum üretme gereksiniminden ayrıdır.
 
 Referans: [GitHub SHA-256 repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories).
+
+
+## Kullanıcı kabul testi kaydı — 2026-12-03
+
+Chrome'da kullanıcı tarafından doğrulananlar: panel Ctrl+Alt+Y ile açılıp kapanıyor; X ile kapanıyor; oynatma hızı kontrolü 0.5x artışlı 0.5x–5.0x aralığında çalışıyor. Kullanıcı ayrıca panelin sayfa içine enjekte edilen yüzen açma düğmesini istemediğini bildirdi. Bu sürümde düğme kaldırıldı; eklenti araç çubuğu simgesi için action mesajlaşması eklendi.
+
+Açık doğrulamalar: araç çubuğu simgesine tıklama ile panelin açılması henüz kullanıcı tarafından test edilmedi; abonelik vurgusunun kırmızı görünürlüğü henüz doğrulanmadı; abonelik kaydı yokken yönlendirme düğmesinin davranışı henüz doğrulanmadı. Firefox kabul testi yapılmadı.
