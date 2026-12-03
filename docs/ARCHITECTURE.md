@@ -78,4 +78,10 @@ Panel, seçili özellik nesnesinin `settings` tanımlarını ayrıntı alanında
 PiP engelleme modülü video öğesi özelliğini ve PiP düğmesi stilini değiştirir; video akışını durdurmaz. Dil/bölge modülleri PREF çerezindeki hl/gl değerlerini değiştirip sayfayı yeniden yükler. İzleyici Modu hedefli DOM gözlemi ve istemci tarafı rota denetimi kullanır.
 
 Canlı sohbet ve otomatik oynatma modülleri kaynak kodunda tutulur ancak aktif manifestten çıkarılır.
-\n\n## dev.13 sürüm ve yeni özellik işaretleri\n\n`src/content/entry.js`, `BUILD_VERSION` değerini panelde gösterilen paket sürümüyle aynı tutar. Her yeni özellik `introducedInVersion` alanında ilk eklendiği geliştirme sürümünü bildirir. Başlatma sırasında `isNew` yalnızca bu alan mevcut paket sürümüyle eşleştiğinde true olur. Panel, bu geçici yeni özellik işaretini kullanıcı ayrıntı kartını iki kez açana kadar gösterir. Böylece eski modüller her paket güncellemesinde tekrar yeni gibi görünmez.\n\nYorum gizleme modülü yalnızca CSS ekler; YouTube yorum verisini silmez veya değiştirmez. Üst bar gizleme modülü hover ve klavye odağıyla görünürlüğü geri getirir. Shorts otomatik geçiş ve otomatik beğeni modülleri video olaylarını dinler; sürekli kısa aralıklı polling kullanmaz. Otomatik beğeni gerçek hesap etkileşimi yaptığı için varsayılan kapalıdır.\n
+
+
+## dev.13 sürüm ve yeni özellik işaretleri
+
+`src/content/entry.js`, `BUILD_VERSION` değerini panelde gösterilen paket sürümüyle aynı tutar. Her yeni özellik `introducedInVersion` alanında ilk eklendiği geliştirme sürümünü bildirir. Başlatma sırasında `isNew` yalnızca bu alan mevcut paket sürümüyle eşleştiğinde true olur. Panel, bu geçici yeni özellik işaretini kullanıcı ayrıntı kartını iki kez açana kadar gösterir. Böylece eski modüller her paket güncellemesinde tekrar yeni gibi görünmez.
+
+Yorum gizleme modülü yalnızca CSS ekler; YouTube yorum verisini silmez veya değiştirmez. Üst bar gizleme modülü hover ve klavye odağıyla görünürlüğü geri getirir. Shorts otomatik geçiş ve otomatik beğeni modülleri video olaylarını dinler; sürekli kısa aralıklı polling kullanmaz. Otomatik beğeni gerçek hesap etkileşimi yaptığı için varsayılan kapalıdır.
