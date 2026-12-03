@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirilen, YouTube deneyimini tek bir minimal kontrol panelinden yöneten tarayıcı eklentisi.
 
-> **Durum: 0.1.0-dev.1 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y ile açılan kompakt panel ve oynatma hızı modülü bulunmaktadır. Kaynak havuzundaki diğer özelliklerin tamamı henüz eklentiye taşınmamıştır. Chrome/Firefox canlı kabul testleri ve güncel CI doğrulaması tamamlanmadan bu sürüm kararlı veya tam özellikli olarak değerlendirilmemelidir.
+> **Durum: 0.1.0-dev.1 — erken geliştirme sürümü.** İlk WebExtension altyapısı, Ctrl+Alt+Y ile açılan kompakt panel ve oynatma hızı modülü bulunmaktadır. Kaynak havuzundaki diğer özelliklerin tamamı henüz eklentiye taşınmamıştır. CI test ve iki tarayıcı için paketleme adımları başarıyla tamamlanmıştır; gerçek Chrome/Firefox kabul testleri henüz yapılmamıştır.
 
 ## Hedef
 
@@ -23,15 +23,15 @@ Temel ilkeler:
 - Modül yaşam döngüsü yöneticisi ve tarayıcı yerel depolama adaptörü.
 - 0.5x–5.0x aralığında, 0.5 artışlı oynatma hızı kontrol modülü.
 - Chrome ve Firefox Manifest V3 yapılandırmaları.
-- Node tabanlı statik kontrol ve test altyapısının başlangıcı.
+- Statik kontrol, otomatik test ve iki tarayıcı için paketleme akışı.
 
-Oynatma hızı modülü varsayılan olarak kapalıdır. Panelden etkinleştirildiğinde YouTube oynatıcısının kontrol alanına eklenir. Bu modülün canlı YouTube üzerinde Chrome ve Firefox kabul testi henüz kaydedilmemiştir.
+Oynatma hızı modülü varsayılan olarak kapalıdır. Panelden etkinleştirildiğinde YouTube oynatıcısının kontrol alanına eklenir. Modülün gerçek YouTube üzerinde Chrome ve Firefox kabul testi henüz kaydedilmemiştir.
 
 ## Depo yapısı
 
 ```text
 .
-├── .github/workflows/   # CI
+├── .github/workflows/   # CI ve tarayıcı paketlerinin artifact olarak sunulması
 ├── docs/                # Mimari, geliştirme, modül envanteri, yol haritası, yayın ve lisans
 ├── scripts/             # Kontrol ve paketleme betikleri
 ├── sources/             # 24 özgün JavaScript kaynak dosyası; hepsi aynı klasörde
@@ -62,7 +62,7 @@ Oynatma hızı modülü varsayılan olarak kapalıdır. Panelden etkinleştirild
 
 ## Kurulum ve geliştirme
 
-Henüz kararlı bir mağaza paketi yayımlanmamıştır. Geliştirme sürümünü denemek için depoyu klonlayıp:
+Henüz kararlı bir mağaza paketi yayımlanmamıştır. Geliştirme sürümünü derlemek için:
 
 ```bash
 npm install
@@ -72,7 +72,7 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-komutlarını çalıştırın. Üretilen tarayıcı paketleri ilgili tarayıcının geliştirici/uzantı yönetim ekranından yüklenebilir. Build ve test komutlarının güncel CI'da yeşil olduğu henüz doğrulanmamıştır; canlı YouTube testi ayrıca yapılmalıdır.
+Chrome ve Firefox derlemeleri GitHub Actions üzerinde ayrı artifact olarak da üretilir. [Son başarılı CI çalıştırmasından](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47124677229) indirilebilir. Artifact'lar 14 gün saklanır. Paketleri ilgili tarayıcının uzantı yönetim ekranından geliştirici modu ile yükleyebilirsiniz.
 
 Kısayol: **Ctrl+Alt+Y**.
 
