@@ -4,23 +4,21 @@
   globalThis.__YTMH_INITIALIZED__ = true;
 
   const storage = globalThis.YTMH.storage;
-  const speedModule = globalThis.YTMH.createPlaybackSpeedModule(storage);
-  const manager = new globalThis.YTMH.ModuleManager([speedModule], storage);
+  const modules = [
+    globalThis.YTMH.createPlaybackSpeedModule(storage),
+    globalThis.YTMH.createSubscribedChannelModule(storage)
+  ];
+  const manager = new globalThis.YTMH.ModuleManager(modules, storage);
 
   async function boot() {
     await manager.restore();
-    const panel = globalThis.YTMH.createPanel((enabled) =>
-      manager.setEnabled("playback-speed-panel", enabled)
+    const panel = globalThis.YTMH.createPanel(manager.list(), (id, enabled) =>
+      manager.setEnabled(id, enabled)
     );
-    panel.setModuleState(manager.isEnabled("playback-speed-panel"));
-    manager.onChange(({ id, enabled, error }) => {
-      if (id === "playback-speed-panel") {
-        panel.setModuleState(enabled);
-        if (error) console.error("[YTMH] playback speed module error:", error);
-      }
-    });
+    for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
+    manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
 
-    document.addEventListener("keydown", (event) => {
+    document.addEventListener("keydown", event => {
       if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
           event.code === "KeyY" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) {
         event.preventDefault();
@@ -30,5 +28,5 @@
     }, true);
   }
 
-  boot().catch((error) => console.error("[YTMH] bootstrap failed:", error));
+  boot().catch(error => console.error("[YTMH] bootstrap failed:", error));
 })();
