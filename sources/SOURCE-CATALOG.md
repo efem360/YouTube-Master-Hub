@@ -1,10 +1,12 @@
-# Sources — efem360 YouTube Control Panel
+# Main Source Catalog — efem360 YouTube Control Panel
 
-This directory contains the Master Hub source snapshot and standalone YouTube userscripts used by the **efem360 YouTube Control Panel** project. Each JavaScript file has its own userscript metadata header.
+This catalog documents the **19 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The complete archive therefore contains 24 JavaScript files.
 
-## File inventory
+Each JavaScript file retains its original userscript metadata header. The files are reference inputs and are not loaded by the YouTube Master Hub WebExtension.
 
-The directory contains **19 JavaScript files**: one Master Hub source file and 18 feature scripts.
+## Main source inventory
+
+The 19-file upstream pool contains one Master Hub snapshot and 18 feature scripts.
 
 | File | Version | Description |
 |---|---:|---|
@@ -28,42 +30,48 @@ The directory contains **19 JavaScript files**: one Master Hub source file and 1
 | [efem360 YouTube Yaş Sınırı Atlama.js](./efem360%20YouTube%20Ya%C5%9F%20S%C4%B1n%C4%B1r%C4%B1%20Atlama.js) | 1.0.0 | Attempts to bypass age/content restrictions on YouTube, mobile YouTube, YouTube Music and embedded players. Uses alternate proxy endpoints; review privacy and trust implications. |
 | [efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js](./efem360%20YouTube%20Yorum%20S%C3%BCtunu%20ve%20Temizlik%20D%C3%BCzeni.js) | 1.0.0 | Moves comments into a separate column on wide screens and adjusts ad areas, card tooltips, community posts and recommendation filters. |
 
-## Installation
+## Upstream userscript installation
 
-1. Open the link for the JavaScript file you want.
-2. Switch to the **Raw** view on GitHub.
-3. If Tampermonkey is installed, its installation page should open; review the metadata permissions before installing.
-4. Enable or disable the script from the Tampermonkey dashboard.
+These are original userscript files, not the WebExtension build. To install one as a userscript:
 
-Review the source code and requested permissions before installation. `@grant`, `@connect`, `@require`, `@match` and other metadata values vary by script.
+1. Open the JavaScript file.
+2. Open its **Raw** view on GitHub.
+3. If Tampermonkey is installed, review the metadata and permission list on its installation screen.
+4. Install only after checking the script's grants, network access and update URL.
 
-## Update and metadata URLs
+The Master Hub extension itself is built from `src/`; installing these archived files is not required to use the extension.
 
-The six most recently added JavaScript files had their `@homepageURL`, `@supportURL`, `@updateURL` and `@downloadURL` fields corrected to their current repository locations. The other 13 files were not comprehensively re-audited during this documentation update; verify their metadata before relying on this inventory for release.
+## Metadata and update URLs
 
-- `@homepageURL`: the GitHub blob page for the file in this directory.
+The six most recently added JavaScript files in the upstream source pool had their `@homepageURL`, `@supportURL`, `@updateURL` and `@downloadURL` fields corrected to their repository locations. The other 13 files were not comprehensively re-audited during that documentation update. Verify metadata before relying on any source for release.
+
+- `@homepageURL`: the GitHub blob page for the source file.
 - `@supportURL`: [Project GitHub Issues](https://github.com/efem360/Tampermonkey-Scripts/issues).
-- `@updateURL` and `@downloadURL`: the raw GitHub URL for the file in this directory.
+- `@updateURL` and `@downloadURL`: the raw GitHub URL for the source file.
 - `@namespace`: `https://github.com/efem360`.
 
-If a filename or directory location changes, all four URL fields must be reviewed again.
+If a filename or repository location changes, all four URL fields must be reviewed again.
 
-## Master Hub integration status
+## Historical integration notes from the upstream userscript project
 
-- The project-root **Master Hub 2.3.3** contains six built-in modules and 13 bundled modules.
-- The later-added feature scripts were reviewed for 2.3.3. Rainbow Theme is integrated; overlapping or unsafe sources remain standalone.
-- Smart Automatic Like overlaps with the built-in Automatic Like module; it is not integrated as a second engine.
-- User Blocker overlaps with the built-in Blacklist module and loads an external GM4 polyfill; it is not integrated.
-- The Tabbed View file has the same JavaScript body as the Age Restriction Bypass file. It does not implement tabs and is not integrated.
-- The Age Restriction Bypass script uses third-party proxy endpoints and is not integrated.
-- Comment Column and Layout Cleanup overlaps with the existing Move Comments to Side CSS and is not integrated as a duplicate module.
-- YouTube Music Control Center is intended for the `music.youtube.com` host.
+The following statements describe the previous Tampermonkey-Scripts project context; they do **not** describe the current WebExtension migration status:
+
+- The upstream project-root Master Hub 2.3.3 contained six built-in modules and 13 bundled modules.
+- Rainbow Theme was integrated into that userscript release.
+- Smart Automatic Like overlapped with the built-in Automatic Like module.
+- User Blocker overlapped with the built-in Blacklist module and loaded an external GM4 polyfill.
+- Tabbed View had the same JavaScript body as Age Restriction Bypass and did not implement tabs.
+- Age Restriction Bypass used third-party proxy endpoints.
+- Comment Column and Layout Cleanup overlapped with the existing Move Comments to Side CSS.
+- YouTube Music Control Center targeted the `music.youtube.com` host.
+
+Current WebExtension migration status is maintained in [docs/MODULES.md](../docs/MODULES.md).
 
 ## Technical notes
 
 - Each script's `@match`, `@exclude`, `@run-at`, `@grant`, `@connect` and `@require` values are specific to its runtime requirements.
-- YouTube's interface, DOM structure and internal APIs may change. The presence of source code does not guarantee compatibility with every YouTube release.
-- This inventory describes the stated purpose of the source files; it does not claim that every script has passed end-to-end testing in a live YouTube session.
+- YouTube's interface, DOM structure and internal APIs may change. Source availability does not guarantee compatibility with every YouTube release.
+- This catalog describes source intent; it does not claim every script has passed end-to-end testing in a live YouTube session.
 
 ## Project links
 
