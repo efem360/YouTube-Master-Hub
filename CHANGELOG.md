@@ -4,6 +4,19 @@ This file records user-visible and repository-structure changes. Newest entries 
 
 ## [Unreleased]
 
+## [0.1.0-dev.13] — New source features and comment controls
+
+### Added
+- Hide Comments: hide YouTube comment containers and renderers with one toggle; remove the injected stylesheet to restore them.
+- Hide Masthead: port the behavior from Master Hub 2.2.0; reveal the transparent header on hover or keyboard focus.
+- Shorts Auto Skip: event-driven implementation of the Master Hub 2.2.0 Shorts progression behavior; advance at 98% or video end with a configurable delay.
+- Automatic Like at Watch Progress: opt-in, once-per-video like at a configurable threshold, defaulting to 50%.
+- Scope the red “new” indicator to modules whose introducedInVersion matches the current build.
+
+### Verification
+- Automated tests and Chrome/Firefox build status pending.
+- I completed live Chrome and Firefox acceptance for the dev.12 fixes; that acceptance does not include these dev.13 additions.
+
 ### Changed
 - Consolidated all 24 JavaScript source files into one flat `sources/` directory; source contents were verified unchanged by Git blob IDs.
 - Removed the former `original/` and `incoming/` source split.
