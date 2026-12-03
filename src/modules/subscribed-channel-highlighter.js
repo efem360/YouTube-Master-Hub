@@ -120,7 +120,7 @@
       if (!location.pathname.startsWith("/feed/channels")) return false;
       let changed = false;
       const renderers = document.querySelectorAll(
-        "ytd-channel-renderer, ytd-grid-channel-renderer, yt-lockup-view-model"
+        "ytd-channel-renderer, ytd-grid-channel-renderer"
       );
       for (const renderer of renderers) {
         const record = recordFromRenderer(renderer);
