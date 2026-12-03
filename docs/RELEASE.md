@@ -50,3 +50,8 @@ Her kullanıcıya görünen değişiklik kaydedilir. Başlıklar: Added, Changed
 ## İlk geliştirme sürümünün durumu
 
 Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu sürüm henüz tüm kaynak özelliklerini sunmaz; CI'nin güncel durumu ve tarayıcı kabul testleri tamamlanmamıştır. Bu nedenle stable veya tam özellikli ilk sürüm olarak etiketlenemez.
+
+
+## İlk genel sürüm kapısı — 0.1.0
+
+İlk genel sürüm hedeflenmektedir. Dev.7'de düzeltilen autoplay ve canlı sohbet davranışları Chrome/Firefox üzerinde yeniden kullanıcı kabulünden geçmeli, kompakt görünüm gerçek izleme sayfasında doğrulanmalı ve modüller açık/kapalı performans profili alınmalıdır. Bu kapılar tamamlanmadan kararlı etiket ve yayın paketi oluşturulmaz.
