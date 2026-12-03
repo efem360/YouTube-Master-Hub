@@ -94,7 +94,7 @@
       category:"Görünüm ve kişiselleştirme",
       isNew:true,
       description:"Oynatıcı ilerleme çubuğuna ve arayüz öğelerine renk geçişleri ekler.",
-      details:"Kaynak klasöründeki Gökkuşağı Teması ve Animasyonlar userscript'inin temel görsel davranışları WebExtension için yeniden yazılmıştır. Oynatma ilerleme çubuğunda renk animasyonu, bazı oynatıcı düğmelerinde hover efekti ve video küçük resimlerinde hafif büyütme uygular. Kaynağın global outline ve kaydırma çubuğu kuralları taşınmadı; panel/YouTube genel görünümünü bozmamak için stil kapsamı daraltıldı. Hareket azaltma tercihi etkinse hover ve küçük resim animasyonları kapatılır; kaynak betikteki ana gökkuşağı ilerleme/scrubber renk döngüsü korunur.",
+      details: "Video ilerleme çubuğuna renk geçişleri ekler. Bazı oynatıcı düğmelerinde ve video küçük resimlerinde de hafif renk ve hareket efektleri gösterir. YouTube'un genel görünümünü değiştirmemeye çalışır.",
       defaultEnabled:false,
       start,
       stop
