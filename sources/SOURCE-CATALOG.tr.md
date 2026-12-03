@@ -95,3 +95,8 @@ Bu dört dosya kaynak arşivine eklendi. Çalışan WebExtension karşılıklar�
 ## dev.13 kaynak taşıma kaydı
 
 `efem360 Master-Hub.js` v2.2.0 içindeki bağımsız işlevlerden Üst Barı Gizle, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni ayrı WebExtension modülleri olarak yeniden uygulandı. Yorum gizleme ise kullanıcı talebiyle bağımsız CSS modülü olarak yazıldı. Kaynak arşivindeki Master Hub dosyaları değiştirilmedi. Taşıma ve lisans eşlemesi için [docs/MODULES.md](../docs/MODULES.md) ve [docs/LICENSING.md](../docs/LICENSING.md) kayıtlarını esas alıyorum.
+
+
+## 0.1.0-dev.15 kaynak taşıma kaydı
+
+MIT lisanslı `efem360 Master-Hub.js` v2.2.0 kaynağından dört ayrı CSS özelliği yeniden yazıldı: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Özgün kaynak değiştirilmedi. Bu özelliklerin YouTube üzerindeki canlı kabul testleri bekleniyor. Ayrı GPL-3.0 lisanslı Yorum Sütunu ve Temizlik Düzeni kaynağı kopyalanmadı.
