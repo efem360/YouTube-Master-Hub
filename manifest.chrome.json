@@ -3,10 +3,8 @@
   "name": "YouTube Master Hub",
   "version": "0.1.0",
   "description": "A modular YouTube control center for Chrome and Firefox.",
-  "permissions": ["storage"],
-  "host_permissions": [
-    "https://www.youtube.com/*",
-    "https://m.youtube.com/*"
+  "permissions": [
+    "storage"
   ],
   "content_scripts": [
     {
@@ -25,8 +23,5 @@
       "run_at": "document_idle",
       "all_frames": false
     }
-  ],
-  "action": {
-    "default_title": "YouTube Master Hub"
-  }
+  ]
 }
