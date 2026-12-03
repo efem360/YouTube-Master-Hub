@@ -81,3 +81,19 @@ test("missing subscription data exposes a navigation action code", async () => {
   const source = await readFile(new URL("../src/modules/subscriptions-only-feed.js", import.meta.url), "utf8");
   assert.match(source, /YTMH_SUBSCRIPTIONS_NOT_FOUND/);
 });
+
+
+test("panel follows the efem360 Google Control Panel visual language", async () => {
+  const source = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
+  for (const token of [
+    "linear-gradient(120deg,#1b2850,#29265a)",
+    "background:#101626",
+    "border-left:4px solid #ffb52e",
+    "background:#151f34",
+    "className = \"module-card\"",
+    "className = \"module-grid\"",
+    "YTMH_SUBSCRIPTIONS_NOT_FOUND"
+  ]) assert.ok(source.includes(token), `panel must include visual token: ${token}`);
+  assert.match(source, /createPanel/);
+  assert.doesNotMatch(source, /id = "goai-launch"|id="goai-launch"/);
+});
