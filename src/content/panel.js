@@ -281,6 +281,7 @@
     const copyIdentity = (label, expression) => {
       const button = document.createElement("button"); button.type = "button"; button.className = "shortcut-button"; button.textContent = label;
       button.addEventListener("click", async () => {
+        if (location.pathname !== "/account_advanced") { location.assign("/account_advanced"); return; }
         const match = document.body.innerText.match(expression);
         if (!match?.[1]) { setStatus("Kimlik bulunamadı. Önce Gelişmiş Hesap Ayarları sayfasını açın."); return; }
         try { await navigator.clipboard.writeText(match[1]); setStatus(label + " panoya kopyalandı."); }
