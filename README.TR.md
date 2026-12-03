@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
-> **Güncel geliştirme sürümü: 0.1.0-dev.9.** Bu sürümde Premium tarzı logo etiketi ve Gökkuşağı Teması özelliklerini ekledim. CI kontrolleri, otomatik testler ve Chrome/Firefox paket üretimi başarılı. Bu iki yeni özelliğin canlı tarayıcı kabul testlerini henüz tamamlamadım.
+> **Güncel geliştirme sürümü: 0.1.0-dev.13.** Bu sürümde Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni özelliklerini ekledim. dev.12 düzeltmelerini Chrome ve Firefox üzerinde canlı test ederek başarıyla doğruladım. dev.13 ile eklenen dört özelliğin canlı kabul testleri bekleniyor; otomatik CI sonucu ayrıca kaydedilecek.
 
 ## Projenin amacı
 
@@ -23,10 +23,10 @@ YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bi
 - **Oynatma hızı:** 0.5x–5.0x arasında 0.5x artışlarla kontrol.
 - **Abonelikler:** Abone kanal vurgulama ve yalnızca aboneliklerdeki kanalları gösteren akış filtresi.
 - **İçerik kontrolü:** Katıl'a özel video kartlarını gizleme.
-- **Görünüm:** Kompakt izleme düzeni, Premium tarzı logo etiketi ve Gökkuşağı Teması.
-- **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi ve İzleyici Modu.
+- **Görünüm:** Kompakt izleme düzeni, Premium tarzı logo, Gökkuşağı Teması, yorumları gizleme ve üst çubuğu fare/klavye odağında gösterme.
+- **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni.
 
-Otomatik oynatma ve canlı sohbet özelliklerini, yaptığım testlerde beklenen şekilde çalışmadıklarını gördüğüm için aktif panel ve manifest listesinden çıkardım. Kaynak dosyalarını koruyorum; düzeltmeden sonra yeniden değerlendireceğim. Aktif özelliklerin tamamı varsayılan olarak kapalıdır.
+Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
 
 ## Depo yapısı
 
