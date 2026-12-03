@@ -59,4 +59,8 @@ Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu
 ## 0.1.0-dev.8 yayın kapıları
 
 PiP, dil, ülke ve İzleyici Modu için gerçek Chrome/Firefox kabul testi gerekir. Dil/bölge çerez uygulaması, Chrome otomatik PiP koşulları ve İzleyici Modu DOM/rota seçicileri YouTube değişikliklerine duyarlıdır. İzleyici Modu hesap düzeyinde güvenlik kısıtlaması olarak sunulmamalıdır. Canlı sohbet ve otomatik oynatma aktif paketten çıkarılmıştır.
-\n\n## 0.1.0-dev.13 durumu\n\nDört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni. Hepsi varsayılan olarak kapalıdır. Otomatik beğeni YouTube hesabında gerçek etkileşim oluşturur; kullanıcı açıkça etkinleştirmedikçe çalışmaz. Yeni özellik kırmızı noktası yalnızca `introducedInVersion` değeri geçerli paket sürümüyle eşleşen modüllerde görünür. dev.12 düzeltmelerinin Chrome ve Firefox canlı kabulü kullanıcı tarafından başarılı olarak bildirildi; dev.13 özelliklerinin kabulü ayrıca yapılmalıdır.\n
+
+
+## 0.1.0-dev.13 durumu
+
+Dört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni. Hepsi varsayılan olarak kapalıdır. Otomatik beğeni YouTube hesabında gerçek etkileşim oluşturur; kullanıcı açıkça etkinleştirmedikçe çalışmaz. Yeni özellik kırmızı noktası yalnızca `introducedInVersion` değeri geçerli paket sürümüyle eşleşen modüllerde görünür. dev.12 düzeltmelerinin Chrome ve Firefox canlı kabulü kullanıcı tarafından başarılı olarak bildirildi; dev.13 özelliklerinin kabulü ayrıca yapılmalıdır.
