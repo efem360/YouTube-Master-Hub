@@ -24,7 +24,7 @@
     }
 
     function findLikeButton() {
-      return document.querySelector([
+      const candidates = document.querySelectorAll([
         "#segmented-like-button button",
         "like-button-view-model button",
         "ytd-segmented-like-dislike-button-renderer #like-button button",
@@ -32,6 +32,11 @@
         "button[aria-label*='like this video' i]",
         "button[aria-label*='beğen' i]"
       ].join(","));
+      return [...candidates].find(button => {
+        const label = button.getAttribute("aria-label") || "";
+        return !/dislike|beğenmeme/i.test(label) &&
+          !button.closest("#segmented-dislike-button, dislike-button-view-model, ytd-dislike-button-renderer");
+      }) || null;
     }
 
     function isAlreadyLiked(button) {
