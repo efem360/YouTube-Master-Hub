@@ -1,5 +1,7 @@
 # Değişiklik Günlüğü
 
+Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
+
 ## 0.1.0-dev.13 — Yeni kaynak özellikleri ve yorum kontrolü
 
 ### Eklendi
@@ -20,8 +22,6 @@
 - dev.12 düzeltmelerinin Chrome ve Firefox canlı kabul testleri kullanıcı tarafından başarıyla tamamlandı. Bu kabul, dev.13'te eklenen yeni özellikleri kapsamaz.
 
 ---
-
-Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
 ## 0.1.0-dev.12 — 2026-12-03
 
