@@ -185,7 +185,9 @@
     return {
       id: "playback-speed-panel",
       label: "Hız Kontrol Paneli",
-      description: "Oynatıcıya 0.5x adımlarla 0.5x–5.0x hız kontrolleri ekler.",
+      category: "Oynatıcı",
+      description: "Oynatıcı hızını 0.5x–5.0x arasında ayarlar.",
+      details: "YouTube oynatıcısının sağ kontrol alanına hız azaltma, mevcut hızı gösterme ve hız artırma düğmeleri ekler. Hız 0.5x adımlarla 0.5x ile 5.0x arasında değişir. Ortadaki hız değerine tıklamak 1.0x varsayılan hızına döndürür. Seçilen hız kaydedilir ve sonraki videolarda da uygulanır. Özelliği kapattığınızda eklenen kontrol kaldırılır.",
       defaultEnabled: false,
       start,
       stop
