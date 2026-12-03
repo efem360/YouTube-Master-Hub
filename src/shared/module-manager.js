@@ -66,6 +66,12 @@
       }
     }
 
+    async configure(id, key, value) {
+      const module = this.modules.get(id);
+      if (!module || typeof module.setSetting !== "function") throw new Error("Bu özellik için ayar desteği bulunmuyor.");
+      await module.setSetting(key, value);
+    }
+
     list() {
       return [...this.modules.values()].map((module) => ({
         id: module.id,
@@ -74,6 +80,7 @@
         details: module.details || module.description || "",
         category: module.category || "Diğer",
         isNew: module.isNew === true,
+        settings: Array.isArray(module.settings) ? module.settings : [],
         enabled: this.isEnabled(module.id)
       }));
     }

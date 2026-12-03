@@ -55,3 +55,7 @@ Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu
 ## İlk genel sürüm kapısı — 0.1.0
 
 İlk genel sürüm hedeflenmektedir. Dev.7'de düzeltilen autoplay ve canlı sohbet davranışları Chrome/Firefox üzerinde yeniden kullanıcı kabulünden geçmeli, kompakt görünüm gerçek izleme sayfasında doğrulanmalı ve modüller açık/kapalı performans profili alınmalıdır. Bu kapılar tamamlanmadan kararlı etiket ve yayın paketi oluşturulmaz.
+
+## 0.1.0-dev.8 yayın kapıları
+
+PiP, dil, ülke ve İzleyici Modu için gerçek Chrome/Firefox kabul testi gerekir. Dil/bölge çerez uygulaması, Chrome otomatik PiP koşulları ve İzleyici Modu DOM/rota seçicileri YouTube değişikliklerine duyarlıdır. İzleyici Modu hesap düzeyinde güvenlik kısıtlaması olarak sunulmamalıdır. Canlı sohbet ve otomatik oynatma aktif paketten çıkarılmıştır.

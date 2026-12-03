@@ -127,3 +127,23 @@ Kullanıcı, Chrome ve Firefox üzerinde yaklaşık 100 test yaptığını; son 
 | Canlı Sohbeti Gizle | Geç oluşturulan #chat öğesi DOM ekleme gözlemiyle yakalanır; sayfa geçişlerinde sohbet durumu taşınır. | Interval yok; DOM ekleme observer'ı. | Düzeltildi; Chrome/Firefox yeniden testi bekliyor |
 | Kompakt İzleme Görünümü | Yan sütun küçük resimleri %33 genişliğe çekilir, başlık tipi düzenlenir. | CSS-only; timer/observer yok. YouTube sınıf değişimi riski var. | Eklendi; canlı kabul bekliyor |
 
+## 0.1.0-dev.8 — yeni özellikler
+
+| Kaynak dosya | Hedef modül | İşlev | Durum |
+|---|---|---|---|
+| `efem360 YouTube Resim İçinde Resim Kontrolü.js` | `disable-picture-in-picture` | PiP penceresini engeller; video sekmede oynar | İlk taşıma eklendi; kabul testi bekliyor |
+| `efem360 YouTube Dil Seçimi.js` | `youtube-language` | Panelden YouTube arayüz dili seçimi | İlk taşıma eklendi; PREF/hl testi bekliyor |
+| `efem360 YouTube Ülke Seçimi.js` | `youtube-region` | Panelden YouTube ülke/bölge seçimi | İlk taşıma eklendi; bölgesel sonuç testi bekliyor |
+| `efem360 YouTube İzleyici Modu.js` | `viewer-mode` | Oluştur/Yükle/Studio girişlerini gizleme | İlk taşıma eklendi; selector/rota testi bekliyor |
+
+### PiP kontrolü
+Video öğelerinin `disablePictureInPicture` özelliği ve `disablepictureinpicture` niteliği kullanılır. Dinamik video öğeleri tek DOM gözlemcisiyle yakalanır. PiP düğmesi gizlenir. Kapatıldığında önceki video ayarları geri yüklenir. Video oynatımı durdurulmaz. Chrome otomatik PiP davranışı ayrıca test edilmelidir.
+
+### Dil ve ülke seçimi
+Ayrı modüllerdir. Paneldeki select kontrolleri `hl` veya `gl` tercihini günceller; PREF çerezindeki diğer parçalar korunmaya çalışılır ve sayfa yeniden yüklenir. Google hesabının genel dili, gerçek ülke veya IP konumu değişmez. Tarayıcı çerez politikaları ve YouTube'un PREF biçimi risk oluşturur.
+
+### İzleyici Modu
+Oluştur/Yükle/Studio bağlantılarını DOM değişimlerinde gizler; bilinen `/studio`, `/upload` ve `/create` rotalarını ana sayfaya yönlendirir. İstemci tarafı arayüz kısıtlamasıdır; sunucu tarafı yetkileri iptal etmez ve içerik üretimini kesin olarak engelleme garantisi vermez.
+
+### Ertelenen özellikler
+`hide-live-chat` ve `disable-autoplay` kaynakları korunmuştur ancak dev.8 aktif panel/manifest yükleme listesinden çıkarılmıştır. Kullanıcı testinde çalışmadıkları bildirildiği için sonraki düzeltme turuna ertelenmiştir.

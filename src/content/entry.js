@@ -8,15 +8,18 @@
     globalThis.YTMH.createSubscribedChannelModule(storage),
     globalThis.YTMH.createSubscriptionsOnlyModule(storage),
     globalThis.YTMH.createHideMembersOnlyModule(),
-    globalThis.YTMH.createHideLiveChatModule(),
-    globalThis.YTMH.createDisableAutoplayModule(),
-    globalThis.YTMH.createCompactWatchLayoutModule()
+    globalThis.YTMH.createCompactWatchLayoutModule(),
+    globalThis.YTMH.createDisablePictureInPictureModule(),
+    globalThis.YTMH.createYouTubeLanguageModule(storage),
+    globalThis.YTMH.createYouTubeRegionModule(storage),
+    globalThis.YTMH.createViewerModeModule()
   ];
   const manager = new globalThis.YTMH.ModuleManager(modules, storage);
   async function boot() {
     await manager.restore();
     const panel = globalThis.YTMH.createPanel(manager.list(), (id, enabled) =>
-      manager.setEnabled(id, enabled), storage
+      manager.setEnabled(id, enabled), storage,
+      (id, key, value) => manager.configure(id, key, value)
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));

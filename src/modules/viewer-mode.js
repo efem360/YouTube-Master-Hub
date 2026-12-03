@@ -1,0 +1,13 @@
+(() => {
+  "use strict";
+  function createViewerModeModule(){
+    let observer=null,style=null;const marked=new Set();const blocked=/(?:^|\b)(?:create|oluştur|upload|video yükle)(?:\b|$)/i;
+    const selectors='a[href^="/studio"],a[href^="/upload"],a[href^="/create"],ytd-topbar-menu-button-renderer,[aria-label],[title]';
+    function scan(root){const nodes=[];if(root.matches?.(selectors))nodes.push(root);root.querySelectorAll?.(selectors).forEach(x=>nodes.push(x));for(const el of nodes){const href=el.getAttribute("href")||"";const label=[el.getAttribute("aria-label"),el.getAttribute("title"),el.innerText,el.textContent].filter(Boolean).join(" ");if(/^\/(studio|upload|create)(\/|$)/i.test(href)||blocked.test(label)){el.classList.add("ytmh-viewer-hidden");marked.add(el);}}}
+    function guard(){if(/^\/(studio|upload|create)(\/|$)/i.test(location.pathname))location.replace("/");}
+    function start(){style=document.createElement("style");style.id="ytmh-viewer-style";style.textContent=".ytmh-viewer-hidden{display:none!important}";(document.head||document.documentElement).append(style);scan(document);guard();observer=new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)})));observer.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener("yt-navigate-start",guard,true);window.addEventListener("popstate",guard,true);}
+    function stop(){observer?.disconnect();observer=null;document.removeEventListener("yt-navigate-start",guard,true);window.removeEventListener("popstate",guard,true);for(const e of marked)e.classList.remove("ytmh-viewer-hidden");marked.clear();style?.remove();style=null;}
+    return {id:"viewer-mode",label:"İzleyici Modu",category:"Görünüm ve kişiselleştirme",isNew:true,description:"Oluştur/Yükle/Studio arayüz girişlerini gizler.",details:"Standart üretici bağlantılarını gizler ve bilinen /studio, /upload, /create rotalarını ana sayfaya yönlendirir. Hesap yetkilerini sunucu tarafında iptal etmez; doğrudan API/alternatif yollarla içerik üretimini kesin olarak engelleme garantisi vermez.",defaultEnabled:false,start,stop};
+  }
+  globalThis.YTMH.createViewerModeModule=createViewerModeModule;
+})();

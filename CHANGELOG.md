@@ -32,3 +32,11 @@ This file records user-visible and repository-structure changes. Newest entries 
 - The remaining source modules have not yet been migrated.
 - No live Chrome/Firefox browser acceptance tests have been completed.
 - License review is incomplete.
+
+## 0.1.0-dev.8
+
+- Added a PiP blocking module that keeps playback in the YouTube tab.
+- Added panel selectors for YouTube UI language and region.
+- Added Viewer Mode to hide creator UI entry points and redirect known Studio/upload routes.
+- Deferred live-chat hiding and autoplay disabling after user-reported failures; source files remain archived.
+- Chrome and Firefox browser acceptance testing is pending.

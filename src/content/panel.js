@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -39,6 +39,10 @@
       .detail-title { display:block; color:#fff0c9; font-size:11px; font-weight:800; margin-bottom:4px; }
       .detail-text { margin:0; color:#e4ddc8; font-size:10px; line-height:1.5; white-space:pre-line; }
       .detail-text:empty { display:none; }
+      .settings-box { display:grid; gap:7px; margin-top:8px; }
+      .setting-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,45%); align-items:center; gap:8px; color:#cbd6ee; font-size:10px; }
+      .setting-row select { min-width:0; width:100%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }
+      .setting-row select:disabled { opacity:.55; }
       .tabs { display:flex; gap:5px; }
       .tab { flex:1; padding:7px 5px; border:1px solid #2e3c5b; border-radius:8px;
         background:#18233b; color:#aebcdb; font-size:10px; font-weight:800; cursor:pointer; }
@@ -140,7 +144,9 @@
     const detailText = document.createElement("p");
     detailText.className = "detail-text";
     detailText.textContent = "Bir özelliğin kartına tıklayarak ayrıntılı açıklamasını görüntüleyebilirsin. Anahtarlar özelliği doğrudan açar veya kapatır. Sabitlemek istediklerini yıldızla işaretle.";
-    detail.append(detailTitle, detailText);
+    const settingsBox = document.createElement("div");
+    settingsBox.className = "settings-box";
+    detail.append(detailTitle, detailText, settingsBox);
     creator.append(creatorTop, detail);
 
     const tabs = document.createElement("nav");
@@ -201,6 +207,28 @@
         ? (module.details || module.description || "Bu özellik için henüz ayrıntılı açıklama eklenmedi.")
         : "Bir özelliğin kartına tıklayarak ayrıntılı açıklamasını görüntüleyebilirsin. Anahtarlar özelliği doğrudan açar veya kapatır. Sabitlemek istediklerini yıldızla işaretle.";
       for (const [id, item] of cards) item.card.classList.toggle("selected", id === state.selected);
+      renderSettings(module);
+    }
+
+    function renderSettings(module) {
+      settingsBox.replaceChildren();
+      if (!module?.settings?.length) return;
+      for (const setting of module.settings) {
+        const row = document.createElement("label"); row.className = "setting-row";
+        const caption = document.createElement("span"); caption.textContent = setting.label;
+        const select = document.createElement("select"); select.setAttribute("aria-label", setting.label);
+        for (const option of setting.options || []) {
+          const item = document.createElement("option"); item.value = option.value; item.textContent = option.label; select.append(item);
+        }
+        select.value = setting.value;
+        select.addEventListener("change", async () => {
+          select.disabled = true;
+          try { await onConfigure(module.id, setting.key, select.value); setting.value = select.value; setStatus(setting.label + " ayarı kaydedildi."); }
+          catch (error) { select.value = setting.value; setStatus("Ayar uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+          finally { select.disabled = false; }
+        });
+        row.append(caption, select); settingsBox.append(row);
+      }
     }
 
     async function markSeen(module) {

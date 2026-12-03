@@ -79,3 +79,14 @@ Mevcut WebExtension taşıma durumu [docs/MODULES.md](../docs/MODULES.md) içind
 - **Proje klasörü:** [efem360-YouTube-ControlPanel](https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-YouTube-ControlPanel)
 - **Sorun bildirimi:** [GitHub Issues](https://github.com/efem360/Tampermonkey-Scripts/issues)
 - **Geliştirici:** [Kemal Kalender (@efem360)](https://github.com/efem360)
+
+## 0.1.0-dev.8 ek kaynakları
+
+| Dosya | İşlev |
+|---|---|
+| [efem360 YouTube Resim İçinde Resim Kontrolü.js](./efem360%20YouTube%20Resim%20%C4%B0%C3%A7inde%20Resim%20Kontrol%C3%BC.js) | PiP penceresini kapatır; video sekmede oynar. |
+| [efem360 YouTube Dil Seçimi.js](./efem360%20YouTube%20Dil%20Se%C3%A7imi.js) | YouTube arayüz dilini seçer. |
+| [efem360 YouTube Ülke Seçimi.js](./efem360%20YouTube%20%C3%9Clke%20Se%C3%A7imi.js) | YouTube bölgesini seçer. |
+| [efem360 YouTube İzleyici Modu.js](./efem360%20YouTube%20%C4%B0zleyici%20Modu.js) | Oluştur/Yükle/Studio arayüz girişlerini gizler. |
+
+Bu dört dosya kaynak arşivine eklendi. Çalışan WebExtension karşılıkları `src/modules/` altındadır. Arşivdeki userscript dosyaları eklenti tarafından doğrudan yüklenmez.

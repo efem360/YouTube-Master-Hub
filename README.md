@@ -70,3 +70,7 @@ Chrome and Firefox builds are also uploaded as separate GitHub Actions artifacts
 ## Licensing
 
 Each source retains its own author and license notice. No single license is assumed for the whole source archive. See [licensing review](docs/LICENSING.md) before redistributing a combined build.
+
+## 0.1.0-dev.8
+
+Added Picture-in-Picture blocking while playback continues in the YouTube tab, panel-based YouTube UI language and region selectors, and Viewer Mode for hiding creator UI entry points. Viewer Mode is a client-side interface restriction, not a server-side revocation of creator permissions. Live-chat hiding and autoplay disabling were removed from active manifests after the user reported both still failing; their source files remain archived. Browser acceptance testing is pending.

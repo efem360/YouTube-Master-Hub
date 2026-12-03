@@ -136,3 +136,18 @@ Kullanıcı, Chrome ve Firefox üzerinde yaklaşık 100 test gerçekleştirdiği
 - Kompakt görünüm: tek stil öğesi kullanır; timer, polling veya MutationObserver yoktur.
 
 CI sonucu gerçek YouTube davranışını veya fan/CPU tüketimini kanıtlamaz. Performans kabulü için modüller kapalı ve açıkken tarayıcı profili alınmalıdır.
+
+## Panelden özellik ayarı
+
+Özellik nesnesi `settings` tanımlarıyla kart ayrıntısında select kontrolleri sunabilir. `ModuleManager.list()` tanımları panele aktarır; `ModuleManager.configure(id,key,value)` modülün `setSetting` metodunu çağırır. Depolama ve uygulama davranışı ilgili modülün sorumluluğundadır. Sayfa yenilemesi gerekiyorsa modül açıklamasında belirtilmelidir.
+
+## 0.1.0-dev.8 kabul testi
+
+- PiP açıkken video ayrı PiP penceresine alınamamalı; oynatma sekmede sürmeli.
+- PiP kapatılınca önceki PiP davranışı geri gelmeli.
+- Dil değişince YouTube arayüz dili güncellenmeli; PREF içindeki diğer alanlar korunmalı.
+- Ülke değişince bölgesel YouTube sonuçları değişmeli; IP/hesap ülkesi değişmediği doğrulanmalı.
+- İzleyici Modu açıkken Oluştur/Yükle/Studio girişleri gizlenmeli; kapatılınca geri gelmeli.
+- İzleyici Modu açıkken bilinen /studio ve /upload rotaları ana sayfaya yönlenmeli.
+- Özellikler kapatıldığında observer, listener, style ve işaretler temizlenmeli.
+- Canlı sohbet ve otomatik oynatma aktif manifestte bulunmamalı.

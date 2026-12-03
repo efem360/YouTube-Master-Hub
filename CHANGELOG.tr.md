@@ -114,3 +114,21 @@ Kullanıcı, dev.5 panel yenilemesi sonrasında talep ettiği önceki düzeltmel
 ### Test ve yayın durumu
 - Kullanıcı, Chrome ve Firefox'ta yaklaşık 100 test yaptığını; bu iki özellik dışındaki işlevleri sorunsuz bulduğunu bildirdi.
 - Dev.7 düzeltmeleri için gerçek tarayıcı kabul testi henüz yoktur. İlk kararlı 0.1.0 etiketi, iki düzeltme yeniden test edilip kompakt görünüm doğrulanmadan oluşturulmayacaktır.
+
+## [0.1.0-dev.8] — 2026-12-03
+
+### Kullanıcı geri bildirimi ve kapsam kararı
+- Kullanıcı, son testinde otomatik oynatma ve canlı sohbet dışındaki özelliklerin çalıştığını bildirdi.
+- Otomatik Oynatmayı Kapat ve Canlı Sohbeti Varsayılan Olarak Gizle aktif panel/manifest listesinden çıkarıldı. Kaynak dosyaları silinmedi; sonraki düzeltme turuna ertelendi.
+- YouTube Music Kontrol Merkezi kaynağında PiP kontrolü bulunmuyor. Kaynaktaki otomatik duraklatma engeli YouTube Music içindir; normal YouTube video PiP davranışıyla aynı özellik değildir.
+
+### Eklendi
+- Arka Plan PiP Penceresini Kapat: `disablePictureInPicture` ve YouTube PiP düğmesi gizleme; video oynatımı durdurulmaz.
+- YouTube Dilini Değiştir ve YouTube Ülkesini Değiştir: panel kartı ayrıntılarında ayrı seçiciler; PREF çerezindeki `hl`/`gl` ve URL parametreleri kullanılır.
+- İzleyici Modu: standart Oluştur/Yükle/Studio girişlerini gizler, bilinen Studio/Upload rotalarını ana sayfaya yönlendirir.
+- Panel için genel ayar seçicisi altyapısı ve dört yeni kaynak userscript dosyası eklendi.
+
+### Risk ve doğrulama
+- İzleyici Modu sunucu tarafı hesap yetkilerini iptal etmez; doğrudan API veya alternatif yollarla içerik üretimini kesin olarak engelleyemez.
+- Dil/bölge tercihi YouTube PREF çerezi ve `hl`/`gl` parametrelerinin kabulüne bağlıdır; IP veya hesap ülkesini değiştirmez.
+- Yeni özellikler Chrome/Firefox gerçek tarayıcı kabul testini bekliyor. CI sonucu gerçek YouTube davranışını kanıtlamaz.

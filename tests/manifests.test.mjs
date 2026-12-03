@@ -22,7 +22,7 @@ test("subscription modules are included in both browser manifests", async () => 
   for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
     const manifest = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
     assert.ok(
-      manifest.content_scripts.some(script => script.js.includes("src/modules/subscribed-channel-highlighter.js") && script.js.includes("src/modules/subscriptions-only-feed.js") && script.js.includes("src/modules/hide-members-only.js") && script.js.includes("src/modules/hide-live-chat.js") && script.js.includes("src/modules/disable-autoplay.js")),
+      manifest.content_scripts.some(script => script.js.includes("src/modules/subscribed-channel-highlighter.js") && script.js.includes("src/modules/subscriptions-only-feed.js") && script.js.includes("src/modules/hide-members-only.js") && script.js.includes("src/modules/compact-watch-layout.js")),
       `${file} must load the subscribed-channel module`
     );
   }
@@ -147,8 +147,10 @@ test("additional content and player features are registered and clean up", async
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const cases = [
     ["hide-members-only.js", "createHideMembersOnlyModule", "Üyelere özel"],
-    ["hide-live-chat.js", "createHideLiveChatModule", "yt-page-data-fetched"],
-    ["disable-autoplay.js", "createDisableAutoplayModule", "canAutoAdvance_"]
+    ["disable-picture-in-picture.js", "createDisablePictureInPictureModule", "disablePictureInPicture"],
+    ["youtube-language.js", "createYouTubeLanguageModule", "preference.youtube.language"],
+    ["youtube-region.js", "createYouTubeRegionModule", "preference.youtube.region"],
+    ["viewer-mode.js", "createViewerModeModule", "ytmh-viewer-hidden"]
   ];
   for (const [file, factory, selector] of cases) {
     const source = await readFile(new URL("../src/modules/" + file, import.meta.url), "utf8");
@@ -174,6 +176,15 @@ test("members-only filter recognizes localized badges and restores hidden cards"
   assert.match(source, /ytd-playlist-video-renderer/);
   assert.match(source, /ytm-video-with-context-renderer/);
   assert.match(source, /classList\.remove\(HIDDEN_CLASS\)/);
+});
+
+test("deferred features are absent from active entry and manifests", async () => {
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  assert.doesNotMatch(entry, /createHideLiveChatModule|createDisableAutoplayModule/);
+  for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL("../" + file, import.meta.url), "utf8"));
+    assert.doesNotMatch(manifest.content_scripts[0].js.join("\\n"), /hide-live-chat|disable-autoplay/);
+  }
 });
 
 test("live chat feature handles late chat insertion without polling and preserves page state", async () => {
@@ -212,4 +223,15 @@ test("compact watch layout uses CSS only and removes its style on disable", asyn
   assert.match(source, /ytLockupMetadataViewModelTitle/);
   assert.match(source, /style\?\.remove\(\)/);
   assert.doesNotMatch(source, /setInterval|MutationObserver/);
+});
+
+
+test("new user-facing controls are registered and panel settings are supported", async () => {
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
+  const manager = await readFile(new URL("../src/shared/module-manager.js", import.meta.url), "utf8");
+  for (const factory of ["createDisablePictureInPictureModule","createYouTubeLanguageModule","createYouTubeRegionModule","createViewerModeModule"]) assert.ok(entry.includes(factory));
+  assert.match(panel, /function renderSettings\(module\)/);
+  assert.match(panel, /onConfigure\(module\.id, setting\.key, select\.value\)/);
+  assert.match(manager, /async configure\(id, key, value\)/);
 });

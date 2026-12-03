@@ -104,3 +104,23 @@ Bu dokümantasyon kapısı, kod değişikliği olmasa da yeni karar veya gereksi
 ## İlk genel sürüm kararı
 
 İlk paylaşım hedefi korunuyor. Ancak dev.7 düzeltmeleri gerçek tarayıcıda henüz doğrulanmadığından kararlı 0.1.0 etiketi oluşturulmayacak. Kullanıcı kabulü, CI ve performans profili ayrı yayın kapılarıdır.
+
+## 0.1.0-dev.8 — yeni istekler ve uygulama durumu
+
+### Eklendi
+- [x] PiP penceresini engelleyen bağımsız aç/kapat özelliği; video sekmede oynar.
+- [x] Panelden YouTube arayüz dili seçimi.
+- [x] Panelden YouTube ülke/bölge seçimi.
+- [x] İzleyici Modu ile Oluştur/Yükle/Studio arayüz girişlerini gizleme.
+- [x] Dört yeni kaynak JS dosyasını `sources/` içine ekleme.
+- [x] Panel kartı ayrıntısında ayar seçicileri için genel altyapı.
+
+### Ertelendi
+- [ ] Canlı Sohbeti Varsayılan Olarak Gizle — kullanıcı testinde hâlâ çalışmadı; aktif panel ve manifestten çıkarıldı, kaynak korundu.
+- [ ] Otomatik Oynatmayı Kapat — kullanıcı testinde hâlâ çalışmadı; aktif panel ve manifestten çıkarıldı, kaynak korundu.
+
+### Kabul ve risk notları
+- PiP kapatma yalnızca PiP çıkışını engellemeyi hedefler; Chrome'un otomatik PiP davranışı ayrıca doğrulanmalıdır.
+- Dil/bölge seçimi PREF çerezine ve `hl`/`gl` parametrelerine bağlıdır; IP/hesap ülkesi değişmez.
+- İzleyici Modu arayüz ve bilinen rotaları sınırlar; sunucu tarafı hesap yetkisini iptal etmez.
+- Yeni özellikler Chrome ve Firefox gerçek tarayıcı kabul testi bekler.

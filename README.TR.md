@@ -86,3 +86,12 @@ CI paketleri GitHub Actions üzerinden ayrı Chrome ve Firefox artifact'ları ol
 ## Lisans
 
 Kaynak dosyaların her biri kendi lisans ve yazar bildirimini taşır. Tüm arşiv için tek bir lisans varsayılmaz. Dağıtım öncesi [lisans incelemesi](docs/LICENSING.md) dikkate alınmalıdır.
+
+## 0.1.0-dev.8 — yeni kontroller
+
+- **Arka Plan PiP Penceresini Kapat:** Resim İçinde Resim penceresini engeller; video oynatımı YouTube sekmesinde sürer.
+- **YouTube Dilini Değiştir:** Panel kartı ayrıntısından arayüz dili seçilir.
+- **YouTube Ülkesini Değiştir:** Panel kartı ayrıntısından bölgesel ülke seçilir.
+- **İzleyici Modu:** Oluştur/Yükle/Studio arayüz girişlerini gizler ve bilinen üretici rotalarını ana sayfaya yönlendirir. Sunucu tarafı hesap yetkilerini iptal etmez.
+- Canlı sohbet ve otomatik oynatma özellikleri çalışmadıkları kullanıcı tarafından bildirildiği için aktif paketten çıkarıldı; kaynakları korundu.
+- Yeni özellikler gerçek Chrome/Firefox kabul testini bekliyor.
