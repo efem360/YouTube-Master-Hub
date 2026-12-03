@@ -156,14 +156,16 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ## 0.1.0-dev.4 — 2026-12-03
 
 ### Eklendi
-- **Abone Kanal Vurgulayıcı:** Abonelik akışındaki kanal kimliği/handle bilgilerini kaydeden ve abone olunan kanalları YouTube sayfalarında vurgulayan modül ekledim.
-- **Yalnızca Abone Olunan Kanallar:** Kaydedilmiş abonelik listesini kullanarak desteklenen akış ve video kartlarında abone olunmayan kanalları gizleyen filtre ekledim.
-- Paneli efem360 Google Control Panel görsel diline uyarladım.
-- Panelin açılıp kapanması için tarayıcı araç çubuğu eklenti simgesini ekledim. YouTube sayfasındaki yüzen açma düğmesini kaldırdım.
+- Panelin açılıp kapanması için tarayıcı araç çubuğu eklenti simgesini ekledim.
 
 ### Değiştirildi
-- İlk basit paneli kategori ve özellik kartları kullanan daha kapsamlı bir panele dönüştürdüm.
-- Panelde özelliklerin bağımsız açılıp kapatılmasını ve kayıtlı ayarlarla çalışmasını sağlayan entegrasyonu geliştirdim.
+- İlk basit paneli efem360 Google Control Panel görsel diline uyarladım.
+- Paneli kategori ve özellik kartları kullanan daha kapsamlı bir düzene dönüştürdüm.
+- YouTube sayfasındaki yüzen açma düğmesini kaldırdım; paneli Ctrl+Alt+Y kısayolu veya tarayıcı araç çubuğu simgesiyle açılacak şekilde düzenledim.
+- Panelde özelliklerin bağımsız açılıp kapatılması ve kayıtlı ayarlarla çalışması için entegrasyonu geliştirdim.
+
+### Sürüm kapsamı
+- Bu sürümde yeni bir YouTube özellik modülü eklemedim. Oynatma Hızı, Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar özellikleri önceki geliştirme adımlarından gelen mevcut modüllerdi.
 
 ### Canlı kabul testi
 - Oynatma hızı, abone kanal vurgulama ve yalnızca abonelik kanallarını gösterme özelliklerini Chrome üzerinde kendim test edip onayladım.
