@@ -158,7 +158,9 @@
     return {
       id: "subscriptions-only-feed",
       label: "Yalnızca Abone Olunan Kanallar",
-      description: "Ana sayfa ve izleme önerilerinde kimliği eşleşen abone dışı video kartlarını gizler. Önce abonelik listesini oluşturun.",
+      category: "Abonelikler",
+      description: "Ana sayfa ve izleme önerilerinde yalnızca abone olduğunuz kanalları gösterir.",
+      details: "Abone Kanal Vurgulayıcı modülünün topladığı kanal kayıtlarını kullanarak ana sayfa ve izleme önerilerindeki video kartlarını denetler. Kanal kimliği veya tanıtıcısı kayıtlı aboneliklerle eşleşmeyen kartları gizler; kimliği güvenilir biçimde belirlenemeyen kartlara dokunmaz. İlk kullanım öncesinde Abone Kanal Vurgulayıcı özelliğini açın ve Abonelikler sayfasında kanal listesinin yüklenmesini sağlayın. Filtreyi kapattığınızda yalnızca bu modülün gizlediği kartlar geri getirilir.",
       defaultEnabled: false,
       start,
       stop
