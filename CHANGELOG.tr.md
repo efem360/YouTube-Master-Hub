@@ -61,3 +61,31 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 - Kullanıcı bildirimi ile asistanın çalıştırdığı otomatik test/CI veya tarayıcı testi birbirinden açıkça ayrılacak; doğrulanmayan iş tamamlandı olarak yazılmayacak.
 - **Fayda:** kararların oturumlar arasında kaybolmasını önler, kapsam ve gerekçeyi izlenebilir kılar.
 - **Maliyet/dezavantaj:** her değişiklikte ek dokümantasyon ve tutarlılık kontrolü gerekir; küçük değişikliklerin teslim süresi ve bakım yükü artar. Bu maliyet, karar kaybını ve tekrar iş yapmayı azaltmak için kabul edilmiştir.
+
+
+## [0.1.0-dev.6] — Arama alanı düzeltmesi ve üç yeni özellik
+
+### Düzeltildi
+- Paneldeki "Özellik ara" alanına yazılan Space, L, J ve benzeri tuşların YouTube oynatıcı kısayollarını da tetiklemesi sorunu ele alındı. Panel içindeki düzenlenebilir alanlardan gelen klavye olayları window capture aşamasında sayfa kısayollarından ayrılıyor; metin girişinin varsayılan davranışı engellenmiyor.
+- Panelin kullanıcıya dönük açıklamalarında teknik "modül" dili yerine "özellik" ve günlük Türkçe tercih edildi.
+
+### Eklendi
+- **Katıl'a Özel Videoları Gizle:** Üyelere özel içerik rozetini taşıyan video kartlarını gizler.
+- **Canlı Sohbeti Gizle:** Canlı sohbet alanını ve tekrar panelini gizler.
+- **Otomatik Oynatmayı Kapat:** YouTube oynatıcı otomatik oynatma anahtarını kapalı tutar ve gezinme sonrası yeniden kontrol eder.
+
+### Artılar
+- Arama alanı ile video oynatıcı klavye kontrollerinin birbirine karışması önlenir.
+- Üyelik gerektiren içerik, canlı sohbet ve otomatik oynatma ayrı ayrı yönetilebilir.
+- Her özellik bağımsız açılıp kapatılır; varsayılan olarak kapalıdır.
+
+### Eksiler ve riskler
+- Katıl filtresi YouTube'un rozet metnine ve diline bağlıdır; tüm yerel ayarlarda aynı kapsama sahip olduğu garanti edilmez.
+- Canlı sohbet ve otomatik oynatma seçicileri YouTube arayüz güncellemelerinden etkilenebilir.
+- Otomatik oynatma anahtarı bulunamazsa özellik bunu değiştiremez.
+- Klavye olay izolasyonu otomatik testle statik olarak kontrol edilebilir; gerçek tuş davranışı için Chrome ve Firefox kabul testi gerekir.
+
+### Test durumu
+- Yeni testler, manifest kayıtları ve kaynak sözdizimi kontrolleri eklendi.
+- Bu değişiklikler için CI sonucu henüz alınmadı.
+- Yeni üç özellik ve arama alanı düzeltmesi gerçek tarayıcıda kullanıcı tarafından henüz kabul edilmedi.
