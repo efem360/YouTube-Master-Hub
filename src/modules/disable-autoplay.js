@@ -27,8 +27,10 @@
       if (!button) return;
       if (button !== playerAutoplayButton) {
         playerAutoplayButton = button;
-        const state = button.getAttribute("aria-checked") ?? button.getAttribute("aria-pressed");
-        previousPlayerAutoplay = state === "true" ? true : state === "false" ? false : null;
+        if (previousPlayerAutoplay === null) {
+          const state = button.getAttribute("aria-checked") ?? button.getAttribute("aria-pressed");
+          previousPlayerAutoplay = state === "true" ? true : state === "false" ? false : null;
+        }
       }
       const checked = button.getAttribute("aria-checked");
       const pressed = button.getAttribute("aria-pressed");
