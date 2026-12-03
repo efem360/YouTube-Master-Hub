@@ -19,7 +19,9 @@
     globalThis.YTMH.createHideCommentsModule(),
     globalThis.YTMH.createHideMastheadModule(),
     globalThis.YTMH.createShortsAutoSkipModule(storage),
-    globalThis.YTMH.createAutoLikeAtProgressModule(storage),\n    globalThis.YTMH.createDisableAutoplayModule(),\n    globalThis.YTMH.createHideLiveChatModule(),\n    globalThis.YTMH.createHideShortsModule(),\n    globalThis.YTMH.createCommentsSideModule()
+    globalThis.YTMH.createAutoLikeAtProgressModule(storage),\n    globalThis.YTMH.createDisableAutoplayModule(),\n    globalThis.YTMH.createHideLiveChatModule(),\n    globalThis.YTMH.createHideShortsModule(),\n    globalThis.YTMH.createCommentsSideModule(),
+    globalThis.YTMH.createHideCommunityPostsModule(),
+    globalThis.YTMH.createHideFeedAdsModule()
   ];
   // Kırmızı işaret yalnızca bu sürümde ilk kez eklenen özelliklerde görünür.
   for (const module of modules) module.isNew = module.introducedInVersion === BUILD_VERSION;
