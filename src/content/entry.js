@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.13";
+  const BUILD_VERSION = "0.1.0-dev.14";
   const storage = globalThis.YTMH.storage;
   const modules = [
     globalThis.YTMH.createPlaybackSpeedModule(storage),
