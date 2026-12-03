@@ -145,8 +145,8 @@ test("additional content and player features are registered and clean up", async
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const cases = [
     ["hide-members-only.js", "createHideMembersOnlyModule", "Üyelere özel"],
-    ["hide-live-chat.js", "createHideLiveChatModule", "ytd-live-chat-frame"],
-    ["disable-autoplay.js", "createDisableAutoplayModule", "ytp-autonav-toggle-button"]
+    ["hide-live-chat.js", "createHideLiveChatModule", "yt-page-data-fetched"],
+    ["disable-autoplay.js", "createDisableAutoplayModule", "canAutoAdvance_"]
   ];
   for (const [file, factory, selector] of cases) {
     const source = await readFile(new URL("../src/modules/" + file, import.meta.url), "utf8");
