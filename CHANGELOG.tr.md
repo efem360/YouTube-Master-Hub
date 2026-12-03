@@ -4,6 +4,12 @@ Bu günlük kullanıcıya görünen ve proje yapısını etkileyen önemli deği
 
 ## [Unreleased]
 
+### Kullanıcı testinden gelen düzeltmeler
+- YouTube sayfasındaki yüzen "YouTube Hub" açma düğmesi kaldırıldı. Panel artık Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açılır.
+- Abone Kanal Vurgulayıcı'nın bağlantı işareti yeşilden daha belirgin kırmızı metin/arka plan/çerçeve vurgusuna çevrildi.
+- Abonelik kaydı bulunamadığında hata durumuna doğrudan Abonelikler sayfasına giden düğme eklendi.
+- Kullanıcı Chrome test kaydı: panel kısayolu ve kapatma davranışı ile 0.5x–5.0x hız kontrolü başarılı. Araç çubuğu simgesi, kırmızı vurgu ve yönlendirme düğmesi yeniden test bekliyor.
+
 ### Kaynak denetimi düzeltmeleri
 - Sekmeli Görünüm kaynağının Yaş Sınırı Atlama ile aynı olduğu yönündeki katalog notu düzeltildi; gerçek dosyanın üçüncü taraf Tabview kaynaklarına ve Vanilla JS Dialog bağımlılığına başvurduğu kaydedildi.
 - Lisans metadata başlıklarının ilk envanteri çıkarıldı. Lisans bildirimi bulunmayan kaynaklar ve doğrulanması gereken upstream/üçüncü taraf bileşenler belgelendi; lisans incelemesi henüz tamamlanmış sayılmıyor.
