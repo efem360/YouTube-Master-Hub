@@ -130,7 +130,7 @@
     function observePlayer() {
       if (observer) observer.disconnect();
       observer = null;
-      const player = document.querySelector("#movie_player, .html5-video-player");
+      const player = document.querySelector("#movie_player, .html5-video-player, ytd-watch-flexy");
       if (!player) return;
       observer = new MutationObserver(() => {
         if (mutationFrame) return;
