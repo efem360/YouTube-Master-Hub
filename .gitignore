@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+*.zip
+*.crx
+*.xpi
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
