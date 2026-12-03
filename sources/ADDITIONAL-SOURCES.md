@@ -17,4 +17,8 @@ These five files were separately uploaded in the project conversation on 2026-12
 - Authorship, license, external requests, storage keys, grants and update URLs must be reviewed before code is reused in the distributable extension.
 - Where two files target the same feature, compare behavior and dependencies first; do not concatenate or blindly merge scripts.
 - Record the selected baseline and any behavior intentionally omitted in `docs/MODULES.md`.
-\n\n## dev.13 comparison result\n\nI compared the two Master Hub snapshots after their `// ==/UserScript==` metadata blocks. Their JavaScript bodies are byte-identical; the files differ in metadata header fields and length. The migration therefore references `efem360 Master-Hub.js` as the main catalogued source while preserving the separately uploaded `Master-Hub.js` unchanged.\n
+
+
+## dev.13 comparison result
+
+I compared the two Master Hub snapshots after their `// ==/UserScript==` metadata blocks. Their JavaScript bodies are byte-identical; the files differ in metadata header fields and length. The migration therefore references `efem360 Master-Hub.js` as the main catalogued source while preserving the separately uploaded `Master-Hub.js` unchanged.
