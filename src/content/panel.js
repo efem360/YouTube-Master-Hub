@@ -54,7 +54,11 @@
       .auto-like-settings .setting-control { justify-content:flex-start; }
       .auto-like-settings .setting-number { flex:1; width:100%; }
       .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; color:#cbd6ee; font-size:10px; }
-      .setting-row select { min-width:0; width:48%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }\n      .setting-control { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }\n      .setting-number { width:62px; min-width:0; padding:5px 6px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }\n      .setting-apply { padding:5px 8px; border:1px solid #849cff; border-radius:6px; background:#344b87; color:#fff; font-size:9px; font-weight:750; cursor:pointer; white-space:nowrap; }\n      .setting-apply:disabled { opacity:.55; cursor:wait; }
+      .setting-row select { min-width:0; width:48%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }
+      .setting-control { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }
+      .setting-number { width:62px; min-width:0; padding:5px 6px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }
+      .setting-apply { padding:5px 8px; border:1px solid #849cff; border-radius:6px; background:#344b87; color:#fff; font-size:9px; font-weight:750; cursor:pointer; white-space:nowrap; }
+      .setting-apply:disabled { opacity:.55; cursor:wait; }
       .setting-row select:disabled { opacity:.55; }
       .tabs { display:flex; gap:5px; }
       .tab { flex:1; padding:7px 5px; border:1px solid #2e3c5b; border-radius:8px;
@@ -64,8 +68,11 @@
       .section[hidden] { display:none; }
       .section-title { display:flex; align-items:center; gap:6px; margin:3px 1px 0;
         color:#9eafd4; font-size:10px; font-weight:900; letter-spacing:.55px; text-transform:uppercase; }
-      .section-title:after { content:""; height:1px; flex:1; background:#293954; }\n      button.section-title { width:100%; padding:3px 1px 0; border:0; background:transparent; text-align:left; cursor:pointer; }\n      .section-title .collapse-mark { margin-left:auto; color:#8fa2c8; font-size:12px; }
-      .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }\n      .module-grid[hidden],.new-dot[hidden] { display:none !important; }
+      .section-title:after { content:""; height:1px; flex:1; background:#293954; }
+      button.section-title { width:100%; padding:3px 1px 0; border:0; background:transparent; text-align:left; cursor:pointer; }
+      .section-title .collapse-mark { margin-left:auto; color:#8fa2c8; font-size:12px; }
+      .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+      .module-grid[hidden],.new-dot[hidden] { display:none !important; }
       .module-card { position:relative; display:flex; align-items:center; gap:6px; min-width:0;
         min-height:42px; padding:6px 7px; border:1px solid #2b3a57; border-radius:9px;
         background:#151f34; transition:border-color .15s,background .15s; cursor:pointer; }
@@ -95,7 +102,12 @@
       .about-card { display:grid; gap:9px; padding:10px; border:1px solid #2b3a57; border-radius:10px;
         background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
       .about-card[hidden] { display:none; }
-      .api-title { color:#e8efff; font-size:11px; font-weight:800; }\n      .shortcut-group { display:grid; gap:5px; }\n      .shortcut-heading { color:#e8efff; font-size:11px; font-weight:800; }\n      .shortcut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }\n      .shortcut-button { min-width:0; padding:7px 6px; border:1px solid #3a4c70; border-radius:7px; background:#1c2944; color:#eaf0ff; font-size:9px; font-weight:700; cursor:pointer; text-align:center; }\n      .shortcut-button:hover { background:#26395e; border-color:#718bd0; }
+      .api-title { color:#e8efff; font-size:11px; font-weight:800; }
+      .shortcut-group { display:grid; gap:5px; }
+      .shortcut-heading { color:#e8efff; font-size:11px; font-weight:800; }
+      .shortcut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+      .shortcut-button { min-width:0; padding:7px 6px; border:1px solid #3a4c70; border-radius:7px; background:#1c2944; color:#eaf0ff; font-size:9px; font-weight:700; cursor:pointer; text-align:center; }
+      .shortcut-button:hover { background:#26395e; border-color:#718bd0; }
       .setting-value { color:#f0c76a; font-weight:800; font-variant-numeric:tabular-nums; }
       .api-description { margin:0; color:#aebcdb; }
       .api-description[hidden] { display:none; }
