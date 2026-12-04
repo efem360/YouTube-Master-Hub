@@ -70,12 +70,12 @@ Dört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otom
 
 dev.15, kullanıcı tarafından dev.14 üzerinde bildirilen kategori daraltma, hatalı kısayollar ve yeni işaretleri görünürlük sorunlarını düzeltir. Otomatik Beğeni sayacı sıfırlama eylemi eklenmiştir. Kısayollar alanında yalnızca İzleme Geçmişi tutulur; Bilgi Kartları kontrolü kaldırılmıştır.
 
-Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar MIT lisanslı Master Hub kaynağından yeniden yazılmıştır. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
+Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar Master Hub kaynak davranışlarından yeniden yazılmıştır. Kaynak dosyalarındaki lisans başlıkları proje sahibi beyanına göre hayalidir ve aktarım engeli değildir. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
 
 
 GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) dev.15 için başarılıdır: statik kontrol, 56 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri tamamlandı. Gerçek YouTube sayfasındaki canlı kabul henüz beklenmektedir; bu nedenle sürüm kararlı değildir.
 
 
-## dev.16 and final project completion
+## dev.16 ve projenin nihai tamamlanması
 
-The project is currently in Phase 1: completing partially migrated source features. Phase 2 must not start until every partial migration is complete. The final project completion gate is stricter than a stable release: every actual user-visible feature and sub-feature found in the source archive must be implemented, mapped, tested and accepted in both Chrome and Firefox. No source feature may remain queued. See [Roadmap](ROADMAP.md) and [Feature Inventory](MODULES.md).
+Proje şu anda 1. Fazda: kısmen aktarılmış kaynak özelliklerinin eksik alt işlevleri tamamlanıyor. Her kısmi aktarım bitmeden 2. Faz başlamayacak. Projenin tamamlanma ölçütü kararlı sürümden daha katıdır: kaynak arşivindeki gerçek kullanıcıya dönük her özellik ve alt işlev uygulanmalı, kaynakla eşleştirilmeli, test edilmeli ve Chrome ile Firefox'ta kabul edilmelidir. Sırada bekleyen hiçbir kaynak özelliği kalmamalıdır. Ayrıntı: [Yol Haritası](ROADMAP.tr.md) ve [Özellik Envanteri](MODULES.tr.md).
