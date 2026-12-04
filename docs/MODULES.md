@@ -102,7 +102,7 @@ The archive contains 28 JavaScript files: 23 main-pool files and five separately
 - Comments Side: additional thumbnail sizing and source-derived promo/chip/ad-slot cleanup.
 - Members-only: badges are no longer rejected only because an ancestor is aria-hidden.
 
-All dev.16 changes require CI and live acceptance. Do not mark a row complete based only on this implementation note.
+dev.16 code commit passed CI run 47280632833: 63/63 tests, Chrome/Firefox builds and artifact uploads. Live acceptance is still required. Do not mark a row complete based only on this implementation note.
 
 ## Final completion gate
 
