@@ -1,24 +1,31 @@
 # Additional Source Inputs
 
-These five files were separately uploaded in the project conversation on 2026-12-03. They are preserved directly beside the 23 main source files in this directory. They are additional inputs, not replacements for similarly named upstream sources.
+These five files were supplied separately and are preserved beside the 23 main-pool files. They are additional inputs, not replacements for similarly named source files.
 
-| File | Declared version / author | Initial classification | Review status |
+| File | Header metadata | Feature family | Migration notes |
 |---|---|---|---|
-| `Master-Hub.js` | 2.2.0 / Kemal Kalender | Additional Master Hub snapshot | JavaScript body is byte-identical to `efem360 Master-Hub.js`; metadata header differs. Main source snapshot is used as the documented baseline. |
-| `Youtube Music Control paneli.js` | 7.0.0 / Berumic | Third-party YouTube Music enhancement suite | Feature and technical integration review; license metadata is not a migration gate per project-owner statement |
-| `Youtube Otomatik Soru Sordur.js` | Internal version 0.19 / author not established from the inspected header | Auto-summarizer / Ask-panel automation | Compare behavior with `efem360 YouTube Otomatik Özetleyici.js` |
-| `Youtube Abone Kontrolü yap.js` | 36.19 / nagomi | Subscribed-channel recognition/highlighting | Separate implementation; inspect behavior, permissions and update mechanism |
-| `YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js` | 3.0 / Nyvronis | Subscription-only recommendation filter | Separate implementation; compare behavior and dependencies |
+| Master-Hub.js | 2.2.0 / Kemal Kalender | Additional Master Hub snapshot | JavaScript body is byte-identical to efem360 Master-Hub.js; only the metadata header differs. |
+| Youtube Music Control paneli.js | 7.0.0 / header lists Berumic | YouTube Music control suite | Project owner states the work is theirs. Compare its unique playback, EQ, theme, floating UI and cache functions with the main Music source before merging. |
+| Youtube Otomatik Soru Sordur.js | 0.19 / author field not established from inspected header | Auto Summarize / Ask automation | Project owner states the work is theirs. Compare prompts, playlist handling, chat controls, queue actions and hotkeys with the main Auto Summarizer source. |
+| Youtube Abone Kontrolü yap.js | 36.19 / header lists nagomi | Subscription checker and synchronizer | Project owner states the work is theirs. Compare API pagination, iframe fallback, sync schedule and pruning behavior with the highlighter source. |
+| YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js | 3.0 / header lists Nyvronis | Subscriptions-only recommendation filter | Project owner states the work is theirs. Compare transliteration, name matching, page coverage and subscription payload extraction with the main filter source. |
 
-## Provenance rules
+## Ownership and metadata
 
-- Files in this directory are preserved as supplied through the conversation file interface.
-- They must not silently overwrite similarly named files from the main source pool.
-- External requests, storage keys, grants, update URLs, privacy, security and compatibility must be reviewed before behavior is migrated. The project owner states that license headers are fictitious and are not migration gates.
-- Where two files target the same feature, compare behavior and dependencies first; do not concatenate or blindly merge scripts.
-- Record the selected baseline and any behavior intentionally omitted in `docs/MODULES.md`.
+The project owner states that all work/source material is theirs and that license headers were entered fictitiously. Header author strings and license labels are preserved as source metadata, but are not treated as independent proof of ownership or as migration gates. This records the owner's statement; it is not independent legal verification.
 
+## Technical review rules
 
-## dev.13 comparison result
+- Preserve each supplied source file unchanged.
+- Compare behavior and dependencies before merging overlapping scripts.
+- Inspect external requests, API endpoints, storage keys, grants, update URLs, proxy use, privacy and security.
+- Do not copy remote executable code into the extension.
+- Record the selected baseline and any behavior intentionally not migrated in docs/MODULES.md.
 
-I compared the two Master Hub snapshots after their `// ==/UserScript==` metadata blocks. Their JavaScript bodies are byte-identical; the files differ in metadata header fields and length. The migration therefore references `efem360 Master-Hub.js` as the main catalogued source while preserving the separately uploaded `Master-Hub.js` unchanged.
+## Master Hub snapshot comparison
+
+The JavaScript bodies of Master-Hub.js and efem360 Master-Hub.js are byte-identical after their userscript metadata blocks. The files differ in metadata header fields and length. The migration uses efem360 Master-Hub.js as the main catalogued baseline and preserves the additional snapshot unchanged.
+
+## dev.16 migration note
+
+The subscription checker and filter variants remain part of Phase 1 because some source sub-functions are not yet present in the extension. The Music and Ask variants belong to Phase 2 and will be integrated after all partially migrated features are complete.
