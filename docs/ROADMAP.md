@@ -33,7 +33,7 @@ The main branch has 19 registered panel features. The source archive contains 28
 - [x] Subscription-only filter: refresh its in-memory index after subscription records are updated and use the normalized name fallback conservatively.
 - [x] Comments Side: add the remaining source-derived thumbnail sizing, promo/chip cleanup and known ad-slot cleanup selectors.
 - [x] Members-only filter: stop ignoring membership badges solely because their ancestor has aria-hidden=true; live acceptance is still required.
-- [ ] dev.16 automated checks, Chrome/Firefox builds and artifact publication.
+- [x] dev.16 CI run 47280632833 passed: 63/63 tests, Chrome/Firefox builds and both artifact uploads.
 - [ ] Live acceptance of dev.16 on YouTube in Chrome and Firefox.
 - [ ] Verify the combined dev.15 → dev.16 upgrade path and persistence of existing settings.
 
