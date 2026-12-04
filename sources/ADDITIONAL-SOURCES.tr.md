@@ -1,0 +1,31 @@
+# Ek Kaynak Girdileri
+
+Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler.
+
+| Dosya | Başlık metadata'sı | Özellik ailesi | Aktarım notları |
+|---|---|---|---|
+| Master-Hub.js | 2.2.0 / Kemal Kalender | Ek Master Hub görüntüsü | JavaScript gövdesi efem360 Master-Hub.js ile birebir aynıdır; yalnızca metadata başlığı farklıdır. |
+| Youtube Music Control paneli.js | 7.0.0 / başlıkta Berumic yazıyor | YouTube Music kontrol paketi | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. Birleştirmeden önce benzersiz oynatma, EQ, tema, yüzen arayüz ve önbellek işlevlerini ana Music kaynağıyla karşılaştır. |
+| Youtube Otomatik Soru Sordur.js | 0.19 / incelenen başlıkta yazar alanı belirlenemedi | Otomatik Özet / Ask otomasyonu | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. İstemleri, oynatma listesi yönetimini, sohbet kontrollerini, kuyruk eylemlerini ve kısayolları ana Özetleyici kaynağıyla karşılaştır. |
+| Youtube Abone Kontrolü yap.js | 36.19 / başlıkta nagomi yazıyor | Abonelik kontrolü ve senkronizasyonu | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. API sayfalamasını, iframe yedeğini, senkronizasyon zamanlamasını ve kayıt temizliğini vurgulayıcı kaynakla karşılaştır. |
+| YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js | 3.0 / başlıkta Nyvronis yazıyor | Yalnızca abonelik öneri filtresi | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. Transliterasyonu, ad eşleşmesini, sayfa kapsamını ve abonelik payload çıkarımını ana filtre kaynağıyla karşılaştır. |
+
+## Sahiplik ve metadata
+
+Proje sahibi tüm çalışma/kaynak materyalinin kendisine ait olduğunu ve lisans başlıklarını hayali olarak girdiğini belirtmiştir. Başlıklardaki yazar adları ve lisans etiketleri kaynak metadata'sı olarak korunur; bağımsız sahiplik kanıtı veya aktarım engeli sayılmaz. Bu kayıt proje sahibinin beyanıdır, bağımsız hukuki doğrulama değildir.
+
+## Teknik inceleme kuralları
+
+- Sağlanan her kaynak dosyayı değiştirmeden koru.
+- Örtüşen betikleri birleştirmeden önce davranışları ve bağımlılıkları karşılaştır.
+- Harici istekleri, API uç noktalarını, depolama anahtarlarını, izinleri, güncelleme adreslerini, proxy kullanımını, gizlilik ve güvenliği incele.
+- Eklentiye uzaktan çalıştırılabilir kod kopyalama.
+- Seçilen temel sürümü ve bilerek aktarılmayan davranışları docs/MODULES.tr.md içinde kaydet.
+
+## Master Hub görüntü karşılaştırması
+
+Master-Hub.js ve efem360 Master-Hub.js dosyalarının userscript metadata bloklarından sonraki JavaScript gövdeleri birebir aynıdır. Dosyalar metadata başlık alanları ve uzunluk bakımından farklıdır. Aktarımda ana kataloglanmış temel olarak efem360 Master-Hub.js kullanılır; ek görüntü değiştirilmeden korunur.
+
+## dev.16 aktarım notu
+
+Abonelik kontrolü ve filtre varyantları 1. Fazda kalır; kaynak alt işlevlerinin bir kısmı henüz eklentide yoktur. Music ve Ask varyantları 2. Fazdadır ve tüm kısmi aktarımlar tamamlandıktan sonra eklenecektir.
