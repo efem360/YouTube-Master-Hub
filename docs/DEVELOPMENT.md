@@ -201,3 +201,8 @@ GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/a
 Geliştirme sırası iki fazlıdır. Önce kısmen taşınmış özelliklerin kaynakta bulunan tüm alt işlevleri tamamlanır; bu faz bitmeden hiç taşınmamış özelliklere başlanmaz. Ardından kalan kaynak özellikleri yol haritasındaki sırayla eklenir. Proje ancak kaynak arşivindeki gerçek kullanıcıya dönük tüm özellikler ve alt işlevler eşleştirilip Chrome ve Firefox'ta kabul edildiğinde tamamlanır. Dosya sayısı özellik sayısı değildir; her JavaScript dosyasındaki birden fazla işlev ayrı ayrı envantere alınır.
 
 dev.16 abonelik taraması mevcut kayıtları birleştirir ve silmez. Bu, kaynakta bulunan InnerTube continuation/iframe senkronizasyonunun tam aktarımı değildir. API pagination, iframe yedeği, kesin doğrulanmış kayıt temizliği ve zamanlanmış senkronizasyon açık iş olarak kalır.
+
+
+### dev.16 CI sonucu
+
+Kod commit'i `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26`, GitHub Actions [47280632833](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47280632833) çalışmasında başarılıdır. `npm run check`, 63/63 otomatik test, Chrome ve Firefox paketlemeleri ve iki artifact yüklemesi geçti. Chrome artifact: [15815910426](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15815910426/zip). Firefox artifact: [15815975252](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15815975252/zip). Bu CI sonucu canlı YouTube kabulü değildir; dev.15 ve dev.16'nın Chrome/Firefox canlı testleri beklenmektedir.
