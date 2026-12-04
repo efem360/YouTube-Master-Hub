@@ -68,6 +68,16 @@ GitHub Actions also builds separate Chrome and Firefox artifacts. A CI pass conf
 - [Licensing and attribution](docs/LICENSING.md)
 - [Source archive index](sources/README.md)
 
-## Licensing
+## Project completion status
 
-Each source retains its own author and license notice. I do not assume a single license for the whole source archive. See [licensing review](docs/LICENSING.md) before redistributing a combined build.
+The current work is Phase 1: completing partially migrated source features. Untouched source features will be added sequentially only after Phase 1 is complete. The project is complete only when every real user-visible source feature and sub-feature is implemented, source-mapped and accepted in Chrome and Firefox. A CI pass or a package build alone does not mark the project complete.
+
+The project owner states that the work is their own and that license headers in source files are fictitious; license headers are not used as migration blockers. Technical review of external requests, proxies, privacy, security and compatibility remains required.
+
+## Documentation
+
+- [Roadmap — English](docs/ROADMAP.md)
+- [Roadmap — Turkish](docs/ROADMAP.tr.md)
+- [Feature inventory — English](docs/MODULES.md)
+- [Feature inventory — Turkish](docs/MODULES.tr.md)
+- [Ownership and license metadata](docs/LICENSING.md)
