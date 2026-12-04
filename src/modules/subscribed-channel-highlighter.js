@@ -19,11 +19,12 @@
     let lastSaved = "";
     let syncCancelled = false;
     let syncBadge = null;
+    let subscriptionsUpdatedHandler = null;
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     function normalizeName(value) {
-      return String(value || "").replace(/[\\r\\n\\t]+/g, " ").replace(/\\s+/g, " ").trim()
-        .toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+      return String(value || "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim()
+        .toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
         .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
     }
@@ -238,7 +239,7 @@
           const height = scroller?.scrollHeight || 0;
           const count = records.size;
           showSyncBadge("Abonelikler taranıyor… " + count + " kanal");
-          window.scrollTo({ top: height, behavior: "instant" });
+          window.scrollTo(0, height);
           await sleep(650);
           collectSubscriptions();
           const nextHeight = scroller?.scrollHeight || 0;
@@ -291,10 +292,11 @@
       navigationHandler = onNavigate;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       window.addEventListener("popstate", navigationHandler);
-      document.addEventListener("ytmh-subscriptions-updated", async () => {
+      subscriptionsUpdatedHandler = async () => {
         await loadRecords();
         scheduleScan();
-      });
+      };
+      document.addEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
       scheduleScan();
     }
 
@@ -309,6 +311,8 @@
         window.removeEventListener("popstate", navigationHandler);
       }
       navigationHandler = null;
+      if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
+      subscriptionsUpdatedHandler = null;
       if (scanTimer) clearTimeout(scanTimer);
       scanTimer = null;
       clearMarks();
@@ -327,7 +331,7 @@
       details: "Abonelikler sayfasındaki kanalları kaydeder, ID/handle ve normalize edilmiş kanal adıyla eşleştirir. Ayarlardaki Tümünü Tara işlemi abonelik listesini otomatik kaydırarak yüklenen tüm kanalları toplar; eski kayıtları eksik yükleme nedeniyle silmez.",
       defaultEnabled: false,
       settings: [
-        { key: "syncNow", type: "action", label: "Abonelik listesini tamamla", buttonLabel: "Tümünü Tara", successMessage: "Abonelik taraması tamamlandı." },
+        { key: "syncNow", type: "action", label: "Abonelik listesini tamamla", buttonLabel: "Tümünü Tara", successMessage: "Abonelik taraması başlatıldı veya tamamlandı." },
         { key: "cancelSync", type: "action", label: "Devam eden tarama", buttonLabel: "Durdur", successMessage: "Abonelik taraması durduruldu." }
       ],
       loadSettings,
