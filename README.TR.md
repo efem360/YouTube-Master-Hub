@@ -72,7 +72,7 @@ CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Ge
 - [Yol haritası](docs/ROADMAP.md)
 - [Sürümleme ve yayın](docs/RELEASE.md)
 - [Lisans incelemesi](docs/LICENSING.md)
-- [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
+- [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)\n- [Kaynak arşivi rehberi](sources/README.tr.md)\n- [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
 
 ## Lisans
 
