@@ -64,7 +64,7 @@
         const badges = [...card.querySelectorAll(BADGE_SELECTOR)];
         if (card.matches?.(BADGE_SELECTOR)) badges.unshift(card);
         const hide = badges.some(badge => {
-          if (cardFor(badge) !== card || badge.closest('[hidden],[aria-hidden="true"]')) return false;
+          if (cardFor(badge) !== card || badge.closest("[hidden]")) return false;
           return badgeLabels(badge).some(isMembersOnlyLabel);
         });
         card.classList.toggle(HIDDEN_CLASS, hide);
