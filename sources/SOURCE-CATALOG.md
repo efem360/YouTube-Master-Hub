@@ -2,7 +2,7 @@
 
 This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The complete archive therefore contains 28 JavaScript files.
 
-Each JavaScript file retains its original userscript metadata header. The files are reference inputs and are not loaded by the YouTube Master Hub WebExtension.
+Each JavaScript file retains its original userscript metadata header. The project owner states that license headers are fictitious and that the work is their own; any MIT/GPL wording below describes only text found in those headers, not an actual license declaration or migration gate. The files are reference inputs and are not loaded by the YouTube Master Hub WebExtension.
 
 ## Main source inventory
 
@@ -96,7 +96,7 @@ Five separately uploaded files are archived in the same directory and documented
 
 ## dev.15 source migration notes
 
-Four independent CSS modules were reimplemented from the MIT-licensed `efem360 Master-Hub.js` v2.2.0 source: Hide Shorts Cards, Move Comments to Side Column, Hide Community Posts and Hide Feed Ads. The original source remains unchanged. Their live YouTube acceptance is pending. The separate GPL-3.0 Comment Column and Layout Cleanup script was not copied.
+Four independent CSS modules were reimplemented from the `efem360 Master-Hub.js` v2.2.0 source whose header says MIT (the owner states this header is fictitious): Hide Shorts Cards, Move Comments to Side Column, Hide Community Posts and Hide Feed Ads. The original source remains unchanged. Their live YouTube acceptance is pending. The separate Comment Column and Layout Cleanup script (whose header says GPL-3.0; the owner states this header is fictitious) was not copied.
 
 
 ## dev.16 source migration notes
