@@ -28,7 +28,7 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 - Modüller kapalıyken ve açıkken performans kontrolü.
 - Kritik/yüksek güvenlik sorunu bulunmaması.
 - İzinlerin ve dış ağ erişiminin belgelenmesi.
-- Lisans ve atıf incelemesinin tamamlanması.
+- Proje sahibinin lisans metadata'sı açıklamasını ve kaynak sahipliği beyanını dokümante et; lisans başlıkları aktarım engeli değildir.
 - İngilizce ve Türkçe changelog.
 - Paket dosyaları ve SHA-256 checksum.
 - Geri alma ve ayar şeması yükseltme notları.
@@ -74,3 +74,8 @@ Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizl
 
 
 GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) dev.15 için başarılıdır: statik kontrol, 56 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri tamamlandı. Gerçek YouTube sayfasındaki canlı kabul henüz beklenmektedir; bu nedenle sürüm kararlı değildir.
+
+
+## dev.16 and final project completion
+
+The project is currently in Phase 1: completing partially migrated source features. Phase 2 must not start until every partial migration is complete. The final project completion gate is stricter than a stable release: every actual user-visible feature and sub-feature found in the source archive must be implemented, mapped, tested and accepted in both Chrome and Firefox. No source feature may remain queued. See [Roadmap](ROADMAP.md) and [Feature Inventory](MODULES.md).
