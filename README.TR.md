@@ -70,6 +70,7 @@ CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Ge
 - [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
 - [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
 - [Kaynak arşivi rehberi](sources/README.tr.md)
+- [Ek kaynak envanteri](sources/ADDITIONAL-SOURCES.tr.md)
 
 ## Sahiplik ve lisans metadata'sı
 
