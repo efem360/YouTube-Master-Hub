@@ -21,7 +21,7 @@ Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. 
 ## Yeni özellik taşıma süreci
 
 1. İlgili kaynak dosyanın tamamını ve kaynak katalog girdisini oku.
-2. Sürüm, yazar, lisans, @match, @grant, @connect, storage key, update URL ve dış bağımlılıkları kaydet.
+2. Sürüm, kaynak kökeni, @match, @grant, @connect, storage key, update URL ve teknik dış bağımlılıkları kaydet. Proje sahibinin beyanına göre lisans başlıkları hayalidir ve aktarım engeli değildir; harici kod/ağ davranışını teknik ve güvenlik açısından yine incele.
 3. Kullanıcıya görünen davranışları ve tüm ayarları çıkar.
 4. YouTube sayfa türlerini ve SPA geçişlerini belirle.
 5. İzinleri ve ağ erişimini gerekçelendir; gereksiz erişim isteme.
@@ -194,3 +194,10 @@ Otomatik test/CI sonucu YouTube canlı DOM davranışını doğrulamaz. Dört ye
 ### dev.15 CI sonucu
 
 GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124), commit `5451a988f9d7bfe60525f6f3f76257aa405ee8a6d0df28b72905b3eac8cf2e1d` için başarılıdır. `npm run check`, 56/56 otomatik test, Chrome ve Firefox paketlemeleri ve her iki artifact yüklemesi geçti. Bu sonuç YouTube üzerindeki canlı kabulün yerine geçmez; dev.15 özelliklerinin gerçek tarayıcı kabulü bekleniyor.
+
+
+## Kaynak tamamlama kuralı — dev.16
+
+Geliştirme sırası iki fazlıdır. Önce kısmen taşınmış özelliklerin kaynakta bulunan tüm alt işlevleri tamamlanır; bu faz bitmeden hiç taşınmamış özelliklere başlanmaz. Ardından kalan kaynak özellikleri yol haritasındaki sırayla eklenir. Proje ancak kaynak arşivindeki gerçek kullanıcıya dönük tüm özellikler ve alt işlevler eşleştirilip Chrome ve Firefox'ta kabul edildiğinde tamamlanır. Dosya sayısı özellik sayısı değildir; her JavaScript dosyasındaki birden fazla işlev ayrı ayrı envantere alınır.
+
+dev.16 abonelik taraması mevcut kayıtları birleştirir ve silmez. Bu, kaynakta bulunan InnerTube continuation/iframe senkronizasyonunun tam aktarımı değildir. API pagination, iframe yedeği, kesin doğrulanmış kayıt temizliği ve zamanlanmış senkronizasyon açık iş olarak kalır.
