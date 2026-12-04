@@ -5,7 +5,7 @@ This directory contains all original userscript reference files evaluated for Yo
 ## Source groups
 
 - **Main source pool:** 23 JavaScript files. See [SOURCE-CATALOG.md](SOURCE-CATALOG.md) and [SOURCE-CATALOG.tr.md](SOURCE-CATALOG.tr.md).
-- **Additional source inputs:** five separately supplied JavaScript files. Their provenance is recorded in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md).
+- **Additional source inputs:** five separately supplied JavaScript files. Their provenance is recorded in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) and [ADDITIONAL-SOURCES.tr.md](ADDITIONAL-SOURCES.tr.md).
 
 ## Usage
 
