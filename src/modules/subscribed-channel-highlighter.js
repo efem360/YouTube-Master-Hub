@@ -10,12 +10,23 @@
     let records = new Map();
     let byId = new Set();
     let byHandle = new Set();
+    let byName = new Set();
     let observer = null;
     let navigationHandler = null;
     let scanTimer = null;
     let enabled = false;
     let root = null;
     let lastSaved = "";
+    let syncCancelled = false;
+    let syncBadge = null;
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    function normalizeName(value) {
+      return String(value || "").replace(/[\\r\\n\\t]+/g, " ").replace(/\\s+/g, " ").trim()
+        .toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+    }
 
     function parseChannelUrl(rawHref) {
       if (!rawHref) return null;
@@ -75,9 +86,12 @@
     function rebuildIndexes() {
       byId = new Set();
       byHandle = new Set();
+      byName = new Set();
       for (const item of records.values()) {
         if (item.id) byId.add(item.id);
         if (item.handle) byHandle.add(item.handle);
+        const name = normalizeName(item.name);
+        if (name.length >= 2) byName.add(name);
       }
     }
 
@@ -135,9 +149,12 @@
 
     function isSubscribed(link) {
       const identity = parseChannelUrl(link.getAttribute("href"));
-      if (!identity) return false;
-      return Boolean((identity.id && byId.has(identity.id)) ||
-        (identity.handle && byHandle.has(identity.handle)));
+      if (identity && ((identity.id && byId.has(identity.id)) ||
+        (identity.handle && byHandle.has(identity.handle)))) return true;
+      const nameNode = link.closest("ytd-channel-name, #channel-name, .yt-lockup-metadata-view-model__metadata") ||
+        link.parentElement?.closest("ytd-video-meta-block, #meta, ytd-channel-renderer");
+      const name = normalizeName(nameNode?.textContent || "");
+      return name.length >= 2 && byName.has(name);
     }
 
     function clearMarks() {
@@ -192,6 +209,79 @@
       scheduleScan();
     }
 
+    function showSyncBadge(text) {
+      if (!syncBadge?.isConnected) {
+        syncBadge = document.createElement("div");
+        syncBadge.id = "ytmh-subscription-sync-status";
+        syncBadge.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:2147483000;padding:9px 12px;border:1px solid #536b9a;border-radius:9px;background:#101626;color:#edf2ff;font:12px/1.4 Arial,sans-serif;box-shadow:0 4px 18px #0008;pointer-events:none;";
+        (document.body || document.documentElement).append(syncBadge);
+      }
+      syncBadge.textContent = text;
+    }
+
+    async function runFullDomSync() {
+      if (!location.pathname.startsWith("/feed/channels")) {
+        await storage.set("subscriptions.autoSyncPending", true);
+        location.assign("/feed/channels");
+        return;
+      }
+      syncCancelled = false;
+      showSyncBadge("Abonelikler taranıyor… 0 kanal");
+      let previousHeight = -1;
+      let stableChecks = 0;
+      let ticks = 0;
+      try {
+        while (!syncCancelled && ticks < 160 && stableChecks < 5) {
+          ticks++;
+          collectSubscriptions();
+          const scroller = document.scrollingElement || document.documentElement || document.body;
+          const height = scroller?.scrollHeight || 0;
+          const count = records.size;
+          showSyncBadge("Abonelikler taranıyor… " + count + " kanal");
+          window.scrollTo({ top: height, behavior: "instant" });
+          await sleep(650);
+          collectSubscriptions();
+          const nextHeight = scroller?.scrollHeight || 0;
+          if (nextHeight === previousHeight && nextHeight === height) stableChecks++;
+          else stableChecks = 0;
+          previousHeight = nextHeight;
+        }
+        await saveRecords();
+        await storage.set("subscriptions.autoSyncPending", false);
+        document.dispatchEvent(new CustomEvent("ytmh-subscriptions-updated", { detail: { count: records.size } }));
+        showSyncBadge(syncCancelled ? "Abonelik taraması durduruldu · " + records.size + " kayıt" :
+          "Abonelik taraması tamamlandı · " + records.size + " kayıt");
+        await sleep(2200);
+      } catch (error) {
+        console.error("[YTMH] abonelik taraması başarısız:", error);
+        showSyncBadge("Abonelik taraması başarısız");
+        await storage.set("subscriptions.autoSyncPending", false);
+      } finally {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        syncBadge?.remove();
+        syncBadge = null;
+      }
+    }
+
+    async function loadSettings() {
+      const pending = await storage.get("subscriptions.autoSyncPending", false);
+      if (pending && location.pathname.startsWith("/feed/channels")) {
+        setTimeout(() => { void runFullDomSync(); }, 700);
+      }
+    }
+
+    async function setSetting(key) {
+      if (key === "syncNow") {
+        await runFullDomSync();
+        return;
+      }
+      if (key === "cancelSync") {
+        syncCancelled = true;
+        return;
+      }
+      throw new Error("Bilinmeyen abonelik ayarı.");
+    }
+
     async function start() {
       if (enabled) return;
       enabled = true;
@@ -201,6 +291,10 @@
       navigationHandler = onNavigate;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       window.addEventListener("popstate", navigationHandler);
+      document.addEventListener("ytmh-subscriptions-updated", async () => {
+        await loadRecords();
+        scheduleScan();
+      });
       scheduleScan();
     }
 
@@ -219,6 +313,9 @@
       scanTimer = null;
       clearMarks();
       document.getElementById(STYLE_ID)?.remove();
+      syncCancelled = true;
+      syncBadge?.remove();
+      syncBadge = null;
     }
 
     return {
@@ -227,8 +324,14 @@
       category: "Abonelikler",
       isNew: false,
       description: "Abone olduğunuz kanalların adlarını kırmızıyla belirginleştirir.",
-      details: "Abonelikler sayfasında yüklenen kanalları kaydeder ve YouTube'un diğer bölümlerinde bu kanalların adlarını kırmızıyla belirginleştirir. Daha fazla kanalın kaydedilmesi için Abonelikler sayfasında listenin sonuna kadar aşağı kaydır. Henüz yüklenmemiş kanalları kendi kendine bulamaz.",
+      details: "Abonelikler sayfasındaki kanalları kaydeder, ID/handle ve normalize edilmiş kanal adıyla eşleştirir. Ayarlardaki Tümünü Tara işlemi abonelik listesini otomatik kaydırarak yüklenen tüm kanalları toplar; eski kayıtları eksik yükleme nedeniyle silmez.",
       defaultEnabled: false,
+      settings: [
+        { key: "syncNow", type: "action", label: "Abonelik listesini tamamla", buttonLabel: "Tümünü Tara", successMessage: "Abonelik taraması tamamlandı." },
+        { key: "cancelSync", type: "action", label: "Devam eden tarama", buttonLabel: "Durdur", successMessage: "Abonelik taraması durduruldu." }
+      ],
+      loadSettings,
+      setSetting,
       start,
       stop
     };
