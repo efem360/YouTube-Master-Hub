@@ -26,8 +26,7 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ### Verification
 - [x] Code commit `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26` passed [CI run 47280632833](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47280632833): `npm run check`, 63/63 tests, Chrome and Firefox builds, and both artifact uploads.
-- [ ] Live YouTube acceptance in Chrome and Firefox remains pending.
-- Live YouTube acceptance in Chrome and Firefox is pending for both dev.15 and dev.16.
+- [ ] Live YouTube acceptance in Chrome and Firefox is pending for both dev.15 and dev.16.
 - Do not treat a successful package build as project completion.
 
 
