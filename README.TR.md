@@ -59,13 +59,6 @@ CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Ge
 
 ## Belgeler
 
-- [Yol haritası — Türkçe](docs/ROADMAP.tr.md)
-- [Yol haritası — English](docs/ROADMAP.md)
-- [Özellik envanteri — Türkçe](docs/MODULES.tr.md)
-- [Feature inventory — English](docs/MODULES.md)
-
-## Belgeler
-
 - [Mimari](docs/ARCHITECTURE.md)
 - [Geliştirme ve test](docs/DEVELOPMENT.md)
 - [Özellik envanteri — Türkçe](docs/MODULES.tr.md)
@@ -76,8 +69,6 @@ CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Ge
 - [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
 - [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
 - [Kaynak arşivi rehberi](sources/README.tr.md)
-- [Kaynak arşivi rehberi](sources/README.tr.md)
-- [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
 
 ## Sahiplik ve lisans metadata'sı
 
