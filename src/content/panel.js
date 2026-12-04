@@ -315,8 +315,8 @@
           const button = document.createElement("button"); button.type = "button"; button.className = "setting-apply"; button.textContent = setting.buttonLabel || setting.label;
           button.addEventListener("click", async () => {
             button.disabled = true;
-            try { await onConfigure(module.id, setting.key, true); setStatus("Otomatik beğeni sayacı sıfırlandı."); }
-            catch (error) { setStatus("Sayaç sıfırlanamadı: " + (error?.message || "Bilinmeyen hata")); }
+            try { await onConfigure(module.id, setting.key, true); setStatus(setting.successMessage || (setting.label + " işlemi tamamlandı.")); }
+            catch (error) { setStatus(setting.errorMessage || (setting.label + " işlemi başarısız: " + (error?.message || "Bilinmeyen hata"))); }
             finally { button.disabled = false; }
           });
           row.append(caption, button); settingsBox.append(row);
