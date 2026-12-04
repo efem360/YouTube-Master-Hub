@@ -16,11 +16,37 @@
     let timeUpdateHandler = null;
     let endedHandler = null;
     let navigationHandler = null;
+    let debug = false;
+    let progressBar = null;
+    let marker = null;
     let settings = [
       { key: "percent", type: "number", label: "Beğeni eşiği (%)", value: DEFAULT_PERCENT, min: 1, max: 100 },
       { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" },
-      { key: "resetTotal", type: "action", label: "Sayaç", buttonLabel: "Sıfırla" }
+      { key: "resetTotal", type: "action", label: "Sayaç", buttonLabel: "Sıfırla", successMessage: "Otomatik beğeni sayacı sıfırlandı." },
+      { key: "debug", label: "Hata ayıklama", value: "off", options: [{ value: "off", label: "Kapalı" }, { value: "on", label: "Açık" }] }
     ];
+
+    function log(...args) { if (debug) console.debug("[YTMH Auto Like]", ...args); }
+
+    function removeProgressMarker() {
+      marker?.remove();
+      marker = null;
+      progressBar = null;
+    }
+
+    function addProgressMarker() {
+      const bar = document.querySelector(".ytp-progress-bar");
+      if (!bar) { removeProgressMarker(); return; }
+      if (bar !== progressBar || !marker?.isConnected) {
+        removeProgressMarker();
+        progressBar = bar;
+        marker = document.createElement("div");
+        marker.id = "ytmh-auto-like-marker";
+        marker.setAttribute("aria-hidden", "true");
+        marker.style.cssText = "position:absolute;top:0;left:" + percent + "%;width:2px;height:100%;background:#ff3030;z-index:100;transform:translateX(-50%);opacity:.9;pointer-events:none;";
+        bar.append(marker);
+      } else marker.style.left = percent + "%";
+    }
 
     function getVideoId() {
       const url = new URL(location.href);
@@ -66,9 +92,10 @@
 
     function checkProgress() {
       if (!enabled || !video || !video.isConnected || !video.duration || !Number.isFinite(video.duration)) return;
-      if (video.currentTime / video.duration >= Number(percent) / 100 || video.ended) {
-        void performLike();
-      }
+      addProgressMarker();
+      const current = (video.currentTime / video.duration) * 100;
+      log("İzlenme", current.toFixed(1) + "%", "eşik", percent + "%");
+      if (current >= Number(percent) || video.ended) void performLike();
     }
 
     function unbindVideo() {
@@ -76,6 +103,7 @@
       video.removeEventListener("timeupdate", timeUpdateHandler);
       video.removeEventListener("ended", endedHandler);
       video = null;
+      removeProgressMarker();
     }
 
     function bindVideo() {
@@ -103,7 +131,10 @@
       percent = String(await storage.get("autoLikeAtProgress.percent", Number(DEFAULT_PERCENT)));
       if (!Number.isInteger(Number(percent)) || Number(percent) < 1 || Number(percent) > 100) percent = DEFAULT_PERCENT;
       totalLikes = Number(await storage.get("autoLikeAtProgress.total", 0)) || 0;
+      debug = (await storage.get("autoLikeAtProgress.debug", false)) === true;
       settings[0].value = percent;
+      settings[1].value = String(totalLikes);
+      settings[3].value = debug ? "on" : "off";
     }
 
     async function setSetting(key, value) {
@@ -114,12 +145,21 @@
         await storage.set("autoLikeAtProgress.total", 0);
         return;
       }
+      if (key === "debug") {
+        if (value !== "on" && value !== "off") throw new Error("Geçersiz hata ayıklama ayarı.");
+        debug = value === "on";
+        settings[3].value = value;
+        await storage.set("autoLikeAtProgress.debug", debug);
+        log("Hata ayıklama", debug ? "açık" : "kapalı");
+        return;
+      }
       const numericValue = Number(value);
       if (key !== "percent" || !Number.isInteger(numericValue) || numericValue < 1 || numericValue > 100) {
         throw new Error("Beğeni eşiği 1 ile 100 arasında tam sayı olmalıdır.");
       }
       percent = String(numericValue);
       settings[0].value = percent;
+      addProgressMarker();
       await storage.set("autoLikeAtProgress.percent", numericValue);
     }
 
@@ -130,6 +170,7 @@
       document.addEventListener("yt-navigate-finish", navigationHandler);
       document.addEventListener("yt-page-data-updated", navigationHandler);
       bindVideo();
+      addProgressMarker();
     }
 
     function stop() {
@@ -140,7 +181,7 @@
       navigationHandler = null;
       unbindVideo();
       videoId = "";
-
+      removeProgressMarker();
     }
 
     return {
@@ -149,7 +190,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Belirlediğiniz izlenme yüzdesine ulaşıldığında videoyu bir kez beğenir.",
-      details: "Video, belirlediğin izlenme yüzdesine ulaştığında otomatik olarak beğenilir. Her video yalnızca bir kez beğenilir. Beğeni eşiğini kendin belirleyebilir ve toplam kaç videonun otomatik beğenildiğini görebilirsin. Varsayılan eşik %50’dir. Özelliği açtığında YouTube hesabında gerçek beğeni işlemi yapılır.",
+      details: "Video, belirlediğin izlenme yüzdesine ulaştığında otomatik olarak beğenilir. Eşik konumu oynatıcı ilerleme çubuğunda kırmızı çizgiyle gösterilir. Hata ayıklama seçeneği ayrıntılı konsol kayıtlarını açar. Her video yalnızca bir kez işlenir; toplam sayaç sıfırlanabilir. Özelliği açtığında YouTube hesabında gerçek beğeni işlemi yapılır.",
       defaultEnabled: false,
       settings,
       loadSettings,
