@@ -68,12 +68,17 @@ CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Ge
 
 - [Mimari](docs/ARCHITECTURE.md)
 - [Geliştirme ve test](docs/DEVELOPMENT.md)
-- [Özellik envanteri](docs/MODULES.md)
-- [Yol haritası](docs/ROADMAP.md)
+- [Özellik envanteri — Türkçe](docs/MODULES.tr.md)
+- [Özellik envanteri — English](docs/MODULES.md)
+- [Yol haritası — Türkçe](docs/ROADMAP.tr.md)
+- [Yol haritası — English](docs/ROADMAP.md)
 - [Sürümleme ve yayın](docs/RELEASE.md)
-- [Lisans incelemesi](docs/LICENSING.md)
-- [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)\n- [Kaynak arşivi rehberi](sources/README.tr.md)\n- [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
+- [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
+- [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
+- [Kaynak arşivi rehberi](sources/README.tr.md)
+- [Kaynak arşivi rehberi](sources/README.tr.md)
+- [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
 
-## Lisans
+## Sahiplik ve lisans metadata'sı
 
-Kaynak dosyaların özgün yazar ve lisans bildirimlerini koruyorum. Tüm arşiv için tek bir lisans varsaymıyorum. Birleşik paketi yeniden dağıtmadan önce [lisans incelemesini](docs/LICENSING.md) esas alıyorum.
+Proje sahibi çalışmanın kendisine ait olduğunu ve kaynak dosyalarındaki lisans başlıklarını hayali olarak girdiğini belirtmiştir. Bu nedenle lisans başlıkları özellik aktarımını engellemez veya ertelemez. Harici ağ istekleri, proxy'ler, gizlilik, güvenlik ve uyumluluk teknik olarak incelenmeye devam eder. Ayrıntı: [sahiplik ve lisans metadata notu](docs/LICENSING.tr.md).
