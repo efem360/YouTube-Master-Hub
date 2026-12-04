@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("dev.16 source-completion features are registered and included in both browser packages", async () => {
+  const entry = await read("src/content/entry.js");
+  for (const [factory, path] of [
+    ["createAutoLikeAtProgressModule", "src/modules/auto-like-at-progress.js"],
+    ["createShortsAutoSkipModule", "src/modules/shorts-auto-skip.js"],
+    ["createSubscribedChannelModule", "src/modules/subscribed-channel-highlighter.js"],
+    ["createSubscriptionsOnlyModule", "src/modules/subscriptions-only-feed.js"],
+    ["createCommentsSideModule", "src/modules/comments-side.js"]
+  ]) {
+    assert.ok(entry.includes(factory), factory);
+    for (const manifestPath of ["manifest.chrome.json", "manifest.firefox.json"]) {
+      const manifest = JSON.parse(await read(manifestPath));
+      assert.ok(manifest.content_scripts[0].js.includes(path), manifestPath + " " + path);
+    }
+    new vm.Script(await read(path));
+  }
+});
+
+test("automatic like threshold marker and debug option are reversible/configurable", async () => {
+  const source = await read("src/modules/auto-like-at-progress.js");
+  assert.match(source, /ytmh-auto-like-marker/);
+  assert.match(source, /autoLikeAtProgress\.debug/);
+  assert.match(source, /removeProgressMarker/);
+  assert.match(source, /settings\[3\]\.value/);
+  new vm.Script(source);
+});
+
+test("Shorts progress HUD uses source threshold colors and is removed on stop", async () => {
+  const source = await read("src/modules/shorts-auto-skip.js");
+  assert.match(source, /ytmh-shorts-progress/);
+  assert.match(source, /progress >= 95/);
+  assert.match(source, /progress >= 98/);
+  assert.match(source, /hud\?\.remove\(\)/);
+  new vm.Script(source);
+});
+
+test("subscription sync preserves existing records and supports cancel and name matching", async () => {
+  const highlighter = await read("src/modules/subscribed-channel-highlighter.js");
+  assert.match(highlighter, /subscriptions\.autoSyncPending/);
+  assert.match(highlighter, /runFullDomSync/);
+  assert.match(highlighter, /syncCancelled/);
+  assert.match(highlighter, /lastSaved = ""/);
+  assert.match(highlighter, /normalizeName/);
+  const filter = await read("src/modules/subscriptions-only-feed.js");
+  assert.match(filter, /normalizeChannelName/);
+  assert.match(filter, /ytmh-subscriptions-updated/);
+  assert.match(filter, /names\.has\(name\)/);
+  new vm.Script(highlighter);
+  new vm.Script(filter);
+});
+
+test("comments side includes the remaining source cleanup selectors", async () => {
+  const source = await read("src/modules/comments-side.js");
+  for (const selector of ["#chips-below", "ytd-mealbar-promo-renderer", "#cinematics",
+    "ytd-ad-hover-text-button-renderer", "ytd-action-companion-ad-renderer", ".ytp-cards-teaser"]) {
+    assert.ok(source.includes(selector), selector);
+  }
+  new vm.Script(source);
+});
+
+test("subscription action feedback is not hardcoded to automatic-like reset", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /setting\.successMessage/);
+  assert.match(panel, /setting\.errorMessage/);
+  assert.doesNotMatch(panel, /Otomatik beğeni sayacı sıfırlandı/);
+});
+
+test("members-only cards are not ignored solely because YouTube marks badge nodes aria-hidden", async () => {
+  const source = await read("src/modules/hide-members-only.js");
+  assert.doesNotMatch(source, /badge\.closest\("\[hidden\],\[aria-hidden="true"\]\)/);
+  assert.match(source, /badge\.closest\("\[hidden\]"\)/);
+  const membership = await read("src/shared/membership.js");
+  assert.match(membership, /üyelere\\s\+özel/);
+  new vm.Script(source);
+  new vm.Script(membership);
+});
