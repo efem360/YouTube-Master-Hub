@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox. I develop and maintain this project, define its feature scope, run its automated checks, and perform its browser acceptance tests.
 
-> **Current build: 0.1.0-dev.15.** The dev.14 live test confirmed automatic liking, immediate counter updates and the compact threshold/counter layout. It also exposed two UI defects: category contents did not actually collapse because of CSS display overrides, and most shortcuts were incorrect. dev.15 fixes category visibility, adds a counter reset button, retains only the Watch History shortcut, removes the broken info-card control, corrects hidden new-feature markers, and adds four opt-in features migrated from the MIT-licensed Master Hub source: hide Shorts cards, move comments to a side column on wide screens, hide community posts and hide feed ad cards. Automated verification and live browser acceptance are tracked separately.
+> **Current build: 0.1.0-dev.16.** dev.16 continues the source-completion phase. It adds the automatic-like threshold marker and debug option, a Shorts progress HUD, normalized channel-name matching and an automatic DOM scan for subscriptions, remaining comments-side cleanup selectors, and a members-only badge detection correction. The subscription scan merges records and does not delete existing entries. Some source sub-features remain outstanding, especially the API/iframe subscription synchronizer and advanced filter payload extraction. dev.15 and dev.16 both require live acceptance in Chrome and Firefox; CI is tracked separately.
 
 ## Project goals
 
@@ -44,7 +44,7 @@ General autoplay prevention and default live-chat collapse remain out of the act
 └── package.json
 ```
 
-The files in `sources/` are reference inputs and are not loaded directly by the extension.
+The `sources/` archive contains 28 JavaScript files (23 main-pool files and five separately supplied inputs). The files in `sources/` are reference inputs and are not loaded directly by the extension.
 
 ## Build
 
