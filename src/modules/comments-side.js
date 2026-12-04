@@ -44,6 +44,21 @@
         @media (min-width: 1100px) and (max-width: 1250px) {
           #columns ytd-comments { left: calc(100% + 12px) !important; }
         }
+        @media (min-width: 1100px) and (max-width: 1550px) {
+          #columns #secondary ytd-thumbnail { width: 130px !important; }
+        }
+        #chips-below,
+        ytd-mealbar-promo-renderer,
+        #cinematics,
+        div#masthead.ytd-rich-grid-renderer,
+        ytd-ad-hover-text-button-renderer,
+        ytd-action-companion-ad-renderer,
+        .ytp-cards-teaser { display: none !important; }
+        ytd-ad-slot-renderer { position: relative; }
+        #content ytd-ad-slot-renderer::before {
+          content: ""; position: absolute; inset: 0;
+          background: var(--yt-spec-base-background, #0f0f0f); z-index: 10;
+        }
       `;
       (document.head || document.documentElement).append(style);
     }
@@ -54,7 +69,7 @@
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
       description: "Geniş ekranlarda yorumları video ile öneriler arasındaki sütuna taşır.",
-      details: "Yalnızca geniş ekranlı video sayfalarında yorum alanını öneri sütununun soluna yerleştirir. Dar ekranlarda YouTube'un normal düzeni korunur. YouTube sayfa düzeni değişirse sütun konumu etkilenebilir.",
+      details: "Geniş ekranlı video sayfalarında yorum alanını öneri sütununun soluna yerleştirir; öneri küçük resimlerini daraltır ve izleme alanındaki bilinen tanıtım/boş reklam alanlarını temizler. Dar ekranlarda ana sütun yerleşimi korunur. YouTube sayfa düzeni değişirse konum ve seçiciler etkilenebilir.",
       defaultEnabled: false,
       start,
       stop
