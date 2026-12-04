@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
-> **Güncel geliştirme sürümü: 0.1.0-dev.15.** dev.14 canlı testinde otomatik beğeni, anlık sayaç artışı ve eşik/sayaç yan yana görünümü başarılıydı. Kategori içeriklerinin gizlenmediği, kısayolların çoğunun yanlış olduğu ve Bilgi Kartları düğmesinin yalnızca ayar sayfasını açtığı görüldü. dev.15 bu sorunları düzeltiyor: kategori içerikleri gerçekten daraltılıp açılıyor, Sabit bölümü açık kalıyor, sayaç için Sıfırla düğmesi var, yalnızca İzleme Geçmişi kısayolu tutuldu ve Bilgi Kartları kontrolü kaldırıldı. Kırmızı yeni işareti CSS görünürlük çakışması da giderildi. Ayrıca MIT lisanslı Master Hub kaynağından dört isteğe bağlı özellik eklendi: Shorts kartlarını gizleme, yorumları geniş ekranda yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Otomatik test ve canlı tarayıcı kabul sonuçları ayrı tutulur.
+> **Güncel geliştirme sürümü: 0.1.0-dev.16.** dev.16, kaynak aktarımını tamamlama aşamasını sürdürüyor. Otomatik Beğeni için eşik işareti ve hata ayıklama seçeneği, Shorts için yüzde HUD'ı, aboneliklerde normalize kanal adı eşleşmesi ve otomatik DOM taraması, yorum sütunu için kalan temizlik seçicileri ve Katıl rozeti algılama düzeltmesi eklendi. Abonelik taraması mevcut kayıtları birleştirir, eski kayıtları silmez. API/iframe tabanlı abonelik senkronizasyonu ve gelişmiş filtre payload çıkarımı gibi kaynak alt işlevleri hâlâ eksik. dev.15 ve dev.16, Chrome ve Firefox'ta ayrı ayrı canlı kabul testi gerektirir; CI sonuçları bundan ayrıdır.
 
 ## Projenin amacı
 
@@ -29,6 +29,14 @@ YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bi
 
 Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
 
+## Kaynak ve tamamlanma durumu
+
+Kaynak arşivinde 28 JavaScript dosyası vardır: ana havuzda 23 dosya ve ayrıca sağlanan beş dosya. Şu anda 1. Fazdayız: kısmen aktarılmış özelliklerin eksik alt işlevleri tamamlanıyor. Hiç aktarılmamış özellikler ancak bu faz tamamlandıktan sonra sırayla eklenecek.
+
+Proje; gerçek kaynaklarda bulunan tüm kullanıcıya dönük özellikler ve alt işlevler uygulanıp kaynakla eşleştirildiğinde, test edilip Chrome ve Firefox'ta kabul edildiğinde tamamlanmış sayılacak. Yalnızca derleme veya CI başarısı tamamlanma anlamına gelmez.
+
+Proje sahibi çalışmanın kendisine ait olduğunu ve kaynak dosyalarındaki lisans başlıklarının hayali olarak girildiğini belirtmiştir; lisans başlıkları aktarım engeli değildir. Harici ağ istekleri, proxy'ler, gizlilik, güvenlik ve uyumluluk teknik olarak incelenmeye devam eder.
+
 ## Depo yapısı
 
 - `src/`: Eklentinin çalıştırdığı kaynak kod.
@@ -48,6 +56,13 @@ npm run build:firefox
 ```
 
 CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Gerçek YouTube davranışını Chrome ve Firefox üzerinde ayrıca test ediyor, tarayıcı kabul sonuçlarını CI'dan ayrı tutuyorum.
+
+## Belgeler
+
+- [Yol haritası — Türkçe](docs/ROADMAP.tr.md)
+- [Yol haritası — English](docs/ROADMAP.md)
+- [Özellik envanteri — Türkçe](docs/MODULES.tr.md)
+- [Feature inventory — English](docs/MODULES.md)
 
 ## Belgeler
 
