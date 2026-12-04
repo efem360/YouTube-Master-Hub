@@ -4,6 +4,32 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.16] — Source migration completion, part 1
+
+### Added
+- Automatic Like now draws a red marker at the configured watch-progress threshold.
+- Automatic Like now has a persistent debug logging option, disabled by default.
+- Shorts Auto Skip now displays a floating playback-percentage HUD. The border changes from green to orange at 95% and red at 98%; the HUD is removed when the feature stops.
+- Subscription Highlighter now supports normalized channel-name matching in addition to channel IDs and handles.
+- Subscription Highlighter now offers an automatic DOM scan of the Subscriptions page. It scrolls to load channel cards, shows progress and supports cancellation.
+- Subscription-only Feed refreshes its in-memory index when the shared subscription records are updated and uses a conservative channel-name fallback.
+- Comments Side now includes additional source-derived thumbnail sizing, promo/chip cleanup and known ad-slot cleanup selectors.
+
+### Fixed
+- Members-only badge detection no longer rejects a badge only because an ancestor has aria-hidden=true.
+- Panel action settings now display feature-specific success/error messages instead of automatic-like-specific feedback.
+
+### Safety and limitations
+- Subscription DOM scanning merges records and does not delete existing records. It is not yet the source's complete InnerTube/iframe synchronizer.
+- API continuation pagination, iframe fallback, authoritative pruning, scheduled sync, current-channel state monitoring and advanced subscription payload extraction remain outstanding.
+- The source-completion phase is still in progress. Untouched features will not be started until all partial migrations are completed.
+
+### Verification
+- CI, automated tests and Chrome/Firefox package artifacts are pending for this commit.
+- Live YouTube acceptance in Chrome and Firefox is pending for both dev.15 and dev.16.
+- Do not treat a successful package build as project completion.
+
+
 ## [0.1.0-dev.15] — Panel fixes and four source-based features
 
 ### Fixed
