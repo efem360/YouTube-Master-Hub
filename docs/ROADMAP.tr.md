@@ -33,7 +33,7 @@ Ana dalda panele kayıtlı 19 özellik bulunuyor. Kaynak arşivinde 28 JavaScrip
 - [x] Abonelik filtresi: abonelik kayıtları güncellendiğinde bellekteki indeksini yeniler ve normalize edilmiş ad eşleşmesini temkinli biçimde kullanır.
 - [x] Yorumları Yan Sütuna Taşı: kaynakta bulunan küçük resim boyutu, tanıtım/çip temizliği ve bilinen reklam alanı seçicileri eklendi.
 - [x] Katıl'a Özel Videoları Gizle: rozetin üst öğesinde aria-hidden=true bulunması nedeniyle rozetin yok sayılması engellendi; canlı kabul testi hâlâ gerekli.
-- [ ] dev.16 otomatik kontrolleri, Chrome/Firefox paketlemeleri ve artifact yayını.
+- [x] dev.16 CI 47280632833 başarılı: 63/63 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi.
 - [ ] dev.16'nın YouTube üzerinde Chrome ve Firefox canlı kabul testi.
 - [ ] dev.15 → dev.16 yükseltme yolunu ve mevcut ayarların korunmasını doğrula.
 
