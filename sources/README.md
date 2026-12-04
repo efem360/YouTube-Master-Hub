@@ -1,21 +1,20 @@
-# Kaynak Dosyaları
+# Source Archive
 
-Bu klasör, YouTube Master Hub projesinde değerlendirilen tüm özgün userscript kaynaklarını tek yerde toplar. Alt klasör yoktur; 24 JavaScript dosyasının tamamı doğrudan bu dizindedir.
+This directory contains all original userscript reference files evaluated for YouTube Master Hub. There are 28 JavaScript files directly in this directory.
 
-## Kaynak grupları
+## Source groups
 
-- **Ana kaynak havuzu:** 19 JavaScript dosyası. İçindekiler ve kaynak notları için [SOURCE-CATALOG.md](SOURCE-CATALOG.md) ve [SOURCE-CATALOG.tr.md](SOURCE-CATALOG.tr.md).
-- **Ek kaynak havuzu:** 5 JavaScript dosyası. Kaynakların kimden ve hangi dosya adlarıyla alındığını görmek için [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md).
+- **Main source pool:** 23 JavaScript files. See [SOURCE-CATALOG.md](SOURCE-CATALOG.md) and [SOURCE-CATALOG.tr.md](SOURCE-CATALOG.tr.md).
+- **Additional source inputs:** five separately supplied JavaScript files. Their provenance is recorded in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md).
 
-## Kullanım ilkesi
+## Usage
 
-Bu dosyalar özgün userscript kaynaklarıdır; eklenti tarafından doğrudan yüklenmez veya çalıştırılmaz. Eklentinin tarayıcıda çalışan kodu `src/` dizinindedir. Bir özellik eklentiye taşınırken kaynak dosyanın davranışı incelenir, gerekli uyarlama ayrı bir modül olarak geliştirilir ve kaynak dosya değiştirilmeden bırakılır.
+These files are original userscript references; the extension does not load or execute them directly. The browser extension code lives under src/. When a feature is migrated, its behavior and sub-features are mapped, an independent WebExtension module is implemented, and the archived source is preserved unchanged.
 
-## Bütünlük ve lisans
+## Integrity and ownership
 
-Kaynak dosyaların başlıkları, yazar bilgileri ve mevcut lisans bildirimleri özgün halleriyle korunur. Her kaynak için lisans uyumluluğu doğrulanmadan bu kaynakların kodunu tek bir dağıtılabilir pakette birleştirdiğimiz varsayılmaz. Lisans incelemesi tamamlanana kadar kaynak arşivi ile eklenti uygulaması ayrı tutulur.
+The project owner states that the source/work is their own and that license headers in the archived files were entered fictitiously. License metadata is therefore not used as a migration blocker. This statement is recorded as project-owner input, not as an independent legal verification. External dependencies, network requests, proxies, storage behavior, privacy, security and YouTube compatibility are still reviewed technically.
 
+## dev.15 and dev.16 migration notes
 
-## dev.15 migration note
-
-Four optional modules were reimplemented from the MIT-licensed Master Hub source: Shorts card hiding, comments side column, community post hiding and feed ad hiding. Their source-to-module mapping and live acceptance status are recorded in [docs/MODULES.md](../docs/MODULES.md).
+dev.15 added four independent modules: Hide Shorts Cards, Move Comments to Side Column, Hide Community Posts and Hide Feed Ads. dev.16 adds the Automatic Like marker/debug option, Shorts progress HUD, normalized subscription-name matching and DOM scan, additional comments cleanup selectors and a members-only badge detection correction. The complete remaining work is tracked in [docs/MODULES.md](../docs/MODULES.md) and [docs/ROADMAP.md](../docs/ROADMAP.md).
