@@ -18,6 +18,7 @@
     let root = null;
     let lastSaved = "";
     let syncCancelled = false;
+    let syncRunning = false;
     let syncBadge = null;
     let subscriptionsUpdatedHandler = null;
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -221,13 +222,16 @@
     }
 
     async function runFullDomSync() {
+      if (syncRunning) return;
+      await loadRecords();
       if (!location.pathname.startsWith("/feed/channels")) {
         await storage.set("subscriptions.autoSyncPending", true);
         location.assign("/feed/channels");
         return;
       }
+      syncRunning = true;
       syncCancelled = false;
-      showSyncBadge("Abonelikler taranıyor… 0 kanal");
+      showSyncBadge("Abonelikler taranıyor… " + records.size + " kanal");
       let previousHeight = -1;
       let stableChecks = 0;
       let ticks = 0;
@@ -247,6 +251,7 @@
           else stableChecks = 0;
           previousHeight = nextHeight;
         }
+        lastSaved = "";
         await saveRecords();
         await storage.set("subscriptions.autoSyncPending", false);
         document.dispatchEvent(new CustomEvent("ytmh-subscriptions-updated", { detail: { count: records.size } }));
@@ -258,9 +263,10 @@
         showSyncBadge("Abonelik taraması başarısız");
         await storage.set("subscriptions.autoSyncPending", false);
       } finally {
-        window.scrollTo({ top: 0, behavior: "instant" });
+        window.scrollTo(0, 0);
         syncBadge?.remove();
         syncBadge = null;
+        syncRunning = false;
       }
     }
 
