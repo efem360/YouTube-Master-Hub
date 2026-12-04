@@ -239,6 +239,12 @@
         while (!syncCancelled && ticks < 160 && stableChecks < 5) {
           ticks++;
           collectSubscriptions();
+          const renderedCount = document.querySelectorAll("ytd-channel-renderer, ytd-grid-channel-renderer").length;
+          if (renderedCount === 0) {
+            stableChecks = 0;
+            await sleep(650);
+            continue;
+          }
           const scroller = document.scrollingElement || document.documentElement || document.body;
           const height = scroller?.scrollHeight || 0;
           const count = records.size;
