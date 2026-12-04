@@ -1,12 +1,12 @@
 # Main Source Catalog — efem360 YouTube Control Panel
 
-This catalog documents the **19 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The complete archive therefore contains 24 JavaScript files.
+This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The complete archive therefore contains 28 JavaScript files.
 
 Each JavaScript file retains its original userscript metadata header. The files are reference inputs and are not loaded by the YouTube Master Hub WebExtension.
 
 ## Main source inventory
 
-The 19-file upstream pool contains one Master Hub snapshot and 18 feature scripts.
+The 23-file upstream pool contains one Master Hub snapshot and 22 feature scripts.
 
 | File | Version | Description |
 |---|---:|---|
@@ -29,6 +29,10 @@ The 19-file upstream pool contains one Master Hub snapshot and 18 feature script
 | [efem360 YouTube Sekmeli Görünüm.js](./efem360%20YouTube%20Sekmeli%20G%C3%B6r%C3%BCn%C3%BCm.js) | 1.0.0 | **Source mismatch:** its JavaScript body is byte-for-byte identical to the Age Restriction Bypass script. The tabbed-view feature has not been verified. |
 | [efem360 YouTube Yaş Sınırı Atlama.js](./efem360%20YouTube%20Ya%C5%9F%20S%C4%B1n%C4%B1r%C4%B1%20Atlama.js) | 1.0.0 | Attempts to bypass age/content restrictions on YouTube, mobile YouTube, YouTube Music and embedded players. Uses alternate proxy endpoints; review privacy and trust implications. |
 | [efem360 YouTube Yorum Sütunu ve Temizlik Düzeni.js](./efem360%20YouTube%20Yorum%20S%C3%BCtunu%20ve%20Temizlik%20D%C3%BCzeni.js) | 1.0.0 | Moves comments into a separate column on wide screens and adjusts ad areas, card tooltips, community posts and recommendation filters. |
+| [efem360 YouTube Resim İçinde Resim Kontrolü.js](./efem360%20YouTube%20Resim%20%C4%B0%C3%A7inde%20Resim%20Kontrol%C3%BC.js) | 1.0.0 | Blocks picture-in-picture while leaving the video playing in the tab. |
+| [efem360 YouTube Dil Seçimi.js](./efem360%20YouTube%20Dil%20Se%C3%A7imi.js) | 1.0.0 | Changes YouTube's interface language preference. |
+| [efem360 YouTube Ülke Seçimi.js](./efem360%20YouTube%20%C3%9Clke%20Se%C3%A7imi.js) | 1.0.0 | Changes YouTube's region preference. |
+| [efem360 YouTube İzleyici Modu.js](./efem360%20YouTube%20%C4%B0zleyici%20Modu.js) | 1.0.0 | Hides creator/upload/Studio entry points and known creator routes. |
 
 ## Upstream userscript installation
 
@@ -93,3 +97,8 @@ Five separately uploaded files are archived in the same directory and documented
 ## dev.15 source migration notes
 
 Four independent CSS modules were reimplemented from the MIT-licensed `efem360 Master-Hub.js` v2.2.0 source: Hide Shorts Cards, Move Comments to Side Column, Hide Community Posts and Hide Feed Ads. The original source remains unchanged. Their live YouTube acceptance is pending. The separate GPL-3.0 Comment Column and Layout Cleanup script was not copied.
+
+
+## dev.16 source migration notes
+
+The Master Hub source's Automatic Like progress marker and debug logging are now represented in the extension. Shorts Auto Skip includes the source percentage HUD and threshold colors. Subscription sources now have normalized channel-name matching and a DOM-based automatic scan; InnerTube continuation pagination, iframe fallback, authoritative pruning and scheduled synchronization remain outstanding. Comments Side gained additional source cleanup selectors. The members-only badge detector was corrected not to reject badges solely due to an aria-hidden ancestor. See the [feature inventory](../docs/MODULES.md) and [roadmap](../docs/ROADMAP.md) for the remaining partial work.
