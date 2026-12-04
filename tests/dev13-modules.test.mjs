@@ -53,7 +53,9 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
   assert.match(source, /location\.pathname\.startsWith\("\/shorts\/"\)/);
   assert.match(source, /timeupdate/);
   assert.match(source, /ended/);
-  assert.match(source, /currentTime \/ video\.duration >= 0\.98/);
+  assert.match(source, /progress >= 98/);
+  assert.match(source, /ytmh-shorts-progress/);
+  assert.match(source, /updateHud/);
   assert.match(source, /shortsAutoSkip\.delay/);
   assert.match(source, /navigation-button-down/);
   assert.match(source, /removeEventListener\("timeupdate"/);
@@ -61,11 +63,11 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new marker is derived from the current build version, not hardcoded true flags", async () => {
-  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.15"/);
+  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.16"/);
   assert.match(entry, /module\.isNew = module\.introducedInVersion === BUILD_VERSION/);
-  assert.ok(entry.includes('"0.1.0-dev.15"'));
+  assert.ok(entry.includes('"0.1.0-dev.16"'));
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('version = "0.1.0-dev.15"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.16"'));
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
   const manager = await read("src/shared/module-manager.js");
@@ -93,7 +95,10 @@ test("old migrated features no longer request a new-feature marker", async () =>
 
 test("automatic like only clicks once per video, updates the visible counter and accepts a numeric threshold", async () => {
   const source = await read("src/modules/auto-like-at-progress.js");
-  assert.match(source, /currentTime \/ video\.duration >= Number\(percent\) \/ 100/);
+  assert.match(source, /currentTime \/ video\.duration/);
+  assert.match(source, /current >= Number\(percent\)/);
+  assert.match(source, /ytmh-auto-like-marker/);
+  assert.match(source, /autoLikeAtProgress\.debug/);
   assert.match(source, /handledVideoIds\.has\(videoId\)/);
   assert.match(source, /aria-pressed/);
   assert.match(source, /dislike|beğenmeme/);
