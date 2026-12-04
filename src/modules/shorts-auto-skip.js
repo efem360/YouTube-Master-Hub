@@ -22,6 +22,7 @@
     let endedHandler = null;
     let metadataHandler = null;
     let advancing = false;
+    let hud = null;
 
     function isShortsPage() {
       return location.pathname.startsWith("/shorts/");
@@ -60,10 +61,31 @@
       }, wait);
     }
 
+    function ensureHud() {
+      if (hud?.isConnected) return;
+      hud = document.createElement("div");
+      hud.id = "ytmh-shorts-progress";
+      hud.setAttribute("aria-live", "off");
+      hud.style.cssText = "position:fixed;right:20px;bottom:82px;z-index:2147483000;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);color:#fff;font:700 13px/1.2 monospace;pointer-events:none;box-shadow:0 2px 8px #0006;";
+      hud.textContent = "🎬 0.0%";
+      (document.body || document.documentElement).append(hud);
+    }
+
+    function updateHud(progress) {
+      if (!isShortsPage()) { hud?.remove(); hud = null; return; }
+      ensureHud();
+      const color = progress >= 98 ? "#f44336" : progress >= 95 ? "#ff9800" : "#4caf50";
+      hud.style.borderColor = color;
+      hud.textContent = "🎬 " + progress.toFixed(1) + "%";
+    }
+
     function checkProgress() {
       if (!enabled || !isShortsPage() || !video || !video.isConnected) return;
-      if (video.ended || (Number.isFinite(video.duration) && video.duration > 0 &&
-          video.currentTime / video.duration >= 0.98)) scheduleAdvance();
+      if (Number.isFinite(video.duration) && video.duration > 0) {
+        const progress = Math.min(100, Math.max(0, video.currentTime / video.duration * 100));
+        updateHud(progress);
+        if (video.ended || progress >= 98) scheduleAdvance();
+      }
     }
 
     function unbindVideo() {
@@ -73,13 +95,16 @@
       video.removeEventListener("loadedmetadata", metadataHandler);
       video = null;
       resetAdvance();
+      if (!isShortsPage()) { hud?.remove(); hud = null; }
     }
 
     function bindVideo() {
       if (!enabled || !isShortsPage()) {
         unbindVideo();
+        hud?.remove(); hud = null;
         return;
       }
+      ensureHud();
       const candidate = document.querySelector("#shorts-player video, ytd-shorts video, video");
       if (!candidate || candidate === video) return;
       unbindVideo();
@@ -131,6 +156,8 @@
       navigationHandler = null;
       unbindVideo();
       resetAdvance();
+      hud?.remove();
+      hud = null;
     }
 
     return {
@@ -139,7 +166,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Shorts videosu sona yaklaşınca otomatik olarak sonraki videoya geçer.",
-      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. İstersen geçişten önce kısa bir bekleme süresi belirleyebilirsin. Yalnızca Shorts izlerken çalışır.",
+      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. Yüzen gösterge anlık izlenme yüzdesini gösterir; %95 seviyesinde turuncuya, %98 seviyesinde kırmızıya döner. Geçiş gecikmesini ayarlayabilirsin. Gösterge yalnızca Shorts sayfasında görünür ve özellik kapatıldığında kaldırılır.",
       defaultEnabled: false,
       settings,
       loadSettings,
