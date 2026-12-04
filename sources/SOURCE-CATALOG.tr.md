@@ -1,12 +1,12 @@
 # Ana Kaynak Kataloğu — efem360 YouTube Kontrol Paneli
 
-Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **19 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Böylece arşivde toplam 24 JavaScript dosyası vardır.
+Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **23 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Böylece arşivde toplam 28 JavaScript dosyası vardır.
 
 Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur. Bu dosyalar referans kaynağıdır; YouTube Master Hub WebExtension tarafından doğrudan yüklenmez.
 
 ## Ana kaynak envanteri
 
-19 dosyalı ana havuz, bir Master Hub kaynak sürümü ve 18 özellik betiğinden oluşur.
+23 dosyalı ana havuz, bir Master Hub kaynak sürümü ve 22 özellik betiğinden oluşur.
 
 | Dosya | Sürüm | Açıklama |
 |---|---:|---|
@@ -100,3 +100,8 @@ Bu dört dosya kaynak arşivine eklendi. Çalışan WebExtension karşılıklar�
 ## 0.1.0-dev.15 kaynak taşıma kaydı
 
 MIT lisanslı `efem360 Master-Hub.js` v2.2.0 kaynağından dört ayrı CSS özelliği yeniden yazıldı: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Özgün kaynak değiştirilmedi. Bu özelliklerin YouTube üzerindeki canlı kabul testleri bekleniyor. Ayrı GPL-3.0 lisanslı Yorum Sütunu ve Temizlik Düzeni kaynağı kopyalanmadı.
+
+
+## dev.16 kaynak aktarım notu
+
+Master Hub kaynağındaki Otomatik Beğeni eşik işareti ve hata ayıklama kayıtları eklentiye aktarıldı. Shorts Otomatik Geçiş, kaynak yüzde HUD'ı ve eşik renklerini içeriyor. Abonelik kaynaklarına normalize kanal adı eşleşmesi ve DOM tabanlı otomatik tarama eklendi; InnerTube continuation sayfalaması, iframe yedeği, kesin doğrulanmış kayıt temizliği ve zamanlanmış senkronizasyon hâlâ eksik. Yorumları Yan Sütuna Taşı'ya ek kaynak temizleme seçicileri eklendi. Katıl rozeti algılayıcısı, yalnızca aria-hidden üst öğesi bulunduğu için rozeti yok saymayacak şekilde düzeltildi. Kalan kısmi işler için [özellik envanteri](../docs/MODULES.tr.md) ve [yol haritası](../docs/ROADMAP.tr.md) esas alınır.
