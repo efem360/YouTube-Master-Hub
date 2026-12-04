@@ -2,7 +2,36 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
-## [Yayınlanmamış]\n\n## 0.1.0-dev.15 — Panel hataları ve dört yeni kaynak özelliği
+## [Yayınlanmamış]
+
+## 0.1.0-dev.16 — Kaynak aktarımını tamamlama, 1. bölüm
+
+### Eklendi
+- Otomatik Beğeni, ayarlanan izlenme eşiğinde kırmızı bir işaret gösterir.
+- Otomatik Beğeni için varsayılan olarak kapalı, kalıcı hata ayıklama kayıt seçeneği eklendi.
+- Shorts Otomatik Geçiş, anlık izlenme yüzdesini yüzen HUD üzerinde gösterir. Çerçeve %95'te turuncuya, %98'de kırmızıya döner; özellik durduğunda HUD kaldırılır.
+- Abone Kanal Vurgulayıcı, kanal ID ve handle yanında normalize edilmiş kanal adı eşleşmesini de destekler.
+- Abone Kanal Vurgulayıcı'ya Abonelikler sayfasını otomatik kaydırarak kanal kartlarını yükleyen, ilerleme gösteren ve iptal edilebilen DOM taraması eklendi.
+- Yalnızca Abone Olunan Kanallar, ortak abonelik kayıtları güncellendiğinde bellekteki indeksini yeniler ve temkinli kanal adı yedeği kullanır.
+- Yorumları Yan Sütuna Taşı'ya kaynakta bulunan ek küçük resim boyutu, tanıtım/çip temizliği ve bilinen reklam alanı temizleme seçicileri eklendi.
+
+### Düzeltildi
+- Katıl'a özel rozet algılaması, üst öğede aria-hidden=true bulunması nedeniyle rozeti artık yok saymaz.
+- Paneldeki eylem ayarları, otomatik beğeniye özel sabit mesaj yerine özelliğe ait başarı/hata mesajını gösterir.
+
+### Güvenlik ve sınırlamalar
+- Abonelik DOM taraması kayıtları birleştirir ve mevcut kayıtları silmez. Henüz kaynağın tam InnerTube/iframe senkronizasyonunun eşdeğeri değildir.
+- API continuation sayfalaması, iframe yedeği, kesin doğrulanmış kayıt temizliği, zamanlanmış senkronizasyon, geçerli kanal durum izleme ve gelişmiş abonelik payload çıkarımı hâlâ eksiktir.
+- Kaynak tamamlama fazı sürmektedir. Kısmi aktarımlar tamamlanmadan hiç aktarılmamış özelliklere başlanmayacaktır.
+
+### Doğrulama
+- Kod commit'i `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26`, [CI 47280632833](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47280632833) çalışmasını geçti: `npm run check`, 63/63 test, Chrome ve Firefox derlemeleri ve iki artifact yüklemesi başarılı.
+- Hem dev.15 hem dev.16 için Chrome ve Firefox canlı YouTube kabul testleri bekleniyor.
+- Başarılı paket derlemesi proje tamamlandı anlamına gelmez.
+
+---
+
+## 0.1.0-dev.15 — Panel hataları ve dört yeni kaynak özelliği
 
 ### Düzeltildi
 - Kategori başlıklarının yalnızca simge değiştirmesine neden olan CSS çakışması giderildi. Gizli kategori ızgaralarına açık `display:none !important` kuralı eklendi.
@@ -19,7 +48,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - **Yorumları Yan Sütuna Taşı:** 1100 px ve üzeri ekranlarda yorum alanını video ile öneriler arasındaki sütuna yerleştirir.
 - **Topluluk Gönderilerini Gizle:** Akışlardaki topluluk gönderisi alanlarını gizler.
 - **Akış Reklamlarını Gizle:** Bilinen YouTube akış reklam kartlarını gizler.
-- Dört yeni özellik de varsayılan olarak kapalıdır; kapatıldığında ekledikleri stil öğelerini kaldırır. MIT lisanslı `sources/efem360 Master-Hub.js` v2.2.0 davranışlarından bağımsız WebExtension modülleri olarak yeniden yazılmıştır.
+- Dört yeni özellik de varsayılan olarak kapalıdır; kapatıldığında ekledikleri stil öğelerini kaldırır. `sources/efem360 Master-Hub.js` v2.2.0 kaynağındaki davranışlardan bağımsız WebExtension modülleri olarak yeniden yazılmıştır.
 
 ### dev.14 canlı testinden gelen sonuç
 - Kullanıcı, otomatik beğeni işlemini, beğeni anında sayaç artışını ve eşik/sayaç yan yana düzenini başarılı buldu.
