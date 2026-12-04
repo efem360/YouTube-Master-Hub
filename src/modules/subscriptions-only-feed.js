@@ -73,11 +73,9 @@
         if ((identity.id && ids.has(identity.id)) ||
             (identity.handle && handles.has(identity.handle))) return true;
       }
-      if (!hasIdentity) {
-        const nameNode = card.querySelector("ytd-channel-name #text, #channel-name #text, .yt-lockup-metadata-view-model__metadata");
-        const name = normalizeChannelName(nameNode?.textContent || "");
-        if (name.length >= 2) return names.has(name);
-      }
+      const nameNode = card.querySelector("ytd-channel-name #text, #channel-name #text, .yt-lockup-metadata-view-model__metadata");
+      const name = normalizeChannelName(nameNode?.textContent || "");
+      if (name.length >= 2 && names.has(name)) return true;
       return hasIdentity ? false : null;
     }
 
