@@ -344,7 +344,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ### İlk sürümdeki sınırlamalar
 - Kaynak havuzundaki diğer özellikler henüz eklentiye taşınmamıştı.
 - Gerçek Chrome/Firefox kabul testleri henüz yapılmamıştı.
-- Lisans incelemesi tamamlanmamıştı.
+- Kaynak başlıklarındaki lisans metadata'sı o tarihte net değildi; proje sahibinin sonraki açıklamasına göre bu başlıklar hayalidir ve aktarım engeli değildir.
 
 ---
 
