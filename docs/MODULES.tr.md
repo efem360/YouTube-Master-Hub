@@ -104,7 +104,7 @@ Arşivde 28 JavaScript dosyası var: ana havuzda 23 dosya ve ayrıca sağlanan b
 - Yorumları Yan Sütuna Taşı: ek küçük resim boyutu ve kaynak tabanlı tanıtım/çip/reklam alanı temizliği.
 - Katıl'a Özel: rozetler artık yalnızca aria-hidden üst öğesi bulunduğu için yok sayılmaz.
 
-Tüm dev.16 değişiklikleri CI ve canlı kabul gerektirir. Yalnızca bu uygulama notuna dayanarak bir özellik tamamlandı işaretlenmemelidir.
+dev.16 kod commit'i CI 47280632833 çalışmasını geçti: 63/63 test, Chrome/Firefox derlemeleri ve artifact yüklemeleri başarılı. Canlı kabul hâlâ gereklidir. Yalnızca bu uygulama notuna dayanarak bir özellik tamamlandı işaretlenmemelidir.
 
 ## Nihai tamamlanma ölçütü
 
