@@ -18,10 +18,18 @@
   function createSubscriptionsOnlyModule(storage) {
     let ids = new Set();
     let handles = new Set();
+    let names = new Set();
     let observer = null;
     let navigationHandler = null;
     let scanTimer = null;
     let enabled = false;
+
+    function normalizeChannelName(value) {
+      return String(value || "").replace(/[\\r\\n\\t]+/g, " ").replace(/\\s+/g, " ").trim()
+        .toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        .replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c");
+    }
 
     function parseIdentity(href) {
       if (!href) return null;
@@ -40,6 +48,7 @@
       const saved = await storage.get(STORAGE_KEY, []);
       ids.clear();
       handles.clear();
+      names.clear();
       if (!Array.isArray(saved)) return;
       for (const item of saved) {
         if (!item || typeof item !== "object") continue;
@@ -61,6 +70,11 @@
         hasIdentity = true;
         if ((identity.id && ids.has(identity.id)) ||
             (identity.handle && handles.has(identity.handle))) return true;
+      }
+      if (!hasIdentity) {
+        const nameNode = card.querySelector("ytd-channel-name #text, #channel-name #text, .yt-lockup-metadata-view-model__metadata");
+        const name = normalizeChannelName(nameNode?.textContent || "");
+        if (name.length >= 2) return names.has(name);
       }
       return hasIdentity ? false : null;
     }
@@ -120,6 +134,9 @@
     async function start() {
       if (enabled) return;
       await loadSubscriptions();
+      const subscriptionsUpdated = async () => { await loadSubscriptions(); scheduleScan(); };
+      document.addEventListener("ytmh-subscriptions-updated", subscriptionsUpdated);
+      navigationHandler = subscriptionsUpdated;
       if (!ids.size && !handles.size) {
         const error = new Error("Abonelik kaydı bulunamadı. Önce Abonelikler sayfasında kanal listesini yükleyin.");
         error.code = "YTMH_SUBSCRIPTIONS_NOT_FOUND";
@@ -128,13 +145,19 @@
       enabled = true;
       injectStyle();
       observe();
-      navigationHandler = () => {
+      const pageNavigationHandler = () => {
         if (!enabled) return;
         restoreHidden();
         observe();
         scheduleScan();
       };
-      document.addEventListener("yt-navigate-finish", navigationHandler);
+      document.addEventListener("yt-navigate-finish", pageNavigationHandler);
+      window.addEventListener("popstate", pageNavigationHandler);
+      navigationHandler = () => {
+        document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdated);
+        document.removeEventListener("yt-navigate-finish", pageNavigationHandler);
+        window.removeEventListener("popstate", pageNavigationHandler);
+      };
       window.addEventListener("popstate", navigationHandler);
       scheduleScan();
     }
