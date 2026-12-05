@@ -25,6 +25,8 @@ Panelde yeni **Abonelik Ayarları** kontrolü dâhil 20 kayıtlı özellik bulun
 
 ### dev.17 değişiklikleri
 
+Kod commit'i `09a17908054858341c610626eceb2a6f11560073fae551456cbf8c27e669975d` CI'dan geçti. Bu sonuç canlı YouTube kabulü değildir.
+
 - [x] **Kompakt İzleme Görünümü**, **Küçük Kenar Önerilenler** olarak yeniden adlandırıldı.
 - [x] Otomatik Beğeni eşik girişi 1–99 aralığında daraltıldı; **Toplam Sayaç** ve sayı aynı satıra alındı, yanına küçük sıfırlama kontrolü eklendi, Hata Ayıklama tamamen kaldırıldı.
 - [x] **Yorumları Yan Sütuna Taşı**, **Yorumları Video Yanına Taşı** olarak yeniden adlandırıldı.
@@ -36,7 +38,7 @@ Panelde yeni **Abonelik Ayarları** kontrolü dâhil 20 kayıtlı özellik bulun
 - [x] Abonelik tarama, durdurma, Abonelikler sayfasını açma ve TXT dışa aktarma işlemleri bu bölüme taşındı.
 - [x] Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar, Abonelik Ayarları açık ve en az bir abonelik kaydı hazır olmadan etkinleştirilemez.
 - [x] Abonelik Ayarları kapatıldığında ona bağlı abonelik modülleri de kapatılır.
-- [ ] dev.17 CI, otomatik test, Chrome/Firefox derlemeleri ve artifact yüklemeleri.
+- [x] CI 47541913383 başarılı: `npm run check`, 66/66 test, Chrome/Firefox derlemeleri ve artifact yüklemeleri.
 - [ ] dev.17'nin Chrome ve Firefox'ta kullanıcı canlı kabulü.
 
 ### 1. Faz — kısmi aktarımlarda kalan işler
