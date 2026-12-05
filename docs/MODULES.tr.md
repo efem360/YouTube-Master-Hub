@@ -99,6 +99,10 @@ Otomatik oynatmayı engelleme ve canlı sohbeti varsayılan gizleme aktif panel 
 
 Dört betiği ayrı bir Tampermonkey projesine entegre etme şeklindeki eski talep kapatılmıştır ve kapsam dışıdır. Bu depo bağımsız Tampermonkey betiği üretmez. `sources/` klasörü yalnızca tarayıcı eklentisi aktarımına referans arşivi olarak korunur.
 
+## Her yeni özellik için çift teslimat
+
+Yeni özellikler hem panelin yönettiği WebExtension modülü hem de bağımsız Tampermonkey betiği olarak teslim edilir. Ham/orijinal JS girdisi `sources/incoming/` altında korunur; tamamlanmış efem360 userscript `sources/` köküne, eklenti modülü `src/modules/` altına eklenir. İki uygulama birbirinin çalışma zamanı bağımlılığı değildir. Tamamlanma ölçütü ve işlem sırası [Yeni Özellik Geliştirme ve Kaynak Taşıma](FEATURE-WORKFLOW.tr.md) belgesinde tanımlıdır.
+
 ## Tamamlanma ölçütü
 
 Kaynakta gerçekten bulunan her kullanıcı davranışı kaynakla eşleştirilmeli, uygulanmalı veya açıkça kapsam dışı bırakılmalı, test edilmeli ve Chrome ile Firefox'ta kabul edilmelidir. Otomatik test ve paket başarısı gerekli ama yeterli değildir. Kullanıcı testinde başarısız işler, kısmi kaynak aktarımları veya zorunlu tarayıcı kabulü açıkken proje tamamlanmış sayılmaz.
