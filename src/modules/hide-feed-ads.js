@@ -10,7 +10,7 @@
     let skipCheckQueued = false;
     function trySkipAd() {
       const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
-      if (!player) return;
+      if (!player || !player.classList.contains("ad-showing")) return;
       const skip = player.querySelector("button.ytp-ad-skip-button, button.ytp-ad-skip-button-modern, button.ytp-skip-ad-button, .ytp-ad-skip-button-container button");
       if (skip && !skip.disabled && skip.getAttribute("aria-disabled") !== "true") skip.click();
     }
