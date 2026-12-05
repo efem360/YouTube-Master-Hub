@@ -11,6 +11,7 @@
     let cancelled = false;
     let badge = null;
     let navigationHandler = null;
+    let pendingTimer = null;
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     function publishState() {
@@ -105,7 +106,7 @@
     }
 
     async function runFullScan() {
-      if (running) return;
+      if (!enabled || running) return;
       if (!location.pathname.startsWith("/feed/channels")) {
         await storage.set("subscriptions.autoSyncPending", true);
         location.assign("/feed/channels");
@@ -200,7 +201,7 @@
       window.addEventListener("popstate", navigationHandler);
       if (await storage.get("subscriptions.autoSyncPending", false) && location.pathname.startsWith("/feed/channels")) {
         await storage.set("subscriptions.autoSyncPending", false);
-        setTimeout(() => void runFullScan(), 500);
+        pendingTimer = setTimeout(() => { pendingTimer = null; void runFullScan(); }, 500);
       }
       publishState();
     }
@@ -213,6 +214,8 @@
         window.removeEventListener("popstate", navigationHandler);
       }
       navigationHandler = null;
+      if (pendingTimer) clearTimeout(pendingTimer);
+      pendingTimer = null;
       badge?.remove();
       badge = null;
       publishState();
