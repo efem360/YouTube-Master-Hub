@@ -57,6 +57,9 @@
   async function boot() {
     hubActive = await storage.get("panel.active", true) !== false;
     const settingsSourceVersion = await storage.get("panel.settingsSourceVersion", BUILD_VERSION);
+    let importBadgePending = await storage.get("panel.importBadgePending", false) === true;
+    let importBadgeOpened = await storage.get("panel.importBadgeOpened", false) === true;
+    let badgeStateWrite = Promise.resolve();
     const modules = [
       globalThis.YTMH.createPlaybackSpeedModule(storage),
       globalThis.YTMH.createSubscriptionsSettingsModule(storage),
@@ -90,10 +93,31 @@
       return 0;
     };
     for (const module of modules) {
-      module.isNew = module.isNew === true ||
+      module.isNew = importBadgePending && (
         (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
-        (module.settingsIntroducedInVersion && compareVersions(module.settingsIntroducedInVersion, settingsSourceVersion) > 0);
+        (module.settingsIntroducedInVersion && compareVersions(module.settingsIntroducedInVersion, settingsSourceVersion) > 0)
+      );
     }
+    const handlePanelVisibility = visible => {
+      notifyToolbarState(visible);
+      if (!importBadgePending) return;
+      if (visible && !importBadgeOpened) {
+        importBadgeOpened = true;
+        badgeStateWrite = badgeStateWrite
+          .then(() => storage.set("panel.importBadgeOpened", true))
+          .catch(() => {});
+      } else if (!visible && importBadgeOpened) {
+        importBadgePending = false;
+        importBadgeOpened = false;
+        panel?.clearImportBadges?.();
+        badgeStateWrite = badgeStateWrite
+          .then(async () => {
+            await storage.set("panel.importBadgePending", false);
+            await storage.set("panel.importBadgeOpened", false);
+          })
+          .catch(() => {});
+      }
+    };
     manager = new globalThis.YTMH.ModuleManager(modules, storage);
     await manager.restore({ start: hubActive });
 
@@ -105,7 +129,7 @@
       BUILD_VERSION,
       applyHubState,
       hubActive,
-      visible => notifyToolbarState(visible)
+      handlePanelVisibility
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     panel.setActive(hubActive);
