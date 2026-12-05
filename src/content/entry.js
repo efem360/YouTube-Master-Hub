@@ -90,7 +90,8 @@
     };
     for (const module of modules) {
       module.isNew = module.isNew === true ||
-        (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0);
+        (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
+        (module.settingsIntroducedInVersion && compareVersions(module.settingsIntroducedInVersion, settingsSourceVersion) > 0);
     }
     manager = new globalThis.YTMH.ModuleManager(modules, storage);
     await manager.restore({ start: hubActive });
