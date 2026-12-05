@@ -40,7 +40,7 @@ test("shorts hiding is CSS-only and reversible", async () => {
 
 test("comments side layout is restricted to wide screens and removes its stylesheet", async () => {
   const source = await read("src/modules/comments-side.js");
-  assert.match(source, /@media \(min-width: 1100px\)/);
+  assert.match(source, /@media \(min-width: 1280px\)/);
   assert.match(source, /ytd-comments/);
   assert.match(source, /style\?\.remove\(\)/);
 });
