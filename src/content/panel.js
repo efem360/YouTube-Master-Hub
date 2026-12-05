@@ -355,6 +355,7 @@
         if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
         if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
         const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion };
+        for (const module of modules) replacement["panel.moduleSeen." + module.id] = 0;
         await storage.replaceAll(replacement);
         setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
         location.reload();
