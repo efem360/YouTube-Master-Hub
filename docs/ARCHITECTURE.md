@@ -11,7 +11,7 @@ YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, k�
 ├── .github/workflows/       # Otomatik kontrol ve derleme
 ├── docs/                    # Mimari, geliştirme, modüller, yol haritası ve yayın belgeleri
 ├── scripts/                 # Derleme ve statik kontrol betikleri
-├── sources/                 # 24 özgün userscript + kaynak katalogları
+├── sources/                 # 28 özgün JavaScript kaynak dosyası + kataloglar
 ├── src/
 │   ├── content/              # YouTube sayfası entegrasyonu ve kontrol paneli
 │   ├── modules/              # Bağımsız özellik modülleri
@@ -94,3 +94,12 @@ Kategori ızgaralarında CSS `display:grid` kuralı, tarayıcının `[hidden]` d
 Otomatik Beğeni ayarlarına `resetTotal` eylemi eklendi; sayaç sıfırlama yerel depolamadaki toplamı da sıfırlar. Hızlı erişim alanında yalnızca `/feed/history` bağlantısı bulunur.
 
 dev.15 ile MIT lisanslı `sources/efem360 Master-Hub.js` içindeki davranışlardan dört ayrı CSS modülü yeniden uygulandı: Shorts kartlarını gizleme, geniş ekranda yorum sütunu, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Hepsi varsayılan kapalıdır ve kapatıldığında ekledikleri stil öğelerini kaldırır. Yorum sütunu yalnızca 1100 px ve üzerindeki ekranlarda etkin düzen uygular.
+
+
+## 0.1.0-dev.17 — Abonelik bağımlılıkları ve panel ayarları
+
+Abonelik Ayarları ayrı bir modüldür. Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar, `requiresModule: "subscriptions-settings"` bağımlılığı ve abonelik listesi hazır olma koşuluyla korunur. Modül yöneticisi bu ön koşul sağlanmadığında etkinleştirmeyi reddeder; ana modül kapatıldığında bağlı modülleri de kapatır. Abonelik taraması mevcut kayıtları birleştirir; eksik tarama nedeniyle kayıt silmez. TXT dışa aktarımı yerel kayıtları UTF-8 olarak indirir.
+
+Otomatik Beğeni ayarları 1–99 aralığında dar sayı alanı, toplam sayaç ve küçük sıfırlama eylemi kullanır. Hata ayıklama ayarı kaldırılmıştır. Yorum sütunu modülü öneri sütununu ekran yüksekliğiyle sınırlar ve bağımsız dikey kaydırma alanı yapar. Shorts gizleme, rehber/mini rehber girişini de kapsar. Akış reklam modülü statement banner/mealbar tanıtımlarını gizler ve yalnızca reklam aktifken etkin Atla düğmesine tıklar.
+
+Atlanamayan oynatıcı reklamları bu CSS/DOM yaklaşımıyla engellenmez. Ağ katmanında engelleme ayrı DNR mimarisi ve tarayıcı doğrulaması gerektirir; geniş YouTube istek engellemesi oynatımı bozabilir.
