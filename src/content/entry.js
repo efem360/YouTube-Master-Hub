@@ -2,10 +2,11 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.16";
+  const BUILD_VERSION = "0.1.0-dev.17";
   const storage = globalThis.YTMH.storage;
   const modules = [
     globalThis.YTMH.createPlaybackSpeedModule(storage),
+    globalThis.YTMH.createSubscriptionsSettingsModule(storage),
     globalThis.YTMH.createSubscribedChannelModule(storage),
     globalThis.YTMH.createSubscriptionsOnlyModule(storage),
     globalThis.YTMH.createHideMembersOnlyModule(),
@@ -37,6 +38,9 @@
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
+    document.addEventListener("ytmh-subscriptions-state", event => {
+      panel.setPrerequisiteState(event.detail?.enabled === true, event.detail?.ready === true);
+    });
     const extensionApi = globalThis.browser || globalThis.chrome;
     extensionApi?.runtime?.onMessage?.addListener(message => {
       if (message?.type === "YTMH_TOGGLE_PANEL") panel.toggle();
