@@ -1001,6 +1001,44 @@
     })();
 
     return {
+      syncStorageChanges: changes => {
+        if (changes["panel.position"]) {
+          const savedPosition = changes["panel.position"].newValue;
+          if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
+            const restored = clampPanelPosition(savedPosition.left, savedPosition.top);
+            panel.style.left = restored.left + "px";
+            panel.style.top = restored.top + "px";
+            panel.style.right = "auto";
+            panel.style.bottom = "auto";
+          } else {
+            panel.style.left = "";
+            panel.style.top = "";
+            panel.style.right = "16px";
+            panel.style.bottom = "16px";
+          }
+        }
+        if (changes["panel.pinnedModules"]) {
+          const pinned = changes["panel.pinnedModules"].newValue;
+          state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(module => module.id === id)) : [];
+          renderCards();
+        }
+        if (changes["settings.apiKey"] && shadow.activeElement !== apiInput) {
+          apiInput.value = changes["settings.apiKey"].newValue || "";
+        }
+      },
+      updateModules: nextModules => {
+        for (const next of nextModules || []) {
+          const current = modules.find(module => module.id === next.id);
+          if (!current) continue;
+          current.isNew = next.isNew === true;
+          current.settings = next.settings || [];
+        }
+        renderCards();
+        if (state.selected) {
+          const selected = modules.find(module => module.id === state.selected);
+          if (selected) renderSettings(selected);
+        }
+      },
       toggle: () => {
         if (panel.hidden) setOpen(true);
         else if (panel.classList.contains("minimized")) panel.classList.remove("minimized");
