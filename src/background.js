@@ -4,7 +4,7 @@
   const action = extensionApi?.action || extensionApi?.browserAction;
   if (!extensionApi?.runtime || !action) return;
 
-  const makeIcon = state => Object.fromEntries([16,24,32,64,128,256,512].map(size => [
+  const makeIcon = state => Object.fromEntries([16, 24, 32, 64, 128, 256, 512].map(size => [
     size,
     `icons/panel-${state}-${size}.png`
   ]));
@@ -13,6 +13,12 @@
     closed: makeIcon("closed"),
     passive: makeIcon("passive")
   };
+  const TITLES = {
+    active: "YouTube Master Hub — Panel Açık",
+    closed: "YouTube Master Hub — Panel Kapalı",
+    passive: "YouTube Master Hub — Panel Pasif"
+  };
+
   let hubActive = true;
   const tabVisibility = new Map();
 
@@ -21,22 +27,21 @@
       const stored = await extensionApi.storage.local.get("panel.active");
       hubActive = stored?.["panel.active"] !== false;
     } catch {}
+    return hubActive;
+  }
+
+  function stateForTab(tabId) {
+    const visible = tabVisibility.get(tabId) === true;
+    return hubActive ? (visible ? "active" : "closed") : "passive";
   }
 
   async function applyTabState(tabId) {
     if (tabId == null) return;
-    const visible = tabVisibility.get(tabId) === true;
-    const state = hubActive ? (visible ? "active" : "closed") : "passive";
-    const title = state === "active"
-      ? "YouTube Master Hub — Panel Açık"
-      : state === "closed"
-        ? "YouTube Master Hub — Panel Kapalı"
-        : "YouTube Master Hub — Panel Pasif";
+    const state = stateForTab(tabId);
     try {
       await action.setIcon({ tabId, path: ICONS[state] });
-      await action.setTitle({ tabId, title });
+      await action.setTitle({ tabId, title: TITLES[state] });
     } catch (error) {
-      // A tab can close between the message and this asynchronous update.
       if (!/tab|closed|invalid/i.test(String(error?.message || error))) {
         console.warn("[YTMH] toolbar state update failed:", error);
       }
@@ -47,7 +52,36 @@
     for (const tabId of tabVisibility.keys()) await applyTabState(tabId);
   }
 
-  void refreshActiveState().then(applyAllKnownTabs);
+  async function syncTabState(tabId) {
+    if (tabId == null) return;
+    await refreshActiveState();
+    try {
+      const panelState = await extensionApi.tabs.sendMessage(tabId, { type: "YTMH_GET_PANEL_STATE" });
+      if (panelState && typeof panelState.visible === "boolean") {
+        tabVisibility.set(tabId, panelState.visible);
+      }
+    } catch {
+      // The tab may not be a YouTube page or its content script may not be ready.
+      tabVisibility.set(tabId, false);
+    }
+    await applyTabState(tabId);
+  }
+
+  async function syncActiveTab() {
+    try {
+      const tabs = await extensionApi.tabs.query({ active: true, lastFocusedWindow: true });
+      if (tabs?.[0]?.id != null) await syncTabState(tabs[0].id);
+    } catch {}
+  }
+
+  void refreshActiveState().then(async () => {
+    const defaultState = hubActive ? "closed" : "passive";
+    try {
+      await action.setIcon({ path: ICONS[defaultState] });
+      await action.setTitle({ title: TITLES[defaultState] });
+    } catch {}
+    await syncActiveTab();
+  });
 
   extensionApi.runtime.onMessage?.addListener((message, sender) => {
     if (message?.type !== "YTMH_PANEL_STATE") return;
@@ -62,11 +96,15 @@
     if (areaName !== "local" || !changes["panel.active"]) return;
     hubActive = changes["panel.active"].newValue !== false;
     void applyAllKnownTabs();
+    void syncActiveTab();
   });
 
-  extensionApi.tabs?.onActivated?.addListener(async ({ tabId }) => {
-    await refreshActiveState();
-    await applyTabState(tabId);
+  extensionApi.tabs?.onActivated?.addListener(({ tabId }) => {
+    void syncTabState(tabId);
+  });
+
+  extensionApi.tabs?.onUpdated?.addListener((tabId, changeInfo) => {
+    if (changeInfo?.status === "complete") void syncTabState(tabId);
   });
 
   extensionApi.tabs?.onRemoved?.addListener(tabId => tabVisibility.delete(tabId));
