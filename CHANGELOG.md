@@ -18,7 +18,10 @@ This file records user-visible changes and repository history. Newest entries ap
 - Keep the supplied 21 toolbar PNG assets and seven size variants.
 
 ### Verification
-- CI verification for dev.21 is pending. Live Chrome and Firefox acceptance is still required.
+- GitHub Actions [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) passed: `npm run check`, 77/77 tests, Chrome build and Firefox build.
+- Chrome artifact [15953734576](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15953734576) — SHA-256 `46352970cdd04a12ab8a19ba92d44a9b7bded43d1bf417418074c6902e3617a2`.
+- Firefox artifact [15955160033](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15955160033) — SHA-256 `477e0bf267ebd76514f118e18c8285984d998c2ffc7cf9280d19be9eb19bf3fc`.
+- Both ZIPs inspected: 51 files each, 21 PNG icons, all manifest icon paths present, and all seven icon dimensions valid. Live Chrome and Firefox acceptance is still required.
 
 ## [0.1.0-dev.20] — Panel communication, Other accordions and import-diff feedback
 
