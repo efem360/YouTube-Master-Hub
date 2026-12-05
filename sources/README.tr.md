@@ -1,18 +1,18 @@
 # Kaynak Arşivi
 
-> **Proje kapsamı ve durum notu (2026-12-06):** Bu klasör yalnızca YouTube Master Hub tarayıcı eklentisinin kaynak karşılaştırması ve aktarım takibi için korunan referans arşividir. İçindeki JavaScript dosyaları bağımsız Tampermonkey çıktısı değildir ve eklenti tarafından userscript olarak çalıştırılmaz. Dört betiği ayrı Tampermonkey projesine entegre etme şeklindeki eski talep kapatılmıştır. Kaynak dosyasının arşivde bulunması, davranışın eklentiye aktarıldığı anlamına gelmez. Güncel aktarım/kabul durumu için [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) esas alınmalıdır. Güncel sürüm dev.21; PR #5 açık. Son kullanıcı testinde toolbar ikonları, yedek farkı işaretleri ve Diğer kontrollerinin sekme yerleşimi başarısızdır.
+> **Proje kapsamı ve durum notu (2026-12-06):** Bu klasör hem ham/orijinal kaynakları hem de tamamlanmış efem360 Tampermonkey betiklerini barındırır. Yeni gelen ham kaynaklar `incoming/` altına konur; tamamlanmış bağımsız userscript dosyaları bu klasörün kökünde tutulur. Eklenti bu userscript dosyalarını doğrudan çalıştırmaz; eklenti uygulaması `src/modules/` altındadır. Kaynak dosyasının arşivde bulunması, davranışın eklentiye aktarıldığı anlamına gelmez. Güncel aktarım/kabul durumu için [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) esas alınmalıdır. Güncel sürüm dev.21; PR #5 açık. Son kullanıcı testinde toolbar ikonları, yedek farkı işaretleri ve Diğer kontrollerinin sekme yerleşimi başarısızdır.
 
 
 Bu klasör, YouTube Master Hub için değerlendirilen özgün userscript referanslarını içerir. Bu dizinde doğrudan bulunan toplam 28 JavaScript dosyası vardır.
 
-## Kaynak grupları
+## Dizin düzeni\n\n- `incoming/`: Yeni özellikler için ham/orijinal JS dosyalarını buraya ekleyin.\n- Bu klasörün kökü: Tamamlanmış `efem360 YouTube ... .js` Tampermonkey betikleri.\n- Eklenti modülleri: Depo kökündeki `src/modules/` dizininde.\n\n## Kaynak grupları
 
 - **Ana kaynak havuzu:** 23 JavaScript dosyası. [SOURCE-CATALOG.md](SOURCE-CATALOG.md) ve [SOURCE-CATALOG.tr.md](SOURCE-CATALOG.tr.md) dosyalarına bakın.
 - **Ek kaynak girdileri:** ayrıca sağlanan beş JavaScript dosyası. Köken bilgileri [ADDITIONAL-SOURCES.tr.md](ADDITIONAL-SOURCES.tr.md) ve [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içinde tutulur.
 
 ## Kullanım
 
-Bu dosyalar özgün userscript referanslarıdır; eklenti bunları doğrudan yüklemez veya çalıştırmaz. Tarayıcı eklentisinin kodu src/ altındadır. Bir özellik aktarılırken davranışı ve alt işlevleri eşleştirilir, bağımsız bir WebExtension modülü geliştirilir ve arşivdeki kaynak değiştirilmeden korunur.
+Bu klasördeki dosyalar kaynak girdisi veya bağımsız Tampermonkey teslimatı olabilir. Yeni ham kaynakları `incoming/` altına koyun. Tamamlanmış efem360 userscript dosyaları kökte bulunur. Aynı özelliğin tarayıcı eklentisi karşılığı `src/modules/` altında ayrı modül olarak geliştirilir. Kaynak dosyalar değiştirilmeden korunur.
 
 ## Bütünlük ve sahiplik
 
