@@ -1,5 +1,8 @@
 # Sürümleme ve Yayın Süreci
 
+> **Güncel proje durumu (2026-12-06):** Sürüm `0.1.0-dev.21`, dal `fix/dev20-stability`, açık PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5). CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) 77/77 test ile Chrome/Firefox derlemelerini geçti; iki paket de incelendi. Bu başarı canlı kabul değildir. Kullanıcının son testinde sekmeler arası senkronizasyon, Diğer sekmesinin bağımsız bölümleri ve altı görsel yerleşim önizlemesi başarılı; toolbar ikonları ve içe aktarma farkı işaretleri başarısız; Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe Aktar kontrollerinin Özellikler alanında da görünmesi hata olarak kaydedildi. Bu üç sorun açık kalır; PR #5 düzeltilip Chrome/Firefox'ta yeniden test edilmeden birleştirilmez. Aşağıdaki eski sürüm başlıklı kayıtlar tarihsel geliştirme notlarıdır, güncel durum beyanı değildir.
+
+
 ## SemVer
 
 Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proje Semantic Versioning kullanır: `MAJOR.MINOR.PATCH`.
@@ -35,7 +38,7 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 
 ## dev.21 kabul notları
 
-dev.21; sekme bazlı araç çubuğu durumunun yeniden kurulmasını düzeltir, modül anahtarlarını ve ayarlarını açık sekmeler arasında senkronize eder, yedek sürümü ayrıştırma hatasını giderir ve modül/ayar içe aktarma işaretlerini birbirinden ayırır. Diğer bölümlerindeki ortak kart arka planı kaldırılır; izleme yerleşimi seçimleri görsel önizlemelerle sunulur. CI [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) 77/77 test ile Chrome/Firefox derlemelerini başarıyla tamamladı; iki ZIP de incelendi (her birinde 51 dosya ve ölçüleri doğru 21 ikon). Chrome/Firefox canlı testleri geçmeden dev.21 kabul edilmiş sayılmaz.
+dev.21; sekme bazlı araç çubuğu durumunun yeniden kurulmasını düzeltir, modül anahtarlarını ve ayarlarını açık sekmeler arasında senkronize eder, yedek sürümü ayrıştırma hatasını giderir ve modül/ayar içe aktarma işaretlerini birbirinden ayırır. Diğer bölümlerindeki ortak kart arka planı kaldırılır; izleme yerleşimi seçimleri görsel önizlemelerle sunulur. CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) 77/77 test ile Chrome/Firefox derlemelerini başarıyla tamamladı; iki ZIP de incelendi (her birinde 51 dosya ve ölçüleri doğru 21 ikon). Chrome/Firefox canlı testleri geçmeden dev.21 kabul edilmiş sayılmaz.
 
 ## dev.20 kabul notları
 
