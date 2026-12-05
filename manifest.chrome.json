@@ -11,7 +11,10 @@
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_title": "YouTube Master Hub panelini aç/kapat"
+    "default_title": "YouTube Master Hub panelini aç/kapat",
+    "default_icon": {
+      "32": "icons/panel-closed-32.png"
+    }
   },
   "content_scripts": [
     {
