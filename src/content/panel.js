@@ -478,6 +478,51 @@
           control.append(input, apply); row.append(caption, control); settingsBox.append(row);
           continue;
         }
+        if (setting.type === "order-picker") {
+          const picker = document.createElement("div");
+          picker.className = "order-picker-grid";
+          const initials = { "Yorumlar": "Y", "Video": "V", "Öneriler": "Ö" };
+          for (const option of setting.options || []) {
+            const choice = document.createElement("button");
+            choice.type = "button";
+            choice.className = "order-choice";
+            choice.setAttribute("aria-pressed", String(option.value === setting.value));
+            choice.title = option.label;
+            const preview = document.createElement("span");
+            preview.className = "order-preview";
+            for (const name of option.label.split(" · ")) {
+              const cell = document.createElement("span");
+              cell.textContent = initials[name] || name.slice(0, 1);
+              cell.title = name;
+              preview.append(cell);
+            }
+            const label = document.createElement("span");
+            label.className = "order-choice-label";
+            label.textContent = option.label;
+            choice.append(preview, label);
+            choice.addEventListener("click", async () => {
+              if (option.value === setting.value) return;
+              for (const item of picker.querySelectorAll(".order-choice")) item.disabled = true;
+              try {
+                await onConfigure(module.id, setting.key, option.value);
+                setting.value = option.value;
+                for (const item of picker.querySelectorAll(".order-choice")) {
+                  item.setAttribute("aria-pressed", String(item.title === option.label));
+                }
+                setStatus(setting.label + " ayarı kaydedildi.");
+              } catch (error) {
+                setStatus("Sıralama uygulanamadı: " + (error?.message || "Bilinmeyen hata"));
+              } finally {
+                for (const item of picker.querySelectorAll(".order-choice")) item.disabled = false;
+              }
+            });
+            picker.append(choice);
+          }
+          row.append(caption, picker);
+          row.style.display = "block";
+          settingsBox.append(row);
+          continue;
+        }
         const select = document.createElement("select"); select.setAttribute("aria-label", setting.label);
         for (const option of setting.options || []) {
           const item = document.createElement("option"); item.value = option.value; item.textContent = option.label; select.append(item);
