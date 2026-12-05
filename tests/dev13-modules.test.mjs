@@ -22,7 +22,7 @@ for (const [id, factory, file] of modules) {
     }
     const source = await read(file);
     assert.ok(source.includes(`id: "${id}"`));
-    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.21"') || source.includes('introducedInVersion: "0.1.0-dev.13"'));
+    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.20"') || source.includes('introducedInVersion: "0.1.0-dev.13"'));
     assert.match(source, /function start\(\)/);
     assert.match(source, /function stop\(\)/);
     new vm.Script(source);
