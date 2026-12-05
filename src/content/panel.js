@@ -49,10 +49,10 @@
       .detail-text { margin:0; color:#e4ddc8; font-size:10px; line-height:1.5; white-space:pre-line; }
       .detail-text:empty { display:none; }
       .settings-box { display:grid; gap:6px; margin-top:8px; }
-      .settings-box.auto-like-settings { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-      .auto-like-settings .setting-row { flex-direction:column; align-items:stretch; gap:4px; }
-      .auto-like-settings .setting-control { justify-content:flex-start; }
-      .auto-like-settings .setting-number { flex:1; width:100%; }
+      .settings-box.auto-like-settings { display:flex; flex-direction:column; gap:6px; }
+      .auto-like-settings .setting-row { flex-direction:row; align-items:center; gap:7px; }
+      .auto-like-settings .setting-control { justify-content:flex-end; margin-left:auto; }
+      .auto-like-settings .setting-number { flex:0 0 44px; width:44px; text-align:center; }
       .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; color:#cbd6ee; font-size:10px; }
       .setting-row select { min-width:0; width:48%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }
       .setting-control { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }
@@ -109,6 +109,11 @@
       .shortcut-button { min-width:0; padding:7px 6px; border:1px solid #3a4c70; border-radius:7px; background:#1c2944; color:#eaf0ff; font-size:9px; font-weight:700; cursor:pointer; text-align:center; }
       .shortcut-button:hover { background:#26395e; border-color:#718bd0; }
       .setting-value { color:#f0c76a; font-weight:800; font-variant-numeric:tabular-nums; }
+      .setting-inline-action { display:flex; align-items:center; gap:7px; margin-left:auto; }
+      .setting-icon-action { width:25px; height:23px; padding:0; border:1px solid #465777; border-radius:6px; background:#1c2944; color:#eaf0ff; font-size:13px; font-weight:800; cursor:pointer; }
+      .setting-icon-action:disabled { opacity:.5; cursor:wait; }
+      .subscription-settings { display:grid; gap:6px; padding:8px; border:1px solid #344765; border-radius:9px; background:#111c30; }
+      .subscription-settings .setting-row { align-items:center; }
       .api-description { margin:0; color:#aebcdb; }
       .api-description[hidden] { display:none; }
       .api-title-row { display:flex; align-items:center; gap:6px; }
@@ -302,6 +307,21 @@
       for (const setting of module.settings) {
         const row = document.createElement("label"); row.className = "setting-row";
         const caption = document.createElement("span"); caption.textContent = setting.label;
+        if (setting.type === "info-action") {
+          const value = document.createElement("span"); value.className = "setting-value"; value.textContent = String(setting.value ?? "");
+          setting.onUpdate = nextValue => { value.textContent = String(nextValue ?? ""); };
+          const action = document.createElement("button"); action.type = "button"; action.className = "setting-icon-action";
+          action.textContent = setting.buttonLabel || "↻"; action.title = setting.buttonTitle || setting.label;
+          action.setAttribute("aria-label", setting.buttonTitle || setting.label);
+          action.addEventListener("click", async () => {
+            action.disabled = true;
+            try { await onConfigure(module.id, setting.actionKey, true); setStatus(setting.successMessage || "İşlem tamamlandı."); }
+            catch (error) { setStatus(setting.errorMessage || ("İşlem başarısız: " + (error?.message || "Bilinmeyen hata"))); }
+            finally { action.disabled = false; }
+          });
+          const inline = document.createElement("div"); inline.className = "setting-inline-action"; inline.append(value, action);
+          row.append(caption, inline); settingsBox.append(row); continue;
+        }
         if (setting.type === "info") {
           const value = document.createElement("span");
           value.className = "setting-value";
@@ -420,6 +440,8 @@
       switchLabel.className = "switch";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
+      checkbox.disabled = module.canEnable === false;
+      if (module.canEnable === false) checkbox.title = module.disabledReason || "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
       checkbox.dataset.moduleId = module.id;
       checkbox.checked = Boolean(module.enabled);
       checkbox.setAttribute("aria-label", module.label + " özelliğini etkinleştir");
@@ -449,17 +471,10 @@
         setStatus(checkbox.checked ? module.label + " etkinleştiriliyor…" : module.label + " kapatılıyor…");
         try {
           await onToggle(module.id, checkbox.checked);
-          if (checkbox.checked && module.id === "subscribed-channel-highlighter") {
-            setStatus(module.label + " etkin. Kanal kayıtlarını toplamak için Abonelikler sayfasına gidin.", {
-              label: "Abonelikler sayfasını aç", run: () => location.assign("/feed/channels")
-            });
-          } else setStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
+          setStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
         } catch (error) {
           checkbox.checked = !checkbox.checked;
-          const action = error?.code === "YTMH_SUBSCRIPTIONS_NOT_FOUND"
-            ? { label: "Abonelikler sayfasına git", run: () => location.assign("/feed/channels") }
-            : null;
-          setStatus("Hata: " + (error?.message || "Modül işlemi başarısız."), action);
+          setStatus("Hata: " + (error?.message || "Modül işlemi başarısız."));
         } finally {
           checkbox.disabled = false;
           applySearch();
@@ -653,10 +668,21 @@
         else if (panel.classList.contains("minimized")) panel.classList.remove("minimized");
         else setOpen(false);
       },
+      setPrerequisiteState: (subscriptionsEnabled, subscriptionsReady) => {
+        for (const module of modules) {
+          if (!module.requiresModule) continue;
+          const control = controls.get(module.id);
+          if (!control) continue;
+          const allowed = subscriptionsEnabled && subscriptionsReady;
+          control.checkbox.disabled = !allowed;
+          control.checkbox.title = allowed ? "" : "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
+        }
+      },
       setModuleState: (id, enabled, error = null) => {
         const control = controls.get(id);
         if (control) control.checkbox.checked = Boolean(enabled);
         if (error) setStatus("Hata: " + (error.message || "Modül işlemi başarısız."));
+        this.setPrerequisiteState?.(globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true, globalThis.YTMH_SUBSCRIPTIONS_READY === true);
       }
     };
   }
