@@ -22,7 +22,7 @@ Do not claim a command succeeded unless its output or CI result confirms it. Bui
 
 An extension update or reload can invalidate the content-script execution context in already-open YouTube tabs. Once invalidated, that script cannot restore its extension API bindings or re-register runtime listeners. Storage errors are normalized to a single recovery message; refresh the affected YouTube tab to inject a fresh content script. Do not implement retry loops against a permanently invalid context.
 
-Panel state messages are tab-scoped: the content script reports visibility and active state with its sender tab identity, and the background worker updates that tab's toolbar icon/title. A tab switch must not reuse another tab's visibility state.
+Panel state messages are tab-scoped: the content script reports visibility and active state with its sender tab identity, and the background worker updates that tab's toolbar icon/title. A tab switch must not reuse another tab's visibility state. On worker startup and tab activation/navigation, the background requests the active tab's current panel state instead of assuming the default icon. Extension storage is shared across tabs: module enablement changes are applied through each tab's module manager, and modules reload changed settings when their in-memory values differ.
 
 ## Import-difference indicators
 
