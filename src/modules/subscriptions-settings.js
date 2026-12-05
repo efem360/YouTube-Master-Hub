@@ -178,8 +178,9 @@
     }
 
     async function setSetting(key) {
+      if (!enabled) throw new Error("Önce Abonelik Ayarları bölümünü etkinleştirin.");
       if (key === "syncNow") { await loadRecords(); await runFullScan(); return; }
-      if (key === "cancelSync") { cancelled = true; showBadge("Tarama durduruluyor…"); return; }
+      if (key === "cancelSync") { if (running) { cancelled = true; showBadge("Tarama durduruluyor…"); } return; }
       if (key === "exportTxt") { exportTxt(); return; }
       if (key === "openSubscriptions") { location.assign("/feed/channels"); return; }
       throw new Error("Bilinmeyen abonelik ayarı.");
