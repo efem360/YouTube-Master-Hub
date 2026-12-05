@@ -1,5 +1,8 @@
 # Ek Kaynak Girdileri
 
+> **Güncel proje kapsamı (2026-12-06):** Bu belge, dev.21 sürümündeki YouTube Master Hub tarayıcı eklentisi deposunun parçasıdır. Eski dört betiği ayrı bir Tampermonkey projesine entegre etme talebi artık geçerli değildir ve bu projenin teslimat kapsamına dahil değildir. `sources/` içeriği yalnızca referans arşividir. Güncel geliştirme ve kabul durumu için [Özellik Envanteri](MODULES.tr.md) ve [Yol Haritası](ROADMAP.tr.md) belgelerine bakın. PR #5 açık; toolbar ikonları, içe aktarma farkı işaretleri ve Diğer sekmesi kontrollerinin konumu canlı testte başarısızdır.
+
+
 Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler.
 
 | Dosya | Başlık metadata'sı | Özellik ailesi | Aktarım notları |
