@@ -33,6 +33,12 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 - Paket dosyaları ve SHA-256 checksum.
 - Geri alma ve ayar şeması yükseltme notları.
 
+## dev.20 kabul notları
+
+dev.20; Diğer sekmesinde bağımsız açılır-kapanır bölümleri, sekme bazlı araç çubuğu ikon durumunu, hizalanmış aktif/pasif başlık düğmesini, geçersizleşmiş eklenti bağlamı için anlaşılır hata yönetimini ve tek panel oturumluk içe aktarma farkı işaretlerini kapsar. Eklenti yeniden yüklendikten sonra eski content script bağlamı canlandırılamaz; desteklenen kurtarma yöntemi YouTube sekmesini yenilemektir.
+
+CI iş akışı geçmeden, iki tarayıcı ZIP'i üretilip her ZIP'in manifest/kaynak/ikon içeriği incelenmeden ve Chrome ile Firefox üzerinde canlı kabul testi kaydedilmeden dev.20 yayınlanmaya hazır olarak tanımlanmamalıdır. Otomatik test ve paket oluşturma canlı tarayıcı kabul testinin yerine geçmez.
+
 ## Dal düzeni
 
 - `main`: entegre ve yayınlanabilir kod.
