@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
-> **Güncel geliştirme sürümü: 0.1.0-dev.16.** dev.16, kaynak aktarımını tamamlama aşamasını sürdürüyor. Otomatik Beğeni için eşik işareti ve hata ayıklama seçeneği, Shorts için yüzde HUD'ı, aboneliklerde normalize kanal adı eşleşmesi ve otomatik DOM taraması, yorum sütunu için kalan temizlik seçicileri ve Katıl rozeti algılama düzeltmesi eklendi. Abonelik taraması mevcut kayıtları birleştirir, eski kayıtları silmez. API/iframe tabanlı abonelik senkronizasyonu ve gelişmiş filtre payload çıkarımı gibi kaynak alt işlevleri hâlâ eksik. dev.15 ve dev.16, Chrome ve Firefox'ta ayrı ayrı canlı kabul testi gerektirir; CI sonuçları bundan ayrıdır.
+ > **Güncel geliştirme sürümü: 0.1.0-dev.17.** Proje hâlâ 1. Fazda: kısmen aktarılmış kaynak özelliklerinin tamamlanması. Proje sahibi dev.16'yı test etti; panel açma/kapatma ve görsel kullanım sorunu bildirmedi. Olumsuz bildirim almayan yeni dev.16 işlevleri çalışıyor olarak kaydedildi. dev.17; Abonelik Ayarları merkezi kontrolünü, tarama/durdurma/TXT indirme işlemlerini, abonelik verisi hazır olana kadar bağımlı modülleri kilitlemeyi, kompakt Otomatik Beğeni sayaç düzenini (1–99, hata ayıklama yok), bağımsız kaydırılan öneri sütununu, Premium tanıtım gizlemeyi, atlanabilir reklamda Atla tıklamasını, Shorts menü girişini gizlemeyi ve etiket değişikliklerini içerir. dev.17 CI ve canlı kabul testleri bekliyor.
 
 ## Projenin amacı
 
@@ -21,18 +21,18 @@ YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bi
 - **Panel:** Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açma/kapatma.
 - **Panel yönetimi:** Kategoriler, arama, ayrıntılı açıklamalar, sabitleme ve özel sıralama.
 - **Oynatma hızı:** 0.5x–5.0x arasında 0.5x artışlarla kontrol.
-- **Abonelikler:** Abone kanal vurgulama ve yalnızca aboneliklerdeki kanalları gösteren akış filtresi.
+- **Abonelikler:** Abonelik Ayarları altında tarama, durdurma, TXT dışa aktarma; Abone Kanal Vurgulayıcı ve abonelik filtresi için veri hazır olma koşulu.
 - **İçerik kontrolü:** Katıl'a özel video kartlarını gizleme.
-- **Görünüm:** Kompakt izleme düzeni, Premium tarzı logo, Gökkuşağı Teması, yorumları gizleme ve üst çubuğu fare/klavye odağında gösterme.
+- **Görünüm:** Küçük Kenar Önerilenler, Premium tarzı logo, Gökkuşağı Teması, yorumları gizleme ve üst çubuğu fare/klavye odağında gösterme.
 - **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni ve sıfırlanabilir toplam sayaç.
 - **dev.15:** Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
-- **dev.16:** Otomatik Beğeni eşik işareti/hata ayıklama, Shorts yüzde HUD'ı, abonelik adı eşleşmesi/otomatik DOM taraması ve yorum temizliği iyileştirmeleri.
+- **dev.17:** Otomatik Beğeni 1–99 eşiği, Toplam Sayaç ve küçük sıfırlama; Hata Ayıklama kaldırıldı. Öneriler bağımsız kaydırılır; Shorts menü girişi gizlenir; Premium banner/mealbar gizlenir ve atlanabilir oynatıcı reklamında Atla tıklanır.
 
-Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
+Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Atlanamayan oynatıcı reklamlarının engellendiği iddia edilmez. Abonelik verisine bağlı modüller, Abonelik Ayarları etkin ve liste hazır değilse açılamaz. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
 
 ## Kaynak ve tamamlanma durumu
 
-Kaynak arşivinde 28 JavaScript dosyası vardır: ana havuzda 23 dosya ve ayrıca sağlanan beş dosya. Şu anda 1. Fazdayız: kısmen aktarılmış özelliklerin eksik alt işlevleri tamamlanıyor. Hiç aktarılmamış özellikler ancak bu faz tamamlandıktan sonra sırayla eklenecek.
+Kaynak arşivinde 28 JavaScript dosyası vardır: ana havuzda 23 dosya ve ayrıca sağlanan beş dosya. Şu anda 1. Fazdayız: kısmen aktarılmış özelliklerin eksik alt işlevleri tamamlanıyor. Hiç aktarılmamış özellikler bu faz bittikten sonra yol haritasındaki kesin sırayla eklenecek. Hiç aktarılmamış özellikler ancak bu faz tamamlandıktan sonra sırayla eklenecek.
 
 Proje; gerçek kaynaklarda bulunan tüm kullanıcıya dönük özellikler ve alt işlevler uygulanıp kaynakla eşleştirildiğinde, test edilip Chrome ve Firefox'ta kabul edildiğinde tamamlanmış sayılacak. Yalnızca derleme veya CI başarısı tamamlanma anlamına gelmez.
 
@@ -70,6 +70,8 @@ CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Ge
 - [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
 - [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
 - [Kaynak arşivi rehberi](sources/README.tr.md)
+- [Özellik envanteri ve kaynak aktarım durumu](docs/MODULES.tr.md)
+- [Proje yol haritası](docs/ROADMAP.tr.md)
 - [Ek kaynak envanteri](sources/ADDITIONAL-SOURCES.tr.md)
 
 ## Sahiplik ve lisans metadata'sı
