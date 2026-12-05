@@ -15,7 +15,7 @@
         }
         #columns #below { position: static !important; }
         #columns .watch-active-metadata { position: relative; }
-        @media (min-width: 1100px) {
+        @media (min-width: 1280px) {
           #columns { display: flex !important; align-items: flex-start !important; gap: var(--column-spacing) !important; }
           #columns #primary {
             position: relative !important;
@@ -80,10 +80,10 @@
           #columns #secondary ytd-compact-playlist-renderer,
           #columns #secondary yt-lockup-view-model { width: 100%; max-width: 100%; }
         }
-        @media (min-width: 1100px) and (max-width: 1350px) {
+        @media (min-width: 1280px) and (max-width: 1350px) {
           :root { --comment-column-width: 270px; --right-column-width: 280px; --column-spacing: 12px; }
         }
-        @media (max-width: 1099px) {
+        @media (max-width: 1279px) {
           #columns #primary { padding-left: 0 !important; }
           #columns ytd-comments { position: static !important; width: auto !important; max-width: none !important; height: auto !important; }
         }
