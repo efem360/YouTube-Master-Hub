@@ -233,7 +233,7 @@
         { key: "syncNow", type: "action", label: "Abonelik listesini tamamla", buttonLabel: "Tümünü Tara", successMessage: "Tarama başlatıldı veya tamamlandı." },
         { key: "cancelSync", type: "action", label: "Devam eden tarama", buttonLabel: "Durdur", successMessage: "Tarama durdurma isteği gönderildi." },
         { key: "exportTxt", type: "action", label: "Abone listesi indir", buttonLabel: "TXT İndir", successMessage: "Abone listesi TXT olarak indirildi." },
-        { key: "openSubscriptions", type: "action", label: "Abonelikler sayfası", buttonLabel: "Sayfayı Aç", successMessage: "Abonelikler sayfası açılıyor." }
+        { key: "openSubscriptions", type: "action", label: "Abonelikler sayfası", buttonLabel: "Abonelikler sayfasını aç", successMessage: "Abonelikler sayfası açılıyor." }
       ],
       setSetting,
       start,
