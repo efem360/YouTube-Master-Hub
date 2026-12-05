@@ -247,6 +247,7 @@
       label: "Yorumları Video Yanına Taşı",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
+      settingsIntroducedInVersion: "0.1.0-dev.19",
       description: "Yorumları, videoyu ve önerileri üç sütunda istediğin sıraya yerleştirir.",
       details: "Geniş ekranlarda yorumlar, video ve öneriler ayrı sütunlarda gösterilir. Sıralamayı ayarlardan altı farklı biçimde değiştirebilirsin. Yorumlar ve öneriler birbirinden bağımsız kaydırılır; video oynatıcı kendi sütununda kalır.",
       defaultEnabled: false,
