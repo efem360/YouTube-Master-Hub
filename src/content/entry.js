@@ -51,6 +51,9 @@
   }
 
   extensionApi?.runtime?.onMessage?.addListener(message => {
+    if (message?.type === "YTMH_GET_PANEL_STATE") {
+      return { active: hubActive, visible: panel?.isVisible() === true };
+    }
     if (message?.type === "YTMH_TOGGLE_PANEL") panel?.toggle();
   });
 
@@ -93,10 +96,14 @@
       return 0;
     };
     for (const module of modules) {
-      module.isNew = importBadgePending && (
-        (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
-        (module.settingsIntroducedInVersion && compareVersions(module.settingsIntroducedInVersion, settingsSourceVersion) > 0)
-      );
+      module.isNew = importBadgePending === true &&
+        Boolean(module.introducedInVersion) &&
+        compareVersions(module.introducedInVersion, settingsSourceVersion) > 0;
+      for (const setting of module.settings || []) {
+        setting.isNew = importBadgePending === true &&
+          Boolean(setting.introducedInVersion) &&
+          compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
+      }
     }
     const handlePanelVisibility = visible => {
       notifyToolbarState(visible);
@@ -139,10 +146,18 @@
     });
 
     extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
-      if (areaName !== "local" || !changes["panel.active"]) return;
-      const next = changes["panel.active"].newValue !== false;
-      if (next === hubActive) return;
-      applyHubState(next).catch(error => console.error("[YTMH] external active-state change failed:", error));
+      if (areaName !== "local") return;
+      if (changes["panel.active"]) {
+        const next = changes["panel.active"].newValue !== false;
+        if (next !== hubActive) {
+          applyHubState(next).catch(error => console.error("[YTMH] external active-state change failed:", error));
+        }
+      }
+      if (manager && typeof manager.syncExternalChanges === "function") {
+        manager.syncExternalChanges(changes).catch(error =>
+          console.error("[YTMH] cross-tab settings synchronization failed:", error)
+        );
+      }
     });
 
     document.addEventListener("keydown", event => {
