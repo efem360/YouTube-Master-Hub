@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox. The project owner maintains the source archive and defines the required feature scope and acceptance criteria.
 
- > **Current build: 0.1.0-dev.17.** The project remains in Phase 1: completing partially migrated source features. dev.16 was tested by the owner; no panel opening/closing or visual-use defect was reported, and newly added behavior without negative feedback is recorded as working. dev.17 adds the dedicated Subscription Settings gate, scan/cancel/TXT export controls, compact Automatic Like controls (1–99, no debug option), independent recommendation scrolling, statement-banner/mealbar hiding, skippable-ad Skip automation, Shorts navigation hiding and updated labels. CI and live acceptance for dev.17 are pending.
+> **Current build: 0.1.0-dev.17.** The project remains in Phase 1: completing partially migrated source features. dev.16 was tested by the owner; no panel opening/closing or visual-use defect was reported, and newly added behavior without negative feedback is recorded as working. dev.17 adds the dedicated Subscription Settings gate, scan/cancel/TXT export controls, compact Automatic Like controls (1–99, no debug option), independent recommendation scrolling, statement-banner/mealbar hiding, skippable-ad Skip automation, Shorts navigation hiding and updated labels. CI and live acceptance for dev.17 are pending.
 
 ## Project goals
 
@@ -28,7 +28,7 @@ Design priorities:
 - dev.15 options: hide Shorts cards, move comments beside the player on wide screens, hide community posts and hide feed ad cards.
 - dev.17 changes: Automatic Like uses a compact 1–99 threshold and inline total/reset control; debug is removed. Comments beside video use an independently scrollable recommendations column. Hide Shorts also hides the guide entry. Hide Feed Ads hides statement banners/mealbar promos and clicks Skip when an active player ad becomes skippable.
 
-General autoplay prevention and default live-chat collapse remain out of the active build; their source files are archived and are not included in the dev.16 package. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default. Subscription-dependent features remain disabled until Subscription Settings is enabled and a non-empty list is ready.
+General autoplay prevention and default live-chat collapse remain out of the active build; their source files are archived and are not included in the dev.17 package. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default. Subscription-dependent features remain disabled until Subscription Settings is enabled and a non-empty list is ready.
 
 ## Repository layout
 
