@@ -22,7 +22,7 @@ for (const [id, factory, file] of modules) {
     }
     const source = await read(file);
     assert.ok(source.includes(`id: "${id}"`));
-    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.20"') || source.includes('introducedInVersion: "0.1.0-dev.13"'));
+    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.21"') || source.includes('introducedInVersion: "0.1.0-dev.13"'));
     assert.match(source, /function start\(\)/);
     assert.match(source, /function stop\(\)/);
     new vm.Script(source);
@@ -65,13 +65,14 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new marker is restricted to imported backup differences", async () => {
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.20"'));
-  assert.match(entry, /module\.isNew = importBadgePending &&/);
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.21"'));
+  assert.match(entry, /module\.isNew = importBadgePending === true &&/);
+  assert.match(entry, /setting\.isNew = importBadgePending === true/);
   assert.doesNotMatch(entry, /module\.isNew = module\.isNew === true/);
   assert.match(entry, /panel\.importBadgePending/);
-  assert.ok(entry.includes('"0.1.0-dev.20"'));
+  assert.ok(entry.includes('"0.1.0-dev.21"'));
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('version = "0.1.0-dev.20"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.21"'));
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
   const manager = await read("src/shared/module-manager.js");
