@@ -260,13 +260,13 @@
       label: "Video, Yorumlar, Öneriler Konumunu Değiştir",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
-      settingsIntroducedInVersion: "0.1.0-dev.20",
       description: "Yorumları, videoyu ve önerileri üç sütunda istediğin sıraya yerleştirir.",
       details: "Geniş ekranlarda yorumlar, video ve öneriler ayrı sütunlarda gösterilir. Altı görsel yerleşim arasından seçim yapabilirsin. Sütun genişlikleri ekran alanına göre dengelenir; yorumlar ve öneriler bağımsız kaydırılır. İzleme Alanı Görünürlüğü ayarlarıyla alanları kaldırabilir veya boşluklarını koruyarak gizleyebilirsin.",
       defaultEnabled: false,
       settings: [{
         key: "order",
         label: "Yerleşim düzeni",
+        introducedInVersion: "0.1.0-dev.20",
         type: "layout-order",
         value: order,
         options: ORDER_OPTIONS
