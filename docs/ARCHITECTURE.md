@@ -1,105 +1,78 @@
-# Mimari ve Proje Yapısı
+# Architecture and Project Structure
 
-## Amaç
+## Purpose
 
-YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, küçük ve yönetilebilir bir tarayıcı eklentisinde birleştirir. Mimari; düşük çalışma maliyeti, en az izin, modül izolasyonu, tarayıcılar arası uyumluluk ve geri alınabilir davranış üzerine kuruludur.
+YouTube Master Hub combines independent YouTube UI features in a small, modular browser extension. The architecture prioritizes low idle overhead, least-privilege permissions, module isolation, Chrome/Firefox compatibility and reversible behavior.
 
-## Depo düzeni
+## Repository layout
 
 ```text
 .
-├── .github/workflows/       # Otomatik kontrol ve derleme
-├── docs/                    # Mimari, geliştirme, modüller, yol haritası ve yayın belgeleri
-├── scripts/                 # Derleme ve statik kontrol betikleri
-├── sources/                 # 28 özgün JavaScript kaynak dosyası + kataloglar
+├── .github/workflows/       # CI and browser builds
+├── docs/                    # Architecture, development, modules, roadmap and release records
+├── scripts/                 # Checks and build scripts
+├── sources/                 # 28 original JavaScript reference files and catalogs
 ├── src/
-│   ├── content/              # YouTube sayfası entegrasyonu ve kontrol paneli
-│   ├── modules/              # Bağımsız özellik modülleri
-│   └── shared/               # Depolama, çalışma zamanı ve modül yöneticisi
-├── tests/                   # Otomatik testler
+│   ├── content/             # YouTube page integration and control panel
+│   ├── modules/             # Independent feature modules
+│   └── shared/              # Storage, runtime and module manager
+├── tests/                   # Automated tests
 ├── manifest.chrome.json
 ├── manifest.firefox.json
 └── package.json
 ```
 
-## Çalışma zamanı katmanları
+## Runtime layers
 
-- **Content entry:** YouTube sayfasında bir kez başlatılır; paneli ve modül yöneticisini hazırlar.
-- **Panel:** Ctrl+Alt+Y kısayoluyla açılıp kapanan kompakt arayüzdür. Özelliklerin kendisini uygulamaz; modül durumlarını yönetir.
-- **Module manager:** Etkinleştirme, devre dışı bırakma, başlangıç durumunu geri yükleme ve hata izolasyonunu yönetir.
-- **Feature modules:** Tek bir sorumluluğa sahip, bağımsız başlatılıp durdurulabilen özelliklerdir.
-- **Storage adapter:** Tarayıcının yerel eklenti depolamasını kullanır; Tampermonkey GM API'lerine bağımlı değildir.
-- **Build layer:** Ortak kaynak kodunu Chrome ve Firefox için ayrı manifestlerle paketler.
+- **Content entry:** Starts once on YouTube and creates the panel and module manager.
+- **Panel:** Opens with Ctrl+Alt+Y or the browser toolbar action. It manages module states but does not implement feature behavior.
+- **Module manager:** Handles activation, deactivation, persisted state, prerequisites and lifecycle error isolation.
+- **Feature modules:** Each module has a focused responsibility and reversible start/stop lifecycle.
+- **Storage adapter:** Uses browser extension storage rather than Tampermonkey GM APIs.
+- **Build layer:** Packages shared code with separate Chrome and Firefox manifests.
 
-## Modül sözleşmesi
+## Module contract
 
-Her modül şu kuralları izlemelidir:
+Every module must:
+1. Keep a stable internal ID; the visible label may change.
+2. Be disabled by default unless an explicit requirement says otherwise.
+3. Implement start and stop lifecycle methods.
+4. Remove observers, timers, event listeners, styles and DOM changes on stop.
+5. Handle YouTube SPA navigation without duplicate work.
+6. Isolate its failures so one module cannot disable the panel or other modules.
+7. Document source files, supported pages, settings, permissions and known limitations.
 
-1. Değişmeyen bir modül kimliği kullanır; görünen ad değişebilir.
-2. Varsayılan olarak kapalıdır; güvenli olduğu ve açıkça istenildiği belgelenmedikçe otomatik etkinleşmez.
-3. `start(context)` ve `stop(context)` yaşam döngüsüne sahiptir.
-4. Başlattığı observer, timer, event listener, stil ve DOM öğelerini kapatırken temizler.
-5. YouTube SPA gezinmesini dikkate alır; aynı sayfada tekrar tekrar başlatıldığında çoğalmaz.
-6. Kendi hatasını izole eder; bir modülün hatası paneli veya diğer modülleri durdurmaz.
-7. Kaynak dosya, desteklenen sayfalar, ayarlar, izinler ve bilinen sınırlamalarla belgelenir.
+Modules may declare `requiresModule` and `canEnable()` prerequisites. The manager blocks activation when prerequisites are unmet and disables dependent modules when their parent module is turned off.
 
-## Performans ilkeleri
+## Performance principles
 
-- Sürekli çalışan kısa aralıklı polling yerine olay, tekil observer ve debounce kullanılır.
-- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; ortak gözlemci ve hedefli izleme tercih edilir.
-- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır.
-- Görünmeyen sayfada veya kullanılmayan özellikte gereksiz işlem yapılmaz.
-- Ağ çağrısı, önbellek, ses işleme veya arka plan işi yalnızca ilgili modül açıkken çalışır.
-- Büyük veri kümeleri sınırlanır; önbellek için TTL ve üst boyut belirlenir.
-- Animasyonlarda reduced-motion tercihi gözetilir.
+- Prefer events, targeted observers and debouncing over continuous polling.
+- Avoid separate full-document observers for every module.
+- Scan only the relevant page or component after meaningful changes.
+- Do no background work while a feature is disabled.
+- Bound large data sets and use explicit cache TTL/size limits.
+- Respect reduced-motion preferences for animation.
 
-## Güvenlik ve izinler
+## Security and permissions
 
-Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>` erişimi, gereksiz host izni, uzaktan JavaScript, gizli veri aktarımı ve kaynağı belirsiz polyfill kullanılmaz. YouTube sayfasından alınan metin ve DOM verileri güvenilmeyen girdi kabul edilir.
+Manifest permissions must be justified by feature requirements. Avoid broad host permissions, remote JavaScript, hidden data transfer and unreviewed dependencies. Treat YouTube DOM text and page data as untrusted input.
 
-## Kaynak ve uygulama ayrımı
+## Source archive and executable implementation
 
-`sources/` arşivdir; eklenti bu dosyaları doğrudan yüklemez. Eklentinin çalıştırdığı kod yalnızca `src/` ve derleme çıktısıdır. Kaynakta yapılacak düzeltme veya tarayıcı uyarlaması ayrı bir modülde gerçekleştirilir. Böylece kaynak ile yeni uygulama arasındaki farklar denetlenebilir.
+The `sources/` directory is a reference archive; the extension does not load those userscripts directly. Executable code comes from `src/` and the build output. Porting means reimplementing the source behavior in independent extension modules and documenting any differences.
 
+## dev.15 panel and source modules
 
-## 0.1.0-dev.6 özellikleri
+Category grids use explicit `display:none !important` rules for hidden content because `display:grid` can override the browser's default `[hidden]` behavior. The Pinned section remains expanded. The automatic-like counter reset persists to extension storage. Quick Access contains only Watch History.
 
-İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Arama alanının klavye olayları YouTube kısayollarına sızmasın diye panel input olayları window capture aşamasında ayrıştırılır.
+Four optional modules were added: Hide Shorts, Comments Side, Hide Community Posts and Hide Feed Ads. They default to off and remove their injected styles when disabled.
 
+## dev.17 — subscription prerequisites and UI
 
-## Dev.7 CSS-only görünüm
+Subscription Settings is a separate module. Subscribed Channel Highlighter and Subscriptions Only Feed declare a dependency on it and require a non-empty validated subscription list. The manager blocks activation when the prerequisite is not met and disables dependent modules when Subscription Settings is turned off.
 
-`compact-watch-layout` yalnızca bir stil öğesi ekler ve kapatıldığında kaldırır. Kaynak userscript'teki 5 saniyelik `setInterval` taraması taşınmamıştır. Yan sütun renderer sınıfları CSS ile hedeflenir; YouTube bu sınıfları değiştirirse stil etkisiz kalabilir.
+Subscription scanning merges existing records, supports cancellation and exports UTF-8 TXT. It does not delete records from an incomplete scan and is not a replacement for the full InnerTube/iframe synchronizer.
 
-## 0.1.0-dev.8 panel ayarları ve yeni modüller
+Automatic Like uses a compact 1–99 threshold input, inline total counter and small reset action; debug controls were removed. The recommendations column beside comments is height-bounded and independently scrollable. Hide Shorts also targets the guide and mini-guide entry. Hide Feed Ads hides statement-banner and mealbar promos and clicks Skip only when an active player ad exposes an enabled Skip button.
 
-Panel, seçili özellik nesnesinin `settings` tanımlarını ayrıntı alanında select olarak gösterir. Ayar yazımı `ModuleManager.configure` üzerinden ilgili modülün `setSetting` metoduna aktarılır.
-
-PiP engelleme modülü video öğesi özelliğini ve PiP düğmesi stilini değiştirir; video akışını durdurmaz. Dil/bölge modülleri PREF çerezindeki hl/gl değerlerini değiştirip sayfayı yeniden yükler. İzleyici Modu hedefli DOM gözlemi ve istemci tarafı rota denetimi kullanır.
-
-Canlı sohbet ve otomatik oynatma modülleri kaynak kodunda tutulur ancak aktif manifestten çıkarılır.
-
-
-## dev.13 sürüm ve yeni özellik işaretleri
-
-`src/content/entry.js`, `BUILD_VERSION` değerini panelde gösterilen paket sürümüyle aynı tutar. Her yeni özellik `introducedInVersion` alanında ilk eklendiği geliştirme sürümünü bildirir. Başlatma sırasında `isNew` yalnızca bu alan mevcut paket sürümüyle eşleştiğinde true olur. Panel, bu geçici yeni özellik işaretini kullanıcı ayrıntı kartını iki kez açana kadar gösterir. Böylece eski modüller her paket güncellemesinde tekrar yeni gibi görünmez.
-
-Yorum gizleme modülü yalnızca CSS ekler; YouTube yorum verisini silmez veya değiştirmez. Üst bar gizleme modülü hover ve klavye odağıyla görünürlüğü geri getirir. Shorts otomatik geçiş ve otomatik beğeni modülleri video olaylarını dinler; sürekli kısa aralıklı polling kullanmaz. Otomatik beğeni gerçek hesap etkileşimi yaptığı için varsayılan kapalıdır.
-
-
-## 0.1.0-dev.15 panel ve kaynak modülleri
-
-Kategori ızgaralarında CSS `display:grid` kuralı, tarayıcının `[hidden]` davranışını geçersiz kılabiliyordu. `.module-grid[hidden]` ve `.new-dot[hidden]` için açık `display:none !important` kuralı eklendi. Böylece kategori içerikleri gerçekten gizlenir ve yalnızca mevcut derleme sürümüne ait yeni özellik işaretleri görünür. Sabit bölümünde daraltma kontrolü yoktur; bu alan açık kalır.
-
-Otomatik Beğeni ayarlarına `resetTotal` eylemi eklendi; sayaç sıfırlama yerel depolamadaki toplamı da sıfırlar. Hızlı erişim alanında yalnızca `/feed/history` bağlantısı bulunur.
-
-dev.15 ile MIT lisanslı `sources/efem360 Master-Hub.js` içindeki davranışlardan dört ayrı CSS modülü yeniden uygulandı: Shorts kartlarını gizleme, geniş ekranda yorum sütunu, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Hepsi varsayılan kapalıdır ve kapatıldığında ekledikleri stil öğelerini kaldırır. Yorum sütunu yalnızca 1100 px ve üzerindeki ekranlarda etkin düzen uygular.
-
-
-## 0.1.0-dev.17 — Abonelik bağımlılıkları ve panel ayarları
-
-Abonelik Ayarları ayrı bir modüldür. Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar, `requiresModule: "subscriptions-settings"` bağımlılığı ve abonelik listesi hazır olma koşuluyla korunur. Modül yöneticisi bu ön koşul sağlanmadığında etkinleştirmeyi reddeder; ana modül kapatıldığında bağlı modülleri de kapatır. Abonelik taraması mevcut kayıtları birleştirir; eksik tarama nedeniyle kayıt silmez. TXT dışa aktarımı yerel kayıtları UTF-8 olarak indirir.
-
-Otomatik Beğeni ayarları 1–99 aralığında dar sayı alanı, toplam sayaç ve küçük sıfırlama eylemi kullanır. Hata ayıklama ayarı kaldırılmıştır. Yorum sütunu modülü öneri sütununu ekran yüksekliğiyle sınırlar ve bağımsız dikey kaydırma alanı yapar. Shorts gizleme, rehber/mini rehber girişini de kapsar. Akış reklam modülü statement banner/mealbar tanıtımlarını gizler ve yalnızca reklam aktifken etkin Atla düğmesine tıklar.
-
-Atlanamayan oynatıcı reklamları bu CSS/DOM yaklaşımıyla engellenmez. Ağ katmanında engelleme ayrı DNR mimarisi ve tarayıcı doğrulaması gerektirir; geniş YouTube istek engellemesi oynatımı bozabilir.
+Unskippable player ads are not blocked by this CSS/DOM approach. Network-layer blocking requires a separate declarativeNetRequest design, carefully scoped rules and cross-browser testing; broad YouTube request blocking can break playback.
