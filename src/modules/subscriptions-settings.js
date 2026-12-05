@@ -114,7 +114,10 @@
       }
       running = true;
       cancelled = false;
+      const initialScrollY = window.scrollY;
+      window.scrollTo(0, 0);
       showBadge("Abonelikler taranıyor… " + records.size + " kayıt");
+      await sleep(300);
       let previousHeight = -1;
       let stableChecks = 0;
       let ticks = 0;
@@ -152,7 +155,7 @@
           await sleep(2200);
         }
       } finally {
-        window.scrollTo(0, 0);
+        if (location.pathname.startsWith("/feed/channels")) window.scrollTo(0, initialScrollY);
         badge?.remove();
         badge = null;
         running = false;
