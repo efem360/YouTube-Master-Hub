@@ -18,9 +18,9 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Sağlanan 21 araç çubuğu PNG dosyası ve yedi ikon boyutu korunur.
 
 ### Doğrulama
-- GitHub Actions [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) başarılı: `npm run check`, 77/77 test, Chrome ve Firefox derlemeleri geçti.
-- Chrome paketi [15953734576](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15953734576) — SHA-256 `46352970cdd04a12ab8a19ba92d44a9b7bded43d1bf417418074c6902e3617a2`.
-- Firefox paketi [15955160033](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15955160033) — SHA-256 `477e0bf267ebd76514f118e18c8285984d998c2ffc7cf9280d19be9eb19bf3fc`.
+- GitHub Actions [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) başarılı: `npm run check`, 77/77 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome paketi [15954728526](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954728526) — SHA-256 `5b1cb3128ef760181f4ba983de7004dc541ee61b3e8fc8f348d0e2466fa01285`.
+- Firefox paketi [15954991346](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954991346) — SHA-256 `db2db0b8afdeb35691a4329711cce4422960e3612b41d5854d418c6df6abb84b`.
 - İki ZIP incelendi: her birinde 51 dosya ve 21 PNG ikon var; manifestteki tüm ikon yolları mevcut ve yedi ikon boyutunun ölçüleri doğru. Chrome ve Firefox canlı kabul testleri hâlâ gereklidir.
 
 ## 0.1.0-dev.20 — Panel iletişimi, Diğer akordeonları ve içe aktarma farkları
@@ -456,3 +456,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ## Sürüm geçmişi hakkında not
 
 Git geçmişinde 0.1.0-dev.3 için ayrı bir sürüm numarası/artış kaydı bulamadım. Bu nedenle dev.3 için özellik veya değişiklik uydurup ayrı bir sürüm bölümü oluşturmadım.
+
+
+### Canlı kabul geri bildirimi — 2026-12-06
+
+Kullanıcı dev.21 paketini CI sonrasında test etti. Sekmeler arası modül/ayar senkronizasyonu (değişken yayılım gecikmesiyle), Diğer sekmesindeki üç bağımsız bölüm ve altı görsel izleme yerleşimi önizlemesi başarılı oldu. Araç çubuğu ikonları canlı kullanımda başarısız; içe aktarma farkı kırmızı işaretleri görünmedi; Hızlı Erişim / Ortak API Anahtarı / Ayarları İçe Aktar kontrolleri yalnızca Diğer sekmesinde olmaları gerekirken Özellikler alanında da göründü. Bunlar açık hatalardır, kabul edilmiş düzeltmeler değildir. PR #5, düzeltilip Chrome ve Firefox'ta yeniden test edilmeden birleştirilmemelidir.
