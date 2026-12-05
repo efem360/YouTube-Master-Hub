@@ -13,7 +13,7 @@
 
 The project owner states that the source/work is theirs and that archived license headers were entered fictitiously. License labels are not a reason to omit, postpone or reorder features. Technical review of external requests, internal YouTube APIs, proxies, storage, privacy, security, reliability and performance remains required.
 
-## Current panel inventory — dev.18
+## Current panel inventory — dev.19
 
 There are 20 registered panel features:
 
@@ -44,6 +44,16 @@ There are 20 registered panel features:
 ## dev.16 owner acceptance record
 
 The project owner tested dev.16 and reported no panel opening/closing or visual-use defects. Under the owner's explicit acceptance rule, newly added behavior without negative feedback is recorded as working in that test. No browser/version detail is inferred.
+
+## dev.19 panel and backup behavior
+
+- The active/passive control is in the panel header: **Ⅱ** pauses the Hub and **▶** resumes it.
+- In passive mode, enabled modules are stopped but the panel remains accessible. The panel body and module controls are inert.
+- The toolbar icon reflects panel visibility and active state with the supplied **Panel Open**, **Panel Closed**, or **Panel Passive** artwork. Toolbar clicks only open/close the panel.
+- Move Comments Beside Video supports all six orderings of Comments, Video and Recommendations. CSS Grid keeps the player and its controls separate from adjacent columns.
+- The Other tab contains Quick Access, Shared API Key, and Settings Import/Export.
+- JSON backups include extension-local settings and data; the shared API key may be included, so backup files should be kept private.
+- Import replaces current local settings and reloads the tab to apply all module states. The backup stores its app version; features missing from older backups remain disabled and newer modules/settings receive red markers.
 
 ## Subscription Settings contract
 
