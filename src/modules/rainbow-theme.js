@@ -91,7 +91,7 @@
     return {
       id:"rainbow-theme",
       label:"Gökkuşağı Teması",
-      category:"Görünüm ve kişiselleştirme",
+      category:"Görünüm ve kişiselleştirme",introducedInVersion:"0.1.0-dev.18",
       isNew:true,
       description:"Oynatıcı ilerleme çubuğuna ve arayüz öğelerine renk geçişleri ekler.",
       details: "Video ilerleme çubuğuna renk geçişleri ekler. Bazı oynatıcı düğmelerinde ve video küçük resimlerinde de hafif renk ve hareket efektleri gösterir. YouTube'un genel görünümünü değiştirmemeye çalışır.",
