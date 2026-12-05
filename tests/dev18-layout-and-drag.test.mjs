@@ -45,6 +45,8 @@ test("active/passive is controlled only inside the panel and updates without rel
   assert.match(panel, /activeToggleButton\.textContent = state\.active \? "Ⅱ" : "▶"/);
   assert.match(panel, /setActive: active =>/);
   assert.match(panel, /body\.inert = !state\.active/);
+  const manager = await read("src/shared/module-manager.js");
+  assert.match(manager, /requiresModule: module\.requiresModule \|\| null/);
   assert.match(background, /activeVisible:.*panel-active-32\.png/);
   assert.match(background, /activeHidden:.*panel-closed-32\.png/);
   assert.match(background, /passive:.*panel-passive-32\.png/);
