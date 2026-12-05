@@ -24,7 +24,8 @@ This file records user-visible changes and repository history. Newest entries ap
 - Backup operations run only after an explicit user action. Pre-roll ad interception remains conservative.
 
 ### Verification
-- Automated tests, Chrome/Firefox packaging and live YouTube acceptance have not yet been run for this branch.
+- GitHub Actions run [47554597222](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47554597222) passed: `npm run check`, all 72 tests, Chrome/Firefox builds and artifact uploads. Live YouTube acceptance remains pending.
+- Chrome artifact [15947013131](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15947013131/zip); Firefox artifact [15947595741](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15947595741/zip).
 
 
 ## [0.1.0-dev.18] — Draggable panel, active/passive mode and watch-page layout fix
