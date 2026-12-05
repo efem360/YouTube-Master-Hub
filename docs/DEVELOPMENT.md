@@ -18,6 +18,16 @@ npm run build:firefox
 
 Do not claim a command succeeded unless its output or CI result confirms it. Build output is written to ignored `dist/chrome/` and `dist/firefox/` directories.
 
+## Extension context lifecycle
+
+An extension update or reload can invalidate the content-script execution context in already-open YouTube tabs. Once invalidated, that script cannot restore its extension API bindings or re-register runtime listeners. Storage errors are normalized to a single recovery message; refresh the affected YouTube tab to inject a fresh content script. Do not implement retry loops against a permanently invalid context.
+
+Panel state messages are tab-scoped: the content script reports visibility and active state with its sender tab identity, and the background worker updates that tab's toolbar icon/title. A tab switch must not reuse another tab's visibility state.
+
+## Import-difference indicators
+
+New-feature indicators are not general release badges. They are enabled only by a successful settings import, and only for modules/settings whose introduction version is newer than the imported backup's app version. They remain visible for the first panel session after import and are cleared when that session closes. Normal upgrades and ordinary panel/card clicks must not create or consume these indicators.
+
 ## Source migration workflow
 
 1. Read the complete source file and its source-catalog entry.
