@@ -34,7 +34,7 @@ test("active/passive state is persisted and represented by toolbar icons", async
   assert.match(entry, /if \(active === false\) return/);
   assert.match(entry, /storage\.set\("panel\.active", true\)/);
   assert.match(panel, /active-toggle-button/);
-  assert.match(panel, /storage\.set\("panel\.active", false\)/);
+  assert.match(panel, /storage\?\.set\("panel\.active", false\)/);
   assert.match(background, /panel\.active/);
   assert.match(background, /setIcon\(\{ imageData:/);
   assert.match(background, /passive:/);
