@@ -1,53 +1,78 @@
 # YouTube Master Hub
 
-Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
+Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
 
- > **Güncel geliştirme sürümü: 0.1.0-dev.21.** dev.21; etkin sekmenin gerçek panel görünürlüğüne göre araç çubuğu ikonunu yeniden eşitler, modül anahtarlarını ve kayıtlı ayarları açık YouTube sekmeleri arasında senkronize eder, yedek sürümü ayrıştırma hatasını düzeltir ve yeni modül işaretlerini yeni ayar işaretlerinden ayırır. Diğer sekmesindeki üç bölümün ortak kart arka planı kaldırıldı; altı sütun sıralaması artık görsel yerleşim önizlemeleriyle seçilir. Panel konumu, sabitlenen modüller, ortak API anahtarı ve içe aktarma işaretleri de açık sekmeler arasında eşitlenir. Sağlanan 21 araç çubuğu PNG dosyası yedi boyutta korunur. CI başarılı: 77/77 test ve iki tarayıcı derlemesi geçti; Chrome/Firefox canlı kabulü hâlâ bekleniyor.
+> **Güncel geliştirme sürümü: 0.1.0-dev.21.** Kod, [#5 numaralı açık ve birleştirilmemiş PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) içindeki `fix/dev20-stability` dalındadır. Otomatik doğrulama başarılıdır (77/77 test; Chrome ve Firefox derlemeleri). İki ZIP paketi de incelenmiştir. Bu sonuç, canlı tarayıcı kabul testlerinin geçtiği anlamına gelmez.
 
-## Projenin amacı
+## Projenin amacı ve kapsamı
 
-YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bir tarayıcı eklentisinde topluyorum. Her özellik bağımsız açılıp kapanır, varsayılan olarak kapalıdır ve kapatıldığında kendi observer, timer, listener, stil ve DOM değişikliklerini temizlemelidir.
+YouTube Master Hub, YouTube arayüzü ve kullanımına yönelik bağımsız özellikleri tek bir tarayıcı eklentisinde birleştirir. Özellikler ayrı ayrı yönetilir ve varsayılan olarak kapalıdır. Modüller kapatıldığında kendi listener, observer, stil, timer ve DOM değişikliklerini temizlemelidir.
 
-Önceliklerim:
-- Minimal panel ve düşük boşta CPU tüketimi.
-- Sürekli polling yerine olay odaklı çalışma.
-- Kullanılmayan özelliklerin arka planda gereksiz işlem yapmaması.
-- En az tarayıcı izni ve yerel kod.
-- Chrome ve Firefox için ayrı paket ve kabul testleri.
-- Kaynak, uygulama, test ve dokümantasyon eşleşmesinin izlenebilir olması.
+Bu depo bir **tarayıcı eklentisi projesidir**. Bağımsız Tampermonkey betikleri üretmez veya sürdürmez. `sources/` klasörü, kaynak-kod karşılaştırması ve eklentiye aktarım takibi için korunan referans arşividir; buradaki dosyalar eklenti tarafından userscript olarak enjekte edilmez veya çalıştırılmaz.
 
-## Mevcut özellikler
+## Mevcut özellik grupları
 
-- **Panel:** Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açma/kapatma.
-- **Panel yönetimi:** Kategoriler, arama, ayrıntılı açıklamalar, sabitleme ve özel sıralama. Panel içindeki oynat/duraklat düğmesi Hub’ı sayfayı yenilemeden durdurur/başlatır; araç çubuğu simgesi yalnızca panel görünürlüğünü değiştirir.
-- **Oynatma hızı:** 0.5x–5.0x arasında 0.5x artışlarla kontrol.
-- **Abonelikler:** Abonelik Ayarları altında tarama, durdurma, TXT dışa aktarma; Abone Kanal Vurgulayıcı ve abonelik filtresi için veri hazır olma koşulu.
-- **İçerik kontrolü:** Katıl'a özel video kartlarını gizleme.
-- **Görünüm:** Küçük Kenar Önerilenler, Premium tarzı logo, Gökkuşağı Teması, yorumları gizleme ve üst çubuğu fare/klavye odağında gösterme.
-- **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni ve sıfırlanabilir toplam sayaç.
-- **dev.15:** Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
-- **dev.17:** Otomatik Beğeni 1–99 eşiği, Toplam Sayaç ve küçük sıfırlama; Hata Ayıklama kaldırıldı. Öneriler bağımsız kaydırılır; Shorts menü girişi gizlenir; Premium banner/mealbar gizlenir ve atlanabilir oynatıcı reklamında Atla tıklanır.
-- **dev.19:** Yorum/video/öneri sırası altı kombinasyondan seçilir; Diğer bölümüne JSON ayar içe/dışa aktarma eklenir. Eski yedeklerde bulunmayan yeni modüller kapalı kalır; sürüm farkı yeni özellik işaretleriyle belirtilir.
+- Kompakt kontrol paneli, Ctrl+Alt+Y kısayolu, araç çubuğu erişimi, arama, kategoriler, sabitlenen modüller ve sekme bazlı panel görünürlüğü.
+- Hub aktif/pasif kontrolü, modül yaşam döngüsü yönetimi ve tarayıcı yerel ayarları.
+- Oynatma hızı, abonelik ayarları ve abonelik verisine bağlı özellikler.
+- Katıl'a özel içerik filtresi, Shorts, yorum, üst bar, topluluk gönderileri ve akış tanıtımları gibi YouTube görünüm/içerik kontrolleri.
+- Resim İçinde Resim kontrolü, YouTube arayüz dili ve bölge tercihleri, İzleyici Modu.
+- Belirlenen izlenme yüzdesinde otomatik beğeni.
+- Video, yorum ve öneriler için altı görsel izleme yerleşimi.
+- JSON ayar yedekleme ve geri yükleme.
+- Modül durumu, modül ayarları ve seçili ortak panel tercihlerinin sekmeler arasında eşitlenmesi.
 
-Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Atlanamayan oynatıcı reklamlarının engellendiği iddia edilmez. Abonelik verisine bağlı modüller, Abonelik Ayarları etkin ve liste hazır değilse açılamaz. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
+Kesin uygulama ve kabul durumu için [Özellik Envanteri](docs/MODULES.tr.md) belgesine bakın. Bir özelliğin panelde listelenmesi, kaynak davranışının veya YouTube sayfa türlerinin tamamının eksiksiz uygulandığını tek başına kanıtlamaz.
 
-## Kaynak ve tamamlanma durumu
+## dev.21 doğrulama ve kullanıcı kabulü
 
-Kaynak arşivinde 28 JavaScript dosyası vardır: ana havuzda 23 dosya ve ayrıca sağlanan beş dosya. Şu anda 1. Fazdayız: kısmen aktarılmış özelliklerin eksik alt işlevleri tamamlanıyor. Hiç aktarılmamış özellikler bu faz bittikten sonra yol haritasındaki kesin sırayla eklenecek. Hiç aktarılmamış özellikler ancak bu faz tamamlandıktan sonra sırayla eklenecek.
+### Otomatik doğrulama
 
-Proje; gerçek kaynaklarda bulunan tüm kullanıcıya dönük özellikler ve alt işlevler uygulanıp kaynakla eşleştirildiğinde, test edilip Chrome ve Firefox'ta kabul edildiğinde tamamlanmış sayılacak. Yalnızca derleme veya CI başarısı tamamlanma anlamına gelmez.
+- GitHub Actions [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) başarılı.
+- `npm run check` ve 77/77 otomatik test başarılı.
+- Chrome ve Firefox paketleri üretildi.
+- Chrome artifact [15954728526](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954728526), SHA-256: `5b1cb3128ef760181f4ba983de7004dc541ee61b3e8fc8f348d0e2466fa01285`.
+- Firefox artifact [15954991346](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954991346), SHA-256: `db2db0b8afdeb35691a4329711cce4422960e3612b41d5854d418c6df6abb84b`.
+- İki ZIP de incelendi: her birinde 51 dosya ve 21 PNG ikon var; manifest ikon yolları mevcut ve yedi ikon boyutunun tamamı pakette bulunuyor.
 
-Proje sahibi çalışmanın kendisine ait olduğunu ve kaynak dosyalarındaki lisans başlıklarının hayali olarak girildiğini belirtmiştir; lisans başlıkları aktarım engeli değildir. Harici ağ istekleri, proxy'ler, gizlilik, güvenlik ve uyumluluk teknik olarak incelenmeye devam eder.
+### Son canlı test geri bildirimi
+
+Proje sahibi dev.21 paketini test ederek şu sonuçları bildirdi:
+
+- **Başarılı:** Sekmeler arası modül ve ayar senkronizasyonu. Sekme açılışı veya bilgisayar performansına bağlı gecikme olabiliyor.
+- **Başarılı:** Diğer sekmesindeki üç bağımsız bölüm artık ortak kart/balon içinde değil.
+- **Başarılı:** Altı görsel izleme yerleşimi önizlemesi.
+- **Başarısız:** Araç çubuğu ikonları panel açık/kapalı/pasif durumlarına doğru tepki vermiyor; kullanıcı ikonların çalışmadığını bildirdi.
+- **Başarısız:** Eski yedek içe aktarıldığında daha yeni özellik/ayarları gösteren kırmızı işaretler görünmedi.
+- **Yerleşim hatası:** Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe Aktar kontrolleri Özellikler alanında da görünüyordu; yalnızca Diğer sekmesinde bulunmalılar.
+
+Bu sorunlar açık durumdadır. Otomatik test ve paket incelemesi, kullanıcının canlı testte bildirdiği başarısızlıkları geçersiz kılmaz. Hatalar düzeltilip Chrome/Firefox kabulü kaydedilmeden PR #5 birleştirilmemelidir.
+
+## Yapılacak işler
+
+1. Araç çubuğu ikonlarının durum eşitlemesini düzeltmek ve üç durumu sekme bazında doğrulamak.
+2. İçe aktarma farkı işaretlerini düzeltmek; eski/yeni yedek, ilk panel açılışı, kapatma ve yenileme senaryolarını test etmek.
+3. Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe Aktar kontrollerinin Özellikler bölümündeki tekrarlarını kaldırmak; yalnızca Diğer sekmesinde tutmak.
+4. [Özellik Envanteri](docs/MODULES.tr.md) belgesinde listelenen kısmi kaynak aktarımlarını tamamlamak.
+5. Henüz aktarılmamış eklenti özelliklerini [Yol Haritası](docs/ROADMAP.tr.md) sırasıyla ele almak.
+6. Yükseltme ve kalıcılık testleri dahil Chrome ve Firefox canlı kabulünü tamamlamak.
+
+Bağımsız Tampermonkey projesine dört betik entegre etme şeklindeki eski talep artık geçerli değildir; bu deponun kapsamına veya yapılacaklar listesine dahil değildir. Bağımsız Tampermonkey çıktısı planlanmamaktadır.
 
 ## Depo yapısı
 
-- `src/`: Eklentinin çalıştırdığı kaynak kod.
-- `sources/`: Özgün userscript referans arşivi; doğrudan çalıştırılmaz.
-- `tests/`: Statik ve otomatik testler.
-- `docs/`: Mimari, özellik envanteri, yol haritası, geliştirme ve yayın kayıtları.
+- `src/`: Çalışan tarayıcı eklentisi kodu.
+- `sources/`: Korunan JavaScript referans arşivi.
+- `tests/`: Otomatik testler.
+- `docs/`: Mimari, geliştirme, özellik envanteri, yol haritası ve yayın belgeleri.
+- `scripts/`: Kontrol ve derleme betikleri.
 - `manifest.chrome.json` / `manifest.firefox.json`: Tarayıcı yapılandırmaları.
 
-## Geliştirme ve test
+Kaynak arşivinde 28 JavaScript dosyası bulunur (23 ana havuz dosyası ve beş ek girdi). Dosya sayısı özellik sayısı değildir; tek kaynak birden fazla kullanıcıya dönük davranış içerebilir. Kaynağın korunması ile eklentiye aktarılması ayrı durumlar olarak izlenir.
+
+## Derleme ve test
+
+Node.js 20 veya üzeri gerekir.
 
 ```bash
 npm install
@@ -57,20 +82,16 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Gerçek YouTube davranışını Chrome ve Firefox üzerinde ayrıca test ediyor, tarayıcı kabul sonuçlarını CI'dan ayrı tutuyorum.
+CI başarısı yalnızca ilgili iş akışında kaydedilen kontrollerin ve derlemelerin geçtiğini kanıtlar. YouTube'un değişebilen DOM/API yapısında veya gerçek tarayıcıda çalışma davranışını tek başına kanıtlamaz.
 
 ## Belgeler
 
-- [Mimari](docs/ARCHITECTURE.tr.md) · [English](docs/ARCHITECTURE.md)
-- [Geliştirme ve test](docs/DEVELOPMENT.tr.md) · [English](docs/DEVELOPMENT.md)
-- [Özellik envanteri](docs/MODULES.tr.md) · [English](docs/MODULES.md)
-- [Yol haritası](docs/ROADMAP.tr.md) · [English](docs/ROADMAP.md)
-- [Sürümleme ve yayın](docs/RELEASE.tr.md) · [English](docs/RELEASE.md)
-- [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
-- [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
+- [Mimari](docs/ARCHITECTURE.tr.md)
+- [Geliştirme ve test](docs/DEVELOPMENT.tr.md)
+- [Özellik envanteri ve aktarım durumu](docs/MODULES.tr.md)
+- [Yol haritası](docs/ROADMAP.tr.md)
+- [Sürümleme ve yayın](docs/RELEASE.tr.md)
+- [Lisans ve sahiplik notları](docs/LICENSING.tr.md)
 - [Kaynak arşivi rehberi](sources/README.tr.md)
-- [Ek kaynak envanteri](sources/ADDITIONAL-SOURCES.tr.md)
-
-## Sahiplik ve lisans metadata'sı
-
-Proje sahibi çalışmanın kendisine ait olduğunu ve kaynak dosyalarındaki lisans başlıklarını hayali olarak girdiğini belirtmiştir. Bu nedenle lisans başlıkları özellik aktarımını engellemez veya ertelemez. Harici ağ istekleri, proxy'ler, gizlilik, güvenlik ve uyumluluk teknik olarak incelenmeye devam eder. Ayrıntı: [sahiplik ve lisans metadata notu](docs/LICENSING.tr.md).
+- [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
+- [Ek kaynak girdileri](sources/ADDITIONAL-SOURCES.tr.md)
