@@ -107,7 +107,7 @@
       id: "comments-side",
       label: "Yorumları Video Yanına Taşı",
       category: "Görünüm ve kişiselleştirme",
-      introducedInVersion: "0.1.0-dev.18",
+      introducedInVersion: "0.1.0-dev.15",
       description: "Geniş ekranlarda yorumları videonun soluna, önerileri sağına yerleştirir; iki sütun da bağımsız kaydırılır.",
       details: "Geniş ekranlarda yorumlar videonun solunda, video ana alanda ve öneriler sağda kalır. Video alanı yorum sütunu için daraltılmaz; oynatıcı ve kontroller kendi kullanılabilir genişliğini korur. Yorum ve öneri sütunları ayrı ayrı kaydırılabilir. Dar ekranlarda YouTube'un varsayılan yerleşimine dönülür.",
       defaultEnabled: false,
