@@ -333,9 +333,6 @@
     apiReveal.type = "button"; apiReveal.className = "api-action"; apiReveal.textContent = "Göster";
     apiReveal.setAttribute("aria-label", "API anahtarını göster");
     apiActions.append(apiSave, apiPaste, apiClear, apiReveal);
-    const apiContent = document.createElement("div");
-    apiContent.append(apiTitleRow, apiDescription, apiInput, apiActions);
-    const apiSection = makeOtherAccordion("Ortak API Anahtarı", apiContent);
     const makeOtherAccordion = (title, content) => {
       const section = document.createElement("section");
       section.className = "other-accordion";
@@ -359,6 +356,9 @@
       section.append(toggle, content);
       return section;
     };
+    const apiContent = document.createElement("div");
+    apiContent.append(apiTitleRow, apiDescription, apiInput, apiActions);
+    const apiSection = makeOtherAccordion("Ortak API Anahtarı", apiContent);
     const shortcutContent = document.createElement("div");
     const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı Erişim";
     const shortcutGrid = document.createElement("div"); shortcutGrid.className = "shortcut-grid";
