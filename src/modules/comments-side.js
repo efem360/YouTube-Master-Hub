@@ -10,7 +10,7 @@
       style.textContent = `
         :root {
           --comment-column-width: 360px;
-          --right-column-width: 340px;
+          --right-column-width: clamp(300px, 28vw, 420px);
           --column-spacing: 20px;
         }
         #columns #below { position: static !important; }
@@ -33,13 +33,30 @@
             left: calc(100% + var(--column-spacing));
             max-width: var(--comment-column-width);
             width: 100%;
-            max-height: 100vh;
+            height: calc(100vh - 76px);
+            max-height: calc(100vh - 76px);
             overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
           }
           #columns #secondary {
             margin-left: var(--comment-column-width);
             width: var(--right-column-width);
+            min-width: var(--right-column-width);
+            height: calc(100vh - 76px);
+            max-height: calc(100vh - 76px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            position: sticky;
+            top: 72px;
           }
+          #columns #secondary > * { max-width: 100%; }
+          #columns #secondary ytd-compact-video-renderer,
+          #columns #secondary ytd-compact-radio-renderer,
+          #columns #secondary ytd-compact-playlist-renderer,
+          #columns #secondary yt-lockup-view-model { width: 100%; max-width: 100%; }
         }
         @media (min-width: 1100px) and (max-width: 1250px) {
           #columns ytd-comments { left: calc(100% + 12px) !important; }
@@ -65,11 +82,11 @@
     function stop() { style?.remove(); style = null; }
     return {
       id: "comments-side",
-      label: "Yorumları Yan Sütuna Taşı",
+      label: "Yorumları Video Yanına Taşı",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
-      description: "Geniş ekranlarda yorumları video ile öneriler arasındaki sütuna taşır.",
-      details: "Geniş ekranlı video sayfalarında yorum alanını öneri sütununun soluna yerleştirir; öneri küçük resimlerini daraltır ve izleme alanındaki bilinen tanıtım/boş reklam alanlarını temizler. Dar ekranlarda ana sütun yerleşimi korunur. YouTube sayfa düzeni değişirse konum ve seçiciler etkilenebilir.",
+      description: "Geniş ekranlarda yorumları video ile öneriler arasındaki sütuna taşır; öneri listesi kendi kaydırma alanında kalır.",
+      details: "Geniş ekranlı video sayfalarında yorum alanını öneri sütununun soluna yerleştirir; öneri sütununu ekran yüksekliğiyle sınırlı bağımsız dikey kaydırma alanı olarak tutar. Yorumlar da kendi sütununda kaydırılabilir; bilinen tanıtım ve boş reklam alanları temizlenir. Dar ekranlarda ana sütun yerleşimi korunur. YouTube sayfa düzeni değişirse konum ve seçiciler etkilenebilir.",
       defaultEnabled: false,
       start,
       stop
