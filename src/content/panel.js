@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.19", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.20", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -60,6 +60,13 @@
       .auto-like-settings .setting-number { flex:0 0 44px; width:44px; text-align:center; }
       .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; color:#cbd6ee; font-size:10px; }
       .setting-row select { min-width:0; width:48%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }
+      .order-picker-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:7px; }
+      .order-choice { min-width:0; padding:6px 5px; border:1px solid #354663; border-radius:8px; background:linear-gradient(145deg,#1a2943,#111b2d); color:#b9c9e8; cursor:pointer; }
+      .order-choice[aria-pressed="true"] { border-color:#8da5ff; background:linear-gradient(145deg,#304b82,#202e50); color:#fff; box-shadow:inset 0 0 0 1px #8da5ff44,0 0 12px #627fff22; }
+      .order-preview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; height:27px; }
+      .order-preview span { display:flex; align-items:center; justify-content:center; min-width:0; border:1px solid #647ba8; border-radius:3px; background:#263b60; color:inherit; font-size:9px; font-weight:900; }
+      .order-choice[aria-pressed="true"] .order-preview span { background:#526eaa; border-color:#b5c5ff; }
+      .order-choice-label { display:block; margin-top:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; font-size:8px; font-weight:750; }
       .setting-control { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }
       .setting-number { width:62px; min-width:0; padding:5px 6px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }
       .setting-apply { padding:5px 8px; border:1px solid #849cff; border-radius:6px; background:#344b87; color:#fff; font-size:9px; font-weight:750; cursor:pointer; white-space:nowrap; }
@@ -170,7 +177,9 @@
     activeToggleButton.style.cssText = "width:29px;height:27px;border-radius:8px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;";
     const updateActiveToggle = active => {
       state.active = active !== false;
-      activeToggleButton.textContent = state.active ? "Ⅱ" : "▶";
+      activeToggleButton.innerHTML = state.active
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>';
       activeToggleButton.title = state.active
         ? "Master Hub aktif — pasifleştirmek için tıklayın"
         : "Master Hub pasif — etkinleştirmek için tıklayın";
@@ -187,7 +196,7 @@
       catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + (error?.message || "Bilinmeyen hata")); }
       finally { activeToggleButton.disabled = false; }
     });
-    brandTitleRow.append(brandTitle, versionInfoButton, activeToggleButton);
+    brandTitleRow.append(brandTitle, versionInfoButton);
     const brandSubtitle = document.createElement("small");
     brandSubtitle.textContent = "YouTube deneyiminin kontrol merkezi";
     brand.append(brandTitleRow, brandSubtitle, versionInfo);
@@ -200,7 +209,7 @@
     const close = document.createElement("button");
     close.className = "icon"; close.type = "button"; close.textContent = "×";
     close.title = "Paneli kapat"; close.setAttribute("aria-label", "Paneli kapat");
-    headActions.append(minimize, close);
+    headActions.append(activeToggleButton, minimize, close);
     head.append(brand, headActions);
 
     const body = document.createElement("main");
@@ -474,6 +483,51 @@
           apply.addEventListener("click", save);
           input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); save(); } });
           control.append(input, apply); row.append(caption, control); settingsBox.append(row);
+          continue;
+        }
+        if (setting.type === "order-picker") {
+          const picker = document.createElement("div");
+          picker.className = "order-picker-grid";
+          const initials = { "Yorumlar": "Y", "Video": "V", "Öneriler": "Ö" };
+          for (const option of setting.options || []) {
+            const choice = document.createElement("button");
+            choice.type = "button";
+            choice.className = "order-choice";
+            choice.setAttribute("aria-pressed", String(option.value === setting.value));
+            choice.title = option.label;
+            const preview = document.createElement("span");
+            preview.className = "order-preview";
+            for (const name of option.label.split(" · ")) {
+              const cell = document.createElement("span");
+              cell.textContent = initials[name] || name.slice(0, 1);
+              cell.title = name;
+              preview.append(cell);
+            }
+            const label = document.createElement("span");
+            label.className = "order-choice-label";
+            label.textContent = option.label;
+            choice.append(preview, label);
+            choice.addEventListener("click", async () => {
+              if (option.value === setting.value) return;
+              for (const item of picker.querySelectorAll(".order-choice")) item.disabled = true;
+              try {
+                await onConfigure(module.id, setting.key, option.value);
+                setting.value = option.value;
+                for (const item of picker.querySelectorAll(".order-choice")) {
+                  item.setAttribute("aria-pressed", String(item.title === option.label));
+                }
+                setStatus(setting.label + " ayarı kaydedildi.");
+              } catch (error) {
+                setStatus("Sıralama uygulanamadı: " + (error?.message || "Bilinmeyen hata"));
+              } finally {
+                for (const item of picker.querySelectorAll(".order-choice")) item.disabled = false;
+              }
+            });
+            picker.append(choice);
+          }
+          row.append(caption, picker);
+          row.style.display = "block";
+          settingsBox.append(row);
           continue;
         }
         const select = document.createElement("select"); select.setAttribute("aria-label", setting.label);

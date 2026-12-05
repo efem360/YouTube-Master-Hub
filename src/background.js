@@ -5,9 +5,9 @@
   if (!action?.onClicked) return;
 
   const ICONS = {
-    activeVisible: { 16: "icons/panel-active-16.png", 32: "icons/panel-active-32.png" },
-    activeHidden: { 16: "icons/panel-closed-16.png", 32: "icons/panel-closed-32.png" },
-    passive: { 16: "icons/panel-passive-16.png", 32: "icons/panel-passive-32.png" }
+    activeVisible: {"16":"icons/panel-active-16.png","24":"icons/panel-active-24.png","32":"icons/panel-active-32.png","64":"icons/panel-active-64.png","128":"icons/panel-active-128.png","256":"icons/panel-active-256.png","512":"icons/panel-active-512.png"},
+    activeHidden: {"16":"icons/panel-closed-16.png","24":"icons/panel-closed-24.png","32":"icons/panel-closed-32.png","64":"icons/panel-closed-64.png","128":"icons/panel-closed-128.png","256":"icons/panel-closed-256.png","512":"icons/panel-closed-512.png"},
+    passive: {"16":"icons/panel-passive-16.png","24":"icons/panel-passive-24.png","32":"icons/panel-passive-32.png","64":"icons/panel-passive-64.png","128":"icons/panel-passive-128.png","256":"icons/panel-passive-256.png","512":"icons/panel-passive-512.png"}
   };
 
   async function applyActionState(active, visible) {

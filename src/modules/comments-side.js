@@ -248,7 +248,7 @@
 
     const module = {
       id: "comments-side",
-      label: "Yorumları Video Yanına Taşı",
+      label: "Video, Yorumlar, Öneriler Konumunu Değiştir",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
       settingsIntroducedInVersion: "0.1.0-dev.19",
@@ -258,7 +258,7 @@
       settings: [{
         key: "order",
         label: "Sütun sıralaması",
-        type: "select",
+        type: "order-picker",
         value: order,
         options: ORDER_OPTIONS
       }],
