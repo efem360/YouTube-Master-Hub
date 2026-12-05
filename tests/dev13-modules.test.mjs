@@ -37,8 +37,8 @@ test("watch-area visibility supports independent hide/remove modes and cleanup",
   assert.match(source, /ytmh-recommendations-remove/);
   assert.match(source, /visibility: hidden !important/);
   assert.match(source, /display: none !important/);
-  assert.match(source, /watchLayout\\.visibility/);
-  assert.match(source, /style\\?\\.remove\\(\\)/);
+  assert.match(source, /watchLayout\.visibility/);
+  assert.match(source, /style\?\.remove\(\)/);
   assert.doesNotMatch(source, /setInterval|MutationObserver/);
   new vm.Script(source);
 });
