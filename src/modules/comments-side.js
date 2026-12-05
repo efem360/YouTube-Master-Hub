@@ -18,6 +18,8 @@
     let order = DEFAULT_ORDER;
     let scanQueued = false;
 
+    const isRemoved = name => document.documentElement?.classList.contains("ytmh-" + name + "-remove") === true;
+
     const applyOrder = () => {
       if (!current?.columns) return;
       const parts = order.split("-");
@@ -25,10 +27,14 @@
       current.columns.style.setProperty("--ytmh-comments-order", String(rank.comments || 1));
       current.columns.style.setProperty("--ytmh-video-order", String(rank.video || 2));
       current.columns.style.setProperty("--ytmh-recommendations-order", String(rank.recommendations || 3));
-      const tracks = parts.map(name => name === "video"
-        ? "minmax(0, 1fr)"
-        : name === "comments" ? "var(--comment-column-width)" : "var(--right-column-width)");
-      current.columns.style.setProperty("--ytmh-grid-template-columns", tracks.join(" "));
+
+      const visibleParts = parts.filter(name => !isRemoved(name));
+      const hasVideo = visibleParts.includes("video");
+      const tracks = visibleParts.map(name => {
+        if (name === "video") return "minmax(420px, 1fr)";
+        return hasVideo ? (name === "comments" ? "var(--comment-column-width)" : "var(--right-column-width)") : "minmax(0, 1fr)";
+      });
+      current.columns.style.setProperty("--ytmh-grid-template-columns", tracks.length ? tracks.join(" ") : "minmax(0, 1fr)");
     };
 
     function restoreComments() {
@@ -93,14 +99,14 @@
       style.id = STYLE_ID;
       style.textContent = `
         :root {
-          --comment-column-width: clamp(260px, 22vw, 340px);
-          --right-column-width: clamp(280px, 25vw, 380px);
+          --comment-column-width: clamp(280px, 22vw, 360px);
+          --right-column-width: clamp(340px, 28vw, 420px);
           --column-spacing: 12px;
         }
         @media (min-width: 1280px) {
           ytd-watch-flexy #columns {
             display: grid !important;
-            grid-template-columns: var(--ytmh-grid-template-columns, var(--comment-column-width) minmax(0, 1fr) var(--right-column-width)) !important;
+            grid-template-columns: var(--ytmh-grid-template-columns, var(--comment-column-width) minmax(420px, 1fr) var(--right-column-width)) !important;
             grid-auto-flow: row !important;
             align-items: start !important;
             gap: var(--column-spacing) !important;
@@ -111,6 +117,7 @@
             position: relative !important;
             order: var(--ytmh-video-order, 2) !important;
             z-index: 3 !important;
+            isolation: isolate !important;
             min-width: 0 !important;
             grid-column: auto !important;
             width: auto !important;
@@ -187,7 +194,7 @@
           ytd-watch-flexy #columns #secondary yt-lockup-view-model { width: 100%; max-width: 100%; }
         }
         @media (min-width: 1280px) and (max-width: 1450px) {
-          :root { --comment-column-width: 260px; --right-column-width: 280px; --column-spacing: 10px; }
+          :root { --comment-column-width: 280px; --right-column-width: 340px; --column-spacing: 10px; }
           ytd-watch-flexy #columns #primary { min-width: 0 !important; }
         }
         @media (max-width: 1279px) {
@@ -223,11 +230,12 @@
       observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
       document.addEventListener("yt-navigate-finish", queueSync);
       window.addEventListener("resize", queueSync, { passive: true });
+      document.addEventListener("ytmh-watch-layout-visibility-change", applyOrder);
     }
 
     async function setSetting(key, value) {
       if (key !== "order" || !ORDER_OPTIONS.some(option => option.value === value)) {
-        throw new Error("Geçersiz yorum/video/öneri sıralaması.");
+        throw new Error("Geçersiz video/yorum/öneri sıralaması.");
       }
       order = value;
       await storage?.set("commentsSide.order", order);
@@ -241,6 +249,7 @@
       observer = null;
       document.removeEventListener("yt-navigate-finish", queueSync);
       window.removeEventListener("resize", queueSync);
+      document.removeEventListener("ytmh-watch-layout-visibility-change", applyOrder);
       restoreComments();
       style?.remove();
       style = null;
@@ -248,17 +257,17 @@
 
     const module = {
       id: "comments-side",
-      label: "Yorumları Video Yanına Taşı",
+      label: "Video, Yorumlar, Öneriler Konumunu Değiştir",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
-      settingsIntroducedInVersion: "0.1.0-dev.19",
+      settingsIntroducedInVersion: "0.1.0-dev.20",
       description: "Yorumları, videoyu ve önerileri üç sütunda istediğin sıraya yerleştirir.",
-      details: "Geniş ekranlarda yorumlar, video ve öneriler ayrı sütunlarda gösterilir. Sıralamayı ayarlardan altı farklı biçimde değiştirebilirsin. Yorumlar ve öneriler birbirinden bağımsız kaydırılır; video oynatıcı kendi sütununda kalır.",
+      details: "Geniş ekranlarda yorumlar, video ve öneriler ayrı sütunlarda gösterilir. Altı görsel yerleşim arasından seçim yapabilirsin. Sütun genişlikleri ekran alanına göre dengelenir; yorumlar ve öneriler bağımsız kaydırılır. İzleme Alanı Görünürlüğü ayarlarıyla alanları kaldırabilir veya boşluklarını koruyarak gizleyebilirsin.",
       defaultEnabled: false,
       settings: [{
         key: "order",
-        label: "Sütun sıralaması",
-        type: "select",
+        label: "Yerleşim düzeni",
+        type: "layout-order",
         value: order,
         options: ORDER_OPTIONS
       }],
