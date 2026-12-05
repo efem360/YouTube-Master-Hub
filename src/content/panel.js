@@ -303,6 +303,7 @@
     function renderSettings(module) {
       settingsBox.replaceChildren();
       settingsBox.classList.toggle("auto-like-settings", module?.id === "auto-like-at-progress");
+      settingsBox.classList.toggle("subscription-settings", module?.id === "subscriptions-settings");
       if (!module?.settings?.length) return;
       for (const setting of module.settings) {
         const row = document.createElement("label"); row.className = "setting-row";
@@ -660,6 +661,11 @@
         }
       } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
+      const allowed = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
+      for (const module of modules) if (module.requiresModule) {
+        const dependent = controls.get(module.id);
+        if (dependent) dependent.checkbox.disabled = !allowed;
+      }
     })();
 
     return {
@@ -682,7 +688,12 @@
         const control = controls.get(id);
         if (control) control.checkbox.checked = Boolean(enabled);
         if (error) setStatus("Hata: " + (error.message || "Modül işlemi başarısız."));
-        this.setPrerequisiteState?.(globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true, globalThis.YTMH_SUBSCRIPTIONS_READY === true);
+        const allowed = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
+        for (const module of modules) {
+          if (!module.requiresModule) continue;
+          const dependent = controls.get(module.id);
+          if (dependent) dependent.checkbox.disabled = !allowed;
+        }
       }
     };
   }
