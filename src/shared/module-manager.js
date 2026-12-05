@@ -154,6 +154,7 @@
         category: module.category || "Diğer",
         isNew: module.isNew === true,
         introducedInVersion: module.introducedInVersion || null,
+        requiresModule: module.requiresModule || null,
         settings: Array.isArray(module.settings) ? module.settings : [],
         enabled: this.isEnabled(module.id),
         canEnable: typeof module.canEnable === "function" ? module.canEnable() : true,
