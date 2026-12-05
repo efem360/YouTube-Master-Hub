@@ -4,6 +4,32 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.17] — Subscription controls, compact panel and ad/Shorts cleanup
+
+### Changed
+- Renamed **Compact Watch Layout** to **Small Side Recommendations**.
+- Renamed **Move Comments to Side Column** to **Move Comments Beside Video**.
+- Automatic Like now uses a compact 1–99 threshold field and an inline **Total Counter** with a small reset button. The debug setting and debug logging control were removed.
+- The recommendations column is constrained to the viewport height and scrolls independently with the mouse wheel.
+
+### Added
+- Added a dedicated **Subscription Settings** module under the Subscriptions category.
+- Moved full DOM scan, scan cancellation, opening the Subscriptions page and UTF-8 TXT export into Subscription Settings.
+- Subscription-dependent modules remain disabled until Subscription Settings is enabled and a non-empty subscription list is available. Disabling Subscription Settings disables its dependents.
+- Hide Shorts now also hides the Shorts entry in the desktop guide and mini-guide.
+- Hide Feed Ads now hides statement-banner promotions and Premium mealbar promo dialogs.
+- Hide Feed Ads automatically clicks the Skip control only while a player ad is active and the Skip button is enabled.
+
+### Limitations
+- This does not guarantee blocking of unskippable pre-roll video ads. Network-level blocking requires a separate Manifest V3 declarativeNetRequest design, carefully scoped rules and browser-specific validation; broad YouTube request blocking may break playback.
+- Subscription DOM scanning merges records and does not prune existing records. InnerTube continuation pagination, iframe fallback, authoritative pruning and scheduled sync remain Phase 1 work.
+
+### Verification
+- Automated tests, CI, Chrome/Firefox builds and artifact uploads are pending for this commit.
+- dev.17 live acceptance in Chrome and Firefox is pending.
+
+---
+
 ## [0.1.0-dev.16] — Source migration completion, part 1
 
 ### Added
