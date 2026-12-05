@@ -52,6 +52,9 @@ test("active/passive and per-tab toolbar state update without reload", async () 
   assert.match(background, /makeIcon\("closed"\)/);
   assert.match(background, /makeIcon\("passive"\)/);
   assert.match(background, /tabs\?\.onActivated/);
+  assert.match(background, /tabs\?\.onUpdated/);
+  assert.match(background, /YTMH_GET_PANEL_STATE/);
+  assert.match(background, /syncActiveTab/);
   assert.match(background, /tabId, path: ICONS\[state\]/);
   assert.match(background, /YTMH_PANEL_STATE/);
   assert.match(background, /YTMH_TOGGLE_PANEL/);
@@ -76,11 +79,11 @@ test("settings backup exports all local settings and imports older versions with
   new vm.Script(storage);
 });
 
-test("dev.20 build version is synchronized and Other tab label is updated", async () => {
+test("dev.21 build version is synchronized and Other tab label is updated", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.20");
+  assert.equal(pkg.version, "0.1.0-dev.21");
   assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.20"'));
   assert.ok(panel.includes('version = "0.1.0-dev.20"'));
   assert.match(panel, /aboutTab\.textContent = "Diğer"/);
@@ -106,6 +109,8 @@ test("Other tab has three independent collapsible sections", async () => {
   assert.match(panel, /content\.hidden = !content\.hidden/);
   assert.match(panel, /aria-expanded/);
   assert.match(panel, /about\.append\(shortcuts, apiSection, backupSection\)/);
+  assert.match(panel, /layout-preview-column/);
+  assert.doesNotMatch(panel, /layout-order-chip/);
 });
 
 test("import difference markers appear once and only for imported older settings", async () => {
@@ -113,7 +118,13 @@ test("import difference markers appear once and only for imported older settings
   const panel = await read("src/content/panel.js");
   assert.match(entry, /importBadgePending &&/);
   assert.match(entry, /module\.introducedInVersion/);
-  assert.match(entry, /module\.settingsIntroducedInVersion/);
+  assert.match(entry, /setting\.introducedInVersion/);
+  assert.match(entry, /setting\.isNew = importBadgePending === true/);
+  assert.match(panel, /setting\.isNew === true/);
+  assert.match(panel, /layout-preview-screen/);
+  assert.match(panel, /layout-preview-recommendation/);
+  assert.match(panel, /about\.className = "about-sections"/);
+  assert.match(panel, /other-accordion \{[^}]*border:0/);
   assert.match(entry, /panel\.importBadgeOpened/);
   assert.match(entry, /panel\?\.clearImportBadges\?\.\(\)/);
   assert.match(panel, /module\.isNew !== true/);
