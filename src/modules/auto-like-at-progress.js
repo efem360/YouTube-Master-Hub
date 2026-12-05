@@ -2,10 +2,6 @@
   "use strict";
 
   const DEFAULT_PERCENT = "50";
-  const PERCENT_OPTIONS = [25, 40, 50, 60, 75, 90, 95].map(value => ({
-    value: String(value), label: "%" + value
-  }));
-
   function createAutoLikeAtProgressModule(storage) {
     let enabled = false;
     let percent = DEFAULT_PERCENT;
@@ -174,7 +170,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Belirlediğiniz izlenme yüzdesine ulaşıldığında videoyu bir kez beğenir.",
-      details: "Video, belirlediğin izlenme yüzdesine ulaştığında otomatik olarak beğenilir. Eşik konumu oynatıcı ilerleme çubuğunda kırmızı çizgiyle gösterilir. Hata ayıklama seçeneği ayrıntılı konsol kayıtlarını açar. Her video yalnızca bir kez işlenir; toplam sayaç sıfırlanabilir. Özelliği açtığında YouTube hesabında gerçek beğeni işlemi yapılır.",
+      details: "Video, belirlediğin izlenme yüzdesine ulaştığında otomatik olarak beğenilir. Eşik konumu oynatıcı ilerleme çubuğunda kırmızı çizgiyle gösterilir. Her video yalnızca bir kez işlenir; toplam sayaç yanından sıfırlanabilir. Özelliği açtığında YouTube hesabında gerçek beğeni işlemi yapılır.",
       defaultEnabled: false,
       settings,
       loadSettings,
