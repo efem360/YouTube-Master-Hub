@@ -11,7 +11,7 @@ test("comments are placed left of the video without reducing the player for that
   assert.match(source, /ytd-comments[\s\S]*?left: 0/);
   assert.match(source, /#columns #secondary[\s\S]*?overflow-y: auto/);
   assert.match(source, /max-width: 100% !important/);
-  assert.match(source, /@media \(max-width: 1099px\)/);
+  assert.match(source, /@media \(max-width: 1279px\)/);
   new vm.Script(source);
 });
 
