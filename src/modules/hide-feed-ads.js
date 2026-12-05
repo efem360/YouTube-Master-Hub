@@ -14,7 +14,10 @@
         ytd-action-companion-ad-renderer,
         ytd-ad-hover-text-button-renderer,
         ytd-display-ad-renderer,
-        ytd-video-masthead-ad-v3-renderer {
+        ytd-video-masthead-ad-v3-renderer,
+        ytd-statement-banner-renderer,
+        ytd-popup-container yt-mealbar-promo-renderer,
+        tp-yt-paper-dialog:has(yt-mealbar-promo-renderer) {
           display: none !important;
         }
       `;
@@ -26,8 +29,8 @@
       label: "Akış Reklamlarını Gizle",
       category: "İçerik kontrolü",
       introducedInVersion: "0.1.0-dev.15",
-      description: "YouTube video listelerindeki reklam kartlarını gizler.",
-      details: "Ana sayfa, arama ve öneri akışlarında YouTube'un reklam olarak işaretlediği kartları gizler. YouTube Premium sağlamaz, oynatıcı içi reklamların tamamını engelleme garantisi vermez. Reklam işaretleyicileri değişirse bazı reklamlar görünmeye devam edebilir.",
+      description: "YouTube akışlarındaki reklam kartlarını, Premium tanıtım banner'larını ve Premium tanıtım açılır pencerelerini gizler.",
+      details: "Ana sayfa, arama ve öneri akışlarında YouTube'un reklam olarak işaretlediği kartları gizler. YouTube Premium sağlamaz ve oynatıcı başlamadan önce sunucudan gelen video reklamlarını ağ katmanında engellemez. Bu modül akış reklamlarını ve verdiğiniz Premium tanıtım alanlarını gizler; oynatıcı içi reklamların engellenmesi ayrı bir davranıştır.",
       defaultEnabled: false,
       start,
       stop
