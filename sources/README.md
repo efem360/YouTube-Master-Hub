@@ -1,5 +1,8 @@
 # Source Archive
 
+> **Project scope and status (2026-12-06):** This directory is a preserved reference archive for source comparison and migration tracking in the YouTube Master Hub browser extension. Its JavaScript files are not standalone Tampermonkey deliverables and are not injected or executed as userscripts by the extension. The old request to integrate four scripts into a separate Tampermonkey project is closed. A source file being archived does not mean its behavior has been migrated. Use the [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md) for current migration and acceptance status. Current version is dev.21; PR #5 is open. The latest owner test failed toolbar icons, backup-difference markers and Other-control placement.
+
+
 This directory contains all original userscript reference files evaluated for YouTube Master Hub. There are 28 JavaScript files directly in this directory.
 
 ## Source groups
