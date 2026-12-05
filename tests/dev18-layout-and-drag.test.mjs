@@ -9,7 +9,8 @@ test("comments, video and recommendations use a non-overlapping three-column gri
   const source = await read("src/modules/comments-side.js");
   assert.match(source, /display: grid !important/);
   assert.match(source, /--ytmh-grid-template-columns/);
-  assert.match(source, /tracks = parts\.map/);
+  assert.match(source, /visibleParts = parts\.filter/);
+  assert.match(source, /visibleParts\.map/);
   assert.match(source, /grid-template-columns: var\(--ytmh-grid-template-columns/);
   assert.match(source, /#primary[\s\S]*?z-index: 3 !important/);
   assert.match(source, /#primary \.ytp-chrome-bottom[\s\S]*?width: 100% !important/);
@@ -73,12 +74,12 @@ test("settings backup exports all local settings and imports older versions with
   new vm.Script(storage);
 });
 
-test("dev.19 build version is synchronized and Other tab label is updated", async () => {
+test("dev.20 build version is synchronized and Other tab label is updated", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
   assert.equal(pkg.version, "0.1.0-dev.20");
-  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.19"/);
+  assert.match(entry, /BUILD_VERSION = "0\\.1\\.0-dev\\.20"/);
   assert.match(panel, /version = "0\.1\.0-dev\.19"/);
   assert.match(panel, /aboutTab\.textContent = "Diğer"/);
 });
