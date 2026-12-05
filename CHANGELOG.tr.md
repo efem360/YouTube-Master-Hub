@@ -17,8 +17,10 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Her iki tarayıcı manifestinde yedi ikon boyutu ve sekme bazlı araç çubuğu durumu korunur.
 
 ### Doğrulama
-- Otomatik CI ve Chrome/Firefox paket doğrulaması: beklemede.
-- Chrome/Firefox üzerinde canlı YouTube kabul testi: yapılmadı.
+- GitHub Actions [47565002839](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839) başarılı: `npm run check`, 76/76 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome paketi [15952110352](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15952110352) — SHA-256 `ae4c4b756d88798fd41c49e691a02446134a977797e16dc8110d570ded3fb098`.
+- Firefox paketi [15951801291](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15951801291) — SHA-256 `67c5608c50840cf2ccb6a2c5486334c89987b6235212d681c951e497ab28b2d9`.
+- İki ZIP de incelendi: her birinde 51 dosya ve 21 PNG ikon var; manifestteki ikon yollarının tamamı mevcut ve yedi ikon boyutunun ölçüleri doğru. Chrome/Firefox üzerinde canlı YouTube kabul testi henüz yapılmadı.
 
 ## 0.1.0-dev.19 — Aktif/pasif akışı, sütun sıralaması ve ayar yedekleme
 
