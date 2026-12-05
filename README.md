@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox. The project owner maintains the source archive and defines the required feature scope and acceptance criteria.
 
- > **Current development build: 0.1.0-dev.21.** dev.21 corrects toolbar icon state recovery per active tab, synchronizes module toggles and stored settings across open YouTube tabs, fixes backup-version parsing and separates new-module markers from new-setting markers. The Other tab sections no longer share a card background, and the six watch-column choices now use visual layout previews. The 21 supplied toolbar PNGs remain packaged in seven sizes. Automated CI and live Chrome/Firefox acceptance for dev.21 are pending.
+ > **Current development build: 0.1.0-dev.21.** dev.21 corrects toolbar icon state recovery per active tab, synchronizes module toggles and stored settings across open YouTube tabs, fixes backup-version parsing and separates new-module markers from new-setting markers. The Other tab sections no longer share a card background, and the six watch-column choices now use visual layout previews. Panel position, pinned modules, the shared API key and import markers also synchronize across open tabs. The 21 supplied toolbar PNGs remain packaged in seven sizes. CI passed: 77/77 tests and both browser builds; live Chrome/Firefox acceptance is still pending.
 
 ## Project goals
 
