@@ -6,6 +6,7 @@
 
   function createSubscriptionsSettingsModule(storage) {
     let records = new Map();
+    let enabled = false;
     let running = false;
     let cancelled = false;
     let badge = null;
@@ -13,10 +14,10 @@
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     function publishState() {
-      globalThis.YTMH_SUBSCRIPTIONS_ENABLED = true;
-      globalThis.YTMH_SUBSCRIPTIONS_READY = records.size > 0;
+      globalThis.YTMH_SUBSCRIPTIONS_ENABLED = enabled;
+      globalThis.YTMH_SUBSCRIPTIONS_READY = enabled && records.size > 0;
       document.dispatchEvent(new CustomEvent("ytmh-subscriptions-state", {
-        detail: { enabled: true, ready: records.size > 0, count: records.size }
+        detail: { enabled, ready: enabled && records.size > 0, count: records.size }
       }));
     }
 
@@ -185,6 +186,7 @@
     }
 
     async function start() {
+      enabled = true;
       globalThis.YTMH_SUBSCRIPTIONS_ENABLED = true;
       await loadRecords();
       navigationHandler = async () => {
@@ -203,6 +205,7 @@
     }
 
     async function stop() {
+      enabled = false;
       cancelled = true;
       if (navigationHandler) {
         document.removeEventListener("yt-navigate-finish", navigationHandler);
@@ -211,9 +214,7 @@
       navigationHandler = null;
       badge?.remove();
       badge = null;
-      globalThis.YTMH_SUBSCRIPTIONS_ENABLED = false;
-      globalThis.YTMH_SUBSCRIPTIONS_READY = false;
-      document.dispatchEvent(new CustomEvent("ytmh-subscriptions-state", { detail: { enabled: false, ready: false, count: records.size } }));
+      publishState();
     }
 
     return {
