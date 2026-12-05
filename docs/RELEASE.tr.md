@@ -33,6 +33,10 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 - Paket dosyaları ve SHA-256 checksum.
 - Geri alma ve ayar şeması yükseltme notları.
 
+## dev.21 kabul notları
+
+dev.21; sekme bazlı araç çubuğu durumunun yeniden kurulmasını düzeltir, modül anahtarlarını ve ayarlarını açık sekmeler arasında senkronize eder, yedek sürümü ayrıştırma hatasını giderir ve modül/ayar içe aktarma işaretlerini birbirinden ayırır. Diğer bölümlerindeki ortak kart arka planı kaldırılır; izleme yerleşimi seçimleri görsel önizlemelerle sunulur. Otomatik CI ve Chrome/Firefox canlı testleri geçmeden dev.21 kabul edilmiş sayılmaz.
+
 ## dev.20 kabul notları
 
 dev.20; Diğer sekmesinde bağımsız açılır-kapanır bölümleri, sekme bazlı araç çubuğu ikon durumunu, hizalanmış aktif/pasif başlık düğmesini, geçersizleşmiş eklenti bağlamı için anlaşılır hata yönetimini ve tek panel oturumluk içe aktarma farkı işaretlerini kapsar. Eklenti yeniden yüklendikten sonra eski content script bağlamı canlandırılamaz; desteklenen kurtarma yöntemi YouTube sekmesini yenilemektir.
