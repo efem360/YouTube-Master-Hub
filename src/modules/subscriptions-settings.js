@@ -1,0 +1,240 @@
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "subscriptions.records";
+  const CHANNEL_ID = /^UC[a-zA-Z0-9_-]{22}$/;
+
+  function createSubscriptionsSettingsModule(storage) {
+    let records = new Map();
+    let running = false;
+    let cancelled = false;
+    let badge = null;
+    let navigationHandler = null;
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    function publishState() {
+      globalThis.YTMH_SUBSCRIPTIONS_ENABLED = true;
+      globalThis.YTMH_SUBSCRIPTIONS_READY = records.size > 0;
+      document.dispatchEvent(new CustomEvent("ytmh-subscriptions-state", {
+        detail: { enabled: true, ready: records.size > 0, count: records.size }
+      }));
+    }
+
+    function parseIdentity(href) {
+      if (!href) return null;
+      let url;
+      try { url = new URL(href, location.origin); } catch { return null; }
+      if (url.origin !== location.origin) return null;
+      let path;
+      try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
+      const id = path.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})\/?$/);
+      const handle = path.match(/^\/@([^/]+)\/?$/);
+      if (id) return { id: id[1], handle: "" };
+      if (handle) return { id: "", handle: "/@" + handle[1].toLowerCase() };
+      return null;
+    }
+
+    async function loadRecords() {
+      const saved = await storage.get(STORAGE_KEY, []);
+      records.clear();
+      if (Array.isArray(saved)) for (const item of saved) {
+        if (!item || typeof item !== "object") continue;
+        const id = typeof item.id === "string" && CHANNEL_ID.test(item.id) ? item.id : "";
+        const handle = typeof item.handle === "string" && /^\/@[^/]+$/.test(item.handle) ? item.handle.toLowerCase() : "";
+        if (!id && !handle) continue;
+        const key = id || handle;
+        records.set(key, {
+          id, handle,
+          name: typeof item.name === "string" ? item.name.slice(0, 160) : "",
+          updatedAt: Number(item.updatedAt) || 0
+        });
+      }
+      publishState();
+    }
+
+    function extractRecord(renderer) {
+      const link = renderer.querySelector('a#main-link[href], a.channel-link[href], a[href*="/channel/"], a[href*="/@"]');
+      const identity = parseIdentity(link?.getAttribute("href"));
+      if (!identity) return null;
+      const nameNode = renderer.querySelector("ytd-channel-name #text, #channel-title #text, .yt-lockup-metadata-view-model__title, ytd-channel-name");
+      return { ...identity, name: (nameNode?.textContent || "").replace(/\s+/g, " ").trim().slice(0, 160), updatedAt: Date.now() };
+    }
+
+    function collectRendered() {
+      if (!location.pathname.startsWith("/feed/channels")) return 0;
+      let added = 0;
+      for (const renderer of document.querySelectorAll("ytd-channel-renderer, ytd-grid-channel-renderer")) {
+        const item = extractRecord(renderer);
+        if (!item) continue;
+        const old = Array.from(records.values()).find(value =>
+          (item.id && value.id === item.id) || (item.handle && value.handle === item.handle)
+        );
+        const merged = {
+          id: item.id || old?.id || "",
+          handle: item.handle || old?.handle || "",
+          name: item.name || old?.name || "",
+          updatedAt: Date.now()
+        };
+        const key = merged.id || merged.handle;
+        if (!key) continue;
+        const before = records.get(key);
+        if (!before || before.id !== merged.id || before.handle !== merged.handle || before.name !== merged.name) {
+          if (old && old !== before) for (const [oldKey, value] of records) if (value === old) records.delete(oldKey);
+          records.set(key, merged);
+          added++;
+        }
+      }
+      return added;
+    }
+
+    async function saveRecords() {
+      await storage.set(STORAGE_KEY, Array.from(records.values()));
+      publishState();
+      document.dispatchEvent(new CustomEvent("ytmh-subscriptions-updated", { detail: { count: records.size } }));
+    }
+
+    function showBadge(message) {
+      if (!badge?.isConnected) {
+        badge = document.createElement("div");
+        badge.id = "ytmh-subscriptions-settings-status";
+        badge.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:2147483000;padding:9px 12px;border:1px solid #536b9a;border-radius:9px;background:#101626;color:#edf2ff;font:12px/1.4 Arial,sans-serif;box-shadow:0 4px 18px #0008;pointer-events:none;";
+        (document.body || document.documentElement).append(badge);
+      }
+      badge.textContent = message;
+    }
+
+    async function runFullScan() {
+      if (running) return;
+      if (!location.pathname.startsWith("/feed/channels")) {
+        await storage.set("subscriptions.autoSyncPending", true);
+        location.assign("/feed/channels");
+        return;
+      }
+      running = true;
+      cancelled = false;
+      showBadge("Abonelikler taranıyor… " + records.size + " kayıt");
+      let previousHeight = -1;
+      let stableChecks = 0;
+      let ticks = 0;
+      try {
+        while (!cancelled && ticks < 240 && stableChecks < 5) {
+          ticks++;
+          collectRendered();
+          const renderedCount = document.querySelectorAll("ytd-channel-renderer, ytd-grid-channel-renderer").length;
+          const scroller = document.scrollingElement || document.documentElement || document.body;
+          if (!renderedCount) {
+            stableChecks = 0;
+            await sleep(650);
+            continue;
+          }
+          const height = scroller?.scrollHeight || 0;
+          showBadge("Abonelikler taranıyor… " + records.size + " kanal");
+          window.scrollTo(0, height);
+          await sleep(650);
+          collectRendered();
+          const nextHeight = scroller?.scrollHeight || 0;
+          if (nextHeight === previousHeight && nextHeight === height) stableChecks++;
+          else stableChecks = 0;
+          previousHeight = nextHeight;
+        }
+        await saveRecords();
+        await storage.set("subscriptions.autoSyncPending", false);
+        showBadge(cancelled ? "Tarama durduruldu · " + records.size + " kayıt" : "Tarama tamamlandı · " + records.size + " kayıt");
+        await sleep(1800);
+      } catch (error) {
+        console.error("[YTMH] subscription scan failed:", error);
+        showBadge("Abonelik taraması başarısız: " + (error?.message || "Bilinmeyen hata"));
+        await sleep(2200);
+      } finally {
+        window.scrollTo(0, 0);
+        badge?.remove();
+        badge = null;
+        running = false;
+        publishState();
+      }
+    }
+
+    function exportTxt() {
+      if (!records.size) throw new Error("İndirilecek abonelik kaydı yok. Önce Tümünü Tara işlemini tamamlayın.");
+      const lines = [
+        "# YouTube Master Hub — Abone Kanal Listesi",
+        "# Toplam kanal: " + records.size,
+        "# Dışa aktarma: " + new Date().toLocaleString("tr-TR"),
+        ""
+      ];
+      for (const item of [...records.values()].sort((a, b) => (a.name || a.handle || a.id).localeCompare(b.name || b.handle || b.id, "tr"))) {
+        lines.push([item.name || "(Kanal adı yok)", item.handle, item.id].filter(Boolean).join(" | "));
+      }
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "youtube-abone-listesi-" + new Date().toISOString().slice(0, 10) + ".txt";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function setSetting(key) {
+      if (key === "syncNow") { await loadRecords(); await runFullScan(); return; }
+      if (key === "cancelSync") { cancelled = true; showBadge("Tarama durduruluyor…"); return; }
+      if (key === "exportTxt") { exportTxt(); return; }
+      if (key === "openSubscriptions") { location.assign("/feed/channels"); return; }
+      throw new Error("Bilinmeyen abonelik ayarı.");
+    }
+
+    async function start() {
+      globalThis.YTMH_SUBSCRIPTIONS_ENABLED = true;
+      await loadRecords();
+      navigationHandler = async () => {
+        if (await storage.get("subscriptions.autoSyncPending", false) && location.pathname.startsWith("/feed/channels")) {
+          await storage.set("subscriptions.autoSyncPending", false);
+          void runFullScan();
+        }
+      };
+      document.addEventListener("yt-navigate-finish", navigationHandler);
+      window.addEventListener("popstate", navigationHandler);
+      if (await storage.get("subscriptions.autoSyncPending", false) && location.pathname.startsWith("/feed/channels")) {
+        await storage.set("subscriptions.autoSyncPending", false);
+        setTimeout(() => void runFullScan(), 500);
+      }
+      publishState();
+    }
+
+    async function stop() {
+      cancelled = true;
+      if (navigationHandler) {
+        document.removeEventListener("yt-navigate-finish", navigationHandler);
+        window.removeEventListener("popstate", navigationHandler);
+      }
+      navigationHandler = null;
+      badge?.remove();
+      badge = null;
+      globalThis.YTMH_SUBSCRIPTIONS_ENABLED = false;
+      globalThis.YTMH_SUBSCRIPTIONS_READY = false;
+      document.dispatchEvent(new CustomEvent("ytmh-subscriptions-state", { detail: { enabled: false, ready: false, count: records.size } }));
+    }
+
+    return {
+      id: "subscriptions-settings",
+      label: "Abonelik Ayarları",
+      category: "Abonelikler",
+      introducedInVersion: "0.1.0-dev.17",
+      description: "Abonelik listenizi toplayın, yönetin ve TXT olarak dışa aktarın.",
+      details: "Bu bölümü etkinleştirin. Tümünü Tara, Abonelikler sayfasındaki kanal kartlarını kaydırarak yükler ve yerel abonelik listenize ekler. Tarama durdurulabilir. Liste hazır olduğunda Abone Kanal Vurgulayıcı ve abonelik verisine bağlı filtreler etkinleştirilebilir. Mevcut kayıtlar eksik tarama nedeniyle silinmez.",
+      defaultEnabled: false,
+      settings: [
+        { key: "syncNow", type: "action", label: "Abonelik listesini tamamla", buttonLabel: "Tümünü Tara", successMessage: "Tarama başlatıldı veya tamamlandı." },
+        { key: "cancelSync", type: "action", label: "Devam eden tarama", buttonLabel: "Durdur", successMessage: "Tarama durdurma isteği gönderildi." },
+        { key: "exportTxt", type: "action", label: "Abone listesi indir", buttonLabel: "TXT İndir", successMessage: "Abone listesi TXT olarak indirildi." },
+        { key: "openSubscriptions", type: "action", label: "Abonelikler sayfası", buttonLabel: "Sayfayı Aç", successMessage: "Abonelikler sayfası açılıyor." }
+      ],
+      setSetting,
+      start,
+      stop
+    };
+  }
+
+  globalThis.YTMH.createSubscriptionsSettingsModule = createSubscriptionsSettingsModule;
+})();
