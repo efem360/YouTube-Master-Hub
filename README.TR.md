@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
- > **Güncel geliştirme sürümü: 0.1.0-dev.20.** dev.20; aktif/açık, aktif/kapalı ve pasif durumları için yedi farklı boyutta sekme bazlı araç çubuğu ikonları, Diğer sekmesinde birbirinden bağımsız açılır-kapanır üç bölüm ve hizalanmış aktif/pasif düğmesi ekler. Kırmızı işaretler yalnızca içe aktarılan eski yedekte bulunmayan yeni modül/ayar farkları için gösterilir; içe aktarma sonrasındaki ilk panel oturumu boyunca görünür ve panel ilk kez kapatıldığında kalıcı olarak temizlenir. Geçersizleşmiş eklenti bağlamı, YouTube sekmesini yenileme talimatıyla raporlanır; geçersizleşmiş eski content script sekme yenilenmeden yeniden bağlanamaz. dev.19 ile gelen altı sütun sıralaması ve JSON yedekleme/geri yükleme korunur. CI başarılı: `npm run check`, 76/76 test ve Chrome/Firefox derlemeleri geçti. Üretilen iki ZIP incelendi (her birinde 51 dosya, boyutları doğrulanmış 21 ikon ve manifestteki tüm ikon yolları mevcut). Canlı YouTube kabul testi henüz kaydedilmedi.
+ > **Güncel geliştirme sürümü: 0.1.0-dev.21.** dev.21; etkin sekmenin gerçek panel görünürlüğüne göre araç çubuğu ikonunu yeniden eşitler, modül anahtarlarını ve kayıtlı ayarları açık YouTube sekmeleri arasında senkronize eder, yedek sürümü ayrıştırma hatasını düzeltir ve yeni modül işaretlerini yeni ayar işaretlerinden ayırır. Diğer sekmesindeki üç bölümün ortak kart arka planı kaldırıldı; altı sütun sıralaması artık görsel yerleşim önizlemeleriyle seçilir. Sağlanan 21 araç çubuğu PNG dosyası yedi boyutta korunur. dev.21 otomatik CI ve Chrome/Firefox canlı kabul testleri beklenmektedir.
 
 ## Projenin amacı
 
