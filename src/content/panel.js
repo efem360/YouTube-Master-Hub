@@ -334,6 +334,8 @@
         }
         if (setting.type === "action") {
           const button = document.createElement("button"); button.type = "button"; button.className = "setting-apply"; button.textContent = setting.buttonLabel || setting.label;
+          button.disabled = module.id === "subscriptions-settings" && module.enabled !== true;
+          if (button.disabled) button.title = "Önce Abonelik Ayarları anahtarını etkinleştirin.";
           button.addEventListener("click", async () => {
             button.disabled = true;
             try { await onConfigure(module.id, setting.key, true); setStatus(setting.successMessage || (setting.label + " işlemi tamamlandı.")); }
@@ -687,6 +689,9 @@
       setModuleState: (id, enabled, error = null) => {
         const control = controls.get(id);
         if (control) control.checkbox.checked = Boolean(enabled);
+        const selectedModule = cards.get(id)?.module;
+        if (selectedModule) selectedModule.enabled = Boolean(enabled);
+        if (state.selected === id && selectedModule) renderSettings(selectedModule);
         if (error) setStatus("Hata: " + (error.message || "Modül işlemi başarısız."));
         const allowed = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
         for (const module of modules) {
