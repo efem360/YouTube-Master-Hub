@@ -206,3 +206,22 @@ dev.16 abonelik taraması mevcut kayıtları birleştirir ve silmez. Bu, kaynakt
 ### dev.16 CI sonucu
 
 Kod commit'i `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26`, GitHub Actions [47280632833](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47280632833) çalışmasında başarılıdır. `npm run check`, 63/63 otomatik test, Chrome ve Firefox paketlemeleri ve iki artifact yüklemesi geçti. Chrome artifact: [15815910426](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15815910426/zip). Firefox artifact: [15815975252](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15815975252/zip). Bu CI sonucu canlı YouTube kabulü değildir; dev.15 ve dev.16'nın Chrome/Firefox canlı testleri beklenmektedir.
+
+
+## dev.16 kullanıcı kabul kaydı
+
+Proje sahibi dev.16'yı test ettiğini, panel açma/kapatma veya görsel kullanım sorunu görmediğini bildirdi. Proje sahibinin açık kuralına göre yeni eklenen bir davranış hakkında olumsuz geri bildirim verilmemesi, o davranışın bu testte sorunsuz çalıştığı şeklinde kaydedilir. Tarayıcı ve sürüm ayrıntısı ayrıca belirtilmediği için Chrome/Firefox kabulü varsayılmaz.
+
+## dev.17 doğrulama kapsamı
+
+- Otomatik Beğeni: 1–99 sınırı, kompakt sayı alanı, Toplam Sayaç ve küçük sıfırlama kontrolü; Hata Ayıklama kaldırıldı.
+- Abonelik Ayarları: modül anahtarı, tarama, durdurma, Abonelikler sayfasını açma, TXT dışa aktarma ve bağımlı modüllerin hazır veri olmadan kilitli kalması.
+- Yorumları Video Yanına Taşı: öneri sütunu ekran yüksekliğiyle sınırlı, bağımsız dikey kaydırma.
+- Akış Reklamlarını Gizle: statement banner, mealbar tanıtım pencereleri ve yalnızca aktif/atlanabilir oynatıcı reklamında Skip tıklaması.
+- Shorts İçeriklerini Gizle: Shorts kartları/rafları yanında guide ve mini-guide girişi.
+- Modül kapatıldığında observer, event listener, stil ve geçici durum temizliği.
+- Chrome ve Firefox ayrı kurulum, mevcut ayarlardan yükseltme ve abonelik kayıtlarının korunması.
+
+Atlanamayan pre-roll reklamları engellendi olarak kabul edilmez. DNR ağ katmanı engellemesi ayrı tasarım, dar kurallar ve Chrome/Firefox testleri gerektirir; geniş kapsamlı YouTube engellemesi oynatımı bozabilir. Abonelik DOM taraması mevcut kayıtları silmez; InnerTube continuation, iframe yedeği ve zamanlanmış senkronizasyon hâlâ 1. Faz işidir.
+
+dev.17 CI sonucu ve canlı kullanıcı kabulü doğrulanmadan sürümün başarılı olduğu varsayılmayacaktır.
