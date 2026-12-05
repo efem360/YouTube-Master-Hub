@@ -223,7 +223,7 @@
     activeToggleButton.addEventListener("click", async () => {
       activeToggleButton.disabled = true;
       try { await onSetActive(!state.active); }
-      catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + (error?.message || "Bilinmeyen hata")); }
+      catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + errorText(error, "Bilinmeyen hata")); }
       finally { activeToggleButton.disabled = false; }
     });
     brandTitleRow.append(brandTitle, versionInfoButton);
@@ -392,7 +392,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setStatus("Ayarlar JSON dosyasına aktarıldı.");
       } catch (error) {
-        setStatus("Ayarlar dışa aktarılamadı: " + (error?.message || "Bilinmeyen hata"));
+        setStatus("Ayarlar dışa aktarılamadı: " + errorText(error, "Bilinmeyen hata"));
       } finally { exportSettingsButton.disabled = false; }
     });
     importSettingsButton.addEventListener("click", () => importFileInput.click());
@@ -423,7 +423,7 @@
         setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
         location.reload();
       } catch (error) {
-        setStatus("Ayarlar içe aktarılamadı: " + (error?.message || "Geçersiz dosya."));
+        setStatus("Ayarlar içe aktarılamadı: " + errorText(error, "Geçersiz dosya."));
       } finally {
         importSettingsButton.disabled = false;
         importFileInput.value = "";
@@ -502,7 +502,7 @@
                 setting.value = option.value;
                 setStatus("Yerleşim düzeni güncellendi.");
                 renderSettings(module);
-              } catch (error) { setStatus("Yerleşim uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+              } catch (error) { setStatus("Yerleşim uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
             });
             grid.append(button);
           }
@@ -530,7 +530,7 @@
                   setting.value = next;
                   setStatus(area.label + " görünümü güncellendi.");
                   renderSettings(module);
-                } catch (error) { setStatus("Görünüm uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+                } catch (error) { setStatus("Görünüm uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
               });
               actions.append(button);
             }
@@ -548,7 +548,7 @@
           action.addEventListener("click", async () => {
             action.disabled = true;
             try { await onConfigure(module.id, setting.actionKey, true); setStatus(setting.successMessage || "İşlem tamamlandı."); }
-            catch (error) { setStatus(setting.errorMessage || ("İşlem başarısız: " + (error?.message || "Bilinmeyen hata"))); }
+            catch (error) { setStatus(setting.errorMessage || ("İşlem başarısız: " + errorText(error, "Bilinmeyen hata"))); }
             finally { action.disabled = false; }
           });
           const inline = document.createElement("div"); inline.className = "setting-inline-action"; inline.append(value, action);
@@ -570,7 +570,7 @@
           button.addEventListener("click", async () => {
             button.disabled = true;
             try { await onConfigure(module.id, setting.key, true); setStatus(setting.successMessage || (setting.label + " işlemi tamamlandı.")); }
-            catch (error) { setStatus(setting.errorMessage || (setting.label + " işlemi başarısız: " + (error?.message || "Bilinmeyen hata"))); }
+            catch (error) { setStatus(setting.errorMessage || (setting.label + " işlemi başarısız: " + errorText(error, "Bilinmeyen hata"))); }
             finally { button.disabled = false; }
           });
           row.append(caption, button); settingsBox.append(row);
@@ -591,7 +591,7 @@
             }
             input.disabled = apply.disabled = true;
             try { await onConfigure(module.id, setting.key, value); setting.value = value; setStatus(setting.label + " kaydedildi."); }
-            catch (error) { input.value = String(setting.value); setStatus("Ayar kaydedilemedi: " + (error?.message || "Bilinmeyen hata")); }
+            catch (error) { input.value = String(setting.value); setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
             finally { input.disabled = apply.disabled = false; }
           };
           apply.addEventListener("click", save);
@@ -607,7 +607,7 @@
         select.addEventListener("change", async () => {
           select.disabled = true;
           try { await onConfigure(module.id, setting.key, select.value); setting.value = select.value; setStatus(setting.label + " ayarı kaydedildi."); }
-          catch (error) { select.value = setting.value; setStatus("Ayar uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+          catch (error) { select.value = setting.value; setStatus("Ayar uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
           finally { select.disabled = false; }
         });
         row.append(caption, select); settingsBox.append(row);
@@ -616,6 +616,13 @@
 
     function isInvalidExtensionContext(error) {
       return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
+    }
+
+    function errorText(error, fallback) {
+      if (isInvalidExtensionContext(error)) {
+        return "Eklenti güncellendi veya yeniden yüklendi. Panel iletişimini yeniden kurmak için YouTube sekmesini yenileyin.";
+      }
+      return error?.message || fallback;
     }
 
     async function savePinned() {
@@ -702,7 +709,7 @@
           setStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
         } catch (error) {
           checkbox.checked = !checkbox.checked;
-          setStatus("Hata: " + (error?.message || "Modül işlemi başarısız."));
+          setStatus("Hata: " + errorText(error, "Modül işlemi başarısız."));
         } finally {
           checkbox.disabled = false;
           applySearch();
@@ -842,7 +849,7 @@
         apiInput.focus();
         setStatus("API anahtarı alana yapıştırıldı. Kaydetmek için Kaydet'e basın.");
       } catch (error) {
-        setStatus("Panoya erişilemedi: " + (error?.message || "Tarayıcı izin vermedi."));
+        setStatus("Panoya erişilemedi: " + errorText(error, "Tarayıcı izin vermedi."));
       }
     });
     apiSave.addEventListener("click", async () => {
@@ -855,7 +862,7 @@
         apiInput.value = value;
         setStatus("Ortak API anahtarı kaydedildi.");
       } catch (error) {
-        setStatus("API anahtarı kaydedilemedi: " + (error?.message || "Bilinmeyen hata"));
+        setStatus("API anahtarı kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
       } finally { apiSave.disabled = apiPaste.disabled = apiClear.disabled = false; }
     });
     apiClear.addEventListener("click", async () => {
@@ -866,7 +873,7 @@
         apiInput.value = "";
         setStatus("Ortak API anahtarı silindi.");
       } catch (error) {
-        setStatus("API anahtarı silinemedi: " + (error?.message || "Bilinmeyen hata"));
+        setStatus("API anahtarı silinemedi: " + errorText(error, "Bilinmeyen hata"));
       } finally { apiSave.disabled = apiClear.disabled = false; }
     });
 
