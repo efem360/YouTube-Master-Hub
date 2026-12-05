@@ -1,14 +1,21 @@
 // ==UserScript==
-// @name         YT Subs Filter
-// @namespace    http://tampermonkey.net
-// @version      3.0
-// @description  Filter YouTube recommendations to subscribed channels only
-// @author       Nyvronis
+// @name         efem360 YouTube Abonelik Filtresi
+// @namespace    https://github.com/efem360
+// @version      1.0.0
+// @description  YouTube önerilerini yalnızca abone olunan kanallarla sınırlar, abonelikleri senkronize eder ve özel kanal filtreleri sunar.
+// @author       Kemal Kalender
+// @homepageURL  https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-YouTube-Abonelik-Filtresi
+// @supportURL   https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-YouTube-Abonelik-Filtresi/issues
 // @match        *://*.youtube.com/*
 // @match        *://*.youtube-nocookie.com/*
+// @icon         https://www.youtube.com/favicon.ico
+// @license      GPL 3.0
 // @grant        GM_setValue
 // @grant        GM_getValue
 // @grant        unsafeWindow
+// @run-at       document-idle
+// @updateURL    https://raw.githubusercontent.com/efem360/Tampermonkey-Scripts/main/efem360-YouTube-Abonelik-Filtresi/efem360-YouTube-Abonelik-Filtresi.js
+// @downloadURL  https://raw.githubusercontent.com/efem360/Tampermonkey-Scripts/main/efem360-YouTube-Abonelik-Filtresi/efem360-YouTube-Abonelik-Filtresi.js
 // ==/UserScript==
 
 (function() {
