@@ -40,6 +40,11 @@ There are 20 registered panel features:
 | Hide Community Posts | Master Hub source | Existing implementation; no defect reported in dev.16 feedback |
 | Hide Feed Ads | Master Hub source plus user-provided selectors | Statement banner and mealbar promo hiding; skippable player ads auto-click Skip; unskippable video ads are not blocked |
 
+
+## dev.16 owner acceptance record
+
+The project owner tested dev.16 and reported no panel opening/closing or visual-use defects. Under the owner's explicit acceptance rule, newly added behavior without negative feedback is recorded as working in that test. No browser/version detail is inferred.
+
 ## Subscription Settings contract
 
 - The **Subscription Settings** module must be enabled before any subscription-data consumer can be enabled.
