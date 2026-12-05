@@ -33,24 +33,26 @@ test("panel dragging persists and restores viewport-clamped coordinates", async 
   new vm.Script(source);
 });
 
-test("active/passive is controlled only inside the panel and updates without reload", async () => {
+test("active/passive and per-tab toolbar state update without reload", async () => {
   const entry = await read("src/content/entry.js");
   const background = await read("src/background.js");
   const panel = await read("src/content/panel.js");
-  assert.match(entry, /manager\.suspend\(\)/);
-  assert.match(entry, /manager\.resume\(\)/);
-  assert.match(entry, /storage\.set\("panel\.active", true\)/);
-  assert.match(entry, /storage\.set\("panel\.active", false\)/);
-  assert.doesNotMatch(entry, /location\.reload/);
+  assert.match(entry, /manager\\.suspend\\(\\)/);
+  assert.match(entry, /manager\\.resume\\(\\)/);
+  assert.match(entry, /storage\\.set\\("panel\\.active", true\\)/);
+  assert.match(entry, /storage\\.set\\("panel\\.active", false\\)/);
+  assert.doesNotMatch(entry, /location\\.reload/);
   assert.match(panel, /onSetActive = async active/);
-  assert.match(panel, /activeToggleButton\.textContent = state\.active \? "Ⅱ" : "▶"/);
+  assert.match(panel, /replaceChildren\\(svg\\)/);
   assert.match(panel, /setActive: active =>/);
-  assert.match(panel, /body\.inert = !state\.active/);
+  assert.match(panel, /body\\.inert = !state\\.active/);
   const manager = await read("src/shared/module-manager.js");
-  assert.match(manager, /requiresModule: module\.requiresModule \|\| null/);
-  assert.match(background, /activeVisible:.*panel-active-32\.png/);
-  assert.match(background, /activeHidden:.*panel-closed-32\.png/);
-  assert.match(background, /passive:.*panel-passive-32\.png/);
+  assert.match(manager, /requiresModule: module\\.requiresModule \\|\\| null/);
+  assert.match(background, /makeIcon\\("active"\\)/);
+  assert.match(background, /makeIcon\\("closed"\\)/);
+  assert.match(background, /makeIcon\\("passive"\\)/);
+  assert.match(background, /tabs\\.onActivated/);
+  assert.match(background, /tabId, path: ICONS\\[state\\]/);
   assert.match(background, /YTMH_PANEL_STATE/);
   assert.match(background, /YTMH_TOGGLE_PANEL/);
   new vm.Script(entry);
