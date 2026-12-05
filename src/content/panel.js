@@ -36,7 +36,7 @@
         box-shadow:0 5px 18px #0008; font-size:10px; }
       .version-info[hidden] { display:none; }
       .brand small { display:block; color:#b7c4ed; margin-top:3px; font-size:10px; }
-      .head-actions { flex:0 0 auto; display:flex; gap:5px; }
+      .head-actions { flex:0 0 auto; display:flex; align-items:center; gap:5px; }
       .icon { min-width:31px; height:29px; padding:3px 8px; border:1px solid #53618b;
         border-radius:8px; background:#263353; color:white; cursor:pointer; font-size:16px; }
       .body { display:flex; flex-direction:column; flex:1; min-height:0; gap:8px; padding:9px 10px 10px;
@@ -92,6 +92,10 @@
       .section-title:after { content:""; height:1px; flex:1; background:#293954; }
       button.section-title { width:100%; padding:3px 1px 0; border:0; background:transparent; text-align:left; cursor:pointer; }
       .section-title .collapse-mark { margin-left:auto; color:#8fa2c8; font-size:12px; }
+      .other-accordion { display:flex; flex-direction:column; gap:6px; padding:8px; border:1px solid #30415f; border-radius:9px; background:#141f34; }
+      .other-accordion-toggle { display:flex; align-items:center; width:100%; padding:2px 0; border:0; background:transparent; color:#dce7ff; text-align:left; cursor:pointer; }
+      .other-accordion-content[hidden] { display:none !important; }
+      .active-toggle-button { align-self:center; flex:0 0 31px; width:31px; height:29px; margin:0; padding:3px; line-height:0; vertical-align:middle; }
       .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
       .module-grid[hidden],.new-dot[hidden] { display:none !important; }
       .module-card { position:relative; display:flex; align-items:center; gap:6px; min-width:0;
@@ -183,7 +187,7 @@
     const activeToggleButton = document.createElement("button");
     activeToggleButton.type = "button";
     activeToggleButton.className = "icon active-toggle-button";
-    activeToggleButton.style.cssText = "width:31px;height:29px;padding:3px;display:inline-flex;align-items:center;justify-content:center;";
+    activeToggleButton.style.cssText = "width:31px;height:29px;padding:3px;display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 31px;line-height:0;vertical-align:middle;margin:0;";
     const updateActiveToggle = active => {
       state.active = active !== false;
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -329,16 +333,41 @@
     apiReveal.type = "button"; apiReveal.className = "api-action"; apiReveal.textContent = "Göster";
     apiReveal.setAttribute("aria-label", "API anahtarını göster");
     apiActions.append(apiSave, apiPaste, apiClear, apiReveal);
-    const shortcuts = document.createElement("div"); shortcuts.className = "shortcut-group";
+    const apiContent = document.createElement("div");
+    apiContent.append(apiTitleRow, apiDescription, apiInput, apiActions);
+    const apiSection = makeOtherAccordion("Ortak API Anahtarı", apiContent);
+    const makeOtherAccordion = (title, content) => {
+      const section = document.createElement("section");
+      section.className = "other-accordion";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "section-title other-accordion-toggle";
+      toggle.setAttribute("aria-expanded", "false");
+      const label = document.createElement("span");
+      label.textContent = title;
+      const mark = document.createElement("span");
+      mark.className = "collapse-mark";
+      mark.textContent = "＋";
+      toggle.append(label, mark);
+      content.classList.add("other-accordion-content");
+      content.hidden = true;
+      toggle.addEventListener("click", () => {
+        content.hidden = !content.hidden;
+        toggle.setAttribute("aria-expanded", String(!content.hidden));
+        mark.textContent = content.hidden ? "＋" : "−";
+      });
+      section.append(toggle, content);
+      return section;
+    };
+    const shortcutContent = document.createElement("div");
     const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı Erişim";
     const shortcutGrid = document.createElement("div"); shortcutGrid.className = "shortcut-grid";
     const historyButton = document.createElement("button"); historyButton.type = "button"; historyButton.className = "shortcut-button";
     historyButton.textContent = "İzleme Geçmişi"; historyButton.addEventListener("click", () => location.assign("/feed/history"));
     shortcutGrid.append(historyButton);
-    shortcuts.append(shortcutHeading, shortcutGrid);
-    const backupSection = document.createElement("div"); backupSection.className = "shortcut-group";
-    const backupHeading = document.createElement("strong"); backupHeading.className = "shortcut-heading";
-    backupHeading.textContent = "Ayarları İçe-Dışa Aktar";
+    shortcutContent.append(shortcutGrid);
+    const shortcuts = makeOtherAccordion("Hızlı Erişim", shortcutContent);
+    const backupContent = document.createElement("div");
     const backupDescription = document.createElement("p"); backupDescription.className = "api-description";
     backupDescription.textContent = "Panel ayarları ve yerel veriler JSON dosyası olarak yedeklenir. Ortak API anahtarı da dosyaya dahil olabilir; dosyayı güvenli saklayın.";
     const backupActions = document.createElement("div"); backupActions.className = "api-actions";
@@ -389,8 +418,7 @@
         }
         if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
         if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
-        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion };
-        for (const module of modules) replacement["panel.moduleSeen." + module.id] = 0;
+        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion, "panel.importBadgePending": true, "panel.importBadgeOpened": false };
         await storage.replaceAll(replacement);
         setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
         location.reload();
@@ -402,8 +430,9 @@
       }
     });
     backupActions.append(exportSettingsButton, importSettingsButton);
-    backupSection.append(backupHeading, backupDescription, backupActions, importFileInput);
-    about.append(shortcuts, apiTitleRow, apiDescription, apiInput, apiActions, backupSection);
+    backupContent.append(backupDescription, backupActions, importFileInput);
+    const backupSection = makeOtherAccordion("Ayarları İçe-Dışa Aktar", backupContent);
+    about.append(shortcuts, apiSection, backupSection);
 
     const controls = new Map();
     const cards = new Map();
@@ -589,15 +618,6 @@
       return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
     }
 
-    async function markSeen(module) {
-      const key = "panel.moduleSeen." + module.id;
-      const next = Math.min(2, (state.seen.get(module.id) || 0) + 1);
-      state.seen.set(module.id, next);
-      const dot = cards.get(module.id)?.dot;
-      if (dot) dot.hidden = module.isNew !== true || next >= 2;
-      try { await storage?.set(key, next); } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] seen state save failed:", error); }
-    }
-
     async function savePinned() {
       try { await storage?.set("panel.pinnedModules", state.pinned); }
       catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] pinned modules save failed:", error); }
@@ -631,7 +651,7 @@
       name.append(document.createTextNode(module.label));
       const dot = document.createElement("i");
       dot.className = "new-dot"; dot.title = "Yeni özellik";
-      dot.hidden = module.isNew !== true || (state.seen.get(module.id) || 0) >= 2;
+      dot.hidden = module.isNew !== true;
       name.append(dot);
 
       const pin = document.createElement("button");
@@ -669,9 +689,9 @@
         order.append(up, down); card.append(order);
       }
 
-      card.addEventListener("click", () => { updateDetail(module); void markSeen(module); });
+      card.addEventListener("click", () => { updateDetail(module); });
       card.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); updateDetail(module); void markSeen(module); }
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); updateDetail(module); }
       });
 
       checkbox.addEventListener("change", async () => {
@@ -923,10 +943,6 @@
         const pinned = await storage?.get("panel.pinnedModules", []);
         state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id)) : [];
         apiInput.value = await storage?.apiKey?.get?.() || "";
-        for (const module of modules) {
-          const count = await storage?.get("panel.moduleSeen." + module.id, 0);
-          state.seen.set(module.id, Math.max(0, Math.min(2, Number(count) || 0)));
-        }
       } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
       refreshModuleControls();
@@ -959,6 +975,10 @@
       },
       setActive: active => {
         updateActiveToggle(active);
+      },
+      clearImportBadges: () => {
+        for (const module of modules) module.isNew = false;
+        for (const { dot } of cards.values()) dot.hidden = true;
       },
       isVisible: () => !panel.hidden
     };
