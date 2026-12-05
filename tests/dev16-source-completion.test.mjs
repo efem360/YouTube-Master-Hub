@@ -23,12 +23,13 @@ test("dev.16 source-completion features are registered and included in both brow
   }
 });
 
-test("automatic like threshold marker and debug option are reversible/configurable", async () => {
+test("automatic like threshold marker is reversible and settings stay compact without debug controls", async () => {
   const source = await read("src/modules/auto-like-at-progress.js");
   assert.match(source, /ytmh-auto-like-marker/);
-  assert.match(source, /autoLikeAtProgress\.debug/);
+  assert.doesNotMatch(source, /autoLikeAtProgress\.debug|Hata ayıklama|let debug/);
+  assert.match(source, /max: 99/);
+  assert.match(source, /info-action/);
   assert.match(source, /removeProgressMarker/);
-  assert.match(source, /settings\[3\]\.value/);
   new vm.Script(source);
 });
 
@@ -43,16 +44,19 @@ test("Shorts progress HUD uses source threshold colors and is removed on stop", 
 
 test("subscription sync preserves existing records and supports cancel and name matching", async () => {
   const highlighter = await read("src/modules/subscribed-channel-highlighter.js");
-  assert.match(highlighter, /subscriptions\.autoSyncPending/);
-  assert.match(highlighter, /runFullDomSync/);
-  assert.match(highlighter, /syncCancelled/);
-  assert.match(highlighter, /lastSaved = ""/);
+  assert.match(highlighter, /YTMH_SUBSCRIPTIONS_READY/);
   assert.match(highlighter, /normalizeName/);
+  const settings = await read("src/modules/subscriptions-settings.js");
+  assert.match(settings, /subscriptions\.autoSyncPending/);
+  assert.match(settings, /runFullScan/);
+  assert.match(settings, /cancelled/);
+  assert.match(settings, /exportTxt/);
   const filter = await read("src/modules/subscriptions-only-feed.js");
   assert.match(filter, /normalizeChannelName/);
   assert.match(filter, /ytmh-subscriptions-updated/);
   assert.match(filter, /names\.has\(name\)/);
   new vm.Script(highlighter);
+  new vm.Script(settings);
   new vm.Script(filter);
 });
 
