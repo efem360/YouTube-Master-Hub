@@ -19,7 +19,7 @@
       for(const [v,s] of previous){if(!v.isConnected)continue;v.disablePictureInPicture=s.property;if(s.attribute)v.setAttribute("disablepictureinpicture","");else v.removeAttribute("disablepictureinpicture");}
       previous.clear();
     }
-    return {id:"disable-picture-in-picture",label:"Arka Plan PiP Penceresini Kapat",category:"Oynatıcı",isNew:true,
+    return {id:"disable-picture-in-picture",label:"Arka Plan PiP Penceresini Kapat",category:"Oynatıcı",introducedInVersion:"0.1.0-dev.18",isNew:true,
       description:"Videonun sekme dışına ayrı PiP penceresi olarak çıkmasını engeller.",
       details: "Videonun ayrı ve küçük bir pencereye taşınmasını engeller. Video YouTube sekmesinde normal şekilde oynatılmaya devam eder.",
       defaultEnabled:false,start,stop};
