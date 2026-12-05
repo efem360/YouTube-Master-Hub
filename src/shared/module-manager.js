@@ -34,8 +34,17 @@
           Boolean(module.defaultEnabled)
         );
         const enabled = stored === true;
-        if (enabled) await this.setEnabled(module.id, true, { persist: false });
-        else this.states.set(module.id, false);
+        if (enabled) {
+          if (module.requiresModule && !this.isEnabled(module.requiresModule)) {
+            this.states.set(module.id, false);
+            continue;
+          }
+          try { await this.setEnabled(module.id, true, { persist: false }); }
+          catch (error) {
+            this.states.set(module.id, false);
+            console.warn("[YTMH] module restore skipped:", module.id, error);
+          }
+        } else this.states.set(module.id, false);
       }
     }
 
