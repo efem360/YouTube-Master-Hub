@@ -34,7 +34,7 @@
   storage?.get("panel.active").then(values => {
     applyActionState(values?.["panel.active"] !== false);
   }).catch(() => applyActionState(true));
-  storage?.onChanged?.addListener((changes, areaName) => {
+  extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName === "local" && changes["panel.active"]) {
       applyActionState(changes["panel.active"].newValue !== false);
     }
