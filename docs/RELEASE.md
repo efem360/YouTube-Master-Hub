@@ -1,88 +1,54 @@
-# Sürümleme ve Yayın Süreci
+# Versioning and Release Process
 
-## SemVer
+## Semantic versioning
 
-Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proje Semantic Versioning kullanır: `MAJOR.MINOR.PATCH`.
+Package version, Git tag and GitHub Release version must agree. The project follows Semantic Versioning:
 
-- **MAJOR:** uyumsuz ayar şeması, modül sözleşmesi veya davranış değişikliği.
-- **MINOR:** geriye uyumlu yeni özellik veya modül.
-- **PATCH:** geriye uyumlu hata, güvenlik veya metadata düzeltmesi.
+- **MAJOR:** incompatible settings schema, module contract or behavior change.
+- **MINOR:** backward-compatible feature or module.
+- **PATCH:** backward-compatible bug, security or metadata fix.
 
-Ön sürüm etiketleri: `-dev.N`, `-alpha.N`, `-beta.N`, `-rc.N`. Örnekler: `0.1.0-dev.1`, `0.2.0-alpha.1`, `0.9.0-rc.1`, `1.0.0`.
+Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 
-## Sürüm yaşam döngüsü
+## Release lifecycle
 
-1. **Development:** özellikler dal üzerinde geliştirilir; test ve statik kontroller zorunludur.
-2. **Alpha:** mimari ve temel akış vardır; eksikler bilinir; günlük kullanım için kararlı olduğu iddia edilmez.
-3. **Beta:** hedef özellik kümesi büyük ölçüde tamamlanmıştır; regresyon ve tarayıcı uyumluluk testleri yapılır.
-4. **Release Candidate:** özellik dondurma uygulanır; yalnızca yayın engelleyen hatalar düzeltilir.
-5. **Stable:** tüm yayın kapıları geçilir, etiket ve paketler yayınlanır.
-6. **Patch / Hotfix:** kararlı sürümdeki belirli hata için küçük, izole düzeltme hazırlanır.
+1. **Development:** implement features on a branch; static checks and tests are required.
+2. **Alpha:** architecture and primary flows exist, but known gaps remain.
+3. **Beta:** the target feature set is largely complete; regression and browser compatibility testing continue.
+4. **Release Candidate:** feature freeze; only release-blocking defects are fixed.
+5. **Stable:** all release gates pass and packages are published.
+6. **Patch / Hotfix:** prepare a small isolated correction for a stable release.
 
-## Yayın öncesi zorunlu kapılar
+## Required release gates
 
-- Temiz kurulum ve mevcut sürümden yükseltme testi.
-- Chrome ve Firefox manifest doğrulaması.
-- Otomatik testler ve iki tarayıcı için başarılı paketleme.
-- Gerçek tarayıcı kabul testlerinin kaydı.
-- Modüller kapalıyken ve açıkken performans kontrolü.
-- Kritik/yüksek güvenlik sorunu bulunmaması.
-- İzinlerin ve dış ağ erişiminin belgelenmesi.
-- Proje sahibinin lisans metadata'sı açıklamasını ve kaynak sahipliği beyanını dokümante et; lisans başlıkları aktarım engeli değildir.
-- İngilizce ve Türkçe changelog.
-- Paket dosyaları ve SHA-256 checksum.
-- Geri alma ve ayar şeması yükseltme notları.
+- Clean install and upgrade from the previous build.
+- Chrome and Firefox manifest validation.
+- Passing automated tests and package builds for both browsers.
+- Recorded live browser acceptance.
+- Performance checks with modules enabled and disabled.
+- No unresolved critical/high security issue.
+- Documented permissions and external network access.
+- Owner's source-ownership statement and fictitious license-header metadata recorded; license headers are not migration blockers.
+- English and Turkish changelogs.
+- Package files and SHA-256 checksums.
+- Rollback and storage-schema migration notes.
 
-## Dal düzeni
+## Branch model
 
-- `main`: entegre ve yayınlanabilir kod.
-- `feature/<ad>`: yeni özellik.
-- `fix/<ad>`: normal hata düzeltmesi.
-- `hotfix/<ad>`: kararlı sürüm için acil düzeltme.
-- `release/<sürüm>`: yayın adayı sabitleme.
+- `main`: integrated and release-ready code.
+- `feature/<name>`: feature development.
+- `fix/<name>`: normal defect correction.
+- `hotfix/<name>`: urgent stable-release correction.
+- `release/<version>`: release-candidate stabilization.
 
-Küçük projede gereksiz dallanma oluşturulmaz; ayrı `develop` dalı yalnızca paralel geliştirme gerektiriyorsa açılır.
+Avoid unnecessary branches; a separate develop branch is useful only when parallel integration requires it.
 
 ## Changelog
 
-Her kullanıcıya görünen değişiklik kaydedilir. Başlıklar: Added, Changed, Fixed, Security, Deprecated, Removed. Türkçe changelog aynı içeriği kullanıcı açısından anlaşılır biçimde sunar.
+Record every user-visible change. Use Added, Changed, Fixed, Security, Deprecated and Removed sections. The Turkish changelog must communicate the same changes in clear Turkish.
 
-## İlk geliştirme sürümünün durumu
+## Current development status — dev.17
 
-Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu sürüm henüz tüm kaynak özelliklerini sunmaz; CI'nin güncel durumu ve tarayıcı kabul testleri tamamlanmamıştır. Bu nedenle stable veya tam özellikli ilk sürüm olarak etiketlenemez.
+dev.17 adds the Subscription Settings module, scan/cancel/TXT export controls and prerequisite management for subscription-dependent modules. Automatic Like uses a compact 1–99 threshold and inline total/reset controls; debug was removed. Recommendations beside comments scroll independently within the viewport. Hide Feed Ads hides statement-banner and mealbar promos and clicks Skip for skippable active player ads. Hide Shorts also hides the guide entry.
 
-
-## İlk genel sürüm kapısı — 0.1.0
-
-İlk genel sürümü hedefliyorum. Dev.7'de düzelttiğim autoplay ve canlı sohbet davranışlarını Chrome/Firefox üzerinde yeniden kabul testinden geçirmeli, kompakt görünümü gerçek izleme sayfasında doğrulamalı ve modüller açık/kapalı performans profili almalıyım. Bu kapılar tamamlanmadan kararlı etiket ve yayın paketi oluşturmayacağım.
-
-## 0.1.0-dev.8 yayın kapıları
-
-PiP, dil, ülke ve İzleyici Modu için gerçek Chrome/Firefox kabul testi gerekir. Dil/bölge çerez uygulaması, Chrome otomatik PiP koşulları ve İzleyici Modu DOM/rota seçicileri YouTube değişikliklerine duyarlıdır. İzleyici Modu hesap düzeyinde güvenlik kısıtlaması olarak sunulmamalıdır. Canlı sohbet ve otomatik oynatma aktif paketten çıkarılmıştır.
-
-
-## 0.1.0-dev.13 durumu
-
-Dört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni. Hepsi varsayılan olarak kapalıdır. Otomatik beğeni YouTube hesabında gerçek etkileşim oluşturur; kullanıcı açıkça etkinleştirmedikçe çalışmaz. Yeni özellik kırmızı noktası yalnızca `introducedInVersion` değeri geçerli paket sürümüyle eşleşen modüllerde görünür. dev.12 düzeltmelerinin Chrome ve Firefox canlı kabulü kullanıcı tarafından başarılı olarak bildirildi; dev.13 için GitHub Actions run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47187243209) başarılıdır: statik kontrol, 48 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri geçti. dev.13 özelliklerinin canlı kabulü ayrıca yapılmalıdır.
-
-
-## 0.1.0-dev.15 yayın durumu
-
-dev.15, kullanıcı tarafından dev.14 üzerinde bildirilen kategori daraltma, hatalı kısayollar ve yeni işaretleri görünürlük sorunlarını düzeltir. Otomatik Beğeni sayacı sıfırlama eylemi eklenmiştir. Kısayollar alanında yalnızca İzleme Geçmişi tutulur; Bilgi Kartları kontrolü kaldırılmıştır.
-
-Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar Master Hub kaynak davranışlarından yeniden yazılmıştır. Kaynak dosyalarındaki lisans başlıkları proje sahibi beyanına göre hayalidir ve aktarım engeli değildir. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
-
-
-GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) dev.15 için başarılıdır: statik kontrol, 56 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri tamamlandı. Gerçek YouTube sayfasındaki canlı kabul henüz beklenmektedir; bu nedenle sürüm kararlı değildir.
-
-
-## dev.16 ve projenin nihai tamamlanması
-
-Proje şu anda 1. Fazda: kısmen aktarılmış kaynak özelliklerinin eksik alt işlevleri tamamlanıyor. Her kısmi aktarım bitmeden 2. Faz başlamayacak. Projenin tamamlanma ölçütü kararlı sürümden daha katıdır: kaynak arşivindeki gerçek kullanıcıya dönük her özellik ve alt işlev uygulanmalı, kaynakla eşleştirilmeli, test edilmeli ve Chrome ile Firefox'ta kabul edilmelidir. Sırada bekleyen hiçbir kaynak özelliği kalmamalıdır. Ayrıntı: [Yol Haritası](ROADMAP.tr.md) ve [Özellik Envanteri](MODULES.tr.md).
-
-
-## 0.1.0-dev.17 — Abonelik kontrolü ve panel iyileştirmeleri
-
-dev.17; Abonelik Ayarları modülünü, tarama/durdurma/TXT dışa aktarma kontrollerini ve abonelik verisine bağlı modüller için ön koşul yönetimini ekler. Otomatik Beğeni ayarları 1–99 aralığında daraltılır, sayaç ve küçük sıfırlama kontrolü aynı satıra alınır ve Hata Ayıklama kaldırılır. Yorumlar video yanına taşındığında öneri sütunu bağımsız dikey kaydırılır. Akış reklam modülü statement banner ve mealbar tanıtımlarını gizler, atlanabilir reklamda Skip düğmesine basar. Shorts gizleme sol menüdeki Shorts girişini de kapsar.
-
-Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkronizasyonu ve gelişmiş filtre payload çıkarımı hâlâ 1. Fazda açıktır. dev.17 CI ve Chrome/Firefox canlı kabul sonuçları beklenmektedir.
+Unskippable player ads are not claimed to be blocked. InnerTube/iframe subscription synchronization and advanced filter payload extraction remain Phase 1 work. dev.17 CI and Chrome/Firefox live acceptance must pass before this build is considered accepted.
