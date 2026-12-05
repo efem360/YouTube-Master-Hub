@@ -4,6 +4,32 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.17 — Abonelik kontrolü, kompakt panel ve reklam/Shorts temizliği
+
+### Değiştirildi
+- **Kompakt İzleme Görünümü**, **Küçük Kenar Önerilenler** olarak yeniden adlandırıldı.
+- **Yorumları Yan Sütuna Taşı**, **Yorumları Video Yanına Taşı** olarak yeniden adlandırıldı.
+- Otomatik Beğeni, 1–99 aralığında dar eşik alanı ve yanında küçük sıfırlama düğmesi bulunan **Toplam Sayaç** düzenine alındı. Hata Ayıklama ayarı ve kayıtları kaldırıldı.
+- Öneri sütunu ekran yüksekliğiyle sınırlandı ve fare tekerleğiyle bağımsız dikey kaydırılır hale getirildi.
+
+### Eklendi
+- Abonelikler kategorisine ayrı **Abonelik Ayarları** modülü eklendi.
+- Tümünü Tara, Durdur, Abonelikler sayfasını aç ve UTF-8 TXT indir işlemleri bu bölüme taşındı.
+- Abonelik verisini kullanan modüller, Abonelik Ayarları etkin ve boş olmayan abonelik listesi hazır olmadan açılamaz. Abonelik Ayarları kapatıldığında bağlı modüller de kapatılır.
+- Shorts gizleme, masaüstü sol menü ve mini menüdeki Shorts girişini de gizler.
+- Akış Reklamlarını Gizle, statement banner tanıtımlarını ve Premium mealbar tanıtım pencerelerini de gizler.
+- Oynatıcı reklamı etkinken ve Atla düğmesi etkin olduğunda otomatik tıklama yapılır.
+
+### Sınırlamalar
+- Atlanamayan video öncesi reklamların engellenmesi garanti edilmez. Ağ katmanında engelleme ayrı Manifest V3 declarativeNetRequest tasarımı, dikkatli kurallar ve tarayıcı bazında doğrulama gerektirir; geniş YouTube istek engellemesi oynatımı bozabilir.
+- Abonelik DOM taraması kayıtları birleştirir, mevcut kayıtları silmez. InnerTube continuation sayfalaması, iframe yedeği, kesin doğrulanmış kayıt temizliği ve zamanlanmış eşitleme 1. Fazda açık iştir.
+
+### Doğrulama
+- Bu commit için otomatik testler, CI, Chrome/Firefox paketlemeleri ve artifact yüklemeleri bekleniyor.
+- dev.17 Chrome ve Firefox canlı kabul testleri bekleniyor.
+
+---
+
 ## 0.1.0-dev.16 — Kaynak aktarımını tamamlama, 1. bölüm
 
 ### Eklendi
@@ -26,7 +52,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ### Doğrulama
 - Kod commit'i `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26`, [CI 47280632833](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47280632833) çalışmasını geçti: `npm run check`, 63/63 test, Chrome ve Firefox derlemeleri ve iki artifact yüklemesi başarılı.
-- Hem dev.15 hem dev.16 için Chrome ve Firefox canlı YouTube kabul testleri bekleniyor.
+- Proje sahibi dev.16'yı test etti; panel açma/kapatma ve görsel kullanım sorunu bildirmedi. Olumsuz bildirim almayan yeni dev.16 işlevleri çalışıyor olarak kabul edildi; tarayıcı/sürüm ayrıntısı belirtilmedi.
+- dev.15'in bağımsız kabulü ayrıca kaydedilmedi.
 - Başarılı paket derlemesi proje tamamlandı anlamına gelmez.
 
 ---
