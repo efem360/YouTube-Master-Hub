@@ -4,6 +4,22 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.21] — Cross-tab synchronization and visual settings feedback
+
+### Fixed
+- Correct backup-version parsing so imported app versions are compared as semantic version strings rather than falling back to `0.0.0`.
+- Separate module-introduction markers from setting-introduction markers; each red marker now belongs only to the module or setting introduced after the imported backup.
+- Reconcile the toolbar icon from the active tab's actual panel visibility when the background worker starts, a tab becomes active, or navigation completes.
+- Synchronize module enablement and stored module settings across open YouTube tabs without writing the same values back to storage.
+
+### Changed
+- Replace text chips in the six watch-layout choices with miniature visual column previews.
+- Remove the shared card/bubble treatment from the three independent Other-tab sections.
+- Keep the supplied 21 toolbar PNG assets and seven size variants.
+
+### Verification
+- CI verification for dev.21 is pending. Live Chrome and Firefox acceptance is still required.
+
 ## [0.1.0-dev.20] — Panel communication, Other accordions and import-diff feedback
 
 ### Fixed
