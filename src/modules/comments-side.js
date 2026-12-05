@@ -9,48 +9,70 @@
       style.id = STYLE_ID;
       style.textContent = `
         :root {
-          --comment-column-width: 360px;
-          --right-column-width: clamp(300px, 28vw, 420px);
-          --column-spacing: 20px;
+          --comment-column-width: 320px;
+          --right-column-width: clamp(280px, 25vw, 380px);
+          --column-spacing: 18px;
         }
         #columns #below { position: static !important; }
         #columns .watch-active-metadata { position: relative; }
         @media (min-width: 1100px) {
-          #columns #primary { display: block; padding-left: 24px; }
+          #columns { display: flex !important; align-items: flex-start !important; gap: var(--column-spacing) !important; }
+          #columns #primary {
+            position: relative !important;
+            flex: 1 1 0 !important;
+            min-width: 0 !important;
+            width: auto !important;
+            max-width: none !important;
+            box-sizing: border-box !important;
+            padding-left: calc(var(--comment-column-width) + var(--column-spacing)) !important;
+          }
           #columns #primary > #primary-inner,
           #columns #primary #player,
           #columns #primary #info,
           #columns #primary #meta {
-            max-width: calc(100vw - var(--right-column-width) - 42px);
+            width: 100% !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
           }
-          #columns #primary video { max-width: 100% !important; position: static; height: auto !important; }
+          #columns #primary #player,
+          #columns #primary #player-container-outer,
+          #columns #primary #player-container-inner {
+            max-width: 100% !important;
+          }
+          #columns #primary video {
+            max-width: 100% !important;
+            height: auto !important;
+          }
           #columns #primary .ytp-chrome-bottom { width: calc(100% - 12px) !important; }
-          #columns #primary > div { display: block; position: relative; }
-          #columns #primary > div > * { width: var(--ytd-watch-flexy-player-width); }
           #columns #primary ytd-comments {
-            position: absolute;
-            top: -12px;
-            left: calc(100% + var(--column-spacing));
-            max-width: var(--comment-column-width);
-            width: 100%;
-            height: calc(100vh - 76px);
-            max-height: calc(100vh - 76px);
-            overflow-y: auto;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: var(--comment-column-width) !important;
+            max-width: var(--comment-column-width) !important;
+            height: calc(100vh - 88px) !important;
+            max-height: calc(100vh - 88px) !important;
+            margin: 0 !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
             overscroll-behavior: contain;
             scrollbar-width: thin;
           }
           #columns #secondary {
-            margin-left: var(--comment-column-width);
-            width: var(--right-column-width);
-            min-width: var(--right-column-width);
-            height: calc(100vh - 76px);
-            max-height: calc(100vh - 76px);
-            overflow-y: auto;
-            overflow-x: hidden;
+            flex: 0 0 var(--right-column-width) !important;
+            width: var(--right-column-width) !important;
+            min-width: 0 !important;
+            max-width: var(--right-column-width) !important;
+            height: calc(100vh - 88px) !important;
+            max-height: calc(100vh - 88px) !important;
+            margin: 0 !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
             overscroll-behavior: contain;
             scrollbar-width: thin;
-            position: sticky;
-            top: 72px;
+            position: sticky !important;
+            top: 72px !important;
           }
           #columns #secondary > * { max-width: 100%; }
           #columns #secondary ytd-compact-video-renderer,
@@ -58,11 +80,12 @@
           #columns #secondary ytd-compact-playlist-renderer,
           #columns #secondary yt-lockup-view-model { width: 100%; max-width: 100%; }
         }
-        @media (min-width: 1100px) and (max-width: 1250px) {
-          #columns ytd-comments { left: calc(100% + 12px) !important; }
+        @media (min-width: 1100px) and (max-width: 1350px) {
+          :root { --comment-column-width: 270px; --right-column-width: 280px; --column-spacing: 12px; }
         }
-        @media (min-width: 1100px) and (max-width: 1550px) {
-          #columns #secondary ytd-thumbnail { width: 130px !important; }
+        @media (max-width: 1099px) {
+          #columns #primary { padding-left: 0 !important; }
+          #columns ytd-comments { position: static !important; width: auto !important; max-width: none !important; height: auto !important; }
         }
         #chips-below,
         ytd-mealbar-promo-renderer,
@@ -84,9 +107,9 @@
       id: "comments-side",
       label: "Yorumları Video Yanına Taşı",
       category: "Görünüm ve kişiselleştirme",
-      introducedInVersion: "0.1.0-dev.15",
-      description: "Geniş ekranlarda yorumları video ile öneriler arasındaki sütuna taşır; öneri listesi kendi kaydırma alanında kalır.",
-      details: "Geniş ekranlı video sayfalarında yorum alanını öneri sütununun soluna yerleştirir; öneri sütununu ekran yüksekliğiyle sınırlı bağımsız dikey kaydırma alanı olarak tutar. Yorumlar da kendi sütununda kaydırılabilir; bilinen tanıtım ve boş reklam alanları temizlenir. Dar ekranlarda ana sütun yerleşimi korunur. YouTube sayfa düzeni değişirse konum ve seçiciler etkilenebilir.",
+      introducedInVersion: "0.1.0-dev.18",
+      description: "Geniş ekranlarda yorumları videonun soluna, önerileri sağına yerleştirir; iki sütun da bağımsız kaydırılır.",
+      details: "Geniş ekranlarda yorumlar videonun solunda, video ana alanda ve öneriler sağda kalır. Video alanı yorum sütunu için daraltılmaz; oynatıcı ve kontroller kendi kullanılabilir genişliğini korur. Yorum ve öneri sütunları ayrı ayrı kaydırılabilir. Dar ekranlarda YouTube'un varsayılan yerleşimine dönülür.",
       defaultEnabled: false,
       start,
       stop
