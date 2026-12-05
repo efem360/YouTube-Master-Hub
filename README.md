@@ -59,16 +59,6 @@ npm run build:firefox
 
 GitHub Actions also builds separate Chrome and Firefox artifacts. A CI pass confirms automated checks and packaging, not live behavior on YouTube; I record browser acceptance separately.
 
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Development, tests and CI](docs/DEVELOPMENT.md)
-- [Feature inventory and migration status](docs/MODULES.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Versioning and release process](docs/RELEASE.md)
-- [Licensing and attribution](docs/LICENSING.md)
-- [Source archive index](sources/README.md)
-
 ## Project completion status
 
 The current work is Phase 1: completing partially migrated source features. Untouched source features will be added sequentially only after Phase 1 is complete. The project is complete only when every real user-visible source feature and sub-feature is implemented, source-mapped and accepted in Chrome and Firefox. A CI pass or a package build alone does not mark the project complete.
@@ -77,9 +67,12 @@ The project owner states that the work is their own and that license headers in 
 
 ## Documentation
 
-- [Roadmap — English](docs/ROADMAP.md)
-- [Roadmap — Turkish](docs/ROADMAP.tr.md)
-- [Feature inventory — English](docs/MODULES.md)
-- [Feature inventory — Turkish](docs/MODULES.tr.md)
-- [Ownership and license metadata](docs/LICENSING.md)
-- [Current source completion roadmap](docs/ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md) · [Türkçe](docs/ARCHITECTURE.tr.md)
+- [Development, tests and CI](docs/DEVELOPMENT.md) · [Türkçe](docs/DEVELOPMENT.tr.md)
+- [Feature inventory](docs/MODULES.md) · [Türkçe](docs/MODULES.tr.md)
+- [Roadmap](docs/ROADMAP.md) · [Türkçe](docs/ROADMAP.tr.md)
+- [Versioning and release process](docs/RELEASE.md) · [Türkçe](docs/RELEASE.tr.md)
+- [Licensing and attribution](docs/LICENSING.md)
+- [Source archive index](sources/README.md)
+- [Source catalog](sources/SOURCE-CATALOG.md)
+- [Additional source inputs](sources/ADDITIONAL-SOURCES.md)
