@@ -1,52 +1,118 @@
 (() => {
   "use strict";
 
-  const STYLE_ID = "ytmh-hide-comments-style";
+  const STYLE_ID = "ytmh-watch-layout-visibility-style";
+  const MODES = ["normal", "remove", "hide"];
+  const AREAS = [
+    { value: "video", label: "İzleme Ekranı" },
+    { value: "comments", label: "Yorumlar" },
+    { value: "recommendations", label: "Önerilen Videolar" }
+  ];
+  const DEFAULT_VISIBILITY = Object.freeze({
+    video: "normal",
+    comments: "normal",
+    recommendations: "normal"
+  });
 
-  function createHideCommentsModule() {
+  function normalizeVisibility(value) {
+    const result = {};
+    for (const area of AREAS) {
+      const mode = value?.[area.value];
+      result[area.value] = MODES.includes(mode) ? mode : "normal";
+    }
+    return result;
+  }
+
+  function createHideCommentsModule(storage) {
     let style = null;
+    let visibility = { ...DEFAULT_VISIBILITY };
+
+    function applyVisibility() {
+      const root = document.documentElement;
+      if (!root) return;
+      for (const area of AREAS) {
+        for (const mode of MODES) {
+          root.classList.toggle("ytmh-" + area.value + "-" + mode, visibility[area.value] === mode && mode !== "normal");
+        }
+      }
+    }
+
+    async function loadSettings() {
+      const saved = await storage?.get("watchLayout.visibility", null);
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        visibility = normalizeVisibility(saved);
+      } else {
+        // Preserve the old Yorumları Gizle toggle as a remove-mode migration.
+        const legacyEnabled = await storage?.get("module.hide-comments.enabled", false);
+        visibility = { ...DEFAULT_VISIBILITY, comments: legacyEnabled === true ? "remove" : "normal" };
+      }
+      module.settings[0].value = { ...visibility };
+    }
 
     function start() {
-      if (style?.isConnected) return;
-      style = document.createElement("style");
-      style.id = STYLE_ID;
-      style.textContent = [
-        "ytd-comments",
-        "ytd-comment-thread-renderer",
-        "ytd-comment-renderer",
-        "ytd-comment-view-model",
-        "ytd-comment-replies-renderer",
-        "ytd-comments-header-renderer",
-        "ytd-comments-entry-point-header-renderer",
-        "ytm-comment-section-renderer",
-        "ytm-comment-thread-renderer",
-        "ytm-comment-renderer",
-        "ytm-comment-replies-renderer",
-        "ytm-comment-view-model",
-        "ytcp-comments",
-        "ytcp-comment",
-        "ytcp-comment-thread"
-      ].join(",\n") + " { display:none !important; }";
-      (document.head || document.documentElement).append(style);
+      if (!style?.isConnected) {
+        style = document.createElement("style");
+        style.id = STYLE_ID;
+        style.textContent = `
+          :root.ytmh-video-remove ytd-watch-flexy #columns #primary,
+          :root.ytmh-comments-remove ytd-watch-flexy #columns #ytmh-comments-column,
+          :root.ytmh-comments-remove ytd-watch-flexy #columns #primary ytd-comments,
+          :root.ytmh-recommendations-remove ytd-watch-flexy #columns #secondary {
+            display: none !important;
+          }
+          :root.ytmh-video-hide ytd-watch-flexy #columns #primary,
+          :root.ytmh-comments-hide ytd-watch-flexy #columns #ytmh-comments-column,
+          :root.ytmh-comments-hide ytd-watch-flexy #columns #primary ytd-comments,
+          :root.ytmh-recommendations-hide ytd-watch-flexy #columns #secondary {
+            visibility: hidden !important;
+            pointer-events: none !important;
+          }
+        `;
+        (document.head || document.documentElement).append(style);
+      }
+      applyVisibility();
+    }
+
+    async function setSetting(key, value) {
+      if (key !== "visibility" || !value || typeof value !== "object" || Array.isArray(value)) {
+        throw new Error("Geçersiz izleme alanı görünürlük ayarı.");
+      }
+      visibility = normalizeVisibility(value);
+      module.settings[0].value = { ...visibility };
+      await storage?.set("watchLayout.visibility", visibility);
+      if (style?.isConnected) applyVisibility();
     }
 
     function stop() {
       style?.remove();
       style = null;
-      document.getElementById(STYLE_ID)?.remove();
+      for (const area of AREAS) {
+        for (const mode of MODES) document.documentElement?.classList.remove("ytmh-" + area.value + "-" + mode);
+      }
     }
 
-    return {
+    const module = {
       id: "hide-comments",
-      label: "Yorumları Gizle",
+      label: "İzleme Alanı Görünürlüğü",
       category: "Görünüm ve kişiselleştirme",
-      introducedInVersion: "0.1.0-dev.13",
-      description: "YouTube sayfalarındaki yorum alanlarını tek anahtarla gizler veya geri getirir.",
-      details: "Video sayfalarındaki yorum alanını gizler. Özelliği kapattığında yorumlar yeniden görünür. Yorumlarını silmez veya hesabındaki yorumlara dokunmaz.",
+      introducedInVersion: "0.1.0-dev.20",
+      settingsIntroducedInVersion: "0.1.0-dev.20",
+      description: "İzleme ekranını, yorumları ve önerilen videoları ayrı ayrı kaldırır veya yerlerini boş bırakarak gizler.",
+      details: "Her alan için Kaldır veya Gizle davranışını seçebilirsin. Kaldır seçeneği alanı yerleşimden çıkarır ve kalan alanların genişlemesini sağlar. Gizle seçeneği içeriği görünmez yapar ancak bulunduğu sütunun yerini korur. Aynı seçeneğe tekrar basarak normal görünüme dönebilirsin.",
       defaultEnabled: false,
+      settings: [{
+        key: "visibility",
+        label: "İzleme alanları",
+        type: "layout-actions",
+        value: { ...visibility },
+        options: AREAS
+      }],
+      loadSettings,
+      setSetting,
       start,
       stop
     };
+    return module;
   }
 
   globalThis.YTMH.createHideCommentsModule = createHideCommentsModule;
