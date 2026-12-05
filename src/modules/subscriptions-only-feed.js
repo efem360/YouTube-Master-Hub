@@ -58,6 +58,8 @@
         if (typeof item.handle === "string" && /^\/@[^/]+$/.test(item.handle)) {
           handles.add(item.handle.toLowerCase());
         }
+        const normalizedName = normalizeChannelName(item.name);
+        if (normalizedName.length >= 2) names.add(normalizedName);
       }
     }
 
@@ -133,6 +135,11 @@
 
     async function start() {
       if (enabled) return;
+      if (globalThis.YTMH_SUBSCRIPTIONS_ENABLED !== true || globalThis.YTMH_SUBSCRIPTIONS_READY !== true) {
+        const error = new Error("Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.");
+        error.code = "YTMH_PREREQUISITE_REQUIRED";
+        throw error;
+      }
       await loadSubscriptions();
       if (!ids.size && !handles.size && !names.size) {
         const error = new Error("Abonelik kaydı bulunamadı. Önce Abonelikler sayfasında kanal listesini yükleyin.");
@@ -182,6 +189,9 @@
       description: "Ana sayfada ve video önerilerinde abone olmadığınız kanalların videolarını gizler.",
       details: "Abone Kanal Vurgulayıcı özelliğinin kaydettiği listeyi kullanır. Ana sayfada ve video önerilerinde abone olmadığın kanalların videolarını gizler. Hangi kanala ait olduğu anlaşılamayan videolara dokunmaz. Önce Abone Kanal Vurgulayıcı özelliğini açıp abonelik listesini yüklemelisin.",
       defaultEnabled: false,
+      requiresModule: "subscriptions-settings",
+      canEnable: () => globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true,
+      disabledReason: "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.",
       start,
       stop
     };
