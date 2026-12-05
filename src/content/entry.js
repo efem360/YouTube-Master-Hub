@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.19";
+  const BUILD_VERSION = "0.1.0-dev.20";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
@@ -11,11 +11,14 @@
 
   function notifyToolbarState(visible = false) {
     try {
-      extensionApi?.runtime?.sendMessage({
+      const runtime = extensionApi?.runtime;
+      if (!runtime?.id || typeof runtime.sendMessage !== "function") return;
+      const result = runtime.sendMessage({
         type: "YTMH_PANEL_STATE",
         active: hubActive,
         visible: Boolean(visible)
-      }).catch?.(() => {});
+      });
+      result?.catch?.(() => {});
     } catch {}
   }
 
@@ -48,9 +51,7 @@
   }
 
   extensionApi?.runtime?.onMessage?.addListener(message => {
-    if (message?.type === "YTMH_TOGGLE_PANEL") {
-      panel?.toggle();
-    }
+    if (message?.type === "YTMH_TOGGLE_PANEL") panel?.toggle();
   });
 
   async function boot() {
@@ -69,7 +70,7 @@
       globalThis.YTMH.createYouTubeLanguageModule(storage),
       globalThis.YTMH.createYouTubeRegionModule(storage),
       globalThis.YTMH.createViewerModeModule(),
-      globalThis.YTMH.createHideCommentsModule(),
+      globalThis.YTMH.createHideCommentsModule(storage),
       globalThis.YTMH.createHideMastheadModule(),
       globalThis.YTMH.createShortsAutoSkipModule(storage),
       globalThis.YTMH.createAutoLikeAtProgressModule(storage),
