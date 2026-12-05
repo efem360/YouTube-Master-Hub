@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.19", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.20", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -170,7 +170,9 @@
     activeToggleButton.style.cssText = "width:29px;height:27px;border-radius:8px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;";
     const updateActiveToggle = active => {
       state.active = active !== false;
-      activeToggleButton.textContent = state.active ? "Ⅱ" : "▶";
+      activeToggleButton.innerHTML = state.active
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>';
       activeToggleButton.title = state.active
         ? "Master Hub aktif — pasifleştirmek için tıklayın"
         : "Master Hub pasif — etkinleştirmek için tıklayın";
@@ -187,7 +189,7 @@
       catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + (error?.message || "Bilinmeyen hata")); }
       finally { activeToggleButton.disabled = false; }
     });
-    brandTitleRow.append(brandTitle, versionInfoButton, activeToggleButton);
+    brandTitleRow.append(brandTitle, versionInfoButton);
     const brandSubtitle = document.createElement("small");
     brandSubtitle.textContent = "YouTube deneyiminin kontrol merkezi";
     brand.append(brandTitleRow, brandSubtitle, versionInfo);
@@ -200,7 +202,7 @@
     const close = document.createElement("button");
     close.className = "icon"; close.type = "button"; close.textContent = "×";
     close.title = "Paneli kapat"; close.setAttribute("aria-label", "Paneli kapat");
-    headActions.append(minimize, close);
+    headActions.append(activeToggleButton, minimize, close);
     head.append(brand, headActions);
 
     const body = document.createElement("main");
