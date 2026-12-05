@@ -8,7 +8,7 @@ Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube 
 
 YouTube Master Hub, YouTube arayüzü ve kullanımına yönelik bağımsız özellikleri tek bir tarayıcı eklentisinde birleştirir. Özellikler ayrı ayrı yönetilir ve varsayılan olarak kapalıdır. Modüller kapatıldığında kendi listener, observer, stil, timer ve DOM değişikliklerini temizlemelidir.
 
-Bu depo bir **tarayıcı eklentisi projesidir**. Bağımsız Tampermonkey betikleri üretmez veya sürdürmez. `sources/` klasörü, kaynak-kod karşılaştırması ve eklentiye aktarım takibi için korunan referans arşividir; buradaki dosyalar eklenti tarafından userscript olarak enjekte edilmez veya çalıştırılmaz.
+Bu depo hem Chrome/Firefox tarayıcı eklentisini hem de her yeni özelliğin bağımsız Tampermonkey karşılığını birlikte geliştirir. Ham/orijinal JS kaynakları `sources/incoming/` altında korunur; tamamlanmış efem360 userscript dosyaları `sources/` köküne, eklenti modülleri `src/modules/` altına eklenir. Eklenti, userscript dosyalarını doğrudan çalıştırmaz. Ayrıntılı akış: [Yeni Özellik Geliştirme ve Kaynak Taşıma](docs/FEATURE-WORKFLOW.tr.md).
 
 ## Mevcut özellik grupları
 
@@ -57,12 +57,12 @@ Bu sorunlar açık durumdadır. Otomatik test ve paket incelemesi, kullanıcın�
 5. Henüz aktarılmamış eklenti özelliklerini [Yol Haritası](docs/ROADMAP.tr.md) sırasıyla ele almak.
 6. Yükseltme ve kalıcılık testleri dahil Chrome ve Firefox canlı kabulünü tamamlamak.
 
-Bağımsız Tampermonkey projesine dört betik entegre etme şeklindeki eski talep artık geçerli değildir; bu deponun kapsamına veya yapılacaklar listesine dahil değildir. Bağımsız Tampermonkey çıktısı planlanmamaktadır.
+Her yeni özellik için eklenti modülüyle birlikte bağımsız Tampermonkey betiği de teslim edilir. Kaynak ve hedef dizinleri [geliştirme akışında](docs/FEATURE-WORKFLOW.tr.md) tanımlanmıştır.
 
 ## Depo yapısı
 
 - `src/`: Çalışan tarayıcı eklentisi kodu.
-- `sources/`: Korunan JavaScript referans arşivi.
+- `sources/incoming/`: Yeni özellikler için ham/orijinal JS kaynakları.\n- `sources/`: Tamamlanmış efem360 Tampermonkey betikleri ve kaynak katalogları.
 - `tests/`: Otomatik testler.
 - `docs/`: Mimari, geliştirme, özellik envanteri, yol haritası ve yayın belgeleri.
 - `scripts/`: Kontrol ve derleme betikleri.
@@ -87,7 +87,7 @@ CI başarısı yalnızca ilgili iş akışında kaydedilen kontrollerin ve derle
 ## Belgeler
 
 - [Mimari](docs/ARCHITECTURE.tr.md)
-- [Geliştirme ve test](docs/DEVELOPMENT.tr.md)
+- [Geliştirme ve test](docs/DEVELOPMENT.tr.md)\n- [Yeni özellik geliştirme ve kaynak taşıma](docs/FEATURE-WORKFLOW.tr.md)
 - [Özellik envanteri ve aktarım durumu](docs/MODULES.tr.md)
 - [Yol haritası](docs/ROADMAP.tr.md)
 - [Sürümleme ve yayın](docs/RELEASE.tr.md)
