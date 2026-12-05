@@ -52,9 +52,9 @@ test("panel has no in-page launcher and supports toolbar messaging", async () =>
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const background = await readFile(new URL("../src/background.js", import.meta.url), "utf8");
   assert.doesNotMatch(panel, /launcher|YouTube Hub/);
-  assert.match(panel, /status-action/);
-  assert.match(panel, /Abonelikler sayfasını aç/);
-  assert.match(panel, /YTMH_SUBSCRIPTIONS_NOT_FOUND/);
+  assert.match(panel, /subscription-settings/);
+  assert.match(panel, /setPrerequisiteState/);
+  assert.match(entry, /createSubscriptionsSettingsModule/);
   assert.match(entry, /YTMH_TOGGLE_PANEL/);
   assert.match(background, /action\.onClicked/);
 });
@@ -79,7 +79,7 @@ test("subscription highlighter uses a conspicuous red marker", async () => {
 
 test("missing subscription data exposes a navigation action code", async () => {
   const source = await readFile(new URL("../src/modules/subscriptions-only-feed.js", import.meta.url), "utf8");
-  assert.match(source, /YTMH_SUBSCRIPTIONS_NOT_FOUND/);
+  assert.match(source, /YTMH_PREREQUISITE_REQUIRED/);
 });
 
 
@@ -92,7 +92,7 @@ test("panel follows the efem360 Google Control Panel visual language", async () 
     "background:#151f34",
     "className = \"module-card\"",
     "className = \"module-grid\"",
-    "YTMH_SUBSCRIPTIONS_NOT_FOUND"
+    "subscription-settings"
   ]) assert.ok(source.includes(token), `panel must include visual token: ${token}`);
   assert.match(source, /createPanel/);
   assert.match(source, /else if \(panel\.classList\.contains\("minimized"\)\)/);
