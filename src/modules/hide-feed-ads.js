@@ -3,18 +3,21 @@
   const STYLE_ID = "ytmh-hide-feed-ads-style";
   function createHideFeedAdsModule() {
     let style = null;
+    let active = false;
     let playerObserver = null;
     let rootObserver = null;
     let observedPlayer = null;
     let navigationHandler = null;
     let skipCheckQueued = false;
     function trySkipAd() {
+      if (!active) return;
       const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
       if (!player || !player.classList.contains("ad-showing")) return;
       const skip = player.querySelector("button.ytp-ad-skip-button, button.ytp-ad-skip-button-modern, button.ytp-skip-ad-button, .ytp-ad-skip-button-container button");
       if (skip && !skip.disabled && skip.getAttribute("aria-disabled") !== "true") skip.click();
     }
     function attachPlayerObserver() {
+      if (!active) return;
       const isPlayerPage = location.pathname === "/watch" || location.pathname.startsWith("/shorts/");
       if (!isPlayerPage) {
         playerObserver?.disconnect(); playerObserver = null;
@@ -42,12 +45,13 @@
       scheduleSkipCheck();
     }
     function scheduleSkipCheck() {
-      if (skipCheckQueued) return;
+      if (!active || skipCheckQueued) return;
       skipCheckQueued = true;
       queueMicrotask(() => { skipCheckQueued = false; trySkipAd(); });
     }
     function start() {
       if (style?.isConnected) return;
+      active = true;
       style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent = `
@@ -71,6 +75,7 @@
       attachPlayerObserver();
     }
     function stop() {
+      active = false;
       style?.remove(); style = null;
       playerObserver?.disconnect(); playerObserver = null;
       rootObserver?.disconnect(); rootObserver = null;
