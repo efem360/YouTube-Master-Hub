@@ -23,7 +23,7 @@ Panelde yeni **Abonelik Ayarları** kontrolü dâhil 20 kayıtlı özellik bulun
 - [x] Geri bildirimde belirtilmeyen tarayıcı veya sürüm bilgisi varsayılmadı.
 - [ ] Ayrı test sonucu kaydedilmedikçe dev.15 bağımsız olarak kabul edildi sayılmayacak.
 
-### dev.17 değişiklikleri
+### dev.17 değişiklikleri ve doğrulama
 
 Kod commit'i `40fa3d29e814c7c764fe8e7848cd7d4d0b22970f8583e00f324ef8ec6444f5a4` CI'dan geçti. Bu sonuç canlı YouTube kabulü değildir.
 
