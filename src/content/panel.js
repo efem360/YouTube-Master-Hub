@@ -20,7 +20,7 @@
       .panel[hidden] { display:none; }
       .head { flex:0 0 auto; padding:11px 12px; background:linear-gradient(120deg,#1b2850,#29265a);
         display:flex; align-items:center; justify-content:space-between; gap:8px; }
-      .brand strong { display:inline-block; color:#fff; font-size:13px; letter-spacing:.25px; }
+      .head { cursor:move; user-select:none; touch-action:none; }\n      .head button { cursor:pointer; }\n      .brand strong { display:inline-block; color:#fff; font-size:13px; letter-spacing:.25px; }
       .brand-title-row { display:flex; align-items:center; gap:5px; }
       .brand { position:relative; min-width:0; }
       .version-info-button,.api-info-button { width:17px; height:17px; padding:0; border:1px solid #64749a;
@@ -648,6 +648,47 @@
     });
 
     const setOpen = open => { panel.hidden = !open; if (open) panel.classList.remove("minimized"); };
+
+    // Panel başlığından sürükleme; konum uzantı depolamasında kalıcı tutulur.
+    let dragState = null;
+    const clampPanelPosition = (left, top) => ({
+      left: Math.max(0, Math.min(left, Math.max(0, window.innerWidth - panel.offsetWidth))),
+      top: Math.max(0, Math.min(top, Math.max(0, window.innerHeight - Math.min(panel.offsetHeight, window.innerHeight))))
+    });
+    head.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || event.target?.closest("button,input,select,textarea,a")) return;
+      const rect = panel.getBoundingClientRect();
+      dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false };
+      try { head.setPointerCapture(event.pointerId); } catch {}
+      event.preventDefault();
+    });
+    head.addEventListener("pointermove", event => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const next = clampPanelPosition(dragState.left + event.clientX - dragState.x, dragState.top + event.clientY - dragState.y);
+      if (Math.abs(event.clientX - dragState.x) + Math.abs(event.clientY - dragState.y) > 2) dragState.moved = true;
+      panel.style.left = next.left + "px";
+      panel.style.top = next.top + "px";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+    });
+    const finishPanelDrag = async event => {
+      if (!dragState || event.pointerId !== dragState.pointerId) return;
+      const moved = dragState.moved;
+      dragState = null;
+      if (!moved) return;
+      const rect = panel.getBoundingClientRect();
+      try { await storage?.set("panel.position", { left: Math.round(rect.left), top: Math.round(rect.top) }); }
+      catch (error) { console.warn("[YTMH] panel position could not be saved:", error); }
+    };
+    head.addEventListener("pointerup", finishPanelDrag);
+    head.addEventListener("pointercancel", finishPanelDrag);
+    window.addEventListener("resize", () => {
+      if (!panel.style.left || !panel.style.top) return;
+      const rect = panel.getBoundingClientRect();
+      const next = clampPanelPosition(rect.left, rect.top);
+      panel.style.left = next.left + "px";
+      panel.style.top = next.top + "px";
+    });
     close.addEventListener("click", () => setOpen(false));
     minimize.addEventListener("click", () => panel.classList.toggle("minimized"));
     body.append(creator, tabs, moduleView, about);
@@ -657,6 +698,14 @@
 
     (async () => {
       try {
+        const savedPosition = await storage?.get("panel.position", null);
+        if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
+          const restored = clampPanelPosition(savedPosition.left, savedPosition.top);
+          panel.style.left = restored.left + "px";
+          panel.style.top = restored.top + "px";
+          panel.style.right = "auto";
+          panel.style.bottom = "auto";
+        }
         const pinned = await storage?.get("panel.pinnedModules", []);
         state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id)) : [];
         apiInput.value = await storage?.apiKey?.get?.() || "";
