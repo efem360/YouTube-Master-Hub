@@ -18,6 +18,16 @@ npm run build:firefox
 
 Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. Derleme çıktıları `.gitignore` kapsamındaki `dist/chrome/` ve `dist/firefox/` klasörlerinde oluşturulur.
 
+## Eklenti bağlamının yaşam döngüsü
+
+Eklenti güncellendiğinde veya yeniden yüklendiğinde açık YouTube sekmelerindeki eski content script yürütme bağlamı geçersizleşebilir. Geçersizleşmiş bir script, eklenti API bağlantılarını veya runtime listener'larını kendi başına yeniden kuramaz. Depolama hataları tek bir kurtarma mesajına dönüştürülür; yeni content script'in yüklenmesi için etkilenen YouTube sekmesi yenilenmelidir. Kalıcı olarak geçersizleşmiş bağlam üzerinde tekrar deneme döngüsü kurulmaz.
+
+Panel durum mesajları sekme kapsamındadır: content script görünürlük ve aktiflik bilgisini gönderen sekmenin kimliğiyle bildirir; background worker ilgili sekmenin araç çubuğu ikonunu/başlığını günceller. Sekme değişiminde başka sekmenin görünürlük durumu kullanılmamalıdır.
+
+## İçe aktarma farkı işaretleri
+
+Yeni özellik işaretleri genel sürüm rozetleri değildir. Yalnızca başarılı ayar içe aktarma işleminde ve içe aktarılan yedeğin uygulama sürümünden daha sonra eklenmiş modül/ayarlar için etkinleştirilir. İçe aktarma sonrasındaki ilk panel oturumu boyunca görünür; o oturumda panel kapatıldığında temizlenir. Normal sürüm yükseltmesi veya sıradan panel/kart tıklamaları bu işaretleri oluşturmamalı ya da tüketmemelidir.
+
 ## Yeni özellik taşıma süreci
 
 1. İlgili kaynak dosyanın tamamını ve kaynak katalog girdisini oku.
