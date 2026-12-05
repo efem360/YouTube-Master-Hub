@@ -29,6 +29,7 @@
       id: "compact-watch-layout",
       label: "Küçük Kenar Önerilenler",
       category: "Görünüm ve kişiselleştirme",
+      introducedInVersion: "0.1.0-dev.16",
       isNew: true,
       description: "İzleme sayfasındaki öneri küçük resimlerini küçültür ve başlıkları okunaklı tutar.",
       details: "Video izlerken sağ taraftaki önerilen videoların küçük resimlerini küçültür, başlıklarını okunaklı tutar. Yalnızca izleme sayfasındaki öneri alanını etkiler.",
