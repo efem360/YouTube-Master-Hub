@@ -25,7 +25,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Abonelik DOM taraması kayıtları birleştirir, mevcut kayıtları silmez. InnerTube continuation sayfalaması, iframe yedeği, kesin doğrulanmış kayıt temizliği ve zamanlanmış eşitleme 1. Fazda açık iştir.
 
 ### Doğrulama
-- Bu commit için otomatik testler, CI, Chrome/Firefox paketlemeleri ve artifact yüklemeleri bekleniyor.
+- GitHub Actions [47541913383](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47541913383), kod commit'i `09a17908054858341c610626eceb2a6f11560073fae551456cbf8c27e669975d` için başarılı: `npm run check`, 66/66 test, Chrome/Firefox paketlemeleri ve iki artifact yüklemesi. Chrome artifact [15942181050](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15942181050/zip); Firefox artifact [15941772091](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941772091/zip).
 - dev.17 Chrome ve Firefox canlı kabul testleri bekleniyor.
 
 ---
