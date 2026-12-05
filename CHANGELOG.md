@@ -4,6 +4,23 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.18] — Draggable panel, active/passive mode and watch-page layout fix
+
+### Added
+- Added a draggable panel header; the panel position is saved locally and restored on later visits.
+- Added a persistent Master Hub active/passive switch beside the version indicator. Passive mode skips module creation, restoration and panel initialization; the extension toolbar icon changes to the supplied passive image and a toolbar click re-enables the Hub.
+- Added the supplied active/passive icon artwork to the panel control and browser toolbar state.
+
+### Changed
+- Reworked **Move Comments Beside Video**: comments are placed to the left of the video, recommendations remain on the right, and the video player is no longer squeezed to make room for comments.
+- The three-column comments layout now activates only on wide screens (1280px and above); narrower screens retain YouTube's normal layout.
+- Kept pre-roll video ad blocking unchanged. Unskippable ads are not aggressively intercepted to avoid unnecessary CPU/network overhead and playback regressions.
+
+### Verification
+- CI passed: 70/70 tests, manifest/source checks, Chrome build and Firefox build.
+- Live browser acceptance is pending.
+
+
 ## [0.1.0-dev.17] — Subscription controls, compact panel and ad/Shorts cleanup
 
 ### Changed
