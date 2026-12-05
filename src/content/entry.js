@@ -2,29 +2,49 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.18";
+  const BUILD_VERSION = "0.1.0-dev.19";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
+  let manager = null;
+  let hubActive = true;
 
-  // Pasif modda yalnızca uzantı araç çubuğundan yeniden etkinleştirme mesajı dinlenir.
+  function notifyToolbarState(visible = false) {
+    try {
+      extensionApi?.runtime?.sendMessage({
+        type: "YTMH_PANEL_STATE",
+        active: hubActive,
+        visible: Boolean(visible)
+      }).catch?.(() => {});
+    } catch {}
+  }
+
+  async function applyHubState(nextActive) {
+    const next = Boolean(nextActive);
+    if (next === hubActive) return;
+    if (next) {
+      await manager.resume();
+      await storage.set("panel.active", true);
+      hubActive = true;
+      panel?.setActive(true);
+    } else {
+      await manager.suspend();
+      await storage.set("panel.active", false);
+      hubActive = false;
+      panel?.setActive(false);
+    }
+    notifyToolbarState(panel?.isVisible() === true);
+  }
+
   extensionApi?.runtime?.onMessage?.addListener(message => {
-    if (message?.type !== "YTMH_TOGGLE_PANEL") return;
-    (async () => {
-      const active = await storage.get("panel.active", true);
-      if (active === false) {
-        await storage.set("panel.active", true);
-        location.reload();
-        return;
-      }
+    if (message?.type === "YTMH_TOGGLE_PANEL") {
       panel?.toggle();
-    })().catch(error => console.error("[YTMH] panel action failed:", error));
+    }
   });
 
   async function boot() {
-    const active = await storage.get("panel.active", true);
-    if (active === false) return;
-
+    hubActive = await storage.get("panel.active", true) !== false;
+    const settingsSourceVersion = await storage.get("panel.settingsSourceVersion", BUILD_VERSION);
     const modules = [
       globalThis.YTMH.createPlaybackSpeedModule(storage),
       globalThis.YTMH.createSubscriptionsSettingsModule(storage),
@@ -43,27 +63,49 @@
       globalThis.YTMH.createShortsAutoSkipModule(storage),
       globalThis.YTMH.createAutoLikeAtProgressModule(storage),
       globalThis.YTMH.createHideShortsModule(),
-      globalThis.YTMH.createCommentsSideModule(),
+      globalThis.YTMH.createCommentsSideModule(storage),
       globalThis.YTMH.createHideCommunityPostsModule(),
       globalThis.YTMH.createHideFeedAdsModule()
     ];
-    for (const module of modules) module.isNew = module.introducedInVersion === BUILD_VERSION;
-    const manager = new globalThis.YTMH.ModuleManager(modules, storage);
-    await manager.restore();
+    const compareVersions = (left, right) => {
+      const parse = value => {
+        const match = String(value || "0").match(/^(\d+(?:\.\d+)*)(?:-dev\.(\d+))?$/);
+        if (!match) return [0, 0, 0, 0];
+        return [...match[1].split(".").map(Number), match[2] == null ? Number.MAX_SAFE_INTEGER : Number(match[2])];
+      };
+      const a = parse(left), b = parse(right);
+      for (let i = 0; i < 4; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
+      return 0;
+    };
+    for (const module of modules) {
+      module.isNew = module.isNew === true ||
+        (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0);
+    }
+    manager = new globalThis.YTMH.ModuleManager(modules, storage);
+    await manager.restore({ start: hubActive });
 
     panel = globalThis.YTMH.createPanel(
-      manager.list(), (id, enabled) => manager.setEnabled(id, enabled), storage,
+      manager.list(),
+      (id, enabled) => manager.setEnabled(id, enabled),
+      storage,
       (id, key, value) => manager.configure(id, key, value),
       BUILD_VERSION,
-      async () => {
-        await storage.set("panel.active", false);
-        location.reload();
-      }
+      applyHubState,
+      hubActive,
+      visible => notifyToolbarState(visible)
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
+    panel.setActive(hubActive);
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
     document.addEventListener("ytmh-subscriptions-state", event => {
       panel.setPrerequisiteState(event.detail?.enabled === true, event.detail?.ready === true);
+    });
+
+    extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
+      if (areaName !== "local" || !changes["panel.active"]) return;
+      const next = changes["panel.active"].newValue !== false;
+      if (next === hubActive) return;
+      applyHubState(next).catch(error => console.error("[YTMH] external active-state change failed:", error));
     });
 
     document.addEventListener("keydown", event => {
@@ -74,6 +116,7 @@
         panel.toggle();
       }
     }, true);
+    notifyToolbarState(false);
   }
   boot().catch(error => console.error("[YTMH] bootstrap failed:", error));
 })();
