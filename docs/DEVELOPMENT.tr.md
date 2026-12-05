@@ -22,7 +22,7 @@ Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. 
 
 Eklenti güncellendiğinde veya yeniden yüklendiğinde açık YouTube sekmelerindeki eski content script yürütme bağlamı geçersizleşebilir. Geçersizleşmiş bir script, eklenti API bağlantılarını veya runtime listener'larını kendi başına yeniden kuramaz. Depolama hataları tek bir kurtarma mesajına dönüştürülür; yeni content script'in yüklenmesi için etkilenen YouTube sekmesi yenilenmelidir. Kalıcı olarak geçersizleşmiş bağlam üzerinde tekrar deneme döngüsü kurulmaz.
 
-Panel durum mesajları sekme kapsamındadır: content script görünürlük ve aktiflik bilgisini gönderen sekmenin kimliğiyle bildirir; background worker ilgili sekmenin araç çubuğu ikonunu/başlığını günceller. Sekme değişiminde başka sekmenin görünürlük durumu kullanılmamalıdır.
+Panel durum mesajları sekme kapsamındadır: content script görünürlük ve aktiflik bilgisini gönderen sekmenin kimliğiyle bildirir; background worker ilgili sekmenin araç çubuğu ikonunu/başlığını günceller. Sekme değişiminde başka sekmenin görünürlük durumu kullanılmamalıdır. Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında varsayılan ikonu varsaymak yerine ilgili sekmenin gerçek panel durumunu ister. Eklenti depolaması sekmeler arasında ortaktır: modül anahtarı değişiklikleri her sekmenin modül yöneticisine uygulanır; modüller de bellekteki değerleri farklıysa değişen ayarları yeniden yükler.
 
 ## İçe aktarma farkı işaretleri
 
