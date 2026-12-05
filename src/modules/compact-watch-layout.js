@@ -27,11 +27,11 @@
 
     return {
       id: "compact-watch-layout",
-      label: "Kompakt İzleme Görünümü",
+      label: "Küçük Kenar Önerilenler",
       category: "Görünüm ve kişiselleştirme",
       isNew: true,
       description: "İzleme sayfasındaki öneri küçük resimlerini küçültür ve başlıkları okunaklı tutar.",
-      details: "Video izlerken sağ tarafta görünen öneri videolarının küçük resimlerini küçültür ve başlıklarını daha rahat okunur hale getirir. Yalnızca izleme sayfasındaki öneri alanını etkiler.",
+      details: "Video izlerken sağ taraftaki önerilen videoların küçük resimlerini küçültür, başlıklarını okunaklı tutar. Yalnızca izleme sayfasındaki öneri alanını etkiler.",
       defaultEnabled: false,
       start,
       stop
