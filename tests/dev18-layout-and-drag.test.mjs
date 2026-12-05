@@ -26,6 +26,22 @@ test("panel dragging persists and restores viewport-clamped coordinates", async 
   new vm.Script(source);
 });
 
+test("active/passive state is persisted and represented by toolbar icons", async () => {
+  const entry = await read("src/content/entry.js");
+  const background = await read("src/background.js");
+  const panel = await read("src/content/panel.js");
+  assert.match(entry, /storage\.get\("panel\.active", true\)/);
+  assert.match(entry, /if \(active === false\) return/);
+  assert.match(entry, /storage\.set\("panel\.active", true\)/);
+  assert.match(panel, /active-toggle-button/);
+  assert.match(panel, /storage\.set\("panel\.active", false\)/);
+  assert.match(background, /panel\.active/);
+  assert.match(background, /setIcon\(\{ imageData:/);
+  assert.match(background, /passive:/);
+  new vm.Script(entry);
+  new vm.Script(background);
+});
+
 test("dev.18 build version is synchronized", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
