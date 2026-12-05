@@ -25,7 +25,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Subscription DOM scanning merges records and does not prune existing records. InnerTube continuation pagination, iframe fallback, authoritative pruning and scheduled sync remain Phase 1 work.
 
 ### Verification
-- Automated tests, CI, Chrome/Firefox builds and artifact uploads are pending for this commit.
+- GitHub Actions [47541913383](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47541913383) passed for code commit `09a17908054858341c610626eceb2a6f11560073fae551456cbf8c27e669975d`: `npm run check`, 66/66 tests, Chrome/Firefox builds and both artifact uploads. Chrome artifact [15942181050](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15942181050/zip); Firefox artifact [15941772091](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941772091/zip). Live YouTube acceptance is still pending.
 - dev.17 live acceptance in Chrome and Firefox is pending.
 
 ---
