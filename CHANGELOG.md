@@ -10,7 +10,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Correct backup-version parsing so imported app versions are compared as semantic version strings rather than falling back to `0.0.0`.
 - Separate module-introduction markers from setting-introduction markers; each red marker now belongs only to the module or setting introduced after the imported backup.
 - Reconcile the toolbar icon from the active tab's actual panel visibility when the background worker starts, a tab becomes active, or navigation completes.
-- Synchronize module enablement and stored module settings across open YouTube tabs without writing the same values back to storage.
+- Synchronize module enablement, stored module settings, panel position, pinned modules, the shared API key and import-difference marker state across open YouTube tabs.
 
 ### Changed
 - Replace text chips in the six watch-layout choices with miniature visual column previews.
