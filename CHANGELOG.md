@@ -17,8 +17,10 @@ This file records user-visible changes and repository history. Newest entries ap
 - Keep per-tab toolbar icon state and all seven supplied icon sizes in both browser manifests.
 
 ### Verification
-- Automated CI and Chrome/Firefox package verification: pending.
-- Live Chrome/Firefox YouTube acceptance: not performed.
+- GitHub Actions [47565002839](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839) passed: `npm run check`, 76/76 tests, Chrome build and Firefox build.
+- Chrome artifact [15952110352](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15952110352) — SHA-256 `ae4c4b756d88798fd41c49e691a02446134a977797e16dc8110d570ded3fb098`.
+- Firefox artifact [15951801291](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15951801291) — SHA-256 `67c5608c50840cf2ccb6a2c5486334c89987b6235212d681c951e497ab28b2d9`.
+- Both ZIPs inspected: 51 entries each, 21 PNG icons, all referenced icon files present and all seven icon dimensions valid. Live Chrome/Firefox YouTube acceptance remains unperformed.
 
 ## [0.1.0-dev.19] — Active/passive lifecycle, column ordering and settings backup
 
