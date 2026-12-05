@@ -224,4 +224,4 @@ Proje sahibi dev.16'yı test ettiğini, panel açma/kapatma veya görsel kullan�
 
 Atlanamayan pre-roll reklamları engellendi olarak kabul edilmez. DNR ağ katmanı engellemesi ayrı tasarım, dar kurallar ve Chrome/Firefox testleri gerektirir; geniş kapsamlı YouTube engellemesi oynatımı bozabilir. Abonelik DOM taraması mevcut kayıtları silmez; InnerTube continuation, iframe yedeği ve zamanlanmış senkronizasyon hâlâ 1. Faz işidir.
 
-dev.17 CI sonucu ve canlı kullanıcı kabulü doğrulanmadan sürümün başarılı olduğu varsayılmayacaktır.
+CI 47541913383 kod commit'i `09a17908054858341c610626eceb2a6f11560073fae551456cbf8c27e669975d` için başarılıdır: `npm run check`, 66/66 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi. Chrome artifact [15942181050](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15942181050/zip); Firefox artifact [15941772091](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941772091/zip). Canlı kabul bekliyor.
