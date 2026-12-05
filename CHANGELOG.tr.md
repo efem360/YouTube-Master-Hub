@@ -4,6 +4,23 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.18 — Sürüklenebilir panel, aktif/pasif modu ve izleme sayfası düzenlemesi
+
+### Eklendi
+- Panel başlığından sürükleyerek taşıma eklendi; panel konumu yerel depoya kaydedilir ve sonraki ziyaretlerde geri yüklenir.
+- Sürüm bilgisinin yanına kalıcı Master Hub aktif/pasif düğmesi eklendi. Pasif modda modüller oluşturulmaz, geri yüklenmez ve panel başlatılmaz. Tarayıcı araç çubuğu simgesi sağlanan pasif görsele geçer; simgeye tıklamak Hub'ı yeniden etkinleştirir.
+- Sağlanan aktif/pasif simge görselleri panel kontrolünde ve tarayıcı araç çubuğu durumunda kullanılır.
+
+### Değiştirildi
+- **Yorumları Video Yanına Taşı** yeniden düzenlendi: yorumlar videonun soluna, öneriler sağına alınır; yorum sütunu için video oynatıcı daraltılmaz.
+- Üç sütunlu yorum düzeni yalnızca geniş ekranlarda (1280px ve üzeri) etkinleşir; daha dar ekranlarda YouTube'un normal düzeni korunur.
+- Video başlangıcı reklamlarını engelleme davranışı değiştirilmedi. Atlanamayan reklamlar, gereksiz CPU/ağ yükü ve oynatma sorunları oluşturmamak için agresif biçimde engellenmez.
+
+### Doğrulama
+- CI başarılı: 70/70 test, manifest/kaynak kontrolleri, Chrome ve Firefox derlemeleri.
+- Tarayıcıda canlı kabul testi bekliyor.
+
+
 ## 0.1.0-dev.17 — Abonelik kontrolü, kompakt panel ve reklam/Shorts temizliği
 
 ### Değiştirildi
