@@ -187,6 +187,18 @@
       label: "Hız Kontrol Paneli",
       category: "Oynatıcı",
       isNew: false,
+      onStorageChange: changes => {
+        const changed = changes?.["playbackSpeed.index"];
+        if (!changed) return;
+        const saved = changed.newValue;
+        index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
+        updateDisplay();
+        const video = currentVideo();
+        if (enabled && video) {
+          if (video !== watchedVideo) watchVideo(video);
+          video.playbackRate = SPEEDS[index];
+        }
+      },
       description: "Video hızını 0.5x–5.0x arasında ayarlar.",
       details: "Videonun hızını 0,5x ile 5x arasında ayarlayabilirsin. Eksi ve artı düğmeleriyle hızı değiştir; ortadaki hıza dokunarak 1x'e dön. Seçtiğin hız sonraki videolarda da korunur.",
       defaultEnabled: false,
