@@ -37,22 +37,22 @@ test("active/passive and per-tab toolbar state update without reload", async () 
   const entry = await read("src/content/entry.js");
   const background = await read("src/background.js");
   const panel = await read("src/content/panel.js");
-  assert.match(entry, /manager\\.suspend\\(\\)/);
-  assert.match(entry, /manager\\.resume\\(\\)/);
-  assert.match(entry, /storage\\.set\\("panel\\.active", true\\)/);
-  assert.match(entry, /storage\\.set\\("panel\\.active", false\\)/);
-  assert.doesNotMatch(entry, /location\\.reload/);
+  assert.match(entry, /manager\.suspend\(\)/);
+  assert.match(entry, /manager\.resume\(\)/);
+  assert.match(entry, /storage\.set\("panel\.active", true\)/);
+  assert.match(entry, /storage\.set\("panel\.active", false\)/);
+  assert.doesNotMatch(entry, /location\.reload/);
   assert.match(panel, /onSetActive = async active/);
-  assert.match(panel, /replaceChildren\\(svg\\)/);
+  assert.match(panel, /replaceChildren\(svg\)/);
   assert.match(panel, /setActive: active =>/);
-  assert.match(panel, /body\\.inert = !state\\.active/);
+  assert.match(panel, /body\.inert = !state\.active/);
   const manager = await read("src/shared/module-manager.js");
-  assert.match(manager, /requiresModule: module\\.requiresModule \\|\\| null/);
-  assert.match(background, /makeIcon\\("active"\\)/);
-  assert.match(background, /makeIcon\\("closed"\\)/);
-  assert.match(background, /makeIcon\\("passive"\\)/);
-  assert.match(background, /tabs\\.onActivated/);
-  assert.match(background, /tabId, path: ICONS\\[state\\]/);
+  assert.match(manager, /requiresModule: module\.requiresModule \|\| null/);
+  assert.match(background, /makeIcon\("active"\)/);
+  assert.match(background, /makeIcon\("closed"\)/);
+  assert.match(background, /makeIcon\("passive"\)/);
+  assert.match(background, /tabs\.onActivated/);
+  assert.match(background, /tabId, path: ICONS\[state\]/);
   assert.match(background, /YTMH_PANEL_STATE/);
   assert.match(background, /YTMH_TOGGLE_PANEL/);
   new vm.Script(entry);
@@ -95,4 +95,44 @@ test("toolbar icons are packaged in both browser builds", async () => {
   assert.match(build, /cp\(path\.join\(root, "icons"\)/);
   const check = await read("scripts/check.mjs");
   assert.match(check, /manifest\.action\?\.default_icon/);
+});
+
+
+test("Other tab has three independent collapsible sections", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /makeOtherAccordion/);
+  for (const title of ["Hızlı Erişim", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
+  assert.match(panel, /content\.hidden = !content\.hidden/);
+  assert.match(panel, /aria-expanded/);
+  assert.match(panel, /about\.append\(shortcuts, apiSection, backupSection\)/);
+});
+
+test("import difference markers appear once and only for imported older settings", async () => {
+  const entry = await read("src/content/entry.js");
+  const panel = await read("src/content/panel.js");
+  assert.match(entry, /importBadgePending &&/);
+  assert.match(entry, /module\.introducedInVersion/);
+  assert.match(entry, /module\.settingsIntroducedInVersion/);
+  assert.match(entry, /panel\.importBadgeOpened/);
+  assert.match(entry, /panel\.clearImportBadges/);
+  assert.match(panel, /module\.isNew !== true/);
+  assert.doesNotMatch(panel, /markSeen\(/);
+  assert.match(panel, /panel\.importBadgePending/);
+});
+
+test("invalidated extension context errors are normalized to a refresh instruction", async () => {
+  const storage = await read("src/shared/storage.js");
+  const panel = await read("src/content/panel.js");
+  assert.match(storage, /INVALID_CONTEXT_MESSAGE/);
+  assert.match(storage, /function normalizeError/);
+  assert.match(storage, /contextInvalidated = true/);
+  assert.match(panel, /function errorText/);
+  assert.match(panel, /YouTube sekmesini yenileyin/);
+});
+
+test("active/passive header control is vertically centered with adjacent buttons", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /head-actions[^}]*align-items:center/);
+  assert.match(panel, /active-toggle-button[^}]*align-self:center/);
+  assert.match(panel, /line-height:0/);
 });
