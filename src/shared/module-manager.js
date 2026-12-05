@@ -45,6 +45,18 @@
       const next = Boolean(enabled);
       const previous = this.isEnabled(id);
       if (previous === next) return;
+      if (next && typeof module.canEnable === "function" && !module.canEnable()) {
+        const error = new Error(module.disabledReason || "Önce gerekli ayarları ve verileri hazırlayın.");
+        error.code = "YTMH_PREREQUISITE_REQUIRED";
+        throw error;
+      }
+      if (!next) {
+        for (const dependent of this.modules.values()) {
+          if (dependent.requiresModule === id && this.isEnabled(dependent.id)) {
+            await this.setEnabled(dependent.id, false, options);
+          }
+        }
+      }
 
       const key = `module.${id}.enabled`;
       if (options.persist !== false) await this.storage.set(key, next);
@@ -82,7 +94,9 @@
         category: module.category || "Diğer",
         isNew: module.isNew === true,
         settings: Array.isArray(module.settings) ? module.settings : [],
-        enabled: this.isEnabled(module.id)
+        enabled: this.isEnabled(module.id),
+        canEnable: typeof module.canEnable === "function" ? module.canEnable() : true,
+        disabledReason: module.disabledReason || ""
       }));
     }
   }
