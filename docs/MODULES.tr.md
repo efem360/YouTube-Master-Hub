@@ -13,7 +13,7 @@
 
 Proje sahibi kaynak/çalışmanın kendisine ait olduğunu ve arşivdeki lisans başlıklarını hayali olarak girdiğini belirtmiştir. Lisans etiketleri özellikleri dışarıda bırakma, erteleme veya sıralarını değiştirme gerekçesi değildir. Harici istekler, YouTube dahili API'leri, proxy'ler, depolama, gizlilik, güvenlik, güvenilirlik ve performans teknik olarak incelenmeye devam eder.
 
-## Mevcut panel envanteri — dev.17
+## Mevcut panel envanteri — dev.18
 
 Panelde 20 kayıtlı özellik bulunuyor:
 
