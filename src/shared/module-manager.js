@@ -7,6 +7,7 @@
       this.storage = storage;
       this.states = new Map();
       this.listeners = new Set();
+      this.suspended = false;
     }
 
     onChange(listener) {
@@ -26,7 +27,9 @@
       return this.states.get(id) === true;
     }
 
-    async restore() {
+    async restore(options = {}) {
+      const startModules = options.start !== false;
+      this.suspended = !startModules;
       for (const module of this.modules.values()) {
         if (typeof module.loadSettings === "function") await module.loadSettings();
         const stored = await this.storage.get(
@@ -39,14 +42,60 @@
             this.states.set(module.id, false);
             continue;
           }
-          try { await this.setEnabled(module.id, true, { persist: false }); }
-          catch (error) {
-            this.states.set(module.id, false);
-            console.warn("[YTMH] module restore skipped:", module.id, error);
+          this.states.set(module.id, true);
+          if (startModules) {
+            try { await module.start(); }
+            catch (error) {
+              this.states.set(module.id, false);
+              console.warn("[YTMH] module restore skipped:", module.id, error);
+            }
           }
         } else this.states.set(module.id, false);
       }
     }
+
+    async suspend() {
+      if (this.suspended) return;
+      const stopped = [];
+      try {
+        for (const module of [...this.modules.values()].reverse()) {
+          if (!this.isEnabled(module.id)) continue;
+          await module.stop();
+          stopped.push(module);
+        }
+        this.suspended = true;
+      } catch (error) {
+        for (const module of stopped.reverse()) {
+          try { await module.start(); } catch (restartError) {
+            console.error("[YTMH] module rollback after suspend failure failed:", module.id, restartError);
+          }
+        }
+        throw error;
+      }
+    }
+
+    async resume() {
+      if (!this.suspended) return;
+      const started = [];
+      try {
+        for (const module of this.modules.values()) {
+          if (!this.isEnabled(module.id)) continue;
+          if (module.requiresModule && !this.isEnabled(module.requiresModule)) continue;
+          await module.start();
+          started.push(module);
+        }
+        this.suspended = false;
+      } catch (error) {
+        for (const module of started.reverse()) {
+          try { await module.stop(); } catch (stopError) {
+            console.error("[YTMH] module rollback after resume failure failed:", module.id, stopError);
+          }
+        }
+        throw error;
+      }
+    }
+
+    isSuspended() { return this.suspended; }
 
     async setEnabled(id, enabled, options = {}) {
       const module = this.modules.get(id);
@@ -71,8 +120,10 @@
       if (options.persist !== false) await this.storage.set(key, next);
 
       try {
-        if (next) await module.start();
-        else await module.stop();
+        if (!this.suspended) {
+          if (next) await module.start();
+          else await module.stop();
+        }
         this.states.set(id, next);
         this.emit(id, next);
       } catch (error) {
