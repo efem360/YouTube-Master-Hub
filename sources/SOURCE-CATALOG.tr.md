@@ -102,6 +102,11 @@ Bu dört dosya kaynak arşivine eklendi. Çalışan WebExtension karşılıklar�
 başlığında MIT yazan ancak proje sahibi tarafından hayali olduğu belirtilen `efem360 Master-Hub.js` v2.2.0 kaynağından dört ayrı CSS özelliği yeniden yazıldı: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Özgün kaynak değiştirilmedi. Bu özelliklerin YouTube üzerindeki canlı kabul testleri bekleniyor. Başlığında GPL-3.0 yazan ayrı Yorum Sütunu ve Temizlik Düzeni kaynağı kopyalanmadı; bu başlık proje sahibi beyanına göre gerçek lisans bilgisi değildir.
 
 
-## dev.16 kaynak aktarım notu
+## dev.16 ve dev.17 kaynak aktarım notları
 
 Master Hub kaynağındaki Otomatik Beğeni eşik işareti ve hata ayıklama kayıtları eklentiye aktarıldı. Shorts Otomatik Geçiş, kaynak yüzde HUD'ı ve eşik renklerini içeriyor. Abonelik kaynaklarına normalize kanal adı eşleşmesi ve DOM tabanlı otomatik tarama eklendi; InnerTube continuation sayfalaması, iframe yedeği, kesin doğrulanmış kayıt temizliği ve zamanlanmış senkronizasyon hâlâ eksik. Yorumları Yan Sütuna Taşı'ya ek kaynak temizleme seçicileri eklendi. Katıl rozeti algılayıcısı, yalnızca aria-hidden üst öğesi bulunduğu için rozeti yok saymayacak şekilde düzeltildi. Kalan kısmi işler için [özellik envanteri](../docs/MODULES.tr.md) ve [yol haritası](../docs/ROADMAP.tr.md) esas alınır.
+
+
+## dev.17 uygulama notu
+
+Abonelik Ayarları ayrı bir kontrol modülüdür; Abone Kanal Vurgulayıcı ve abonelik filtresi bu modül açık ve liste hazır olmadan etkinleşemez. Tarama mevcut kayıtları birleştirir, durdurulabilir ve UTF-8 TXT olarak dışa aktarılabilir; tam InnerTube/iframe senkronizasyonu değildir. Otomatik Beğeni arayüzünde Hata Ayıklama kaldırıldı, 1–99 eşik alanı ve aynı satırda sayaç/sıfırlama kullanılır. Yorum sütunu yanındaki öneriler ekran yüksekliğinde bağımsız kaydırılır. Akış reklam filtresi statement banner/mealbar tanıtımlarını gizler ve aktif reklamda etkin Skip düğmesine basar; atlanamayan reklamlar engellenmez. Shorts menü girişi de gizlenir. Ayrıntılar [özellik envanteri](../docs/MODULES.tr.md) ve [yol haritasında](../docs/ROADMAP.tr.md).
