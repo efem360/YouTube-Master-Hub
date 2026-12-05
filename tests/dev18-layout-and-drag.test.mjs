@@ -8,7 +8,9 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 test("comments, video and recommendations use a non-overlapping three-column grid", async () => {
   const source = await read("src/modules/comments-side.js");
   assert.match(source, /display: grid !important/);
-  assert.match(source, /grid-template-columns: var\(--comment-column-width\) minmax\(0, 1fr\) var\(--right-column-width\)/);
+  assert.match(source, /--ytmh-grid-template-columns/);
+  assert.match(source, /tracks = parts\.map/);
+  assert.match(source, /grid-template-columns: var\(--ytmh-grid-template-columns/);
   assert.match(source, /#primary[\s\S]*?z-index: 3 !important/);
   assert.match(source, /#primary \.ytp-chrome-bottom[\s\S]*?width: 100% !important/);
   assert.match(source, /#secondary[\s\S]*?overflow-y: auto !important/);
