@@ -58,7 +58,7 @@
     }
     return {
       id:"premium-style-logo", label:"Premium Tarzı Logo",
-      category:"Görünüm ve kişiselleştirme", isNew:true,
+      category:"Görünüm ve kişiselleştirme", introducedInVersion:"0.1.0-dev.18", isNew:true,
       description:"YouTube logosunu Premium tarzı özel logo ile değiştirir.",
       details: "YouTube logosunu Premium tarzında özel bir logoyla değiştirir. Gerçek YouTube Premium üyeliği veya Premium özellikleri sağlamaz. Özelliği kapattığında YouTube'un normal logosu geri gelir.",
       defaultEnabled:false, start, stop
