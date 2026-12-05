@@ -94,16 +94,20 @@
         }
         @media (min-width: 1280px) {
           ytd-watch-flexy #columns {
-            display: flex !important;
-            align-items: flex-start !important;
+            display: grid !important;
+            grid-template-columns: var(--comment-column-width) minmax(0, 1fr) var(--right-column-width) !important;
+            grid-auto-flow: row !important;
+            align-items: start !important;
             gap: var(--column-spacing) !important;
             width: 100% !important;
+            min-width: 0 !important;
           }
           ytd-watch-flexy #columns #primary {
             position: relative !important;
             order: var(--ytmh-video-order, 2) !important;
-            flex: 1 1 0 !important;
-            min-width: 360px !important;
+            z-index: 3 !important;
+            min-width: 0 !important;
+            grid-column: auto !important;
             width: auto !important;
             max-width: none !important;
             padding: 0 !important;
@@ -125,15 +129,16 @@
             height: auto !important;
           }
           ytd-watch-flexy #columns #primary .ytp-chrome-bottom {
-            width: calc(100% - 12px) !important;
-            max-width: calc(100% - 12px) !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
           }
           ytd-watch-flexy #columns #secondary {
             order: var(--ytmh-recommendations-order, 3) !important;
-            flex: 0 0 var(--right-column-width) !important;
-            width: var(--right-column-width) !important;
+            width: auto !important;
             min-width: 0 !important;
-            max-width: var(--right-column-width) !important;
+            max-width: none !important;
             height: calc(100vh - 88px) !important;
             max-height: calc(100vh - 88px) !important;
             margin: 0 !important;
@@ -143,13 +148,13 @@
             scrollbar-width: thin;
             position: sticky !important;
             top: 72px !important;
+            z-index: 1 !important;
           }
           ytd-watch-flexy #columns #ytmh-comments-column {
             order: var(--ytmh-comments-order, 1) !important;
-            flex: 0 0 var(--comment-column-width) !important;
-            width: var(--comment-column-width) !important;
+            width: auto !important;
             min-width: 0 !important;
-            max-width: var(--comment-column-width) !important;
+            max-width: none !important;
             height: calc(100vh - 88px) !important;
             max-height: calc(100vh - 88px) !important;
             margin: 0 !important;
@@ -159,6 +164,7 @@
             scrollbar-width: thin;
             position: sticky !important;
             top: 72px !important;
+            z-index: 1 !important;
           }
           #ytmh-comments-column ytd-comments {
             display: block !important;
@@ -177,7 +183,8 @@
         }
         @media (min-width: 1280px) and (max-width: 1450px) {
           :root { --comment-column-width: 260px; --right-column-width: 280px; --column-spacing: 10px; }
-          ytd-watch-flexy #columns #primary { min-width: 320px !important; }
+          ytd-watch-flexy #columns { grid-template-columns: 240px minmax(0, 1fr) 260px !important; }
+          ytd-watch-flexy #columns #primary { min-width: 0 !important; }
         }
         @media (max-width: 1279px) {
           ytd-watch-flexy #columns { display: block !important; }
