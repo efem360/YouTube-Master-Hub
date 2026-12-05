@@ -52,9 +52,7 @@
     await manager.restore();
 
     panel = globalThis.YTMH.createPanel(
-      manager.list(),
-      (id, enabled) => manager.setEnabled(id, enabled),
-      storage,
+      manager.list(), (id, enabled) => manager.setEnabled(id, enabled), storage,
       (id, key, value) => manager.configure(id, key, value),
       BUILD_VERSION,
       async () => {
