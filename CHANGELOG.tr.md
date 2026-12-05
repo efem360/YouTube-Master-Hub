@@ -18,7 +18,10 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Sağlanan 21 araç çubuğu PNG dosyası ve yedi ikon boyutu korunur.
 
 ### Doğrulama
-- dev.21 CI doğrulaması bekleniyor. Chrome ve Firefox canlı kabul testleri ayrıca gereklidir.
+- GitHub Actions [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) başarılı: `npm run check`, 77/77 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome paketi [15953734576](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15953734576) — SHA-256 `46352970cdd04a12ab8a19ba92d44a9b7bded43d1bf417418074c6902e3617a2`.
+- Firefox paketi [15955160033](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15955160033) — SHA-256 `477e0bf267ebd76514f118e18c8285984d998c2ffc7cf9280d19be9eb19bf3fc`.
+- İki ZIP incelendi: her birinde 51 dosya ve 21 PNG ikon var; manifestteki tüm ikon yolları mevcut ve yedi ikon boyutunun ölçüleri doğru. Chrome ve Firefox canlı kabul testleri hâlâ gereklidir.
 
 ## 0.1.0-dev.20 — Panel iletişimi, Diğer akordeonları ve içe aktarma farkları
 
