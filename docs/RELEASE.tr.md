@@ -35,7 +35,7 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 
 ## dev.21 kabul notları
 
-dev.21; sekme bazlı araç çubuğu durumunun yeniden kurulmasını düzeltir, modül anahtarlarını ve ayarlarını açık sekmeler arasında senkronize eder, yedek sürümü ayrıştırma hatasını giderir ve modül/ayar içe aktarma işaretlerini birbirinden ayırır. Diğer bölümlerindeki ortak kart arka planı kaldırılır; izleme yerleşimi seçimleri görsel önizlemelerle sunulur. Otomatik CI ve Chrome/Firefox canlı testleri geçmeden dev.21 kabul edilmiş sayılmaz.
+dev.21; sekme bazlı araç çubuğu durumunun yeniden kurulmasını düzeltir, modül anahtarlarını ve ayarlarını açık sekmeler arasında senkronize eder, yedek sürümü ayrıştırma hatasını giderir ve modül/ayar içe aktarma işaretlerini birbirinden ayırır. Diğer bölümlerindeki ortak kart arka planı kaldırılır; izleme yerleşimi seçimleri görsel önizlemelerle sunulur. CI [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) 77/77 test ile Chrome/Firefox derlemelerini başarıyla tamamladı; iki ZIP de incelendi (her birinde 51 dosya ve ölçüleri doğru 21 ikon). Chrome/Firefox canlı testleri geçmeden dev.21 kabul edilmiş sayılmaz.
 
 ## dev.20 kabul notları
 
