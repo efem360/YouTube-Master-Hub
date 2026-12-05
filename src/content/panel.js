@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.19", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.20", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -64,6 +64,22 @@
       .setting-number { width:62px; min-width:0; padding:5px 6px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }
       .setting-apply { padding:5px 8px; border:1px solid #849cff; border-radius:6px; background:#344b87; color:#fff; font-size:9px; font-weight:750; cursor:pointer; white-space:nowrap; }
       .setting-apply:disabled { opacity:.55; cursor:wait; }
+      .layout-order-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:4px; }
+      .layout-order-option { display:grid; gap:6px; min-width:0; padding:8px 7px; border:1px solid #344765; border-radius:9px; background:linear-gradient(145deg,#182640,#121c30); color:#dce7ff; cursor:pointer; text-align:left; transition:border-color .15s,background .15s,transform .15s; }
+      .layout-order-option:hover { border-color:#718bd0; background:#1c2d4b; transform:translateY(-1px); }
+      .layout-order-option.active { border-color:#8da7ff; background:linear-gradient(145deg,#293d68,#1a2946); box-shadow:inset 0 0 0 1px #8298e833,0 0 12px #617dff18; }
+      .layout-order-option:disabled,.layout-mode-button:disabled { opacity:.55; cursor:wait; transform:none; }
+      .layout-order-label { font-size:9px; font-weight:800; line-height:1.3; }
+      .layout-order-preview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+      .layout-order-chip { display:grid; place-items:center; min-width:0; padding:5px 1px; border:1px solid #405274; border-radius:5px; background:#101a2c; color:#c8d7f4; font-size:8px; font-weight:800; white-space:nowrap; }
+      .layout-order-chip:first-child { border-color:#5572a7; }
+      .layout-actions-grid { display:grid; gap:6px; margin-top:4px; }
+      .layout-action-group { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; padding:7px; border:1px solid #30415f; border-radius:8px; background:#141f34; }
+      .layout-action-name { min-width:0; color:#dce7ff; font-size:10px; font-weight:800; }
+      .layout-action-buttons { display:flex; gap:4px; }
+      .layout-mode-button { min-width:52px; padding:5px 7px; border:1px solid #405274; border-radius:6px; background:#1a2943; color:#c8d7f4; font-size:9px; font-weight:800; cursor:pointer; }
+      .layout-mode-button.active.remove { border-color:#e36b7d; background:#512a3a; color:#ffe3e8; box-shadow:0 0 10px #e36b7d22; }
+      .layout-mode-button.active.hide { border-color:#71a9f4; background:#263f63; color:#e1efff; box-shadow:0 0 10px #71a9f422; }
       .setting-row select:disabled { opacity:.55; }
       .tabs { display:flex; gap:5px; }
       .tab { flex:1; padding:7px 5px; border:1px solid #2e3c5b; border-radius:8px;
@@ -166,11 +182,30 @@
     versionInfoButton.addEventListener("click", () => { versionInfo.hidden = !versionInfo.hidden; });
     const activeToggleButton = document.createElement("button");
     activeToggleButton.type = "button";
-    activeToggleButton.className = "version-info-button active-toggle-button";
-    activeToggleButton.style.cssText = "width:29px;height:27px;border-radius:8px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;";
+    activeToggleButton.className = "icon active-toggle-button";
+    activeToggleButton.style.cssText = "width:31px;height:29px;padding:3px;display:inline-flex;align-items:center;justify-content:center;";
     const updateActiveToggle = active => {
       state.active = active !== false;
-      activeToggleButton.textContent = state.active ? "Ⅱ" : "▶";
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 18 18");
+      svg.setAttribute("width", "18");
+      svg.setAttribute("height", "18");
+      svg.setAttribute("aria-hidden", "true");
+      if (state.active) {
+        for (const x of [4.5, 10.3]) {
+          const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          bar.setAttribute("x", String(x)); bar.setAttribute("y", "3.5");
+          bar.setAttribute("width", "3.2"); bar.setAttribute("height", "11");
+          bar.setAttribute("rx", "1"); bar.setAttribute("fill", "currentColor");
+          svg.append(bar);
+        }
+      } else {
+        const play = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        play.setAttribute("d", "M5.2 3.6a.8.8 0 0 1 1.2-.7l8.1 5.3a.95.95 0 0 1 0 1.6l-8.1 5.3a.8.8 0 0 1-1.2-.7z");
+        play.setAttribute("fill", "currentColor");
+        svg.append(play);
+      }
+      activeToggleButton.replaceChildren(svg);
       activeToggleButton.title = state.active
         ? "Master Hub aktif — pasifleştirmek için tıklayın"
         : "Master Hub pasif — etkinleştirmek için tıklayın";
@@ -187,7 +222,7 @@
       catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + (error?.message || "Bilinmeyen hata")); }
       finally { activeToggleButton.disabled = false; }
     });
-    brandTitleRow.append(brandTitle, versionInfoButton, activeToggleButton);
+    brandTitleRow.append(brandTitle, versionInfoButton);
     const brandSubtitle = document.createElement("small");
     brandSubtitle.textContent = "YouTube deneyiminin kontrol merkezi";
     brand.append(brandTitleRow, brandSubtitle, versionInfo);
@@ -200,7 +235,7 @@
     const close = document.createElement("button");
     close.className = "icon"; close.type = "button"; close.textContent = "×";
     close.title = "Paneli kapat"; close.setAttribute("aria-label", "Paneli kapat");
-    headActions.append(minimize, close);
+    headActions.append(activeToggleButton, minimize, close);
     head.append(brand, headActions);
 
     const body = document.createElement("main");
@@ -416,6 +451,65 @@
       for (const setting of module.settings) {
         const row = document.createElement("label"); row.className = "setting-row";
         const caption = document.createElement("span"); caption.textContent = setting.label;
+        if (setting.type === "layout-order") {
+          const grid = document.createElement("div"); grid.className = "layout-order-grid";
+          for (const option of setting.options || []) {
+            const button = document.createElement("button"); button.type = "button";
+            button.className = "layout-order-option" + (setting.value === option.value ? " active" : "");
+            button.setAttribute("aria-pressed", String(setting.value === option.value));
+            const label = document.createElement("span"); label.className = "layout-order-label"; label.textContent = option.label;
+            const preview = document.createElement("span"); preview.className = "layout-order-preview";
+            for (const name of option.label.split(" · ")) {
+              const chip = document.createElement("span"); chip.className = "layout-order-chip";
+              chip.textContent = name === "Öneriler" ? "ÖNERİ" : name.toLocaleUpperCase("tr-TR");
+              preview.append(chip);
+            }
+            button.append(label, preview);
+            button.addEventListener("click", async () => {
+              if (setting.value === option.value) return;
+              button.disabled = true;
+              try {
+                await onConfigure(module.id, setting.key, option.value);
+                setting.value = option.value;
+                setStatus("Yerleşim düzeni güncellendi.");
+                renderSettings(module);
+              } catch (error) { setStatus("Yerleşim uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+            });
+            grid.append(button);
+          }
+          settingsBox.append(grid);
+          continue;
+        }
+        if (setting.type === "layout-actions") {
+          const grid = document.createElement("div"); grid.className = "layout-actions-grid";
+          for (const area of setting.options || []) {
+            const group = document.createElement("div"); group.className = "layout-action-group";
+            const name = document.createElement("span"); name.className = "layout-action-name"; name.textContent = area.label;
+            const actions = document.createElement("div"); actions.className = "layout-action-buttons";
+            const currentMode = setting.value?.[area.value] || "normal";
+            for (const mode of [{ value: "remove", label: "Kaldır" }, { value: "hide", label: "Gizle" }]) {
+              const button = document.createElement("button"); button.type = "button";
+              button.className = "layout-mode-button" + (currentMode === mode.value ? " active " + mode.value : "");
+              button.textContent = mode.label;
+              button.setAttribute("aria-pressed", String(currentMode === mode.value));
+              button.title = currentMode === mode.value ? "Normal görünüme döndürmek için tekrar tıklayın" : area.label + " için " + mode.label.toLocaleLowerCase("tr-TR");
+              button.addEventListener("click", async () => {
+                const next = { ...(setting.value || {}), [area.value]: currentMode === mode.value ? "normal" : mode.value };
+                button.disabled = true;
+                try {
+                  await onConfigure(module.id, setting.key, next);
+                  setting.value = next;
+                  setStatus(area.label + " görünümü güncellendi.");
+                  renderSettings(module);
+                } catch (error) { setStatus("Görünüm uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+              });
+              actions.append(button);
+            }
+            group.append(name, actions); grid.append(group);
+          }
+          settingsBox.append(grid);
+          continue;
+        }
         if (setting.type === "info-action") {
           const value = document.createElement("span"); value.className = "setting-value"; value.textContent = String(setting.value ?? "");
           setting.onUpdate = nextValue => { value.textContent = String(nextValue ?? ""); };
