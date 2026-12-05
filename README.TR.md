@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
- > **Güncel geliştirme sürümü: 0.1.0-dev.17.** Proje hâlâ 1. Fazda: kısmen aktarılmış kaynak özelliklerinin tamamlanması. Proje sahibi dev.16'yı test etti; panel açma/kapatma ve görsel kullanım sorunu bildirmedi. Olumsuz bildirim almayan yeni dev.16 işlevleri çalışıyor olarak kaydedildi. dev.17; Abonelik Ayarları merkezi kontrolünü, tarama/durdurma/TXT indirme işlemlerini, abonelik verisi hazır olana kadar bağımlı modülleri kilitlemeyi, kompakt Otomatik Beğeni sayaç düzenini (1–99, hata ayıklama yok), bağımsız kaydırılan öneri sütununu, Premium tanıtım gizlemeyi, atlanabilir reklamda Atla tıklamasını, Shorts menü girişini gizlemeyi ve etiket değişikliklerini içerir. dev.17 CI başarılıdır (66/66 test ve Chrome/Firefox paketleri); canlı kabul testleri bekliyor.
+ > **Güncel geliştirme sürümü: 0.1.0-dev.18.** Proje hâlâ 1. Fazda: kısmen aktarılmış kaynak özelliklerinin tamamlanması. dev.18; sürüklenebilir ve konumu kaydedilen paneli, kalıcı aktif/pasif düğmesini, durumla eşleşen araç çubuğu simgelerini ve izleme sayfasında yorumları sola, videoyu ortaya, önerileri sağa alan düzeltilmiş düzeni içerir. Üç sütunlu düzen yalnızca 1280px ve üzerindeki ekranlarda etkinleşir. Pasif mod modüllerin başlatılmasını ve ayarlarının geri yüklenmesini atlar; Hub araç çubuğu simgesiyle yeniden etkinleştirilebilir. Video başlangıcı reklamlarına müdahale performans ve oynatma kararlılığı için temkinli tutulmuştur. CI başarılıdır (70/70 test ve Chrome/Firefox paketleri); canlı tarayıcı kabul testi bekliyor.
 
 ## Projenin amacı
 
