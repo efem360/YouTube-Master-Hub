@@ -16,17 +16,12 @@
     let timeUpdateHandler = null;
     let endedHandler = null;
     let navigationHandler = null;
-    let debug = false;
     let progressBar = null;
     let marker = null;
     let settings = [
-      { key: "percent", type: "number", label: "Beğeni eşiği (%)", value: DEFAULT_PERCENT, min: 1, max: 100 },
-      { key: "total", type: "info", label: "Toplam otomatik beğeni", value: "0" },
-      { key: "resetTotal", type: "action", label: "Sayaç", buttonLabel: "Sıfırla", successMessage: "Otomatik beğeni sayacı sıfırlandı." },
-      { key: "debug", label: "Hata ayıklama", value: "off", options: [{ value: "off", label: "Kapalı" }, { value: "on", label: "Açık" }] }
+      { key: "percent", type: "number", label: "Beğeni eşiği (%)", value: DEFAULT_PERCENT, min: 1, max: 99 },
+      { key: "total", type: "info-action", label: "Toplam Sayaç", value: "0", actionKey: "resetTotal", buttonLabel: "↻", buttonTitle: "Sayacı sıfırla", successMessage: "Toplam sayaç sıfırlandı." }
     ];
-
-    function log(...args) { if (debug) console.debug("[YTMH Auto Like]", ...args); }
 
     function removeProgressMarker() {
       marker?.remove();
@@ -94,7 +89,6 @@
       if (!enabled || !video || !video.isConnected || !video.duration || !Number.isFinite(video.duration)) return;
       addProgressMarker();
       const current = (video.currentTime / video.duration) * 100;
-      log("İzlenme", current.toFixed(1) + "%", "eşik", percent + "%");
       if (current >= Number(percent) || video.ended) void performLike();
     }
 
@@ -129,33 +123,23 @@
 
     async function loadSettings() {
       percent = String(await storage.get("autoLikeAtProgress.percent", Number(DEFAULT_PERCENT)));
-      if (!Number.isInteger(Number(percent)) || Number(percent) < 1 || Number(percent) > 100) percent = DEFAULT_PERCENT;
+      if (!Number.isInteger(Number(percent)) || Number(percent) < 1 || Number(percent) > 99) percent = DEFAULT_PERCENT;
       totalLikes = Number(await storage.get("autoLikeAtProgress.total", 0)) || 0;
-      debug = (await storage.get("autoLikeAtProgress.debug", false)) === true;
       settings[0].value = percent;
       settings[1].value = String(totalLikes);
-      settings[3].value = debug ? "on" : "off";
     }
 
     async function setSetting(key, value) {
-      if (key === "resetTotal") {
+      if (key === "resetTotal" || key === "total") {
         totalLikes = 0;
         settings[1].value = "0";
         settings[1].onUpdate?.("0");
         await storage.set("autoLikeAtProgress.total", 0);
         return;
       }
-      if (key === "debug") {
-        if (value !== "on" && value !== "off") throw new Error("Geçersiz hata ayıklama ayarı.");
-        debug = value === "on";
-        settings[3].value = value;
-        await storage.set("autoLikeAtProgress.debug", debug);
-        log("Hata ayıklama", debug ? "açık" : "kapalı");
-        return;
-      }
       const numericValue = Number(value);
-      if (key !== "percent" || !Number.isInteger(numericValue) || numericValue < 1 || numericValue > 100) {
-        throw new Error("Beğeni eşiği 1 ile 100 arasında tam sayı olmalıdır.");
+      if (key !== "percent" || !Number.isInteger(numericValue) || numericValue < 1 || numericValue > 99) {
+        throw new Error("Beğeni eşiği 1 ile 99 arasında tam sayı olmalıdır.");
       }
       percent = String(numericValue);
       settings[0].value = percent;
