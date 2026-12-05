@@ -59,7 +59,7 @@
 
   async function boot() {
     hubActive = await storage.get("panel.active", true) !== false;
-    const settingsSourceVersion = await storage.get("panel.settingsSourceVersion", BUILD_VERSION);
+    let settingsSourceVersion = await storage.get("panel.settingsSourceVersion", BUILD_VERSION);
     let importBadgePending = await storage.get("panel.importBadgePending", false) === true;
     let importBadgeOpened = await storage.get("panel.importBadgeOpened", false) === true;
     let badgeStateWrite = Promise.resolve();
@@ -153,6 +153,38 @@
           applyHubState(next).catch(error => console.error("[YTMH] external active-state change failed:", error));
         }
       }
+
+      panel?.syncStorageChanges?.(changes);
+
+      if (changes["panel.settingsSourceVersion"] || changes["panel.importBadgePending"] ||
+          changes["panel.importBadgeOpened"]) {
+        if (changes["panel.settingsSourceVersion"]) {
+          settingsSourceVersion = typeof changes["panel.settingsSourceVersion"].newValue === "string"
+            ? changes["panel.settingsSourceVersion"].newValue : BUILD_VERSION;
+        }
+        if (changes["panel.importBadgePending"]) {
+          importBadgePending = changes["panel.importBadgePending"].newValue === true;
+        }
+        if (changes["panel.importBadgeOpened"]) {
+          importBadgeOpened = changes["panel.importBadgeOpened"].newValue === true;
+        }
+        for (const module of modules) {
+          module.isNew = importBadgePending && Boolean(module.introducedInVersion) &&
+            compareVersions(module.introducedInVersion, settingsSourceVersion) > 0;
+          for (const setting of module.settings || []) {
+            setting.isNew = importBadgePending && Boolean(setting.introducedInVersion) &&
+              compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
+          }
+        }
+        panel?.updateModules?.(manager.list());
+        if (importBadgePending && panel?.isVisible() && !importBadgeOpened) {
+          importBadgeOpened = true;
+          badgeStateWrite = badgeStateWrite
+            .then(() => storage.set("panel.importBadgeOpened", true))
+            .catch(() => {});
+        }
+      }
+
       if (manager && typeof manager.syncExternalChanges === "function") {
         manager.syncExternalChanges(changes).catch(error =>
           console.error("[YTMH] cross-tab settings synchronization failed:", error)
