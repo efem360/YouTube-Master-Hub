@@ -13,7 +13,7 @@
 
 Proje sahibi kaynak/çalışmanın kendisine ait olduğunu ve arşivdeki lisans başlıklarını hayali olarak girdiğini belirtmiştir. Lisans etiketleri özellikleri dışarıda bırakma, erteleme veya sıralarını değiştirme gerekçesi değildir. Harici istekler, YouTube dahili API'leri, proxy'ler, depolama, gizlilik, güvenlik, güvenilirlik ve performans teknik olarak incelenmeye devam eder.
 
-## Mevcut panel envanteri — dev.18
+## Mevcut panel envanteri — dev.19
 
 Panelde 20 kayıtlı özellik bulunuyor:
 
@@ -39,6 +39,16 @@ Panelde 20 kayıtlı özellik bulunuyor:
 | Yorumları Video Yanına Taşı | Master Hub ve yorum temizliği kaynakları | dev.17'de bağımsız kaydırma ve ekran yüksekliği sınırı eklendi; responsive/kaynak karşılaştırması ve canlı kabul bekliyor |
 | Topluluk Gönderilerini Gizle | Master Hub kaynağı | Mevcut uygulama; dev.16 geri bildiriminde sorun bildirilmedi |
 | Akış Reklamlarını Gizle | Master Hub kaynağı ve kullanıcının verdiği seçiciler | Statement banner ve mealbar tanıtımları gizlenir; atlanabilir oynatıcı reklamlarında Atla'ya otomatik basılır; atlanamayan video reklamları engellenmez |
+
+## dev.19 panel ve yedekleme davranışı
+
+- Aktif/pasif düğmesi panel başlığındadır; **Ⅱ** aktif Hub'ı pasifleştirir, **▶** pasif Hub'ı yeniden etkinleştirir.
+- Pasif durumda modüller durdurulur ancak panel erişilebilir kalır. Panel gövdesindeki ayarlar ve modül anahtarları etkileşime kapatılır.
+- Araç çubuğu simgesi panel görünürlüğüne ve aktif/pasif durumuna göre **Panel Açık**, **Panel Kapalı** veya **Panel Pasif** görselini gösterir. Araç çubuğu tıklaması yalnızca paneli açar/kapatır.
+- Yorumları Video Yanına Taşı modülü, yorum/video/öneri sütunlarını altı farklı sırada yerleştirebilir. Sütunlar CSS Grid ile ayrılır; video oynatıcı ve kontrol çubuğu yan sütunlarla çakışmamalıdır.
+- Diğer sekmesinde Hızlı Erişim, Ortak API anahtarı ve Ayarları İçe-Dışa Aktar bulunur.
+- JSON yedeği uzantının yerel depolamasındaki ayarları ve verileri içerir. Ortak API anahtarı da dahil olabileceğinden yedek dosyası gizli tutulmalıdır.
+- İçe aktarma mevcut yerel ayarların tamamını değiştirir ve sekmeyi yeniler. Dosya uygulama sürümünü taşır; eski yedeklerde bulunmayan yeni modüller kapalı kalır ve sürümden sonra eklenen modül/ayarlar kırmızı işaretle gösterilir.
 
 ## Abonelik Ayarları sözleşmesi
 
