@@ -23,16 +23,24 @@
     const next = Boolean(nextActive);
     if (next === hubActive) return;
     if (next) {
-      await manager.resume();
       await storage.set("panel.active", true);
-      hubActive = true;
-      panel?.setActive(true);
+      try {
+        await manager.resume();
+      } catch (error) {
+        await storage.set("panel.active", false);
+        throw error;
+      }
     } else {
       await manager.suspend();
-      await storage.set("panel.active", false);
-      hubActive = false;
-      panel?.setActive(false);
+      try {
+        await storage.set("panel.active", false);
+      } catch (error) {
+        await manager.resume();
+        throw error;
+      }
     }
+    hubActive = next;
+    panel?.setActive(hubActive);
     notifyToolbarState(panel?.isVisible() === true);
   }
 
