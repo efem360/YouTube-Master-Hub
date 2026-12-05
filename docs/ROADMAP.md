@@ -25,7 +25,7 @@ The panel has 20 registered features, including the new central **Subscription S
 
 ### dev.17 changes in progress
 
-Code commit `65c1987170823fe6f37c4324c9e7cdfc917d5411a5e95d9c14100afaa7b84d20` passed CI. This is not live YouTube acceptance.
+Code commit `40fa3d29e814c7c764fe8e7848cd7d4d0b22970f8583e00f324ef8ec6444f5a4` passed CI. This is not live YouTube acceptance.
 
 - [x] Rename **Compact Watch Layout** to **Small Side Recommendations** (Turkish panel label: **Küçük Kenar Önerilenler**).
 - [x] Make the Automatic Like threshold input compact (1–99), put **Total Counter** and its count on one line, add a small adjacent reset control, and remove Debug completely.
@@ -38,7 +38,7 @@ Code commit `65c1987170823fe6f37c4324c9e7cdfc917d5411a5e95d9c14100afaa7b84d20` p
 - [x] Move subscription scan, cancel, open-subscriptions and TXT export actions into Subscription Settings.
 - [x] Gate Subscribed Channel Highlighter and Subscriptions Only Feed until Subscription Settings is enabled and at least one subscription record exists.
 - [x] Turning Subscription Settings off also turns off dependent subscription modules.
-- [x] CI run 47542314419 passed: `npm run check`, 66/66 tests, Chrome/Firefox builds and artifact uploads.
+- [x] CI run 47542325710 passed: `npm run check`, 66/66 tests, Chrome/Firefox builds and artifact uploads.
 - [ ] User live acceptance of dev.17 in Chrome and Firefox.
 
 ### Phase 1 — remaining partial migrations
