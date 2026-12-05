@@ -1,5 +1,8 @@
 # Kaynak Sahipliği ve Lisans Metadata'sı
 
+> **Güncel proje kapsamı (2026-12-06):** Bu belge, dev.21 sürümündeki YouTube Master Hub tarayıcı eklentisi deposunun parçasıdır. Eski dört betiği ayrı bir Tampermonkey projesine entegre etme talebi artık geçerli değildir ve bu projenin teslimat kapsamına dahil değildir. `sources/` içeriği yalnızca referans arşividir. Güncel geliştirme ve kabul durumu için [Özellik Envanteri](MODULES.tr.md) ve [Yol Haritası](ROADMAP.tr.md) belgelerine bakın. PR #5 açık; toolbar ikonları, içe aktarma farkı işaretleri ve Diğer sekmesi kontrollerinin konumu canlı testte başarısızdır.
+
+
 ## Proje sahibinin beyanı
 
 Proje sahibi, çalışma ve kaynak materyallerinin kendisine ait olduğunu, arşivdeki JavaScript dosyalarının lisans başlıklarını ise hayali olarak girdiğini belirtmiştir. Bu proje talimatı kapsamında söz konusu başlıklar gerçek lisans beyanı olarak kabul edilmeyecek; özellik aktarımını engellemek, ertelemek veya sırasını değiştirmek için kullanılmayacaktır.
