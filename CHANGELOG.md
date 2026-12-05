@@ -4,7 +4,12 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
-## [0.1.0-dev.21] — Cross-tab synchronization and visual settings feedback
+## [0.1.0-dev.21]
+
+### Live acceptance follow-up — 2026-12-06
+
+The owner tested the dev.21 package after the CI run. Cross-tab module/setting synchronization passed (with variable propagation delay); the three independent Other-tab sections passed; and all six visual watch-layout previews passed. Toolbar icon states failed in live use, import-difference red markers did not appear, and Quick Access / Shared API Key / Settings Import controls were also visible in Features instead of only in Other. These are open defects, not accepted fixes. PR #5 remains open and must not be merged until corrected and retested in Chrome and Firefox.
+ — Cross-tab synchronization and visual settings feedback
 
 ### Fixed
 - Correct backup-version parsing so imported app versions are compared as semantic version strings rather than falling back to `0.0.0`.
@@ -18,9 +23,9 @@ This file records user-visible changes and repository history. Newest entries ap
 - Keep the supplied 21 toolbar PNG assets and seven size variants.
 
 ### Verification
-- GitHub Actions [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) passed: `npm run check`, 77/77 tests, Chrome build and Firefox build.
-- Chrome artifact [15953734576](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15953734576) — SHA-256 `46352970cdd04a12ab8a19ba92d44a9b7bded43d1bf417418074c6902e3617a2`.
-- Firefox artifact [15955160033](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092/artifacts/15955160033) — SHA-256 `477e0bf267ebd76514f118e18c8285984d998c2ffc7cf9280d19be9eb19bf3fc`.
+- GitHub Actions [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed: `npm run check`, 77/77 tests, Chrome build and Firefox build.
+- Chrome artifact [15954728526](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954728526) — SHA-256 `5b1cb3128ef760181f4ba983de7004dc541ee61b3e8fc8f348d0e2466fa01285`.
+- Firefox artifact [15954991346](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954991346) — SHA-256 `db2db0b8afdeb35691a4329711cce4422960e3612b41d5854d418c6df6abb84b`.
 - Both ZIPs inspected: 51 files each, 21 PNG icons, all manifest icon paths present, and all seven icon dimensions valid. Live Chrome and Firefox acceptance is still required.
 
 ## [0.1.0-dev.20] — Panel communication, Other accordions and import-diff feedback
