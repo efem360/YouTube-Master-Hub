@@ -101,6 +101,7 @@ test("toolbar icons are packaged in both browser builds", async () => {
 test("Other tab has three independent collapsible sections", async () => {
   const panel = await read("src/content/panel.js");
   assert.match(panel, /makeOtherAccordion/);
+  assert.ok(panel.indexOf("const makeOtherAccordion") < panel.indexOf('makeOtherAccordion("Ortak API Anahtarı"'), "accordion factory must be initialized before use");
   for (const title of ["Hızlı Erişim", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
   assert.match(panel, /content\.hidden = !content\.hidden/);
   assert.match(panel, /aria-expanded/);
