@@ -99,6 +99,11 @@ Five separately uploaded files are archived in the same directory and documented
 Four independent CSS modules were reimplemented from the `efem360 Master-Hub.js` v2.2.0 source whose header says MIT (the owner states this header is fictitious): Hide Shorts Cards, Move Comments to Side Column, Hide Community Posts and Hide Feed Ads. The original source remains unchanged. Their live YouTube acceptance is pending. The separate Comment Column and Layout Cleanup script (whose header says GPL-3.0; the owner states this header is fictitious) was not copied.
 
 
-## dev.16 source migration notes
+## dev.16 and dev.17 source migration notes
 
 The Master Hub source's Automatic Like progress marker and debug logging are now represented in the extension. Shorts Auto Skip includes the source percentage HUD and threshold colors. Subscription sources now have normalized channel-name matching and a DOM-based automatic scan; InnerTube continuation pagination, iframe fallback, authoritative pruning and scheduled synchronization remain outstanding. Comments Side gained additional source cleanup selectors. The members-only badge detector was corrected not to reject badges solely due to an aria-hidden ancestor. See the [feature inventory](../docs/MODULES.md) and [roadmap](../docs/ROADMAP.md) for the remaining partial work.
+
+
+## dev.17 implementation notes
+
+Subscription Settings is a separate control module. Subscribed Channel Highlighter and the subscriptions filter cannot be enabled until this module is on and a list is ready. The scan merges existing records, can be cancelled and exports UTF-8 TXT; it is not the complete InnerTube/iframe synchronizer. Automatic Like removes Debug and uses a 1–99 threshold with inline total/reset controls. Recommendations beside comments scroll independently within the viewport. Hide Feed Ads hides statement-banner/mealbar promos and clicks an enabled Skip control during an active player ad; unskippable ads are not blocked. Hide Shorts also hides the guide entry. See the [feature inventory](../docs/MODULES.md) and [roadmap](../docs/ROADMAP.md).
