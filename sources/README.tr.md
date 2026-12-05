@@ -1,5 +1,8 @@
 # Kaynak Arşivi
 
+> **Proje kapsamı ve durum notu (2026-12-06):** Bu klasör yalnızca YouTube Master Hub tarayıcı eklentisinin kaynak karşılaştırması ve aktarım takibi için korunan referans arşividir. İçindeki JavaScript dosyaları bağımsız Tampermonkey çıktısı değildir ve eklenti tarafından userscript olarak çalıştırılmaz. Dört betiği ayrı Tampermonkey projesine entegre etme şeklindeki eski talep kapatılmıştır. Kaynak dosyasının arşivde bulunması, davranışın eklentiye aktarıldığı anlamına gelmez. Güncel aktarım/kabul durumu için [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) esas alınmalıdır. Güncel sürüm dev.21; PR #5 açık. Son kullanıcı testinde toolbar ikonları, yedek farkı işaretleri ve Diğer kontrollerinin sekme yerleşimi başarısızdır.
+
+
 Bu klasör, YouTube Master Hub için değerlendirilen özgün userscript referanslarını içerir. Bu dizinde doğrudan bulunan toplam 28 JavaScript dosyası vardır.
 
 ## Kaynak grupları
