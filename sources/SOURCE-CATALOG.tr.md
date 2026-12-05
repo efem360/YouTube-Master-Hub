@@ -1,5 +1,8 @@
 # Ana Kaynak Kataloğu — efem360 YouTube Kontrol Paneli
 
+> **Proje kapsamı ve durum notu (2026-12-06):** Bu klasör yalnızca YouTube Master Hub tarayıcı eklentisinin kaynak karşılaştırması ve aktarım takibi için korunan referans arşividir. İçindeki JavaScript dosyaları bağımsız Tampermonkey çıktısı değildir ve eklenti tarafından userscript olarak çalıştırılmaz. Dört betiği ayrı Tampermonkey projesine entegre etme şeklindeki eski talep kapatılmıştır. Kaynak dosyasının arşivde bulunması, davranışın eklentiye aktarıldığı anlamına gelmez. Güncel aktarım/kabul durumu için [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) esas alınmalıdır. Güncel sürüm dev.21; PR #5 açık. Son kullanıcı testinde toolbar ikonları, yedek farkı işaretleri ve Diğer kontrollerinin sekme yerleşimi başarısızdır.
+
+
 Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **23 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Böylece arşivde toplam 28 JavaScript dosyası vardır.
 
 Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur. Proje sahibi lisans başlıklarının hayali olduğunu ve çalışmanın kendisine ait olduğunu belirtmiştir; aşağıdaki MIT/GPL ifadeleri yalnızca dosya başlıklarında yazan metni tanımlar, gerçek lisans beyanı veya aktarım engeli değildir. Bu dosyalar referans kaynağıdır; YouTube Master Hub WebExtension tarafından doğrudan yüklenmez.
