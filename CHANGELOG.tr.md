@@ -4,6 +4,22 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.20 — Panel iletişimi, Diğer akordeonları ve içe aktarma farkları
+
+### Düzeltildi
+- `Extension context invalidated` depolama hatası, tek ve uygulanabilir bir kullanıcı mesajına dönüştürüldü. Eklenti güncellendiğinde/yeniden yüklendiğinde açık YouTube sekmesindeki eski content script bağlamı geçersizleşirse sekmenin yenilenmesi gerekir; geçersiz bağlam kendi listener'larını yeniden kaydedemez.
+- Aktif/pasif düğmesinin panel başlığındaki diğer düğmelerle dikey hizası sabitlendi.
+- Tıklama sayısına bağlı kırmızı işaretler kaldırılarak tek seferlik içe aktarma farkı işaretleri kullanıldı.
+
+### Değiştirildi
+- Diğer sekmesinde üç bağımsız açılır-kapanır bölüm bulunur: Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe-Dışa Aktar.
+- Kırmızı işaretler yalnızca bir yedek içe aktarıldıktan sonra ve yedek dosyasının uygulama sürümünden daha yeni modül/ayarlar için üretilir. İlk panel oturumu boyunca görünür; panel o oturumda ilk kez kapatıldığında kalıcı olarak temizlenir.
+- Her iki tarayıcı manifestinde yedi ikon boyutu ve sekme bazlı araç çubuğu durumu korunur.
+
+### Doğrulama
+- Otomatik CI ve Chrome/Firefox paket doğrulaması: beklemede.
+- Chrome/Firefox üzerinde canlı YouTube kabul testi: yapılmadı.
+
 ## 0.1.0-dev.19 — Aktif/pasif akışı, sütun sıralaması ve ayar yedekleme
 
 ### Düzeltildi
