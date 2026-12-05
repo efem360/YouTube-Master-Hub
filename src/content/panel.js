@@ -60,6 +60,13 @@
       .auto-like-settings .setting-number { flex:0 0 44px; width:44px; text-align:center; }
       .setting-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; color:#cbd6ee; font-size:10px; }
       .setting-row select { min-width:0; width:48%; padding:6px 7px; border:1px solid #465777; border-radius:7px; background:#111c30; color:#eef2ff; font-size:10px; }
+      .order-picker-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin-top:7px; }
+      .order-choice { min-width:0; padding:6px 5px; border:1px solid #354663; border-radius:8px; background:linear-gradient(145deg,#1a2943,#111b2d); color:#b9c9e8; cursor:pointer; }
+      .order-choice[aria-pressed="true"] { border-color:#8da5ff; background:linear-gradient(145deg,#304b82,#202e50); color:#fff; box-shadow:inset 0 0 0 1px #8da5ff44,0 0 12px #627fff22; }
+      .order-preview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; height:27px; }
+      .order-preview span { display:flex; align-items:center; justify-content:center; min-width:0; border:1px solid #647ba8; border-radius:3px; background:#263b60; color:inherit; font-size:9px; font-weight:900; }
+      .order-choice[aria-pressed="true"] .order-preview span { background:#526eaa; border-color:#b5c5ff; }
+      .order-choice-label { display:block; margin-top:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; font-size:8px; font-weight:750; }
       .setting-control { display:flex; align-items:center; justify-content:flex-end; gap:5px; min-width:0; }
       .setting-number { width:62px; min-width:0; padding:5px 6px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }
       .setting-apply { padding:5px 8px; border:1px solid #849cff; border-radius:6px; background:#344b87; color:#fff; font-size:9px; font-weight:750; cursor:pointer; white-space:nowrap; }
