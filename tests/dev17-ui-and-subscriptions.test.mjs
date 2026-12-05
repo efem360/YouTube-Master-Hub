@@ -41,7 +41,7 @@ test("dev.17 UI labels and cleanup selectors are present", async () => {
   const comments = await read("src/modules/comments-side.js");
   assert.match(comments, /overflow-y: auto/);
   assert.match(comments, /overscroll-behavior: contain/);
-  assert.match(comments, /Yorumları Video Yanına Taşı/);
+  assert.match(comments, /Video, Yorumlar, Öneriler Konumunu Değiştir/);
   const ads = await read("src/modules/hide-feed-ads.js");
   assert.match(ads, /ytd-statement-banner-renderer/);
   assert.match(ads, /yt-mealbar-promo-renderer/);
