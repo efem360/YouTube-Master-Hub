@@ -673,10 +673,14 @@
 
     // Panel başlığından sürükleme; konum uzantı depolamasında kalıcı tutulur.
     let dragState = null;
-    const clampPanelPosition = (left, top) => ({
-      left: Math.max(0, Math.min(left, Math.max(0, window.innerWidth - panel.offsetWidth))),
-      top: Math.max(0, Math.min(top, Math.max(0, window.innerHeight - Math.min(panel.offsetHeight, window.innerHeight))))
-    });
+    const clampPanelPosition = (left, top) => {
+      const panelWidth = panel.offsetWidth || Math.min(410, Math.max(0, window.innerWidth - 24));
+      const panelHeight = panel.offsetHeight || Math.min(740, Math.max(0, window.innerHeight - 32));
+      return {
+        left: Math.max(0, Math.min(left, Math.max(0, window.innerWidth - panelWidth))),
+        top: Math.max(0, Math.min(top, Math.max(0, window.innerHeight - Math.min(panelHeight, window.innerHeight))))
+      };
+    };
     head.addEventListener("pointerdown", event => {
       if (event.button !== 0 || event.target?.closest("button,input,select,textarea,a")) return;
       const rect = panel.getBoundingClientRect();
