@@ -35,7 +35,7 @@ Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 
 ## dev.21 acceptance notes
 
-dev.21 corrects per-tab toolbar state recovery, synchronizes module toggles/settings across open tabs, fixes backup version parsing and gives module/setting import markers separate ownership. The Other sections no longer use a shared card background, and watch-layout choices use visual previews. Do not mark dev.21 accepted until automated CI and live Chrome/Firefox tests pass.
+dev.21 corrects per-tab toolbar state recovery, synchronizes module toggles/settings across open tabs, fixes backup version parsing and gives module/setting import markers separate ownership. The Other sections no longer use a shared card background, and watch-layout choices use visual previews. CI run [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) passed 77/77 tests and Chrome/Firefox builds; both ZIPs were inspected (51 files and 21 correctly sized icons each). Do not mark dev.21 accepted until live Chrome/Firefox tests pass.
 
 ## dev.20 acceptance notes
 
