@@ -13,7 +13,7 @@ test("dev.17 subscription settings is registered and packaged for both browsers"
     assert.ok(manifest.content_scripts[0].js.includes("src/modules/subscriptions-settings.js"));
   }
   const source = await read("src/modules/subscriptions-settings.js");
-  for (const feature of ["Tümünü Tara", "Durdur", "TXT İndir", "Sayfayı Aç", "subscriptions.records", "ytmh-subscriptions-state"]) {
+  for (const feature of ["Tümünü Tara", "Durdur", "TXT İndir", "Abonelikler sayfasını aç", "subscriptions.records", "ytmh-subscriptions-state"]) {
     assert.ok(source.includes(feature), feature);
   }
   new vm.Script(source);
