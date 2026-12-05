@@ -4,6 +4,22 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.20] — Panel communication, Other accordions and import-diff feedback
+
+### Fixed
+- Normalize the `Extension context invalidated` storage failure into a single actionable message. When an extension update/reload invalidates an existing content-script context, the affected YouTube tab must be refreshed; an invalidated context cannot re-register its listeners by itself.
+- Vertically center the active/passive control alongside the panel header buttons.
+- Replace click-count-based red markers with one-time import-difference markers.
+
+### Changed
+- The Other tab now has three independent collapsible sections: Quick Access, Shared API Key, and Settings Import/Export.
+- Red markers are generated only after importing a backup, and only for modules/settings introduced after that backup's recorded app version. They remain visible for the first panel session and are permanently cleared when that session closes.
+- Keep per-tab toolbar icon state and all seven supplied icon sizes in both browser manifests.
+
+### Verification
+- Automated CI and Chrome/Firefox package verification: pending.
+- Live Chrome/Firefox YouTube acceptance: not performed.
+
 ## [0.1.0-dev.19] — Active/passive lifecycle, column ordering and settings backup
 
 ### Fixed
