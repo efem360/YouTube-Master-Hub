@@ -1,54 +1,84 @@
 # YouTube Master Hub
 
-A minimal, modular YouTube browser extension for Chrome and Firefox. The project owner maintains the source archive and defines the required feature scope and acceptance criteria.
+A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3).
 
- > **Current development build: 0.1.0-dev.21.** dev.21 corrects toolbar icon state recovery per active tab, synchronizes module toggles and stored settings across open YouTube tabs, fixes backup-version parsing and separates new-module markers from new-setting markers. The Other tab sections no longer share a card background, and the six watch-column choices now use visual layout previews. Panel position, pinned modules, the shared API key and import markers also synchronize across open tabs. The 21 supplied toolbar PNGs remain packaged in seven sizes. CI passed: 77/77 tests and both browser builds; live Chrome/Firefox acceptance is still pending.
+> **Current development version: 0.1.0-dev.21.** The dev.21 source is on the open, unmerged pull request [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), branch `fix/dev20-stability`. Automated verification passed (77/77 tests; Chrome and Firefox builds). Both ZIP packages were inspected. This does **not** mean the build has passed live browser acceptance.
 
-## Project goals
+## Project purpose and scope
 
-I bring useful YouTube userscript features into one browser-friendly extension without turning the page into a heavy control suite. Each feature is independent, disabled by default, and must release its observers, timers, listeners, styles, and DOM changes when disabled.
+YouTube Master Hub consolidates independent YouTube interface and workflow features in one browser extension. Features are independently controlled and default to off unless their behavior requires otherwise. Modules must clean up their own listeners, observers, styles, timers and DOM changes when disabled.
 
-Design priorities:
-- Compact UI and low idle overhead.
-- No unnecessary polling or duplicate full-document observers.
-- Least-privilege permissions and locally packaged code.
-- Explicit Chrome and Firefox compatibility.
-- Traceable source-to-module mapping, tests, and documentation.
+This repository is a **browser-extension project**. The project does not produce or maintain standalone Tampermonkey scripts. The `sources/` directory is a preserved reference archive used for source-to-extension comparison and migration tracking; its files are not injected or executed as userscripts by the extension.
 
-## Current features
+## Current feature groups
 
-- Compact panel toggled with **Ctrl+Alt+Y** or the toolbar icon. The panel header play/pause control switches the Hub active/passive state without reloading the tab.
-- Categorized feature cards, search, detailed descriptions, pinning, custom pin order, and JSON settings import/export.
-- Shared feature lifecycle manager and browser storage adapter.
-- Playback speed control from 0.5x to 5.0x in 0.5x increments.
-- Subscription Settings with scan, cancel, TXT export and a prerequisite gate for subscribed-channel highlighting and subscriptions-only feed filtering.
-- Members-only video card filtering, Small Side Recommendations, comment hiding and hover-to-reveal masthead.
-- Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, Shorts auto-skip and opt-in automatic likes at a selected watch percentage, with a resettable total counter.
-- Premium-style logo label and Rainbow Theme.
-- dev.15 options: hide Shorts cards, move comments beside the player on wide screens, hide community posts and hide feed ad cards.
-- dev.17 changes: Automatic Like uses a compact 1–99 threshold and inline total/reset control; debug is removed. Comments beside video use an independently scrollable recommendations column. Hide Shorts also hides the guide entry. Hide Feed Ads hides statement banners/mealbar promos and clicks Skip when an active player ad becomes skippable.
-- dev.19 changes: choose any of six comments/video/recommendations orders; backup and restore all extension-local settings as JSON; older backups keep missing/new modules disabled and display red markers for newer features.
+- Compact control panel, Ctrl+Alt+Y shortcut, toolbar access, search, categories, pinned modules and per-tab panel visibility.
+- Hub active/passive control, module lifecycle management and browser-local settings.
+- Playback speed, subscription settings and subscription-dependent features.
+- YouTube page appearance and content controls, including members-only filtering, Shorts controls, comments, masthead, community posts and feed promotions.
+- Picture-in-Picture control, YouTube interface language and region preferences, and Viewer Mode.
+- Automatic Like at a configured watch percentage.
+- Watch-page layout controls, including six visual arrangements for video, comments and recommendations.
+- JSON settings backup and restore.
+- Cross-tab synchronization for module state, module settings and selected shared panel preferences.
 
-General autoplay prevention and default live-chat collapse remain out of the active build; their source files are archived and are not included in the dev.17 package. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default. Subscription-dependent features remain disabled until Subscription Settings is enabled and a non-empty list is ready.
+See [Feature Inventory](docs/MODULES.md) for exact implementation and acceptance status. A feature being listed in the interface does not, by itself, prove that all source behavior or all YouTube page variants are complete.
+
+## dev.21 verification and owner acceptance
+
+### Automated verification
+
+- GitHub Actions run [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed.
+- `npm run check` passed; 77/77 automated tests passed.
+- Chrome and Firefox packages built successfully.
+- Chrome artifact [15954728526](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954728526), SHA-256: `5b1cb3128ef760181f4ba983de7004dc541ee61b3e8fc8f348d0e2466fa01285`.
+- Firefox artifact [15954991346](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954991346), SHA-256: `db2db0b8afdeb35691a4329711cce4422960e3612b41d5854d418c6df6abb84b`.
+- Both ZIPs were inspected: 51 files each, 21 PNG icons, all manifest icon references present and all seven icon dimensions present.
+
+### Latest live-test feedback
+
+The project owner tested the dev.21 build and reported:
+
+- **Passed:** cross-tab module and setting synchronization. Propagation may be delayed by tab startup or machine performance.
+- **Passed:** the three Other-tab sections are independent and no longer share a common card/bubble.
+- **Passed:** all six visual watch-layout previews.
+- **Failed:** toolbar icons do not correctly respond to panel open/closed/passive state; the owner reported that the icons did not work.
+- **Failed:** red markers for features/settings newer than an imported backup did not appear.
+- **Layout defect:** Quick Access, Shared API Key and Settings Import controls were also visible in the Features area; they must exist only in the Other tab.
+
+These failures remain open. The automated tests and package inspection do not override the owner's live-test results. Do not merge PR #5 until the failures are corrected and Chrome/Firefox acceptance is recorded.
+
+## Work still required
+
+1. Correct toolbar icon state updates and verify all three states per tab.
+2. Restore import-difference markers and test older/newer backup combinations, first panel open, close and reload behavior.
+3. Remove duplicate/misplaced Quick Access, Shared API Key and Settings Import controls from Features; keep them only in Other.
+4. Continue completing the partially migrated source behaviors listed in [Feature Inventory](docs/MODULES.md).
+5. Add untouched extension features only in the order defined by [Roadmap](docs/ROADMAP.md).
+6. Complete live acceptance in Chrome and Firefox, including upgrade and persistence tests.
+
+The earlier request to integrate four scripts into a standalone Tampermonkey project is obsolete and is **not** part of this repository's scope or backlog. No standalone Tampermonkey deliverable is planned.
 
 ## Repository layout
 
 ```text
 .
 ├── .github/workflows/   # CI and browser build artifacts
-├── docs/                # Architecture, development, modules, roadmap, release and licensing
+├── docs/                # Architecture, development, modules, roadmap and release docs
 ├── scripts/             # Checks and build scripts
-├── sources/             # Original JavaScript reference sources
-├── src/                 # Executable extension implementation
+├── sources/             # Preserved JavaScript reference archive
+├── src/                 # Executable browser-extension implementation
 ├── tests/               # Automated tests
 ├── manifest.chrome.json
 ├── manifest.firefox.json
 └── package.json
 ```
 
-The `sources/` archive contains 28 JavaScript files (23 main-pool files and five separately supplied inputs). A source file may contain multiple independent user-facing functions; the project is complete only when every real function and sub-function is migrated and accepted in Chrome and Firefox.
+The source archive currently contains 28 JavaScript files (23 main-pool files and five additional inputs). File count is not feature count: one source may contain multiple user-visible behaviors. Migration status is tracked separately from source preservation.
 
-## Build
+## Build and test
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
@@ -58,22 +88,16 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-GitHub Actions also builds separate Chrome and Firefox artifacts. A CI pass confirms automated checks and packaging, not live behavior on YouTube; I record browser acceptance separately.
-
-## Project completion status
-
-The current work is Phase 1: completing partially migrated source features. Untouched source features will be added sequentially only after Phase 1 is complete. The project is complete only when every real user-visible source feature and sub-feature is implemented, source-mapped and accepted in Chrome and Firefox. A CI pass or a package build alone does not mark the project complete.
-
-The project owner states that the work is their own and that license headers in source files are fictitious; license headers are not used as migration blockers. Technical review of external requests, proxies, privacy, security and compatibility remains required.
+A passing CI run proves the checks and builds recorded by that workflow. It does not prove live behavior against YouTube's changing DOM, APIs or browser-specific behavior.
 
 ## Documentation
 
-- [Architecture](docs/ARCHITECTURE.md) · [Türkçe](docs/ARCHITECTURE.tr.md)
-- [Development, tests and CI](docs/DEVELOPMENT.md) · [Türkçe](docs/DEVELOPMENT.tr.md)
-- [Feature inventory](docs/MODULES.md) · [Türkçe](docs/MODULES.tr.md)
-- [Roadmap](docs/ROADMAP.md) · [Türkçe](docs/ROADMAP.tr.md)
-- [Versioning and release process](docs/RELEASE.md) · [Türkçe](docs/RELEASE.tr.md)
-- [Licensing and attribution](docs/LICENSING.md)
-- [Source archive index](sources/README.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development and testing](docs/DEVELOPMENT.md)
+- [Feature inventory and migration status](docs/MODULES.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Versioning and release process](docs/RELEASE.md)
+- [Licensing and ownership notes](docs/LICENSING.md)
+- [Source archive guide](sources/README.md)
 - [Source catalog](sources/SOURCE-CATALOG.md)
 - [Additional source inputs](sources/ADDITIONAL-SOURCES.md)
