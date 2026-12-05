@@ -1,5 +1,8 @@
 # Development, Testing and CI
 
+> **Current project status (2026-12-06):** Version `0.1.0-dev.21`, branch `fix/dev20-stability`, open PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5). CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed 77/77 tests and both Chrome/Firefox builds; both packages were inspected. This is not live acceptance. The owner's latest test passed cross-tab synchronization, independent Other sections and six visual layout previews; toolbar icons and import-difference markers failed; Quick Access, Shared API Key and Settings Import also appearing in Features was reported as a defect. These three issues remain open. Do not merge PR #5 until corrected and retested in Chrome and Firefox. Older version-labelled sections below are historical development records, not current status statements.
+
+
 ## Requirements
 
 - Node.js 20 or newer
