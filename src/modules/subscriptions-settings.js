@@ -117,11 +117,11 @@
       const initialScrollY = window.scrollY;
       window.scrollTo(0, 0);
       showBadge("Abonelikler taranıyor… " + records.size + " kayıt");
-      await sleep(300);
       let previousHeight = -1;
       let stableChecks = 0;
       let ticks = 0;
       try {
+        await sleep(300);
         while (!cancelled && ticks < 240 && stableChecks < 5) {
           ticks++;
           collectRendered();
