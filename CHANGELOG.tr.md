@@ -4,6 +4,22 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.21 — Sekmeler arası senkronizasyon ve görsel ayar geri bildirimi
+
+### Düzeltildi
+- Yedek dosyasındaki uygulama sürümünü doğru ayrıştır; geçersiz sürüm ifadesi nedeniyle karşılaştırmanın yanlışlıkla `0.0.0` sürümüne düşmesi engellendi.
+- Modülün yeni olma işareti ile ayarın yeni olma işaretini ayır; kırmızı işaret yalnızca içe aktarılan yedekten sonra eklenen ilgili modül veya ayarda görünür.
+- Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında araç çubuğu ikonunu gerçek panel görünürlüğüyle eşleştir.
+- Modül etkinleştirme durumlarını ve kayıtlı modül ayarlarını açık YouTube sekmeleri arasında eşitle; aynı değeri depoya tekrar yazma.
+
+### Değiştirildi
+- Altı izleme düzeni seçeneği, metin etiketli kutular yerine küçük görsel sütun önizlemeleriyle sunulur.
+- Diğer sekmesindeki üç bağımsız bölümün ortak kart/balon görünümü kaldırıldı.
+- Sağlanan 21 araç çubuğu PNG dosyası ve yedi ikon boyutu korunur.
+
+### Doğrulama
+- dev.21 CI doğrulaması bekleniyor. Chrome ve Firefox canlı kabul testleri ayrıca gereklidir.
+
 ## 0.1.0-dev.20 — Panel iletişimi, Diğer akordeonları ve içe aktarma farkları
 
 ### Düzeltildi
