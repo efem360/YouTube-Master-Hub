@@ -2,7 +2,7 @@
 
 A minimal, modular YouTube browser extension for Chrome and Firefox. The project owner maintains the source archive and defines the required feature scope and acceptance criteria.
 
-> **Current build: 0.1.0-dev.17.** The project remains in Phase 1: completing partially migrated source features. dev.16 was tested by the owner; no panel opening/closing or visual-use defect was reported, and newly added behavior without negative feedback is recorded as working. dev.17 adds the dedicated Subscription Settings gate, scan/cancel/TXT export controls, compact Automatic Like controls (1–99, no debug option), independent recommendation scrolling, statement-banner/mealbar hiding, skippable-ad Skip automation, Shorts navigation hiding and updated labels. CI passed (66/66 tests and Chrome/Firefox builds); live acceptance for dev.17 is pending.
+ > **Current build: 0.1.0-dev.18.** The project remains in Phase 1: completing partially migrated source features. dev.18 adds a draggable panel with saved position, a persistent active/passive switch, matching toolbar icons, and a corrected watch-page layout with comments on the left, video in the center and recommendations on the right. The three-column layout is limited to screens 1280px and wider. Passive mode skips module initialization and restores the Hub through the browser toolbar action. Pre-roll ad interception remains intentionally conservative. CI passed (70/70 tests plus Chrome/Firefox builds); live browser acceptance is pending.
 
 ## Project goals
 
