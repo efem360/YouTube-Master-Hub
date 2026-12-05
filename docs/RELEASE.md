@@ -79,3 +79,10 @@ GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/a
 ## dev.16 ve projenin nihai tamamlanması
 
 Proje şu anda 1. Fazda: kısmen aktarılmış kaynak özelliklerinin eksik alt işlevleri tamamlanıyor. Her kısmi aktarım bitmeden 2. Faz başlamayacak. Projenin tamamlanma ölçütü kararlı sürümden daha katıdır: kaynak arşivindeki gerçek kullanıcıya dönük her özellik ve alt işlev uygulanmalı, kaynakla eşleştirilmeli, test edilmeli ve Chrome ile Firefox'ta kabul edilmelidir. Sırada bekleyen hiçbir kaynak özelliği kalmamalıdır. Ayrıntı: [Yol Haritası](ROADMAP.tr.md) ve [Özellik Envanteri](MODULES.tr.md).
+
+
+## 0.1.0-dev.17 — Abonelik kontrolü ve panel iyileştirmeleri
+
+dev.17; Abonelik Ayarları modülünü, tarama/durdurma/TXT dışa aktarma kontrollerini ve abonelik verisine bağlı modüller için ön koşul yönetimini ekler. Otomatik Beğeni ayarları 1–99 aralığında daraltılır, sayaç ve küçük sıfırlama kontrolü aynı satıra alınır ve Hata Ayıklama kaldırılır. Yorumlar video yanına taşındığında öneri sütunu bağımsız dikey kaydırılır. Akış reklam modülü statement banner ve mealbar tanıtımlarını gizler, atlanabilir reklamda Skip düğmesine basar. Shorts gizleme sol menüdeki Shorts girişini de kapsar.
+
+Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkronizasyonu ve gelişmiş filtre payload çıkarımı hâlâ 1. Fazda açıktır. dev.17 CI ve Chrome/Firefox canlı kabul sonuçları beklenmektedir.
