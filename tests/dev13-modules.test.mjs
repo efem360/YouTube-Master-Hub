@@ -63,11 +63,11 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new marker is derived from the current build version, not hardcoded true flags", async () => {
-  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.16"/);
+  assert.match(entry, /const BUILD_VERSION = "0\.1\.0-dev\.17"/);
   assert.match(entry, /module\.isNew = module\.introducedInVersion === BUILD_VERSION/);
-  assert.ok(entry.includes('"0.1.0-dev.16"'));
+  assert.ok(entry.includes('"0.1.0-dev.17"'));
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('version = "0.1.0-dev.16"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.17"'));
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
   const manager = await read("src/shared/module-manager.js");
@@ -98,14 +98,14 @@ test("automatic like only clicks once per video, updates the visible counter and
   assert.match(source, /currentTime \/ video\.duration/);
   assert.match(source, /current >= Number\(percent\)/);
   assert.match(source, /ytmh-auto-like-marker/);
-  assert.match(source, /autoLikeAtProgress\.debug/);
+  assert.doesNotMatch(source, /autoLikeAtProgress\.debug|Hata ayıklama/);
   assert.match(source, /handledVideoIds\.has\(videoId\)/);
   assert.match(source, /aria-pressed/);
   assert.match(source, /dislike|beğenmeme/);
   assert.match(source, /autoLikeAtProgress\.total/);
   assert.match(source, /autoLikeAtProgress\.percent/);
   assert.match(source, /autoLikeAtProgress\.total/);
-  assert.match(source, /type: "info"/);
+  assert.match(source, /type: "info-action"/);
   assert.match(source, /type: "number"/);
   assert.match(source, /settings\[1\]\.onUpdate/);
   assert.match(source, /key === "resetTotal"/);
