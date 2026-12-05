@@ -7,6 +7,7 @@
       this.storage = storage;
       this.states = new Map();
       this.listeners = new Set();
+      this.pendingStates = new Map();
       this.suspended = false;
     }
 
@@ -117,7 +118,11 @@
       }
 
       const key = `module.${id}.enabled`;
-      if (options.persist !== false) await this.storage.set(key, next);
+      this.pendingStates.set(id, next);
+      if (options.persist !== false) {
+        try { await this.storage.set(key, next); }
+        catch (error) { this.pendingStates.delete(id); throw error; }
+      }
 
       try {
         if (!this.suspended) {
@@ -136,6 +141,49 @@
         this.emit(id, previous, error);
         console.error(`[YTMH] module lifecycle failed: ${id}`, error);
         throw error;
+      } finally {
+        this.pendingStates.delete(id);
+      }
+    }
+
+    async syncExternalChanges(changes = {}) {
+      const entries = Object.entries(changes || {});
+      for (const [key, change] of entries) {
+        const match = key.match(/^module\\.(.+)\\.enabled$/);
+        if (!match) continue;
+        const id = match[1];
+        if (!this.modules.has(id) || this.pendingStates.has(id)) continue;
+        const next = change?.newValue === true;
+        if (this.isEnabled(id) !== next) {
+          try { await this.setEnabled(id, next, { persist: false }); }
+          catch (error) { console.error("[YTMH] external module state sync failed:", id, error); }
+        }
+      }
+
+      const relevant = entries.some(([key]) =>
+        !key.startsWith("panel.") &&
+        !key.startsWith("settings.") &&
+        !/^module\\..+\\.enabled$/.test(key)
+      );
+      if (!relevant) return;
+
+      for (const module of this.modules.values()) {
+        if (typeof module.onStorageChange === "function") {
+          try { await module.onStorageChange(changes); }
+          catch (error) { console.warn("[YTMH] module storage sync failed:", module.id, error); }
+        }
+        if (typeof module.loadSettings !== "function") continue;
+        const before = JSON.stringify(module.settings ?? null);
+        try {
+          await module.loadSettings();
+          const after = JSON.stringify(module.settings ?? null);
+          if (before !== after && this.isEnabled(module.id) && !this.suspended) {
+            await module.stop();
+            await module.start();
+          }
+        } catch (error) {
+          console.warn("[YTMH] module settings sync failed:", module.id, error);
+        }
       }
     }
 
