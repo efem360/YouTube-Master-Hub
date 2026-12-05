@@ -161,6 +161,15 @@ test("module toggles and settings synchronize across open YouTube tabs", async (
   assert.match(manager, /module\.stop\(\)[\s\S]*?module\.start\(\)/);
   assert.match(speed, /onStorageChange: changes =>/);
   assert.match(speed, /playbackSpeed\.index/);
+  const panel = await read("src/content/panel.js");
+  assert.match(entry, /panel\?\.syncStorageChanges\?\.\(changes\)/);
+  assert.match(entry, /panel\?\.updateModules\?\.\(manager\.list\(\)\)/);
+  assert.match(panel, /syncStorageChanges: changes =>/);
+  assert.match(panel, /panel\.position/);
+  assert.match(panel, /panel\.pinnedModules/);
+  assert.match(panel, /settings\.apiKey/);
+  assert.match(panel, /updateModules: nextModules =>/);
+  new vm.Script(panel);
   new vm.Script(manager);
   new vm.Script(entry);
   new vm.Script(speed);
