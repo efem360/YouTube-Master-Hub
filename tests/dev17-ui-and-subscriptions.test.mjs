@@ -45,6 +45,9 @@ test("dev.17 UI labels and cleanup selectors are present", async () => {
   const ads = await read("src/modules/hide-feed-ads.js");
   assert.match(ads, /ytd-statement-banner-renderer/);
   assert.match(ads, /yt-mealbar-promo-renderer/);
+  assert.match(ads, /classList\.contains\("ad-showing"\)/);
+  assert.match(ads, /location\.pathname === "\/watch"/);
+  assert.match(ads, /if \(!active\) return/);
   const shorts = await read("src/modules/hide-shorts.js");
   assert.match(shorts, /ytd-guide-entry-renderer:has\(a#endpoint\[title="Shorts"\]\)/);
 });
