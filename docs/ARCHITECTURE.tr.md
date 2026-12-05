@@ -14,7 +14,7 @@ YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, k�
 ├── .github/workflows/       # Otomatik kontrol ve derleme
 ├── docs/                    # Mimari, geliştirme, modüller, yol haritası ve yayın belgeleri
 ├── scripts/                 # Derleme ve statik kontrol betikleri
-├── sources/                 # 28 özgün JavaScript kaynak dosyası + kataloglar
+├── sources/                 # Tamamlanmış efem360 userscript'leri + kataloglar\n│   └── incoming/             # Yeni gelen ham/orijinal JS kaynakları
 ├── src/
 │   ├── content/              # YouTube sayfası entegrasyonu ve kontrol paneli
 │   ├── modules/              # Bağımsız özellik modülleri
