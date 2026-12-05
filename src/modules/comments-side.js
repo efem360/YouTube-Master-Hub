@@ -25,6 +25,10 @@
       current.columns.style.setProperty("--ytmh-comments-order", String(rank.comments || 1));
       current.columns.style.setProperty("--ytmh-video-order", String(rank.video || 2));
       current.columns.style.setProperty("--ytmh-recommendations-order", String(rank.recommendations || 3));
+      const tracks = parts.map(name => name === "video"
+        ? "minmax(0, 1fr)"
+        : name === "comments" ? "var(--comment-column-width)" : "var(--right-column-width)");
+      current.columns.style.setProperty("--ytmh-grid-template-columns", tracks.join(" "));
     };
 
     function restoreComments() {
@@ -38,6 +42,7 @@
       current?.columns?.style.removeProperty("--ytmh-comments-order");
       current?.columns?.style.removeProperty("--ytmh-video-order");
       current?.columns?.style.removeProperty("--ytmh-recommendations-order");
+      current?.columns?.style.removeProperty("--ytmh-grid-template-columns");
       current = null;
     }
 
@@ -95,7 +100,7 @@
         @media (min-width: 1280px) {
           ytd-watch-flexy #columns {
             display: grid !important;
-            grid-template-columns: var(--comment-column-width) minmax(0, 1fr) var(--right-column-width) !important;
+            grid-template-columns: var(--ytmh-grid-template-columns, var(--comment-column-width) minmax(0, 1fr) var(--right-column-width)) !important;
             grid-auto-flow: row !important;
             align-items: start !important;
             gap: var(--column-spacing) !important;
@@ -183,7 +188,6 @@
         }
         @media (min-width: 1280px) and (max-width: 1450px) {
           :root { --comment-column-width: 260px; --right-column-width: 280px; --column-spacing: 10px; }
-          ytd-watch-flexy #columns { grid-template-columns: 240px minmax(0, 1fr) 260px !important; }
           ytd-watch-flexy #columns #primary { min-width: 0 !important; }
         }
         @media (max-width: 1279px) {
