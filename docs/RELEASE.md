@@ -33,6 +33,12 @@ Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 - Package files and SHA-256 checksums.
 - Rollback and storage-schema migration notes.
 
+## dev.20 acceptance notes
+
+dev.20 adds independent Other-tab accordions, per-tab toolbar icon state, aligned active/passive header control, normalized invalidated-context errors, and one-session import-difference indicators. A stale content-script context cannot be revived after an extension reload; tab refresh is the supported recovery action.
+
+Do not describe dev.20 as release-ready until the CI workflow passes, both browser ZIPs are built, each ZIP's manifest/source/icon contents are inspected, and live Chrome and Firefox acceptance is recorded. Automated tests and package creation do not substitute for live browser acceptance.
+
 ## Branch model
 
 - `main`: integrated and release-ready code.
