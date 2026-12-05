@@ -141,12 +141,16 @@
         }
         await saveRecords();
         await storage.set("subscriptions.autoSyncPending", false);
-        showBadge(cancelled ? "Tarama durduruldu · " + records.size + " kayıt" : "Tarama tamamlandı · " + records.size + " kayıt");
-        await sleep(1800);
+        if (enabled) {
+          showBadge(cancelled ? "Tarama durduruldu · " + records.size + " kayıt" : "Tarama tamamlandı · " + records.size + " kayıt");
+          await sleep(1800);
+        }
       } catch (error) {
         console.error("[YTMH] subscription scan failed:", error);
-        showBadge("Abonelik taraması başarısız: " + (error?.message || "Bilinmeyen hata"));
-        await sleep(2200);
+        if (enabled) {
+          showBadge("Abonelik taraması başarısız: " + (error?.message || "Bilinmeyen hata"));
+          await sleep(2200);
+        }
       } finally {
         window.scrollTo(0, 0);
         badge?.remove();
