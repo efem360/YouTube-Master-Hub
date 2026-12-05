@@ -5,12 +5,18 @@ import vm from "node:vm";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("comments are placed left of the video without reducing the player for that column", async () => {
+test("comments, video and recommendations use a non-overlapping three-column grid", async () => {
   const source = await read("src/modules/comments-side.js");
-  assert.match(source, /padding-left: calc\(var\(--comment-column-width\) \+ var\(--column-spacing\)\)/);
-  assert.match(source, /ytd-comments[\s\S]*?left: 0/);
-  assert.match(source, /#columns #secondary[\s\S]*?overflow-y: auto/);
-  assert.match(source, /max-width: 100% !important/);
+  assert.match(source, /display: grid !important/);
+  assert.match(source, /--ytmh-grid-template-columns/);
+  assert.match(source, /tracks = parts\.map/);
+  assert.match(source, /grid-template-columns: var\(--ytmh-grid-template-columns/);
+  assert.match(source, /#primary[\s\S]*?z-index: 3 !important/);
+  assert.match(source, /#primary \.ytp-chrome-bottom[\s\S]*?width: 100% !important/);
+  assert.match(source, /#secondary[\s\S]*?overflow-y: auto !important/);
+  assert.match(source, /#ytmh-comments-column[\s\S]*?overflow-y: auto !important/);
+  assert.match(source, /comments-video-recommendations/);
+  assert.equal((source.match(/value: "(?:comments|video|recommendations)[^"]+"/g) || []).length, 6);
   assert.match(source, /@media \(max-width: 1279px\)/);
   new vm.Script(source);
 });
@@ -26,25 +32,62 @@ test("panel dragging persists and restores viewport-clamped coordinates", async 
   new vm.Script(source);
 });
 
-test("active/passive state is persisted and represented by toolbar icons", async () => {
+test("active/passive is controlled only inside the panel and updates without reload", async () => {
   const entry = await read("src/content/entry.js");
   const background = await read("src/background.js");
   const panel = await read("src/content/panel.js");
-  assert.match(entry, /storage\.get\("panel\.active", true\)/);
-  assert.match(entry, /if \(active === false\) return/);
+  assert.match(entry, /manager\.suspend\(\)/);
+  assert.match(entry, /manager\.resume\(\)/);
   assert.match(entry, /storage\.set\("panel\.active", true\)/);
-  assert.match(panel, /active-toggle-button/);
-  assert.match(panel, /storage\?\.set\("panel\.active", false\)/);
-  assert.match(background, /panel\.active/);
-  assert.match(background, /setIcon\(\{ imageData:/);
-  assert.match(background, /passive:/);
+  assert.match(entry, /storage\.set\("panel\.active", false\)/);
+  assert.doesNotMatch(entry, /location\.reload/);
+  assert.match(panel, /onSetActive = async active/);
+  assert.match(panel, /activeToggleButton\.textContent = state\.active \? "Ⅱ" : "▶"/);
+  assert.match(panel, /setActive: active =>/);
+  assert.match(panel, /body\.inert = !state\.active/);
+  assert.match(background, /activeVisible:.*panel-active-32\.png/);
+  assert.match(background, /activeHidden:.*panel-closed-32\.png/);
+  assert.match(background, /passive:.*panel-passive-32\.png/);
+  assert.match(background, /YTMH_PANEL_STATE/);
+  assert.match(background, /YTMH_TOGGLE_PANEL/);
   new vm.Script(entry);
   new vm.Script(background);
+  new vm.Script(panel);
 });
 
-test("dev.18 build version is synchronized", async () => {
+test("settings backup exports all local settings and imports older versions with new-feature markers", async () => {
+  const panel = await read("src/content/panel.js");
+  const storage = await read("src/shared/storage.js");
+  assert.match(panel, /Ayarları İçe-Dışa Aktar/);
+  assert.match(panel, /youtube-master-hub-settings/);
+  assert.match(panel, /storage\.getAll\(\)/);
+  assert.match(panel, /storage\.replaceAll\(replacement\)/);
+  assert.match(panel, /panel\.settingsSourceVersion/);
+  assert.match(panel, /location\.reload\(\)/);
+  assert.match(panel, /Mevcut tüm Master Hub ayarları/);
+  assert.match(storage, /async function getAll\(\)/);
+  assert.match(storage, /async function replaceAll\(values\)/);
+  new vm.Script(panel);
+  new vm.Script(storage);
+});
+
+test("dev.19 build version is synchronized and Other tab label is updated", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
-  assert.equal(pkg.version, "0.1.0-dev.18");
-  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.18"/);
+  const panel = await read("src/content/panel.js");
+  assert.equal(pkg.version, "0.1.0-dev.19");
+  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.19"/);
+  assert.match(panel, /version = "0\.1\.0-dev\.19"/);
+  assert.match(panel, /aboutTab\.textContent = "Diğer"/);
+});
+
+test("toolbar icons are packaged in both browser builds", async () => {
+  for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await read(path));
+    assert.equal(manifest.action.default_icon["32"], "icons/panel-closed-32.png");
+  }
+  const build = await read("scripts/build.mjs");
+  assert.match(build, /cp\(path\.join\(root, "icons"\)/);
+  const check = await read("scripts/check.mjs");
+  assert.match(check, /manifest\.action\?\.default_icon/);
 });

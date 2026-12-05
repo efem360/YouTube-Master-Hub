@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için geliştirdiğim, YouTube özelliklerini tek ve minimal bir kontrol panelinde birleştiren tarayıcı eklentisi.
 
- > **Güncel geliştirme sürümü: 0.1.0-dev.18.** Proje hâlâ 1. Fazda: kısmen aktarılmış kaynak özelliklerinin tamamlanması. dev.18; sürüklenebilir ve konumu kaydedilen paneli, kalıcı aktif/pasif düğmesini, durumla eşleşen araç çubuğu simgelerini ve izleme sayfasında yorumları sola, videoyu ortaya, önerileri sağa alan düzeltilmiş düzeni içerir. Üç sütunlu düzen yalnızca 1280px ve üzerindeki ekranlarda etkinleşir. Pasif mod modüllerin başlatılmasını ve ayarlarının geri yüklenmesini atlar; Hub araç çubuğu simgesiyle yeniden etkinleştirilebilir. Video başlangıcı reklamlarına müdahale performans ve oynatma kararlılığı için temkinli tutulmuştur. CI başarılıdır (70/70 test ve Chrome/Firefox paketleri); canlı tarayıcı kabul testi bekliyor.
+ > **Güncel geliştirme sürümü: 0.1.0-dev.19.** Proje hâlâ 1. Fazda: kısmen aktarılmış kaynak özelliklerinin tamamlanması. dev.19; panel içinden sayfa yenilemeden aktif/pasif kontrolü, aktif/açık, aktif/kapalı ve pasif durumları için ZIP içindeki özgün araç çubuğu simgeleri, üç sütunlu yorum/video/öneri düzeninde altı sıralama seçeneği ve JSON ayar yedekleme/geri yükleme ekler. Pasif durumda panel açık kalabilir; yalnızca panel başlığındaki oynat düğmesi Hub’ı yeniden etkinleştirir. Araç çubuğu simgesi yalnızca paneli açıp kapatır. Yorum sütunları CSS Grid ile ayrılır; oynatıcı ve kontrol çubuğu yan sütunların arkasında kalmayacak şekilde katmanlanır. Eski sürüm yedekleri içe aktarıldığında yeni özellikler varsayılan kapalı kalır ve yeni özellik işaretleri gösterilir. CI ve canlı tarayıcı kabul sonuçları bu sürüm için henüz doğrulanmadı.
 
 ## Projenin amacı
 
@@ -19,7 +19,7 @@ YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bi
 ## Mevcut özellikler
 
 - **Panel:** Ctrl+Alt+Y veya tarayıcı araç çubuğundaki eklenti simgesiyle açma/kapatma.
-- **Panel yönetimi:** Kategoriler, arama, ayrıntılı açıklamalar, sabitleme ve özel sıralama.
+- **Panel yönetimi:** Kategoriler, arama, ayrıntılı açıklamalar, sabitleme ve özel sıralama. Panel içindeki oynat/duraklat düğmesi Hub’ı sayfayı yenilemeden durdurur/başlatır; araç çubuğu simgesi yalnızca panel görünürlüğünü değiştirir.
 - **Oynatma hızı:** 0.5x–5.0x arasında 0.5x artışlarla kontrol.
 - **Abonelikler:** Abonelik Ayarları altında tarama, durdurma, TXT dışa aktarma; Abone Kanal Vurgulayıcı ve abonelik filtresi için veri hazır olma koşulu.
 - **İçerik kontrolü:** Katıl'a özel video kartlarını gizleme.
@@ -27,6 +27,7 @@ YouTube için geliştirdiğim veya uyarladığım yardımcı özellikleri tek bi
 - **Ek kontroller:** PiP engelleme, YouTube arayüz dili/bölgesi seçimi, İzleyici Modu, Shorts otomatik geçişi ve izlenme yüzdesinde otomatik beğeni ve sıfırlanabilir toplam sayaç.
 - **dev.15:** Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme.
 - **dev.17:** Otomatik Beğeni 1–99 eşiği, Toplam Sayaç ve küçük sıfırlama; Hata Ayıklama kaldırıldı. Öneriler bağımsız kaydırılır; Shorts menü girişi gizlenir; Premium banner/mealbar gizlenir ve atlanabilir oynatıcı reklamında Atla tıklanır.
+- **dev.19:** Yorum/video/öneri sırası altı kombinasyondan seçilir; Diğer bölümüne JSON ayar içe/dışa aktarma eklenir. Eski yedeklerde bulunmayan yeni modüller kapalı kalır; sürüm farkı yeni özellik işaretleriyle belirtilir.
 
 Otomatik oynatma ve canlı sohbeti varsayılan olarak gizleme özellikleri aktif pakette değildir; kaynakları korunmaktadır. Atlanamayan oynatıcı reklamlarının engellendiği iddia edilmez. Abonelik verisine bağlı modüller, Abonelik Ayarları etkin ve liste hazır değilse açılamaz. Shorts otomatik geçişi bunlardan ayrı bir işlevdir ve yalnızca Shorts oynatımını sona yaklaşınca ilerletir. Tüm özellikler varsayılan olarak kapalıdır.
 

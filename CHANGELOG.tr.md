@@ -4,6 +4,29 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.19 — Aktif/pasif akışı, sütun sıralaması ve ayar yedekleme
+
+### Düzeltildi
+- Panel içindeki aktif/pasif düğmesi artık Chrome eklenti görselini kullanmaz; YouTube oynat/duraklat kontrolüne benzer **Ⅱ / ▶** simgesi kullanır.
+- Aktif/pasif değişikliği modüllerin lifecycle işlemleriyle aynı sekmede uygulanır; sayfa yenilenmez. Pasif modda panel açık kalır ve yalnızca başlıktaki etkinleştirme düğmesi çalışır.
+- Araç çubuğu simgesi yalnızca panel görünürlüğünü değiştirir; aktif/pasif durumunu değiştirmez. Aktif/açık, aktif/kapalı ve pasif durumları ZIP içindeki doğru PNG dosyalarıyla gösterilir.
+- Yorum/video/öneri sütunları CSS Grid ile yerleştirilir. Video oynatıcı ve kontrol çubuğunun öneri sütununun arkasında kalmaması için sütun genişlikleri ve katman sırası ayrıştırılır.
+
+### Eklendi
+- **Yorumları Video Yanına Taşı** ayarına altı sütun sıralaması eklendi: Yorumlar, Video ve Öneriler için tüm olası sıralar.
+- **Diğer** sekmesi eklendi. Bu bölümde **Hızlı Erişim**, **Ortak API anahtarı** ve **Ayarları İçe-Dışa Aktar** bulunur.
+- Ayarlar JSON biçiminde dışa aktarılır. İçe aktarma mevcut yerel ayarların tamamını dosyadaki değerlerle değiştirir ve yeni ayarların uygulanması için sekmeyi yeniler.
+- Yedek dosyası uygulama sürümünü taşır. Eski sürüm yedeği içe aktarıldığında dosyada bulunmayan yeni modüller varsayılan kapalı kalır; yeni modüller ve yeni ayarlar kırmızı işaretle belirtilir. Eski yedek biçimi olarak düz anahtar/değer JSON nesnesi de kabul edilir.
+- ZIP içindeki **Panel Açık**, **Panel Kapalı** ve **Panel Pasif** ikonlarının 16px/32px sürümleri eklenti paketlerine dahil edilir.
+
+### Performans
+- Aktif/pasif kontrolü mevcut modüllerin start/stop yaşam döngüsünü kullanır; yeni sürekli polling veya arka plan taraması eklenmedi.
+- JSON yedekleme yalnızca kullanıcı düğmeye bastığında çalışır. Video başlangıcı reklamlarına agresif müdahale eklenmedi.
+
+### Doğrulama
+- Otomatik testler ve Chrome/Firefox paketlemeleri bu dal için henüz çalıştırılmadı; canlı YouTube kabul testi yapılmadı.
+
+
 ## 0.1.0-dev.18 — Sürüklenebilir panel, aktif/pasif modu ve izleme sayfası düzenlemesi
 
 ### Eklendi

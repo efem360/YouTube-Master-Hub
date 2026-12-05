@@ -1,11 +1,11 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.18", onDisable = async () => { await storage?.set("panel.active", false); location.reload(); }) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.19", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
-    const state = { pinned: [], seen: new Map(), selected: null, activeTab: "modules", expandedCategories: new Set() };
+    const state = { pinned: [], seen: new Map(), selected: null, activeTab: "modules", expandedCategories: new Set(), active: initialActive !== false };
 
     const style = document.createElement("style");
     style.textContent = `
@@ -18,6 +18,9 @@
         color:#eef2ff; background:#101626; border:1px solid #303d59;
         border-radius:18px; box-shadow:0 20px 70px #000a; font-size:12px; }
       .panel[hidden] { display:none; }
+      .panel.passive .body { opacity:.52; filter:saturate(.55); }
+      .head { cursor:grab; }
+      .head:active { cursor:grabbing; }
       .head { flex:0 0 auto; padding:11px 12px; background:linear-gradient(120deg,#1b2850,#29265a);
         display:flex; align-items:center; justify-content:space-between; gap:8px; }
       .head { cursor:move; user-select:none; touch-action:none; }
@@ -164,22 +167,25 @@
     const activeToggleButton = document.createElement("button");
     activeToggleButton.type = "button";
     activeToggleButton.className = "version-info-button active-toggle-button";
-    activeToggleButton.title = "Master Hub aktif — pasifleştirmek için tıklayın";
-    activeToggleButton.setAttribute("aria-label", "Master Hub'ı pasif yap");
-    activeToggleButton.style.cssText = "width:27px;height:27px;border-radius:8px;padding:1px;display:inline-flex;align-items:center;justify-content:center;";
-    const activeToggleIcon = document.createElement("img");
-    activeToggleIcon.alt = "";
-    activeToggleIcon.width = 24;
-    activeToggleIcon.height = 24;
-    activeToggleIcon.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAAsQAAALEBxi1JjQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAASpSURBVEiJlZVrbFRlEIafc9mzZy9dtqXbbm8CLaCpW5FQjIISBGMiKYiJAW9EggQRSEzqD0UDkRgiMeAtkBrBC2IwtBAgWEQhkABiA4iWtiQtEWy3pS2Fdnfp2T2757L+UDBNS2nn53zvvO/MN5kZgdFZvitYdEoNBF3Tqw7W1a9bMUXvbvfcfrRtVTXiWlhvayi77RNGKVARevfjmgkvvaECWMkEokMhbZqIipP+iMi5Nxfp/b8fzAY0AHmUAoIgigD0/LKP/uoqopEIqjeD+zZ+C+4JCII0IHFxFOQDkjFudLN8yctcbaynZPw4zPitYYPUQG5upaqqz6QFIdfj8Yq2bSsul8u2LFNVFNXKzS+Iz5w7p3vfDUsByHthJds/WM0PNXvhqUXkTArR3weiKEpbdu0qeWvJkibAlAFnfmHhmcr1G0K+zExHb1cXvR0daJEoKV1H0/oRLAtfho8CS5go/Ve9IIpMWLeNaNMF/GXldzJ2yJIjr2j8uUmhUNvlxsZSORAIvL7m7bWlx3fvdkxPK5Q4XExzZ5CpqvgVD4LqxS078DoU/qprpP9KE12WDYCUOZas2fPo3LMdwbaJ9UnInS1MvxB2PLv0teKaL7atkV2ejIXBwiLnQ7bM+2WPDtuEKdlB9ooiXQ1/ALC74wo/79jMurzxTMzwA/DAjNlUffQp47a+I3jH+F+RJYcUTGgaMzNzR9TpUFYOoawcAGblj2N/azOLi0sHYPJQ0XojCJAnKopTmVX+CPMKiocl/u7yRWKp5ACfIkmDyAEmuMdwo+ESsqI4pWBBfmVPW7u/JJYg4PIMAt+2peePcqivEzNlMMUfQBDuPqO94Qjn3DpdWswURUGS9LiGIkrDVlAYyOVI3a+Y82Yx78whTna23hXrkmWS8ThpQRBFQUQwDQPHPQQAZFlmxZrVbPpmBwuP1tBws3tInCJJmKkUooAgp8F2KAop27qngKZpNNWdpbv2GKcrXqU0KzAkLmmaOFQXth5Ni7Zp2YrLRcI0hiW/eq2D+TOe4FbV98xPOe9KDpAwTRwuFey0LRumYWQGg1zvvjKswKayGTxdWIIi3fsrr+savqJizNYWQ0wlk6n8SZO4osUAiCT1IYMqxk0eETmkaU3ECIRKMYxUUrQtq92XmcmlxL/bcFbtDtbXH8NK2yMgG2x20uYyt1A9XkTEdjnaG61ubrj4eJvf4z5uxbkv38f4CpE5X39Frts7MFpIUuz1s7FsAU29PRi2RSSpY9o2fckE11I6LZ093Jg4Fqml2Y7e7NkpAFJBUdGxxcuWl7+4bLn3veULqP3y4SGzE+J9rKo8yvOrqjlw+EecbhcOpxPV52NMTg5Z2dmk7TQNjRdTtdV7mlsaG6bKgNURDs/d8cmWRbHePqHvZs9mIH/l2tP8Hf7/iAQDbnZ+OBW307bDpr7/5Nnfym3LNnU9Dml0wzBMURQ0l9vdFYtGa6+FwzsBa9C8P3h/VvOfR56bvPfwVSLRgbvnyWk+qraeMD47pIeAlpH05K432e9TBvlURWK0vR8kELuVOl9eccD3+YbH6n86Ec47dbb7zh5XSCmxWFoHwiMV+Acb4tiD/QlQpAAAAABJRU5ErkJggg==";
-    activeToggleButton.append(activeToggleIcon);
+    activeToggleButton.style.cssText = "width:29px;height:27px;border-radius:8px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;";
+    const updateActiveToggle = active => {
+      state.active = active !== false;
+      activeToggleButton.textContent = state.active ? "Ⅱ" : "▶";
+      activeToggleButton.title = state.active
+        ? "Master Hub aktif — pasifleştirmek için tıklayın"
+        : "Master Hub pasif — etkinleştirmek için tıklayın";
+      activeToggleButton.setAttribute("aria-label", state.active ? "Master Hub'ı pasif yap" : "Master Hub'ı etkinleştir");
+      activeToggleButton.setAttribute("aria-pressed", String(state.active));
+      panel.classList.toggle("passive", !state.active);
+      body.inert = !state.active;
+      body.setAttribute("aria-disabled", String(!state.active));
+      refreshModuleControls();
+    };
     activeToggleButton.addEventListener("click", async () => {
       activeToggleButton.disabled = true;
-      try { await onDisable(); }
-      catch (error) {
-        activeToggleButton.disabled = false;
-        setStatus("Master Hub pasifleştirilemedi: " + (error?.message || "Bilinmeyen hata"));
-      }
+      try { await onSetActive(!state.active); }
+      catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + (error?.message || "Bilinmeyen hata")); }
+      finally { activeToggleButton.disabled = false; }
     });
     brandTitleRow.append(brandTitle, versionInfoButton, activeToggleButton);
     const brandSubtitle = document.createElement("small");
@@ -231,7 +237,7 @@
     const modulesTab = document.createElement("button");
     modulesTab.className = "tab active"; modulesTab.type = "button"; modulesTab.textContent = "Özellikler";
     const aboutTab = document.createElement("button");
-    aboutTab.className = "tab"; aboutTab.type = "button"; aboutTab.textContent = "Kısayollar ve bilgi";
+    aboutTab.className = "tab"; aboutTab.type = "button"; aboutTab.textContent = "Diğer";
     tabs.append(modulesTab, aboutTab);
 
     const moduleView = document.createElement("div");
@@ -289,18 +295,98 @@
     apiReveal.setAttribute("aria-label", "API anahtarını göster");
     apiActions.append(apiSave, apiPaste, apiClear, apiReveal);
     const shortcuts = document.createElement("div"); shortcuts.className = "shortcut-group";
-    const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı erişim";
+    const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı Erişim";
     const shortcutGrid = document.createElement("div"); shortcutGrid.className = "shortcut-grid";
     const historyButton = document.createElement("button"); historyButton.type = "button"; historyButton.className = "shortcut-button";
     historyButton.textContent = "İzleme Geçmişi"; historyButton.addEventListener("click", () => location.assign("/feed/history"));
     shortcutGrid.append(historyButton);
     shortcuts.append(shortcutHeading, shortcutGrid);
-    about.append(shortcuts, apiTitleRow, apiDescription, apiInput, apiActions);
+    const backupSection = document.createElement("div"); backupSection.className = "shortcut-group";
+    const backupHeading = document.createElement("strong"); backupHeading.className = "shortcut-heading";
+    backupHeading.textContent = "Ayarları İçe-Dışa Aktar";
+    const backupDescription = document.createElement("p"); backupDescription.className = "api-description";
+    backupDescription.textContent = "Panel ayarları ve yerel veriler JSON dosyası olarak yedeklenir. Ortak API anahtarı da dosyaya dahil olabilir; dosyayı güvenli saklayın.";
+    const backupActions = document.createElement("div"); backupActions.className = "api-actions";
+    const exportSettingsButton = document.createElement("button"); exportSettingsButton.type = "button";
+    exportSettingsButton.className = "api-action primary"; exportSettingsButton.textContent = "Dışa Aktar";
+    const importSettingsButton = document.createElement("button"); importSettingsButton.type = "button";
+    importSettingsButton.className = "api-action"; importSettingsButton.textContent = "İçe Aktar";
+    const importFileInput = document.createElement("input"); importFileInput.type = "file";
+    importFileInput.accept = ".json,application/json"; importFileInput.hidden = true;
+    exportSettingsButton.addEventListener("click", async () => {
+      exportSettingsButton.disabled = true;
+      try {
+        if (typeof storage?.getAll !== "function") throw new Error("Ayar deposu dışa aktarmayı desteklemiyor.");
+        const settings = await storage.getAll();
+        const backup = { format: "youtube-master-hub-settings", schemaVersion: 1, appVersion: version, exportedAt: new Date().toISOString(), settings };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "youtube-master-hub-settings-" + new Date().toISOString().slice(0, 10) + ".json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus("Ayarlar JSON dosyasına aktarıldı.");
+      } catch (error) {
+        setStatus("Ayarlar dışa aktarılamadı: " + (error?.message || "Bilinmeyen hata"));
+      } finally { exportSettingsButton.disabled = false; }
+    });
+    importSettingsButton.addEventListener("click", () => importFileInput.click());
+    importFileInput.addEventListener("change", async () => {
+      const file = importFileInput.files?.[0];
+      if (!file) return;
+      importSettingsButton.disabled = true;
+      try {
+        const parsed = JSON.parse(await file.text());
+        let importedSettings;
+        let sourceVersion = "0.0.0";
+        if (parsed && parsed.format === "youtube-master-hub-settings" && parsed.schemaVersion === 1 &&
+            parsed.settings && typeof parsed.settings === "object" && !Array.isArray(parsed.settings)) {
+          importedSettings = parsed.settings;
+          if (typeof parsed.appVersion === "string" && /^\\d+\\.\\d+\\.\\d+(?:-dev\\.\\d+)?$/.test(parsed.appVersion)) {
+            sourceVersion = parsed.appVersion;
+          }
+        } else if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
+                   !("format" in parsed) && !("settings" in parsed)) {
+          importedSettings = parsed;
+        } else {
+          throw new Error("Dosya biçimi veya sürümü desteklenmiyor.");
+        }
+        if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
+        if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
+        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion };
+        for (const module of modules) replacement["panel.moduleSeen." + module.id] = 0;
+        await storage.replaceAll(replacement);
+        setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
+        location.reload();
+      } catch (error) {
+        setStatus("Ayarlar içe aktarılamadı: " + (error?.message || "Geçersiz dosya."));
+      } finally {
+        importSettingsButton.disabled = false;
+        importFileInput.value = "";
+      }
+    });
+    backupActions.append(exportSettingsButton, importSettingsButton);
+    backupSection.append(backupHeading, backupDescription, backupActions, importFileInput);
+    about.append(shortcuts, apiTitleRow, apiDescription, apiInput, apiActions, backupSection);
 
     const controls = new Map();
     const cards = new Map();
     const categories = new Map();
     const categoryOrder = ["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Müzik", "Diğer"];
+
+    function refreshModuleControls() {
+      const prerequisitesReady = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
+      for (const module of modules) {
+        const control = controls.get(module.id);
+        if (!control) continue;
+        const allowed = module.requiresModule ? prerequisitesReady : module.canEnable !== false;
+        control.checkbox.disabled = !state.active || !allowed;
+        control.checkbox.title = !state.active
+          ? "Master Hub pasif. Üstteki oynat düğmesiyle etkinleştirin."
+          : (allowed ? "" : (module.disabledReason || "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın."));
+      }
+    }
 
     function setStatus(message, action = null) {
       status.replaceChildren(document.createTextNode(message));
@@ -558,6 +644,7 @@
         categoryRoot.append(empty);
       }
       applySearch();
+      refreshModuleControls();
       if (state.selected) {
         const selected = modules.find(m => m.id === state.selected);
         if (selected) updateDetail(selected);
@@ -669,7 +756,13 @@
       } finally { apiSave.disabled = apiClear.disabled = false; }
     });
 
-    const setOpen = open => { panel.hidden = !open; if (open) panel.classList.remove("minimized"); };
+    const setOpen = open => {
+      const next = Boolean(open);
+      const changed = panel.hidden === next;
+      panel.hidden = !next;
+      if (next) panel.classList.remove("minimized");
+      if (changed) onVisibilityChange(next);
+    };
 
     // Panel başlığından sürükleme; konum uzantı depolamasında kalıcı tutulur.
     let dragState = null;
@@ -719,6 +812,7 @@
     minimize.addEventListener("click", () => panel.classList.toggle("minimized"));
     body.append(creator, tabs, moduleView, about);
     panel.append(head, body, footer);
+    updateActiveToggle(state.active);
     shadow.append(style, panel);
     document.documentElement.append(host);
 
@@ -741,6 +835,7 @@
         }
       } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
+      refreshModuleControls();
       const allowed = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
       for (const module of modules) if (module.requiresModule) {
         const dependent = controls.get(module.id);
@@ -755,14 +850,9 @@
         else setOpen(false);
       },
       setPrerequisiteState: (subscriptionsEnabled, subscriptionsReady) => {
-        for (const module of modules) {
-          if (!module.requiresModule) continue;
-          const control = controls.get(module.id);
-          if (!control) continue;
-          const allowed = subscriptionsEnabled && subscriptionsReady;
-          control.checkbox.disabled = !allowed;
-          control.checkbox.title = allowed ? "" : "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
-        }
+        globalThis.YTMH_SUBSCRIPTIONS_ENABLED = subscriptionsEnabled === true;
+        globalThis.YTMH_SUBSCRIPTIONS_READY = subscriptionsReady === true;
+        refreshModuleControls();
       },
       setModuleState: (id, enabled, error = null) => {
         const control = controls.get(id);
@@ -771,13 +861,12 @@
         if (selectedModule) selectedModule.enabled = Boolean(enabled);
         if (state.selected === id && selectedModule) renderSettings(selectedModule);
         if (error) setStatus("Hata: " + (error.message || "Modül işlemi başarısız."));
-        const allowed = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
-        for (const module of modules) {
-          if (!module.requiresModule) continue;
-          const dependent = controls.get(module.id);
-          if (dependent) dependent.checkbox.disabled = !allowed;
-        }
-      }
+        refreshModuleControls();
+      },
+      setActive: active => {
+        updateActiveToggle(active);
+      },
+      isVisible: () => !panel.hidden
     };
   }
 

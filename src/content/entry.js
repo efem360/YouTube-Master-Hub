@@ -23,16 +23,27 @@
     const next = Boolean(nextActive);
     if (next === hubActive) return;
     if (next) {
-      await manager.resume();
-      await storage.set("panel.active", true);
       hubActive = true;
-      panel?.setActive(true);
+      try {
+        await storage.set("panel.active", true);
+        await manager.resume();
+      } catch (error) {
+        hubActive = false;
+        try { await storage.set("panel.active", false); } catch {}
+        throw error;
+      }
     } else {
       await manager.suspend();
-      await storage.set("panel.active", false);
       hubActive = false;
-      panel?.setActive(false);
+      try {
+        await storage.set("panel.active", false);
+      } catch (error) {
+        hubActive = true;
+        await manager.resume();
+        throw error;
+      }
     }
+    panel?.setActive(hubActive);
     notifyToolbarState(panel?.isVisible() === true);
   }
 
@@ -79,7 +90,8 @@
     };
     for (const module of modules) {
       module.isNew = module.isNew === true ||
-        (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0);
+        (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
+        (module.settingsIntroducedInVersion && compareVersions(module.settingsIntroducedInVersion, settingsSourceVersion) > 0);
     }
     manager = new globalThis.YTMH.ModuleManager(modules, storage);
     await manager.restore({ start: hubActive });

@@ -23,6 +23,11 @@ for (const filename of manifestFiles) {
     }
   }
 
+  for (const iconPath of Object.values(manifest.action?.default_icon ?? {})) {
+    try { await access(path.join(root, iconPath)); }
+    catch { errors.push(`${filename}: missing toolbar icon ${iconPath}`); }
+  }
+
   if ((manifest.host_permissions ?? []).some((host) => host === "<all_urls>")) {
     errors.push(`${filename}: broad <all_urls> host permission is not allowed`);
   }

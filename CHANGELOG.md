@@ -4,6 +4,29 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.19] — Active/passive lifecycle, column ordering and settings backup
+
+### Fixed
+- Replaced the incorrect extension artwork in the panel's active/passive control with YouTube-like pause/play glyphs (**Ⅱ / ▶**).
+- Active/passive transitions now use module lifecycle start/stop in the current tab; no page reload is required. The panel remains accessible while passive, with only its header activation control available.
+- The browser toolbar action only opens/closes the panel; it never changes active/passive state. The toolbar displays the supplied PNGs for active/open, active/closed and passive states.
+- Replaced the watch-page side-column flex layout with a three-column CSS Grid and explicit player stacking so the recommendation column cannot cover the player's controls.
+
+### Added
+- Added all six permutations for the Comments / Video / Recommendations column order.
+- Renamed the secondary tab to **Other** and organized it as Quick Access, Shared API Key, and Settings Import/Export.
+- Added JSON export of extension-local settings and full replacement import. Import reloads the current tab once so all module states and settings are restored consistently.
+- Backups carry the source app version. Older version backups keep missing/new modules disabled and show red new-feature markers for modules/settings introduced after the backup. Legacy flat key/value JSON backups are also accepted.
+- Added the supplied Panel Open, Panel Closed and Panel Passive icon assets (16px and 32px) to both browser packages.
+
+### Performance
+- Active/passive control uses existing module lifecycle hooks; no new polling loop or background scan was added.
+- Backup operations run only after an explicit user action. Pre-roll ad interception remains conservative.
+
+### Verification
+- Automated tests, Chrome/Firefox packaging and live YouTube acceptance have not yet been run for this branch.
+
+
 ## [0.1.0-dev.18] — Draggable panel, active/passive mode and watch-page layout fix
 
 ### Added

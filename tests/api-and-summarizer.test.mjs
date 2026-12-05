@@ -9,8 +9,9 @@ const entry = await readFile(new URL("../src/content/entry.js", import.meta.url)
 const chrome = JSON.parse(await readFile(new URL("../manifest.chrome.json", import.meta.url), "utf8"));
 const firefox = JSON.parse(await readFile(new URL("../manifest.firefox.json", import.meta.url), "utf8"));
 
-test("Kısayollar ve bilgi tab contains the shared API key control, not panel usage help", () => {
-  assert.match(panel, /Kısayollar ve bilgi/);
+test("Diğer tab contains quick access and the shared API key control", () => {
+  assert.match(panel, /aboutTab\.textContent = "Diğer"/);
+  assert.match(panel, /Hızlı Erişim/);
   assert.match(panel, /Ortak API anahtarı/);
   assert.match(panel, /apiInput\.type = "password"/);
   assert.match(panel, /storage\.apiKey\.set\(value\)/);

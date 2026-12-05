@@ -114,7 +114,7 @@ test("compact panel has branded inline search, selectable details, categories an
   assert.match(panel, /movePinned\(module\.id, 1\)/);
   assert.match(panel, /panel\.moduleSeen\./);
   assert.match(panel, /module\.isNew !== true/);
-  assert.match(entry, /manager\.list\(\), \(id, enabled\) =>[\s\S]*?storage/);
+  assert.match(entry, /manager\.list\(\),\s*\(id, enabled\) =>[\s\S]*?storage/);
   assert.match(manager, /category: module\.category/);
   assert.match(manager, /isNew: module\.isNew === true/);
 });
