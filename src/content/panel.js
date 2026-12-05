@@ -443,8 +443,11 @@
       switchLabel.className = "switch";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
-      checkbox.disabled = module.canEnable === false;
-      if (module.canEnable === false) checkbox.title = module.disabledReason || "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
+      const canEnableNow = module.requiresModule
+        ? globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true
+        : module.canEnable !== false;
+      checkbox.disabled = !canEnableNow;
+      if (!canEnableNow) checkbox.title = module.disabledReason || "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
       checkbox.dataset.moduleId = module.id;
       checkbox.checked = Boolean(module.enabled);
       checkbox.setAttribute("aria-label", module.label + " özelliğini etkinleştir");
