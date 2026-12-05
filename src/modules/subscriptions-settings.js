@@ -226,6 +226,7 @@
     async function stop() {
       enabled = false;
       cancelled = true;
+      await storage.set("subscriptions.autoSyncPending", false);
       if (navigationHandler) {
         document.removeEventListener("yt-navigate-finish", navigationHandler);
         window.removeEventListener("popstate", navigationHandler);
