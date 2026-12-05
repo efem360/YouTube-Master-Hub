@@ -33,6 +33,10 @@ Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 - Package files and SHA-256 checksums.
 - Rollback and storage-schema migration notes.
 
+## dev.21 acceptance notes
+
+dev.21 corrects per-tab toolbar state recovery, synchronizes module toggles/settings across open tabs, fixes backup version parsing and gives module/setting import markers separate ownership. The Other sections no longer use a shared card background, and watch-layout choices use visual previews. Do not mark dev.21 accepted until automated CI and live Chrome/Firefox tests pass.
+
 ## dev.20 acceptance notes
 
 dev.20 adds independent Other-tab accordions, per-tab toolbar icon state, aligned active/passive header control, normalized invalidated-context errors, and one-session import-difference indicators. A stale content-script context cannot be revived after an extension reload; tab refresh is the supported recovery action.
