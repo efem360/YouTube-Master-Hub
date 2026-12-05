@@ -196,7 +196,11 @@
       globalThis.YTMH_SUBSCRIPTIONS_ENABLED = true;
       await loadRecords();
       navigationHandler = async () => {
-        if (await storage.get("subscriptions.autoSyncPending", false) && location.pathname.startsWith("/feed/channels")) {
+        if (!location.pathname.startsWith("/feed/channels")) {
+          if (running) cancelled = true;
+          return;
+        }
+        if (await storage.get("subscriptions.autoSyncPending", false)) {
           await storage.set("subscriptions.autoSyncPending", false);
           void runFullScan();
         }
