@@ -1,5 +1,5 @@
 // ==UserScript==
-// @name         efem360 YouTube Abonelik Filtresi
+// @name         efem360 YouTube Önerileri Yanlızca Abone Olunan Kanallarla Kısıtlayın
 // @namespace    https://github.com/efem360
 // @version      1.0.0
 // @description  YouTube önerilerini yalnızca abone olunan kanallarla sınırlar, abonelikleri senkronize eder ve özel kanal filtreleri sunar.
