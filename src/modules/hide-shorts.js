@@ -14,7 +14,11 @@
         ytd-rich-item-renderer:has(a[href^="/shorts/"]),
         ytd-video-renderer:has(a[href*="/shorts/"]),
         ytd-compact-video-renderer:has(a[href*="/shorts/"]),
-        ytm-rich-item-renderer:has(a[href*="/shorts/"]) {
+        ytm-rich-item-renderer:has(a[href*="/shorts/"]),
+        ytd-guide-entry-renderer:has(a#endpoint[title="Shorts"]),
+        ytd-guide-entry-renderer:has(a#endpoint[href="/shorts"]),
+        ytd-mini-guide-entry-renderer:has(a[href="/shorts"]),
+        ytd-mini-guide-entry-renderer:has(a[title="Shorts"]) {
           display: none !important;
         }
       `;
@@ -29,8 +33,8 @@
       label: "Shorts İçeriklerini Gizle",
       category: "İçerik kontrolü",
       introducedInVersion: "0.1.0-dev.15",
-      description: "Ana sayfa ve video listelerindeki Shorts bölümlerini gizler.",
-      details: "Ana sayfa, arama sonuçları ve öneri listelerinde Shorts olarak tanımlanan bölümleri gizler. Shorts oynatıcısını veya YouTube hesabındaki içerikleri silmez. YouTube'un kart yapısı değişirse bazı Shorts alanları görünmeye devam edebilir.",
+      description: "Ana sayfa ve video listelerindeki Shorts içeriklerini ve sol menüdeki Shorts girişini gizler.",
+      details: "Ana sayfa, arama sonuçları ve öneri listelerinde Shorts olarak tanımlanan bölümleri gizler. Shorts içerik kartlarını, Shorts raflarını ve sol gezinme menüsündeki Shorts bağlantısını gizler. YouTube'un DOM yapısı değişirse yeni giriş noktaları eklemek gerekebilir.",
       defaultEnabled: false,
       start,
       stop
