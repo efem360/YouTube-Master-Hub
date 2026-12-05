@@ -3,6 +3,12 @@
 > **Güncel proje durumu (2026-12-06):** Sürüm `0.1.0-dev.21`, dal `fix/dev20-stability`, açık PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5). CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) 77/77 test ile Chrome/Firefox derlemelerini geçti; iki paket de incelendi. Bu başarı canlı kabul değildir. Kullanıcının son testinde sekmeler arası senkronizasyon, Diğer sekmesinin bağımsız bölümleri ve altı görsel yerleşim önizlemesi başarılı; toolbar ikonları ve içe aktarma farkı işaretleri başarısız; Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe Aktar kontrollerinin Özellikler alanında da görünmesi hata olarak kaydedildi. Bu üç sorun açık kalır; PR #5 düzeltilip Chrome/Firefox'ta yeniden test edilmeden birleştirilmez. Aşağıdaki eski sürüm başlıklı kayıtlar tarihsel geliştirme notlarıdır, güncel durum beyanı değildir.
 
 
+## Yeni özellik ve Tampermonkey teslimat standardı
+
+Her yeni özellik iki ayrı hedefte hazırlanır: panelin yönettiği WebExtension modülü ve bağımsız Tampermonkey betiği. Ham/orijinal JS girdisi `sources/incoming/` altına eklenir; tamamlanmış efem360 userscript `sources/` köküne, eklenti modülü `src/modules/` altına yerleştirilir. Ham kaynak değiştirilmeden korunur. Tampermonkey betiği WebExtension API'lerine bağımlı olamaz.
+
+Uygulama sırası, test zorunlulukları ve dosya adlandırma standardı için [Yeni Özellik Geliştirme ve Kaynak Taşıma](FEATURE-WORKFLOW.tr.md) belgesini esas alın.
+
 ## Gereksinimler
 
 - Node.js LTS
