@@ -23,7 +23,7 @@ The panel has 20 registered features, including the new central **Subscription S
 - [x] No unreported browser or browser-version detail is inferred from this feedback.
 - [ ] dev.15 must not be marked independently accepted unless its separate test result is recorded.
 
-### dev.17 changes in progress
+### dev.17 changes and verification
 
 Code commit `40fa3d29e814c7c764fe8e7848cd7d4d0b22970f8583e00f324ef8ec6444f5a4` passed CI. This is not live YouTube acceptance.
 
