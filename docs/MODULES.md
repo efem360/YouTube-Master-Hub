@@ -13,7 +13,7 @@
 
 The project owner states that the source/work is theirs and that archived license headers were entered fictitiously. License labels are not a reason to omit, postpone or reorder features. Technical review of external requests, internal YouTube APIs, proxies, storage, privacy, security, reliability and performance remains required.
 
-## Current panel inventory — dev.17
+## Current panel inventory — dev.18
 
 There are 20 registered panel features:
 
