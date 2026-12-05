@@ -149,7 +149,7 @@
     async syncExternalChanges(changes = {}) {
       const entries = Object.entries(changes || {});
       for (const [key, change] of entries) {
-        const match = key.match(/^module\\.(.+)\\.enabled$/);
+        const match = key.match(/^module\.(.+)\.enabled$/);
         if (!match) continue;
         const id = match[1];
         if (!this.modules.has(id) || this.pendingStates.has(id)) continue;
@@ -163,7 +163,7 @@
       const relevant = entries.some(([key]) =>
         !key.startsWith("panel.") &&
         !key.startsWith("settings.") &&
-        !/^module\\..+\\.enabled$/.test(key)
+        !/^module\..+\.enabled$/.test(key)
       );
       if (!relevant) return;
 
