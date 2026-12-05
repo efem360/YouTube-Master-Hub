@@ -10,7 +10,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Yedek dosyasındaki uygulama sürümünü doğru ayrıştır; geçersiz sürüm ifadesi nedeniyle karşılaştırmanın yanlışlıkla `0.0.0` sürümüne düşmesi engellendi.
 - Modülün yeni olma işareti ile ayarın yeni olma işaretini ayır; kırmızı işaret yalnızca içe aktarılan yedekten sonra eklenen ilgili modül veya ayarda görünür.
 - Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında araç çubuğu ikonunu gerçek panel görünürlüğüyle eşleştir.
-- Modül etkinleştirme durumlarını ve kayıtlı modül ayarlarını açık YouTube sekmeleri arasında eşitle; aynı değeri depoya tekrar yazma.
+- Modül anahtarlarını, kayıtlı modül ayarlarını, panel konumunu, sabitlenmiş modülleri, ortak API anahtarını ve içe aktarma farkı işaretlerinin durumunu açık YouTube sekmeleri arasında eşitle.
 
 ### Değiştirildi
 - Altı izleme düzeni seçeneği, metin etiketli kutular yerine küçük görsel sütun önizlemeleriyle sunulur.
