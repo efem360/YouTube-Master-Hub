@@ -1,8 +1,8 @@
 # YouTube Master Hub
 
-A minimal, modular YouTube browser extension for Chrome and Firefox. I develop and maintain this project, define its feature scope, run its automated checks, and perform its browser acceptance tests.
+A minimal, modular YouTube browser extension for Chrome and Firefox. The project owner maintains the source archive and defines the required feature scope and acceptance criteria.
 
-> **Current build: 0.1.0-dev.16.** dev.16 continues the source-completion phase. It adds the automatic-like threshold marker and debug option, a Shorts progress HUD, normalized channel-name matching and an automatic DOM scan for subscriptions, remaining comments-side cleanup selectors, and a members-only badge detection correction. The subscription scan merges records and does not delete existing entries. Some source sub-features remain outstanding, especially the API/iframe subscription synchronizer and advanced filter payload extraction. dev.15 and dev.16 both require live acceptance in Chrome and Firefox; CI is tracked separately.
+ > **Current build: 0.1.0-dev.17.** The project remains in Phase 1: completing partially migrated source features. dev.16 was tested by the owner; no panel opening/closing or visual-use defect was reported, and newly added behavior without negative feedback is recorded as working. dev.17 adds the dedicated Subscription Settings gate, scan/cancel/TXT export controls, compact Automatic Like controls (1–99, no debug option), independent recommendation scrolling, statement-banner/mealbar hiding, skippable-ad Skip automation, Shorts navigation hiding and updated labels. CI and live acceptance for dev.17 are pending.
 
 ## Project goals
 
@@ -21,14 +21,14 @@ Design priorities:
 - Categorized feature cards, search, detailed descriptions, pinning, and custom pin order.
 - Shared feature lifecycle manager and browser storage adapter.
 - Playback speed control from 0.5x to 5.0x in 0.5x increments.
-- Subscribed-channel highlighting and subscriptions-only feed filtering.
-- Members-only video card filtering, compact watch layout, comment hiding and hover-to-reveal masthead.
+- Subscription Settings with scan, cancel, TXT export and a prerequisite gate for subscribed-channel highlighting and subscriptions-only feed filtering.
+- Members-only video card filtering, Small Side Recommendations, comment hiding and hover-to-reveal masthead.
 - Picture-in-Picture blocking, YouTube UI language and region selectors, Viewer Mode, Shorts auto-skip and opt-in automatic likes at a selected watch percentage, with a resettable total counter.
 - Premium-style logo label and Rainbow Theme.
 - dev.15 options: hide Shorts cards, move comments beside the player on wide screens, hide community posts and hide feed ad cards.
-- dev.16 completion work: Automatic Like threshold marker and debug option, Shorts progress HUD, subscription name matching and DOM scan, additional comments cleanup and members-only badge detection fix.
+- dev.17 changes: Automatic Like uses a compact 1–99 threshold and inline total/reset control; debug is removed. Comments beside video use an independently scrollable recommendations column. Hide Shorts also hides the guide entry. Hide Feed Ads hides statement banners/mealbar promos and clicks Skip when an active player ad becomes skippable.
 
-General autoplay prevention and default live-chat collapse remain out of the active build; their source files are archived and are not included in the dev.16 package. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default.
+General autoplay prevention and default live-chat collapse remain out of the active build; their source files are archived and are not included in the dev.16 package. Shorts Auto Skip is a separate feature limited to /shorts/ pages. All active features are off by default. Subscription-dependent features remain disabled until Subscription Settings is enabled and a non-empty list is ready.
 
 ## Repository layout
 
@@ -45,7 +45,7 @@ General autoplay prevention and default live-chat collapse remain out of the act
 └── package.json
 ```
 
-The `sources/` archive contains 28 JavaScript files (23 main-pool files and five separately supplied inputs). The files in `sources/` are reference inputs and are not loaded directly by the extension.
+The `sources/` archive contains 28 JavaScript files (23 main-pool files and five separately supplied inputs). A source file may contain multiple independent user-facing functions; the project is complete only when every real function and sub-function is migrated and accepted in Chrome and Firefox.
 
 ## Build
 
@@ -82,3 +82,4 @@ The project owner states that the work is their own and that license headers in 
 - [Feature inventory — English](docs/MODULES.md)
 - [Feature inventory — Turkish](docs/MODULES.tr.md)
 - [Ownership and license metadata](docs/LICENSING.md)
+- [Current source completion roadmap](docs/ROADMAP.md)
