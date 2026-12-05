@@ -51,7 +51,7 @@ test("active/passive and per-tab toolbar state update without reload", async () 
   assert.match(background, /makeIcon\("active"\)/);
   assert.match(background, /makeIcon\("closed"\)/);
   assert.match(background, /makeIcon\("passive"\)/);
-  assert.match(background, /tabs\.onActivated/);
+  assert.match(background, /tabs\?\.onActivated/);
   assert.match(background, /tabId, path: ICONS\[state\]/);
   assert.match(background, /YTMH_PANEL_STATE/);
   assert.match(background, /YTMH_TOGGLE_PANEL/);
@@ -114,7 +114,7 @@ test("import difference markers appear once and only for imported older settings
   assert.match(entry, /module\.introducedInVersion/);
   assert.match(entry, /module\.settingsIntroducedInVersion/);
   assert.match(entry, /panel\.importBadgeOpened/);
-  assert.match(entry, /panel\.clearImportBadges/);
+  assert.match(entry, /panel\?\.clearImportBadges\?\.\(\)/);
   assert.match(panel, /module\.isNew !== true/);
   assert.doesNotMatch(panel, /markSeen\(/);
   assert.match(panel, /panel\.importBadgePending/);
