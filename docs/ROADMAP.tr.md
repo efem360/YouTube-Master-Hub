@@ -1,103 +1,103 @@
 # Proje Yol Haritası
 
-Bu yol haritası zorunlu aktarım sırasını tanımlar. Bir kaynak dosyanın arşivlenmiş olması veya bir özelliğin kısmen bulunması, tamamlandığı anlamına gelmez.
+Bu yol haritası zorunlu kaynak aktarım sırasını tanımlar. Bir dosyanın arşivlenmiş veya bir özelliğin kısmen uygulanmış olması tamamlandığı anlamına gelmez.
 
 ## Tamamlanma sözleşmesi
 
-Proje ancak arşivdeki 28 JavaScript kaynak dosyasında gerçekten bulunan kullanıcıya dönük her özellik ve alt işlev:
-1. eklentiye aktarılıp kabul kriterlerini geçtiğinde veya
-2. kaynak dosyanın gövdesinde gerçekte bulunmadığı doğrulandığında (örneğin dosya adı/gövde uyuşmazlığı) ve bu durum belgelendiğinde tamamlanmış sayılır.
+Proje ancak arşivdeki 28 JavaScript dosyasında gerçekten bulunan kullanıcıya dönük her özellik ve alt işlev uygulanıp kaynağıyla eşleştirildiğinde, test edildiğinde ve Chrome ile Firefox'ta kabul edildiğinde tamamlanmış sayılır. Dosya adı/gövde uyuşmazlığı, doğrulanmış kaynak uyuşmazlığı olarak belgelenir; dosya adından hareketle özellik uydurulmaz.
 
-Bu projede lisans kaynaklı bir dışlama veya erteleme yoktur. Proje sahibi çalışmanın kendisine ait olduğunu ve kaynak dosyalarındaki lisans başlıklarını hayali olarak girdiğini belirtmiştir. Bu nedenle bu başlıklar aktarım engeli olarak kullanılmayacaktır. Teknik doğruluk, güvenlik, gizlilik, YouTube uyumluluğu, performans ve tarayıcı kabul testleri zorunludur.
+Lisans kaynaklı dışlama veya erteleme yoktur. Proje sahibi kaynak/çalışmanın kendisine ait olduğunu ve lisans başlıklarını hayali olarak girdiğini belirtmiştir. Bu başlıklar aktarım engeli değildir. Teknik doğruluk, gizlilik, güvenlik, YouTube uyumluluğu, performans ve tarayıcı kabulü zorunludur.
 
-Başarılı derleme veya CI, YouTube üzerinde canlı davranışın kanıtı değildir. Tamamlanma için kaynak-özellik eşlemesi, otomatik kontroller, Chrome ve Firefox kabul testleri ve aktarılmamış hiçbir kaynak özelliği kalmadığının doğrulanması gerekir.
+Başarılı derleme veya CI canlı kabul değildir. Projenin tamamlanması; aktarılmamış kaynak özelliği, kısmi aktarım, eksik alt işlev veya çözümlenmemiş kaynak-modül eşlemesi kalmaması demektir.
 
-## Mevcut aşama — 0.1.0-dev.16
+## Mevcut aşama — 0.1.0-dev.17
 
-**Aşama: 1. Faz — kısmen aktarılmış özellikleri tamamlama. 1. Faz henüz tamamlanmadı.**
+**1. Faz: kısmen aktarılmış tüm özellikleri tamamlama. 1. Faz hâlâ açık.**
 
-Ana dalda panele kayıtlı 19 özellik bulunuyor. Kaynak arşivinde 28 JavaScript dosyası var: ana havuzda 23 dosya ve ayrıca sağlanan beş dosya. Her dosya birden fazla bağımsız işlev içerebildiği için dosya sayısı ile özellik sayısı aynı ölçü değildir.
+Panelde yeni **Abonelik Ayarları** kontrolü dâhil 20 kayıtlı özellik bulunuyor. Kaynak arşivinde 28 JavaScript dosyası var: ana havuzda 23, ayrıca sağlanan beş dosya. Bir dosya birden fazla kullanıcıya dönük özellik içerebildiğinden dosya sayısı özellik sayısı değildir.
 
-### dev.15 tabanı
-- [x] Kategori daraltma, Sabit bölümünün davranışı, otomatik beğeni sayacı sıfırlama, kısayol temizliği ve yeni özellik işaretinin görünürlüğü için düzeltmeler kaydedildi.
-- [x] Dört isteğe bağlı özellik eklendi: Shorts Kartlarını Gizle, Yorumları Yan Sütuna Taşı, Topluluk Gönderilerini Gizle ve Akış Reklamlarını Gizle.
-- [x] Daha önce kaydedilen dev.15 CI çalışmasında 56 test ve Chrome/Firefox paketlemeleri başarılı oldu.
-- [ ] dev.15'in YouTube üzerinde Chrome ve Firefox canlı kabul testi bekliyor.
+### dev.16 kullanıcı kabulü
 
-### dev.16 değişiklikleri
-- [x] Otomatik Beğeni: izlenme eşiğini gösteren kırmızı ilerleme işareti eklendi.
-- [x] Otomatik Beğeni: kalıcı hata ayıklama kayıt seçeneği eklendi.
-- [x] Shorts Otomatik Geçiş: yeşil/turuncu/kırmızı eşikli yüzen yüzde göstergesi ve kapatıldığında temizleme eklendi.
-- [x] Abonelik kayıtları: kanal ID ve handle eşleşmesine ek olarak normalize edilmiş kanal adı eşleştirmesi eklendi.
-- [x] Abonelik kayıtları: Abonelikler sayfasında otomatik DOM yükleme/tarama, görünür ilerleme ve iptal eklendi. Eski kayıtlar birleştirilir; tarama kayıtları silmez.
-- [x] Abonelik filtresi: abonelik kayıtları güncellendiğinde bellekteki indeksini yeniler ve normalize edilmiş ad eşleşmesini temkinli biçimde kullanır.
-- [x] Yorumları Yan Sütuna Taşı: kaynakta bulunan küçük resim boyutu, tanıtım/çip temizliği ve bilinen reklam alanı seçicileri eklendi.
-- [x] Katıl'a Özel Videoları Gizle: rozetin üst öğesinde aria-hidden=true bulunması nedeniyle rozetin yok sayılması engellendi; canlı kabul testi hâlâ gerekli.
-- [x] dev.16 CI 47280632833 başarılı: 63/63 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi.
-- [ ] dev.16'nın YouTube üzerinde Chrome ve Firefox canlı kabul testi.
-- [ ] dev.15 → dev.16 yükseltme yolunu ve mevcut ayarların korunmasını doğrula.
+- [x] Proje sahibi dev.16'yı test etti; açma/kapatma veya görsel kullanım sorunu bildirmedi.
+- [x] Proje sahibinin açık kabul kuralı gereği dev.16'da yeni eklenen ve olumsuz bildirim almayan işlevler bu testte çalışıyor olarak kaydedildi.
+- [x] Geri bildirimde belirtilmeyen tarayıcı veya sürüm bilgisi varsayılmadı.
+- [ ] Ayrı test sonucu kaydedilmedikçe dev.15 bağımsız olarak kabul edildi sayılmayacak.
+
+### dev.17 değişiklikleri
+
+- [x] **Kompakt İzleme Görünümü**, **Küçük Kenar Önerilenler** olarak yeniden adlandırıldı.
+- [x] Otomatik Beğeni eşik girişi 1–99 aralığında daraltıldı; **Toplam Sayaç** ve sayı aynı satıra alındı, yanına küçük sıfırlama kontrolü eklendi, Hata Ayıklama tamamen kaldırıldı.
+- [x] **Yorumları Yan Sütuna Taşı**, **Yorumları Video Yanına Taşı** olarak yeniden adlandırıldı.
+- [x] Öneri sütunu ekran yüksekliğiyle sınırlandı ve bağımsız dikey kaydırma alanına dönüştürüldü.
+- [x] Akış Reklamlarını Gizle, statement banner tanıtımlarını ve Premium mealbar açılır pencerelerini de gizleyecek şekilde genişletildi.
+- [x] Oynatıcıda reklam etkinken ve Atla düğmesi etkin olduğunda otomatik tıklama eklendi. Atlanamayan video reklamlarının engellendiği iddia edilmiyor.
+- [x] Shorts gizleme, sol gezinme menüsündeki Shorts girişini de kapsayacak şekilde genişletildi.
+- [x] Abonelikler kategorisine ayrı **Abonelik Ayarları** aç/kapat kontrolü eklendi.
+- [x] Abonelik tarama, durdurma, Abonelikler sayfasını açma ve TXT dışa aktarma işlemleri bu bölüme taşındı.
+- [x] Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar, Abonelik Ayarları açık ve en az bir abonelik kaydı hazır olmadan etkinleştirilemez.
+- [x] Abonelik Ayarları kapatıldığında ona bağlı abonelik modülleri de kapatılır.
+- [ ] dev.17 CI, otomatik test, Chrome/Firefox derlemeleri ve artifact yüklemeleri.
+- [ ] dev.17'nin Chrome ve Firefox'ta kullanıcı canlı kabulü.
 
 ### 1. Faz — kısmi aktarımlarda kalan işler
-Bunlar tamamlanmadan hiç aktarılmamış özelliklere başlanmayacak.
 
-1. **Abone kanal kontrolü / senkronizasyon**
-   - InnerTube browse continuation sayfalaması ve tüm sonuçların toplanması.
-   - API yetkilendirme/başlık oluşturma ve yedek davranış.
-   - Iframe üzerinden abonelik sayfası yedek yöntemi.
-   - Yalnızca abonelikten çıktığı kesin doğrulanan kanalları güvenli biçimde silme.
-   - Altı saatlik tam senkronizasyon, saatlik durum kontrolü ve güvenli iptal.
-   - Geçerli kanalın abonelik durumunu izleme.
-   - İlerleme/başlık durumu, kayıtlı kanalları listeleme, sıfırlama/yeniden eşitleme ve sürüm güncelleme bildirimi.
-   - dev.16'daki DOM taraması bu kaynak işlevlerinin yerine geçmez.
+1. **Abonelik verisi ve senkronizasyon**
+   - dev.17 DOM taraması, yüklenmiş kanal kartlarını toplar, kayıtları birleştirir, iptal edilebilir ve UTF-8 TXT olarak dışa aktarabilir.
+   - Kaynakta bulunan InnerTube browse continuation sayfalaması, tüm abonelikleri alma, yetkilendirme/başlık oluşturma ve istek yedeği, iframe yedeği, yalnızca kesin doğrulanan abonelikten çıkış kayıtlarını silme, altı saatlik tam senkronizasyon, saatlik durum kontrolü, geçerli kanal abonelik durumu izleme, kayıtlı kanalları listeleme, sıfırlama/yeniden eşitleme, ilerleme/başlık bildirimi ve sürüm güncelleme bildirimi hâlâ aktarılmalıdır.
+   - Eski /c/ ve /user/ kimlikleri eklenmeli; kanal ID, handle ve normalize ad eşleşmesi birlikte ele alınmalıdır.
+   - Eksik DOM taraması veya belirsiz API yanıtı nedeniyle mevcut kayıtlar silinmemelidir.
 
 2. **Gelişmiş yalnızca abonelik filtresi**
-   - Eski /c/ ve /user/ kanal kimlikleri.
-   - Tam transliterasyon varyantları ve sağlam kanal adı normalizasyonu.
-   - Browse payload, InnerTube yanıtı ve izleme sayfası verisi çıkarımı.
-   - Abone olunan video ID indeksleme ve continuation destekli kayıt toplama.
-   - Kaynaktaki tüm sayfa kapsamı ve filtre kontrolleri.
-   - Bilinmeyen/kararsız kartları koru; güvenilir kanıt olmadan hiçbir kartı gizleme.
+   - Tam transliterasyon varyantları ve normalizasyon tamamlanmalı.
+   - Browse/InnerTube payload ve izleme sayfası verisi çıkarımı tamamlanmalı.
+   - Abone olunan video ID indeksi ve continuation destekli toplama eklenmeli.
+   - Kaynaktaki tüm sayfa türleri ve filtre kontrolleri karşılanmalı.
+   - Bilinmeyen veya eşleşmesi belirsiz kartlar görünür kalmalı.
 
-3. **Katıl'a özel içerik filtresi**
-   - Ana sayfa, arama, izleme önerileri, oynatma listeleri, Shorts, mobil düzen ve farklı arayüz dillerinde rozet algılamasını doğrula.
-   - SPA gezinmesi ve dinamik rozet değişikliklerinden sonra gizleme ve geri yüklemeyi doğrula.
+3. **Katıl'a özel filtre**
+   - dev.16 yanlış negatif düzeltmesi kullanıcı tarafından olumsuz bildirilmedi.
+   - Kaynakla kalan farklar karşılaştırılmalı; masaüstü/mobil, arama, ana sayfa, izleme önerileri, oynatma listeleri, Shorts, yerelleştirilmiş rozetler, dinamik güncelleme ve geri yükleme test edilmeli.
 
-4. **Yorum sütunu / temizlik**
-   - Kaynaktaki tüm kalan seçicileri ve responsive kuralları dev.16 uygulamasıyla karşılaştır.
-   - Yorum konumu, kaydırma, dar ekran geri dönüşü ve kapatma temizliğini doğrula.
+4. **Yorumları video yanına taşıma / temizlik**
+   - dev.17 öneri listesini ekran yüksekliğiyle sınırlar ve bağımsız dikey kaydırma sağlar.
+   - Kaynaktaki kalan seçiciler ve responsive kuralları karşılaştırılmalı; video/yorum/öneri genişlikleri, fare tekerleği, dar ekran davranışı ve kapatma temizliği doğrulanmalı.
 
 5. **Otomatik Beğeni ve Shorts Otomatik Geçiş**
-   - dev.16 işaretini, hata ayıklama anahtarını, eşik işlemini, sayaç sıfırlamayı, HUD'ı, eşikleri, gezinmeyi ve temizliği canlı test et.
-   - Bu aktarımlar tamamlandı olarak işaretlenmeden önce kaynak/eklenti davranış farklarını gider.
+   - dev.17 Hata Ayıklama seçeneğini kaldırır ve sayaç tasarımını değiştirir; 1–99 girişi, eşik işareti, video başına tek beğeni, toplam sayaç ve sıfırlama doğrulanmalı.
+   - Shorts HUD konumu, yüzde güncellemesi, renk eşikleri, geçiş gecikmesi, SPA gezinmesi ve temizliği doğrulanmalı.
 
-## 2. Faz — henüz entegre edilmemiş özellikler
+6. **Akış Reklamlarını Gizle ve Shorts gizleme**
+   - Statement banner, mealbar pencereleri ve akış reklam renderer'ları doğrulanmalı.
+   - Oynatıcı Atla otomasyonu yalnızca reklam aktif ve düğme etkin olduğunda tıklamalı.
+   - Atlanamayan video öncesi reklamlar mevcut CSS/content-script yaklaşımıyla güvenilir biçimde engellenemez. Ağ katmanında engelleme ayrı Manifest V3 declarativeNetRequest tasarımı, izinler, dikkatle sınırlandırılmış kurallar ve iki tarayıcıda test gerektirir; YouTube isteklerini geniş kapsamlı engellemek video oynatımını bozabilir.
+   - Shorts rafları/kartları ile sol ve mini gezinme menüsündeki Shorts girişi masaüstü/mobil düzenlerde doğrulanmalı.
 
-Yalnızca 1. Fazdaki tüm işler tamamlandıktan sonra, henüz aktarılmamış kaynak özellikleri aşağıdaki sırayla tek tek eklenecek:
+### 2. Faz — henüz aktarılmamış kaynak özellikleri, kesin sıra
 
-1. Karaliste ve beyazliste yöneticisi: kanal/video/yorum filtreleme, joker karakter eşleşmesi, hızlı ekleme kontrolleri, duraklatma davranışı, ayarlanabilir tarama ve istatistikler.
-2. Return YouTube Dislike: API sorgusu, sayılar, oran/çubuk, biçimlendirme ve Shorts desteği.
-3. Otomatik Oynatmayı Kapat: oynatma listesi sonraki video, kanal tanıtımları, ana sayfa önizlemeleri ve Shorts tekrarı.
-4. Canlı Sohbeti Varsayılan Olarak Gizle: ilk açılışta kapatma, gecikmeli DOM işleme ve SPA durumunu koruma.
-5. Yapay Zeka İçerik Filtresi: Made with AI algılama, gizle/soluklaştır modları, önbellek, sayaçlar ve kontroller.
-6. Otomatik Özet / Ask otomasyonu: dil algılama, özel istemler, oynatma listesi modu, sohbet kontrolleri, kuyruk eylemleri, tanılama ve kısayollar.
-7. YouTube Music Kontrol Merkezi: Opus tercihi, ses durumu, tekrar, otomatik duraklatma yönetimi, reklam geçişleri, beş bantlı EQ, önayarlar, preamp, temalar, yüzen arayüz, yerel ayar entegrasyonu ve IndexedDB önbelleği.
-8. Yorumcu Kanal Adları: desteklenen yorum, canlı sohbet, Music ve Studio alanlarında @handle yerine kanal adını çözümleme.
-9. Yaş Sınırı Atlama: kaynağın gerçek oynatma/yanıt yedek davranışlarını yalnızca proxy/ağ bağımlılıklarının teknik ve gizlilik incelemesinden sonra uygula.
-10. Sekmeli İzleme Görünümü: arşivde Sekmeli Görünüm adlı dosyanın JavaScript gövdesi şu anda Yaş Sınırı Atlama kaynağıyla birebir aynı. Dosya adından sekme işlevi uydurma. Gerçek bir sekmeli görünüm kodu sağlanırsa veya ayrıca tanımlanırsa yeniden değerlendir.
+1. **Karaliste / beyazliste yöneticisi** — kanal, video, yorum, oynatma listesi ve kart filtreleme; joker karakter; beyazliste istisnaları; duraklatma; hızlı ekleme; ayarlanabilir tarama; liste düzenleme ve içerik türü istatistikleri.
+2. **Return YouTube Dislike** — API sorgusu, beğenmeme sayısı, oran, oran çubuğu, sayı biçimlendirme, Shorts ve gezinme yenilemesi.
+3. **Otomatik Oynatmayı Kapat** — oynatma listesi sonraki video, kanal tanıtımları, ana sayfa önizlemeleri ve Shorts tekrarı.
+4. **Canlı Sohbeti Varsayılan Olarak Gizle** — ilk açılışta kapatma, gecikmeli DOM işleme ve SPA durumunu koruma.
+5. **Yapay Zeka İçerik Filtresi** — Made with AI algılama, gizle/soluklaştır/ters filtre modları, Shorts, sayaç, karar önbelleği, süre sonu/yeniden kontrol ve önbellek kontrolleri.
+6. **Otomatik Özet / Ask otomasyonu** — Ask paneli, çok dilli istemler, özel istem, oynatma listesi modu, canlı sohbet kontrolleri, kuyruk kaldırma, tanılama ve kaynak kısayolları.
+7. **YouTube Music Kontrol Merkezi** — Opus tercihi, oynatma durumu, kesintisiz tekrar, otomatik duraklatma, reklam geçişleri, beş bant EQ, önayarlar, preamp, temalar, yüzen kontroller, yerel ayar entegrasyonu ve IndexedDB ses önbelleği.
+8. **Yorumcu Kanal Adları** — yorum, canlı sohbet, Music yorumları ve Studio'da @handle yerine kanal adını çözümleme.
+9. **Yaş Sınırı Atlama** — kaynak oynatma/yanıt yedek davranışları; proxy/ağ bağımlılıkları teknik, gizlilik ve güvenilirlik incelemesinden sonra.
+10. **Sekmeli İzleme Görünümü** — arşivde bu adı taşıyan dosyanın JavaScript gövdesi Yaş Sınırı Atlama kaynağıyla aynıdır. Dosya adından sekme özelliği uydurulmayacak; gerçek uygulama bulunursa yeniden değerlendirilecek.
 
-Birbiriyle örtüşen kaynaklar ayrı ayrı kopyalanmayacak; davranışları birleştirilecek. Music ve Ask kaynak varyantları, abonelik kontrolü varyantları ve Master Hub görüntüleri aynı davranış için tek uygulamada birleştirilecek.
+Örtüşen kaynak varyantları paralel modüller olarak çoğaltılmayacak; davranışları birleştirilecek. Music, Ask, abonelik ve Master Hub varyantları buna dahildir.
 
-## 3. Faz — nihai tamamlama ve yayın
+### 3. Faz — nihai doğrulama ve tamamlanma
 
-- [ ] Her kaynak dosya ve kullanıcıya dönük alt işlev için kaynak-modül eşlemesi var.
-- [ ] Kısmen aktarılmış özellik kalmadı.
-- [ ] Hiç aktarılmamış kaynak özelliği kalmadı.
-- [ ] Tüm modüllerde yaşam döngüsü temizliği, depolama geçişi ve hata yönetimi var.
+- [ ] Her kaynak dosya ve kullanıcıya dönük alt işlev kaynak-modül eşlemesine sahip.
+- [ ] 1. Fazda kısmi aktarım kalmadı.
+- [ ] 2. Fazda aktarılmamış özellik kalmadı.
+- [ ] Her modülün yaşam döngüsü temizliği, depolama geçişi, hata yönetimi ve izin gerekçesi belgelendi.
 - [ ] Otomatik testler başarılı.
-- [ ] Chrome ve Firefox paketlemeleri başarılı.
-- [ ] Her özellik için Chrome ve Firefox canlı kabul testleri başarılı.
-- [ ] dev.15 → dev.16 ve nihai sürüme yükseltme testi başarılı.
+- [ ] Chrome ve Firefox paketleri üretildi.
+- [ ] Her özellik Chrome ve Firefox'ta canlı kabul edildi.
+- [ ] dev.16'dan nihai sürüme yükseltme testinde ayarlar ve abonelik verileri korundu.
 - [ ] Performans ve boşta kaynak tüketimi ölçüldü.
-- [ ] Son changelog, kaynak kataloğu, özellik envanteri ve yayın notları dağıtılan kodla aynı.
+- [ ] İngilizce/Türkçe README, changelog, yol haritası, özellik envanteri, kaynak kataloğu ve yayın notları dağıtılan kodla aynı.
 
-Herhangi bir kaynak özelliği veya alt işlev eklenmeyi, test edilmeyi ya da eşleştirilmeyi bekliyorsa proje tamamlandı olarak adlandırılmayacak.
+Herhangi bir kaynak özelliği veya alt işlev uygulanmayı, test edilmeyi, eşleştirilmeyi veya kabul edilmeyi bekliyorsa proje tamamlandı denmeyecek.
