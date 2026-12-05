@@ -81,4 +81,4 @@ The project owner tested dev.16 and reported no panel opening/closing or visual-
 
 Unskippable pre-roll ads are not considered blocked. Network-layer filtering needs a separate DNR architecture and narrow rules; broad YouTube request blocking may break playback. The subscription DOM scan does not replace InnerTube continuation pagination, iframe fallback or scheduled synchronization.
 
-Do not mark dev.17 successful until its CI results and live acceptance have been recorded.
+CI 47541913383 passed for code commit `09a17908054858341c610626eceb2a6f11560073fae551456cbf8c27e669975d`: `npm run check`, 66/66 tests, Chrome/Firefox builds and both artifacts. Chrome artifact [15942181050](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15942181050/zip); Firefox artifact [15941772091](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941772091/zip). Live acceptance remains pending.
