@@ -116,7 +116,7 @@ test("Other tab has three independent collapsible sections", async () => {
 test("import difference markers appear once and only for imported older settings", async () => {
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.match(entry, /importBadgePending &&/);
+  assert.match(entry, /importBadgePending === true &&/);
   assert.match(entry, /module\.introducedInVersion/);
   assert.match(entry, /setting\.introducedInVersion/);
   assert.match(entry, /setting\.isNew = importBadgePending === true/);
@@ -147,4 +147,21 @@ test("active/passive header control is vertically centered with adjacent buttons
   assert.match(panel, /head-actions[^}]*align-items:center/);
   assert.match(panel, /active-toggle-button[^}]*align-self:center/);
   assert.match(panel, /line-height:0/);
+});
+
+test("module toggles and settings synchronize across open YouTube tabs", async () => {
+  const entry = await read("src/content/entry.js");
+  const manager = await read("src/shared/module-manager.js");
+  const speed = await read("src/modules/playback-speed.js");
+  assert.match(entry, /manager\.syncExternalChanges\(changes\)/);
+  assert.match(manager, /async syncExternalChanges\(changes = \{\}\)/);
+  assert.match(manager, /pendingStates\.has\(id\)/);
+  assert.match(manager, /this\.setEnabled\(id, next, \{ persist: false \}\)/);
+  assert.match(manager, /module\.loadSettings\(\)/);
+  assert.match(manager, /module\.stop\(\)[\s\S]*?module\.start\(\)/);
+  assert.match(speed, /onStorageChange: changes =>/);
+  assert.match(speed, /playbackSpeed\.index/);
+  new vm.Script(manager);
+  new vm.Script(entry);
+  new vm.Script(speed);
 });
