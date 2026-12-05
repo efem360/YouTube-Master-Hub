@@ -96,7 +96,6 @@
       label: "İzleme Alanı Görünürlüğü",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.20",
-      settingsIntroducedInVersion: "0.1.0-dev.20",
       description: "İzleme ekranını, yorumları ve önerilen videoları ayrı ayrı kaldırır veya yerlerini boş bırakarak gizler.",
       details: "Her alan için Kaldır veya Gizle davranışını seçebilirsin. Kaldır seçeneği alanı yerleşimden çıkarır ve kalan alanların genişlemesini sağlar. Gizle seçeneği içeriği görünmez yapar ancak bulunduğu sütunun yerini korur. Aynı seçeneğe tekrar basarak normal görünüme dönebilirsin.",
       defaultEnabled: false,
