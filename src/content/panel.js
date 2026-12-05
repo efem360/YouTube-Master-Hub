@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.17") {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.18", onDisable = async () => { await storage?.set("panel.active", false); location.reload(); }) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -159,7 +159,27 @@
     versionInfo.textContent = "Sürüm " + version;
     versionInfo.hidden = true;
     versionInfoButton.addEventListener("click", () => { versionInfo.hidden = !versionInfo.hidden; });
-    brandTitleRow.append(brandTitle, versionInfoButton);
+    const activeToggleButton = document.createElement("button");
+    activeToggleButton.type = "button";
+    activeToggleButton.className = "version-info-button active-toggle-button";
+    activeToggleButton.title = "Master Hub aktif — pasifleştirmek için tıklayın";
+    activeToggleButton.setAttribute("aria-label", "Master Hub'ı pasif yap");
+    activeToggleButton.style.cssText = "width:27px;height:27px;border-radius:8px;padding:1px;display:inline-flex;align-items:center;justify-content:center;";
+    const activeToggleIcon = document.createElement("img");
+    activeToggleIcon.alt = "";
+    activeToggleIcon.width = 24;
+    activeToggleIcon.height = 24;
+    activeToggleIcon.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAAsQAAALEBxi1JjQAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAASpSURBVEiJlZVrbFRlEIafc9mzZy9dtqXbbm8CLaCpW5FQjIISBGMiKYiJAW9EggQRSEzqD0UDkRgiMeAtkBrBC2IwtBAgWEQhkABiA4iWtiQtEWy3pS2Fdnfp2T2757L+UDBNS2nn53zvvO/MN5kZgdFZvitYdEoNBF3Tqw7W1a9bMUXvbvfcfrRtVTXiWlhvayi77RNGKVARevfjmgkvvaECWMkEokMhbZqIipP+iMi5Nxfp/b8fzAY0AHmUAoIgigD0/LKP/uoqopEIqjeD+zZ+C+4JCII0IHFxFOQDkjFudLN8yctcbaynZPw4zPitYYPUQG5upaqqz6QFIdfj8Yq2bSsul8u2LFNVFNXKzS+Iz5w7p3vfDUsByHthJds/WM0PNXvhqUXkTArR3weiKEpbdu0qeWvJkibAlAFnfmHhmcr1G0K+zExHb1cXvR0daJEoKV1H0/oRLAtfho8CS5go/Ve9IIpMWLeNaNMF/GXldzJ2yJIjr2j8uUmhUNvlxsZSORAIvL7m7bWlx3fvdkxPK5Q4XExzZ5CpqvgVD4LqxS078DoU/qprpP9KE12WDYCUOZas2fPo3LMdwbaJ9UnInS1MvxB2PLv0teKaL7atkV2ejIXBwiLnQ7bM+2WPDtuEKdlB9ooiXQ1/ALC74wo/79jMurzxTMzwA/DAjNlUffQp47a+I3jH+F+RJYcUTGgaMzNzR9TpUFYOoawcAGblj2N/azOLi0sHYPJQ0XojCJAnKopTmVX+CPMKiocl/u7yRWKp5ACfIkmDyAEmuMdwo+ESsqI4pWBBfmVPW7u/JJYg4PIMAt+2peePcqivEzNlMMUfQBDuPqO94Qjn3DpdWswURUGS9LiGIkrDVlAYyOVI3a+Y82Yx78whTna23hXrkmWS8ThpQRBFQUQwDQPHPQQAZFlmxZrVbPpmBwuP1tBws3tInCJJmKkUooAgp8F2KAop27qngKZpNNWdpbv2GKcrXqU0KzAkLmmaOFQXth5Ni7Zp2YrLRcI0hiW/eq2D+TOe4FbV98xPOe9KDpAwTRwuFey0LRumYWQGg1zvvjKswKayGTxdWIIi3fsrr+savqJizNYWQ0wlk6n8SZO4osUAiCT1IYMqxk0eETmkaU3ECIRKMYxUUrQtq92XmcmlxL/bcFbtDtbXH8NK2yMgG2x20uYyt1A9XkTEdjnaG61ubrj4eJvf4z5uxbkv38f4CpE5X39Frts7MFpIUuz1s7FsAU29PRi2RSSpY9o2fckE11I6LZ093Jg4Fqml2Y7e7NkpAFJBUdGxxcuWl7+4bLn3veULqP3y4SGzE+J9rKo8yvOrqjlw+EecbhcOpxPV52NMTg5Z2dmk7TQNjRdTtdV7mlsaG6bKgNURDs/d8cmWRbHePqHvZs9mIH/l2tP8Hf7/iAQDbnZ+OBW307bDpr7/5Nnfym3LNnU9Dml0wzBMURQ0l9vdFYtGa6+FwzsBa9C8P3h/VvOfR56bvPfwVSLRgbvnyWk+qraeMD47pIeAlpH05K432e9TBvlURWK0vR8kELuVOl9eccD3+YbH6n86Ec47dbb7zh5XSCmxWFoHwiMV+Acb4tiD/QlQpAAAAABJRU5ErkJggg==";
+    activeToggleButton.append(activeToggleIcon);
+    activeToggleButton.addEventListener("click", async () => {
+      activeToggleButton.disabled = true;
+      try { await onDisable(); }
+      catch (error) {
+        activeToggleButton.disabled = false;
+        setStatus("Master Hub pasifleştirilemedi: " + (error?.message || "Bilinmeyen hata"));
+      }
+    });
+    brandTitleRow.append(brandTitle, versionInfoButton, activeToggleButton);
     const brandSubtitle = document.createElement("small");
     brandSubtitle.textContent = "YouTube deneyiminin kontrol merkezi";
     brand.append(brandTitleRow, brandSubtitle, versionInfo);
