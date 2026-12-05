@@ -24,7 +24,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - JSON yedekleme yalnızca kullanıcı düğmeye bastığında çalışır. Video başlangıcı reklamlarına agresif müdahale eklenmedi.
 
 ### Doğrulama
-- Otomatik testler ve Chrome/Firefox paketlemeleri bu dal için henüz çalıştırılmadı; canlı YouTube kabul testi yapılmadı.
+- GitHub Actions [47554597222](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47554597222) başarılı: `npm run check`, 72/72 test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri geçti. Canlı YouTube kabul testi henüz yapılmadı.
+- Chrome paketi: [15947013131](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15947013131/zip); Firefox paketi: [15947595741](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15947595741/zip).
 
 
 ## 0.1.0-dev.18 — Sürüklenebilir panel, aktif/pasif modu ve izleme sayfası düzenlemesi
