@@ -1,5 +1,8 @@
 # Versioning and Release Process
 
+> **Current project status (2026-12-06):** Version `0.1.0-dev.21`, branch `fix/dev20-stability`, open PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5). CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed 77/77 tests and both Chrome/Firefox builds; both packages were inspected. This is not live acceptance. The owner's latest test passed cross-tab synchronization, independent Other sections and six visual layout previews; toolbar icons and import-difference markers failed; Quick Access, Shared API Key and Settings Import also appearing in Features was reported as a defect. These three issues remain open. Do not merge PR #5 until corrected and retested in Chrome and Firefox. Older version-labelled sections below are historical development records, not current status statements.
+
+
 ## Semantic versioning
 
 Package version, Git tag and GitHub Release version must agree. The project follows Semantic Versioning:
@@ -35,7 +38,7 @@ Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 
 ## dev.21 acceptance notes
 
-dev.21 corrects per-tab toolbar state recovery, synchronizes module toggles/settings across open tabs, fixes backup version parsing and gives module/setting import markers separate ownership. The Other sections no longer use a shared card background, and watch-layout choices use visual previews. CI run [47572559092](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572559092) passed 77/77 tests and Chrome/Firefox builds; both ZIPs were inspected (51 files and 21 correctly sized icons each). Do not mark dev.21 accepted until live Chrome/Firefox tests pass.
+dev.21 corrects per-tab toolbar state recovery, synchronizes module toggles/settings across open tabs, fixes backup version parsing and gives module/setting import markers separate ownership. The Other sections no longer use a shared card background, and watch-layout choices use visual previews. CI run [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed 77/77 tests and Chrome/Firefox builds; both ZIPs were inspected (51 files and 21 correctly sized icons each). Do not mark dev.21 accepted until live Chrome/Firefox tests pass.
 
 ## dev.20 acceptance notes
 
@@ -57,7 +60,7 @@ Avoid unnecessary branches; a separate develop branch is useful only when parall
 
 Record every user-visible change. Use Added, Changed, Fixed, Security, Deprecated and Removed sections. The Turkish changelog must communicate the same changes in clear Turkish.
 
-## Current development status — dev.17
+## Historical development snapshot — dev.17
 
 dev.17 adds the Subscription Settings module, scan/cancel/TXT export controls and prerequisite management for subscription-dependent modules. Automatic Like uses a compact 1–99 threshold and inline total/reset controls; debug was removed. Recommendations beside comments scroll independently within the viewport. Hide Feed Ads hides statement-banner and mealbar promos and clicks Skip for skippable active player ads. Hide Shorts also hides the guide entry.
 
