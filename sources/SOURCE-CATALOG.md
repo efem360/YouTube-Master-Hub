@@ -1,5 +1,8 @@
 # Main Source Catalog — efem360 YouTube Control Panel
 
+> **Project scope and status (2026-12-06):** This directory is a preserved reference archive for source comparison and migration tracking in the YouTube Master Hub browser extension. Its JavaScript files are not standalone Tampermonkey deliverables and are not injected or executed as userscripts by the extension. The old request to integrate four scripts into a separate Tampermonkey project is closed. A source file being archived does not mean its behavior has been migrated. Use the [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md) for current migration and acceptance status. Current version is dev.21; PR #5 is open. The latest owner test failed toolbar icons, backup-difference markers and Other-control placement.
+
+
 This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The complete archive therefore contains 28 JavaScript files.
 
 Each JavaScript file retains its original userscript metadata header. The project owner states that license headers are fictitious and that the work is their own; any MIT/GPL wording below describes only text found in those headers, not an actual license declaration or migration gate. The files are reference inputs and are not loaded by the YouTube Master Hub WebExtension.
