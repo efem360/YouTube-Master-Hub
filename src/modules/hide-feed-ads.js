@@ -15,8 +15,26 @@
       if (skip && !skip.disabled && skip.getAttribute("aria-disabled") !== "true") skip.click();
     }
     function attachPlayerObserver() {
+      const isPlayerPage = location.pathname === "/watch" || location.pathname.startsWith("/shorts/");
+      if (!isPlayerPage) {
+        playerObserver?.disconnect(); playerObserver = null;
+        rootObserver?.disconnect(); rootObserver = null;
+        observedPlayer = null;
+        return;
+      }
       const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
-      if (!player || player === observedPlayer) { scheduleSkipCheck(); return; }
+      if (!player) {
+        if (!rootObserver && document.body) {
+          rootObserver = new MutationObserver(() => {
+            const found = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
+            if (found) attachPlayerObserver();
+          });
+          rootObserver.observe(document.body, { childList: true, subtree: true });
+        }
+        return;
+      }
+      rootObserver?.disconnect(); rootObserver = null;
+      if (player === observedPlayer) { scheduleSkipCheck(); return; }
       playerObserver?.disconnect();
       observedPlayer = player;
       playerObserver = new MutationObserver(scheduleSkipCheck);
@@ -47,10 +65,9 @@
         }
       `;
       (document.head || document.documentElement).append(style);
-      rootObserver = new MutationObserver(attachPlayerObserver);
-      rootObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
       navigationHandler = attachPlayerObserver;
       document.addEventListener("yt-navigate-finish", navigationHandler);
+      window.addEventListener("popstate", navigationHandler);
       attachPlayerObserver();
     }
     function stop() {
@@ -58,7 +75,10 @@
       playerObserver?.disconnect(); playerObserver = null;
       rootObserver?.disconnect(); rootObserver = null;
       observedPlayer = null;
-      if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
+      if (navigationHandler) {
+        document.removeEventListener("yt-navigate-finish", navigationHandler);
+        window.removeEventListener("popstate", navigationHandler);
+      }
       navigationHandler = null;
       skipCheckQueued = false;
     }
