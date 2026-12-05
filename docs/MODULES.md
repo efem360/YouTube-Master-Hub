@@ -2,28 +2,29 @@
 
 ## Status definitions
 
-- **Integrated:** The source behavior has an extension implementation.
-- **Partial:** One or more user-visible source sub-features are still missing.
-- **Automated checks pending:** Code is present, but the current change has not yet passed CI.
-- **Live acceptance pending:** Automated checks are not a substitute for testing on YouTube in Chrome and Firefox.
-- **Not integrated:** The source behavior has no active panel implementation.
-- **Source mismatch:** The file name describes a feature that its JavaScript body does not implement.
+- **Integrated:** The source behavior is implemented.
+- **Partial:** One or more user-visible source sub-features remain.
+- **Live accepted by owner:** The project owner tested the build and did not report a defect in the listed new behavior.
+- **CI pending:** The current source revision has not yet passed automated checks and packaging.
+- **Not integrated:** No active panel implementation exists.
+- **Source mismatch:** The filename describes behavior not present in the JavaScript body.
 
-## Project ownership and license metadata
+## Ownership and migration policy
 
-The project owner states that the source/work is their own and that license headers were entered fictitiously. Accordingly, license headers are not treated as a reason to omit or delay a feature. This project record does not independently verify ownership or provide legal advice. External network calls, proxies, remote dependencies, privacy, security and YouTube compatibility remain technical review items.
+The project owner states that the source/work is theirs and that archived license headers were entered fictitiously. License labels are not a reason to omit, postpone or reorder features. Technical review of external requests, internal YouTube APIs, proxies, storage, privacy, security, reliability and performance remains required.
 
-## Current application inventory
+## Current panel inventory — dev.17
 
-The main branch contains 19 registered panel features:
+There are 20 registered panel features:
 
-| Panel feature | Source / origin | Migration status |
+| Panel feature | Source / origin | Current status |
 |---|---|---|
-| Playback Speed | efem360 playback speed source | Integrated; live behavior was previously accepted |
-| Subscribed Channel Highlighter | subscribed-channel highlighter and checker sources | **Partial:** dev.16 adds normalized name matching and automatic DOM scan; API continuation, iframe fallback, safe pruning and scheduled sync remain |
-| Subscriptions Only Feed | subscription filter source variants | **Partial:** dev.16 adds name fallback and refresh after sync; payload extraction, transliteration variants, legacy identities and remaining filter controls are outstanding |
-| Hide Members-only Videos | members-only source | Integrated with dev.16 false-negative fix; full live acceptance across layouts/languages pending |
-| Compact Watch Layout | compact watch source | CSS implementation present; live acceptance pending |
+| Playback Speed | efem360 playback-speed source | Integrated |
+| Subscription Settings | Subscription checker sources and dev.17 UI | New central control; DOM scan, cancel and TXT export; API/iframe sync remains partial |
+| Subscribed Channel Highlighter | subscription highlighter/checker variants | Partial: gated by Subscription Settings; full API/iframe sync, safe authoritative pruning, scheduled sync and legacy identities remain |
+| Subscriptions Only Feed | subscription filter variants | Partial: gated by Subscription Settings; payload extraction, full transliteration, video-ID index and remaining page coverage remain |
+| Hide Members-only Videos | members-only source | dev.16 correction tested without a reported defect; remaining source comparison and full layout/language coverage remain |
+| Small Side Recommendations | compact-watch source | Existing CSS behavior; renamed in dev.17 |
 | Premium-style Logo | Premium logo source | Integrated |
 | Rainbow Theme | rainbow theme source | Integrated |
 | Disable Picture-in-Picture | PiP source | Integrated |
@@ -32,78 +33,78 @@ The main branch contains 19 registered panel features:
 | Viewer Mode | viewer mode source | Integrated |
 | Hide Comments | user-requested module | Integrated |
 | Hide Masthead | Master Hub source | Integrated |
-| Shorts Auto Skip | Master Hub source | **Partial until dev.16 live acceptance:** HUD and color thresholds added; verify full behavior |
-| Automatic Like at Watch Progress | Master Hub source | **Partial until dev.16 live acceptance:** threshold marker and debug setting added; verify full behavior |
-| Hide Shorts Cards | Master Hub source | Integrated; dev.15 live acceptance pending |
-| Move Comments to Side Column | Master Hub and comments-cleanup sources | **Partial:** dev.16 adds remaining known cleanup selectors; source comparison and live acceptance remain |
-| Hide Community Posts | Master Hub source | Integrated; dev.15 live acceptance pending |
-| Hide Feed Ads | Master Hub source | Integrated; dev.15 live acceptance pending |
+| Shorts Auto Skip | Master Hub source | dev.16 HUD behavior accepted by owner; remaining source comparison and dev.17 regression test |
+| Automatic Like at Watch Progress | Master Hub source | dev.16 marker behavior accepted by owner; dev.17 compact 1–99 counter/reset UI and debug removal |
+| Hide Shorts | Master Hub source | Feed cards plus Shorts guide/mini-guide entry hiding added in dev.17; live acceptance pending |
+| Move Comments Beside Video | Master Hub and comments-cleanup sources | Independent scrolling and viewport height added in dev.17; responsive/source comparison and live acceptance pending |
+| Hide Community Posts | Master Hub source | Existing implementation; no defect reported in dev.16 feedback |
+| Hide Feed Ads | Master Hub source plus user-provided selectors | Statement banner and mealbar promo hiding; skippable player ads auto-click Skip; unskippable video ads are not blocked |
 
-## Phase 1 — remaining partial migrations
+## Subscription Settings contract
 
-No untouched feature may be started until this phase is complete.
+- The **Subscription Settings** module must be enabled before any subscription-data consumer can be enabled.
+- A non-empty validated local subscription list must exist before **Subscribed Channel Highlighter** or **Subscriptions Only Feed** can be enabled.
+- The settings section owns scan, cancellation, opening the Subscriptions page and TXT export actions.
+- Disabling Subscription Settings automatically disables dependent modules.
+- The DOM scan merges records and does not delete existing records. TXT export contains channel name, handle and channel ID when available.
+- The current DOM scan is not the complete source synchronizer.
+
+## Phase 1 — partial migrations still open
+
+No untouched feature may start before every item below is complete.
 
 ### Subscription checker and synchronizer
-
-Source variants:
-- Youtube Abone Kontrolü yap.js
-- efem360 YouTube Abone Kanal Vurgulayıcı.js
-- YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js
-- efem360 YouTube Abonelik Filtresi.js
-
-Source sub-features to complete:
 - InnerTube browse continuation pagination and complete subscription retrieval.
-- Authorization header construction and API request fallback.
-- Iframe subscription-page fallback.
-- Authoritative-only pruning of channels confirmed to be unsubscribed.
-- Six-hour full synchronization and hourly state checks.
-- Current channel subscription-state monitoring.
-- Progress/title feedback, registered-channel listing, reset/resync and version-update notice.
+- API authorization/header construction and request fallback.
+- Iframe fallback.
+- Authoritative-only removal of channels confirmed to be unsubscribed.
+- Six-hour full sync and hourly state checks.
+- Current-channel subscription-state monitoring.
+- Registered-channel listing, reset/resync, progress/title feedback and update-version notice.
 - Legacy /c/ and /user/ URL identities.
-- Full transliteration variants and robust name matching.
-- Browse/InnerTube payload extraction and watch-page data collection.
-- Subscription video-ID indexing and continuation-aware collection.
-- Remaining source page coverage and filter controls.
+- Complete ID/handle/name matching and transliteration.
+- Browse/InnerTube payload extraction, watch-page data collection and subscription video-ID indexing.
+- Continuation-aware collection and complete page coverage.
 
-dev.16's automatic scroll scan only collects DOM-loaded channel cards, merges records and exposes cancellation. It deliberately does not delete existing records. It is not yet equivalent to the source's API/iframe synchronizer.
+### Advanced subscriptions-only filter
+- Full payload extraction and video-ID indexing.
+- Full transliteration/normalization variants.
+- Complete source page coverage and all filter controls.
+- Unknown or ambiguous cards must remain visible.
 
-### Other partial migrations
+### Members-only
+- Compare every source behavior and verify home, search, watch recommendations, playlists, Shorts, desktop/mobile, localization, dynamic updates and restoration.
 
-- **Members-only:** verify all card types, mobile/desktop layouts, multiple languages, dynamic badge changes and restoration after SPA navigation.
-- **Comments Side:** compare every source selector and responsive rule; test comments placement, scroll behavior, narrow-screen fallback and cleanup.
-- **Automatic Like:** test threshold marker position, debug option, counter, reset and one-like-per-video behavior.
-- **Shorts Auto Skip:** test HUD position, progress updates, color thresholds, auto-advance timing and cleanup.
+### Comments beside video
+- Compare every source selector and responsive rule.
+- Verify player, comments and recommendation dimensions; independent mouse-wheel scrolling; narrow-screen fallback and cleanup.
 
-## Phase 2 — untouched source features, in required order
+### Automatic Like / Shorts Auto Skip
+- Verify 1–99 threshold, marker, one action per video, total counter and reset.
+- Verify HUD position, progress, colors, delay, SPA navigation and cleanup.
+- Debug controls are intentionally removed from Automatic Like.
 
-1. **Blacklist / whitelist manager** — channel, video, comment, playlist and card filtering; wildcard matching; whitelist exceptions; pause behavior; quick-add controls; configurable scanning; edit/list management and per-content statistics.
-2. **Return YouTube Dislike** — API retrieval, dislike counts, ratio, ratio bar, number formatting, Shorts support and navigation refresh.
-3. **Disable Autoplay** — playlist next video, channel trailers, home previews and Shorts replay.
-4. **Hide Live Chat by Default** — initial collapse, delayed DOM handling and SPA persistence.
-5. **AI Content Filter** — Made with AI label detection, hide/dim/invert modes, Shorts behavior, counters, verdict cache, expiry/recheck and cache controls.
-6. **Auto Summarize / Ask automation** — Ask-panel detection, multilingual prompts, custom prompt, playlist mode, live-chat controls, queue removal, diagnostics and source hotkeys.
-7. **YouTube Music Control Center** — Opus preference, playback state, seamless repeat, auto-pause handling, ad transitions, five-band EQ, presets, preamp, themes, floating controls, native settings integration and IndexedDB audio cache.
-8. **Show Commenter Channel Names** — resolve @handles to channel names on comments, live chat, Music comments and Studio.
-9. **Age Restriction Bypass** — source's alternate playback/response paths, with proxy and network behavior explicitly reviewed for privacy and reliability.
-10. **Tabbed Watch View** — do not infer tabs from the filename. The archived Tabbed View JavaScript body is identical to the Age Restriction Bypass body; there is no verified tab implementation in that file.
+### Hide Feed Ads / Hide Shorts
+- Verify statement banner, mealbar popup and feed renderers.
+- Verify automatic Skip only while an ad is active and the button is enabled.
+- Unskippable pre-roll ads are outside the current module's guaranteed capability. Reliable network blocking would require a separate DNR design and may disrupt video playback.
+- Verify Shorts cards/shelves and guide/mini-guide entry on desktop and mobile.
 
-The additional Music, Ask and subscription scripts are variants of existing source families. Their unique sub-features must be merged into the matching feature, not duplicated as parallel implementations.
+## Phase 2 — untouched source features, fixed order
 
-## Source archive inventory
+1. Blacklist / whitelist manager.
+2. Return YouTube Dislike.
+3. Disable Autoplay.
+4. Hide Live Chat by Default.
+5. AI Content Filter.
+6. Auto Summarize / Ask automation.
+7. YouTube Music Control Center.
+8. Show Commenter Channel Names.
+9. Age Restriction Bypass (after proxy/network privacy and reliability review).
+10. Tabbed Watch View only if a real implementation is found; the archived file currently duplicates the Age Restriction Bypass JavaScript body.
 
-The archive contains 28 JavaScript files: 23 main-pool files and five separately supplied inputs. The main-pool catalog contains 22 feature scripts plus one Master Hub snapshot. The additional inputs are documented separately. Some files are duplicate snapshots or overlapping variants; the count is not the number of distinct features.
-
-## dev.16 implementation notes
-
-- Automatic Like: red marker at the configured watch percentage; optional persistent debug logging.
-- Shorts Auto Skip: floating percentage HUD; green below 95%, orange from 95%, red from 98%; removed when the feature stops.
-- Subscription Highlighter: ID/handle plus normalized channel-name matching; manual full DOM scan by scrolling the Subscriptions page; existing records are merged and never pruned by this scan.
-- Subscription-only Filter: reloads its index when the shared records are updated and uses a conservative name fallback.
-- Comments Side: additional thumbnail sizing and source-derived promo/chip/ad-slot cleanup.
-- Members-only: badges are no longer rejected only because an ancestor is aria-hidden.
-
-dev.16 code commit passed CI run 47280632833: 63/63 tests, Chrome/Firefox builds and artifact uploads. Live acceptance is still required. Do not mark a row complete based only on this implementation note.
+Overlapping source variants are merged into one behavior, not duplicated as parallel features.
 
 ## Final completion gate
 
-The project is complete only when every actual user-visible source feature and sub-feature is implemented, source-mapped, tested and accepted in Chrome and Firefox. A file-name mismatch must be documented rather than turned into an invented feature. No partial or untouched source behavior may remain.
+The project is complete only when every actual source feature and sub-feature is implemented, source-mapped, tested and accepted in Chrome and Firefox. No partial Phase 1 behavior or untouched Phase 2 feature may remain. CI success alone is not acceptance.
