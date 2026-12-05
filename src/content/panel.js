@@ -20,7 +20,9 @@
       .panel[hidden] { display:none; }
       .head { flex:0 0 auto; padding:11px 12px; background:linear-gradient(120deg,#1b2850,#29265a);
         display:flex; align-items:center; justify-content:space-between; gap:8px; }
-      .head { cursor:move; user-select:none; touch-action:none; }\n      .head button { cursor:pointer; }\n      .brand strong { display:inline-block; color:#fff; font-size:13px; letter-spacing:.25px; }
+      .head { cursor:move; user-select:none; touch-action:none; }
+      .head button { cursor:pointer; }
+      .brand strong { display:inline-block; color:#fff; font-size:13px; letter-spacing:.25px; }
       .brand-title-row { display:flex; align-items:center; gap:5px; }
       .brand { position:relative; min-width:0; }
       .version-info-button,.api-info-button { width:17px; height:17px; padding:0; border:1px solid #64749a;
