@@ -69,10 +69,17 @@
       .layout-order-option:hover { border-color:#718bd0; background:#1c2d4b; transform:translateY(-1px); }
       .layout-order-option.active { border-color:#8da7ff; background:linear-gradient(145deg,#293d68,#1a2946); box-shadow:inset 0 0 0 1px #8298e833,0 0 12px #617dff18; }
       .layout-order-option:disabled,.layout-mode-button:disabled { opacity:.55; cursor:wait; transform:none; }
-      .layout-order-label { font-size:9px; font-weight:800; line-height:1.3; }
-      .layout-order-preview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
-      .layout-order-chip { display:grid; place-items:center; min-width:0; padding:5px 1px; border:1px solid #405274; border-radius:5px; background:#101a2c; color:#c8d7f4; font-size:8px; font-weight:800; white-space:nowrap; }
-      .layout-order-chip:first-child { border-color:#5572a7; }
+      .layout-order-label { display:none; }
+      .layout-order-preview { display:grid; gap:3px; min-height:58px; align-items:stretch; }
+      .layout-preview-column { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding:3px; border:1px solid #405274; border-radius:5px; background:#101a2c; overflow:hidden; }
+      .layout-preview-screen { display:grid; place-items:center; flex:1; min-height:28px; border:1px solid #6683bd; border-radius:3px; background:linear-gradient(145deg,#29466f,#15253d); color:#dce8ff; font-size:12px; }
+      .layout-preview-line { display:block; width:100%; height:3px; border-radius:3px; background:#7184a7; opacity:.8; }
+      .layout-preview-line.short { width:58%; }
+      .layout-preview-recommendation { display:flex; align-items:center; gap:3px; min-width:0; }
+      .layout-preview-thumb { flex:0 0 35%; height:9px; border-radius:2px; background:linear-gradient(135deg,#6688b5,#304667); }
+      .layout-preview-text { display:flex; flex:1; flex-direction:column; gap:2px; min-width:0; }
+      .layout-preview-text:before,.layout-preview-text:after { content:""; display:block; height:2px; border-radius:2px; background:#7184a7; }
+      .layout-preview-text:after { width:65%; opacity:.65; }
       .layout-actions-grid { display:grid; gap:6px; margin-top:4px; }
       .layout-action-group { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; padding:7px; border:1px solid #30415f; border-radius:8px; background:#141f34; }
       .layout-action-name { min-width:0; color:#dce7ff; font-size:10px; font-weight:800; }
@@ -92,8 +99,11 @@
       .section-title:after { content:""; height:1px; flex:1; background:#293954; }
       button.section-title { width:100%; padding:3px 1px 0; border:0; background:transparent; text-align:left; cursor:pointer; }
       .section-title .collapse-mark { margin-left:auto; color:#8fa2c8; font-size:12px; }
-      .other-accordion { display:flex; flex-direction:column; gap:6px; padding:8px; border:1px solid #30415f; border-radius:9px; background:#141f34; }
-      .other-accordion-toggle { display:flex; align-items:center; width:100%; padding:2px 0; border:0; background:transparent; color:#dce7ff; text-align:left; cursor:pointer; }
+      .about-sections { display:grid; gap:9px; padding:0; border:0; background:transparent; color:#b2c1e2; font-size:10px; line-height:1.55; }
+      .other-accordion { display:flex; flex-direction:column; gap:7px; padding:0; border:0; border-radius:0; background:transparent; }
+      .other-accordion + .other-accordion { padding-top:9px; border-top:1px solid #293954; }
+      .other-accordion-toggle { display:flex; align-items:center; width:100%; padding:4px 0; border:0; background:transparent; color:#dce7ff; text-align:left; cursor:pointer; }
+      .other-accordion-toggle:after { content:none; }
       .other-accordion-content[hidden] { display:none !important; }
       .active-toggle-button { align-self:center; flex:0 0 31px; width:31px; height:29px; margin:0; padding:3px; line-height:0; vertical-align:middle; }
       .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
@@ -296,7 +306,7 @@
 
     const about = document.createElement("section");
     about.hidden = true;
-    about.className = "about-card";
+    about.className = "about-sections";
     const apiTitleRow = document.createElement("div");
     apiTitleRow.className = "api-title-row";
     const apiTitle = document.createElement("strong");
@@ -407,7 +417,7 @@
         if (parsed && parsed.format === "youtube-master-hub-settings" && parsed.schemaVersion === 1 &&
             parsed.settings && typeof parsed.settings === "object" && !Array.isArray(parsed.settings)) {
           importedSettings = parsed.settings;
-          if (typeof parsed.appVersion === "string" && /^\\d+\\.\\d+\\.\\d+(?:-dev\\.\\d+)?$/.test(parsed.appVersion)) {
+          if (typeof parsed.appVersion === "string" && /^\d+\.\d+\.\d+(?:-dev\.\d+)?$/.test(parsed.appVersion)) {
             sourceVersion = parsed.appVersion;
           }
         } else if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
@@ -480,20 +490,50 @@
       for (const setting of module.settings) {
         const row = document.createElement("label"); row.className = "setting-row";
         const caption = document.createElement("span"); caption.textContent = setting.label;
+        if (setting.isNew === true) {
+          const settingDot = document.createElement("i");
+          settingDot.className = "new-dot";
+          settingDot.title = "Yeni ayar";
+          caption.append(settingDot);
+        }
         if (setting.type === "layout-order") {
           const grid = document.createElement("div"); grid.className = "layout-order-grid";
           for (const option of setting.options || []) {
             const button = document.createElement("button"); button.type = "button";
             button.className = "layout-order-option" + (setting.value === option.value ? " active" : "");
             button.setAttribute("aria-pressed", String(setting.value === option.value));
-            const label = document.createElement("span"); label.className = "layout-order-label"; label.textContent = option.label;
+            button.title = option.label;
+            button.setAttribute("aria-label", option.label);
             const preview = document.createElement("span"); preview.className = "layout-order-preview";
-            for (const name of option.label.split(" · ")) {
-              const chip = document.createElement("span"); chip.className = "layout-order-chip";
-              chip.textContent = name === "Öneriler" ? "ÖNERİ" : name.toLocaleUpperCase("tr-TR");
-              preview.append(chip);
+            const orderNames = option.value.split("-");
+            preview.style.gridTemplateColumns = orderNames.map(name =>
+              name === "video" ? "1.8fr" : name === "comments" ? "1fr" : "1.2fr"
+            ).join(" ");
+            for (const name of orderNames) {
+              const column = document.createElement("span");
+              column.className = "layout-preview-column layout-preview-" + name;
+              if (name === "video") {
+                const screen = document.createElement("span");
+                screen.className = "layout-preview-screen";
+                screen.textContent = "▶";
+                column.append(screen);
+              } else if (name === "comments") {
+                for (let i = 0; i < 5; i++) {
+                  const line = document.createElement("span");
+                  line.className = "layout-preview-line" + (i % 3 === 2 ? " short" : "");
+                  column.append(line);
+                }
+              } else {
+                for (let i = 0; i < 3; i++) {
+                  const item = document.createElement("span"); item.className = "layout-preview-recommendation";
+                  const thumb = document.createElement("span"); thumb.className = "layout-preview-thumb";
+                  const text = document.createElement("span"); text.className = "layout-preview-text";
+                  item.append(thumb, text); column.append(item);
+                }
+              }
+              preview.append(column);
             }
-            button.append(label, preview);
+            button.append(preview);
             button.addEventListener("click", async () => {
               if (setting.value === option.value) return;
               button.disabled = true;
@@ -506,7 +546,7 @@
             });
             grid.append(button);
           }
-          settingsBox.append(grid);
+          settingsBox.append(caption, grid);
           continue;
         }
         if (setting.type === "layout-actions") {
@@ -536,7 +576,7 @@
             }
             group.append(name, actions); grid.append(group);
           }
-          settingsBox.append(grid);
+          settingsBox.append(caption, grid);
           continue;
         }
         if (setting.type === "info-action") {
@@ -984,8 +1024,15 @@
         updateActiveToggle(active);
       },
       clearImportBadges: () => {
-        for (const module of modules) module.isNew = false;
+        for (const module of modules) {
+          module.isNew = false;
+          for (const setting of module.settings || []) setting.isNew = false;
+        }
         for (const { dot } of cards.values()) dot.hidden = true;
+        if (state.selected) {
+          const selected = modules.find(module => module.id === state.selected);
+          if (selected) renderSettings(selected);
+        }
       },
       isVisible: () => !panel.hidden
     };
