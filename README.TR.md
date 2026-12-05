@@ -60,18 +60,14 @@ CI sonuçlarını otomatik kontrol ve paketleme kanıtı olarak kaydediyorum. Ge
 
 ## Belgeler
 
-- [Mimari](docs/ARCHITECTURE.md)
-- [Geliştirme ve test](docs/DEVELOPMENT.md)
-- [Özellik envanteri — Türkçe](docs/MODULES.tr.md)
-- [Özellik envanteri — English](docs/MODULES.md)
-- [Yol haritası — Türkçe](docs/ROADMAP.tr.md)
-- [Yol haritası — English](docs/ROADMAP.md)
-- [Sürümleme ve yayın](docs/RELEASE.md)
+- [Mimari](docs/ARCHITECTURE.tr.md) · [English](docs/ARCHITECTURE.md)
+- [Geliştirme ve test](docs/DEVELOPMENT.tr.md) · [English](docs/DEVELOPMENT.md)
+- [Özellik envanteri](docs/MODULES.tr.md) · [English](docs/MODULES.md)
+- [Yol haritası](docs/ROADMAP.tr.md) · [English](docs/ROADMAP.md)
+- [Sürümleme ve yayın](docs/RELEASE.tr.md) · [English](docs/RELEASE.md)
 - [Sahiplik ve lisans metadata notu](docs/LICENSING.tr.md)
 - [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
 - [Kaynak arşivi rehberi](sources/README.tr.md)
-- [Özellik envanteri ve kaynak aktarım durumu](docs/MODULES.tr.md)
-- [Proje yol haritası](docs/ROADMAP.tr.md)
 - [Ek kaynak envanteri](sources/ADDITIONAL-SOURCES.tr.md)
 
 ## Sahiplik ve lisans metadata'sı
