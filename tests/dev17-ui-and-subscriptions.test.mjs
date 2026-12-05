@@ -29,6 +29,9 @@ test("subscription consumers require enabled settings and a completed list", asy
   const manager = await read("src/shared/module-manager.js");
   assert.match(manager, /YTMH_PREREQUISITE_REQUIRED/);
   assert.match(manager, /dependent\.requiresModule === id/);
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /module\.id === "subscriptions-settings" && module\.enabled !== true/);
+  assert.match(panel, /setPrerequisiteState/);
 });
 
 test("dev.17 UI labels and cleanup selectors are present", async () => {
