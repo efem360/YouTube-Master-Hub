@@ -295,7 +295,7 @@
     apiReveal.setAttribute("aria-label", "API anahtarını göster");
     apiActions.append(apiSave, apiPaste, apiClear, apiReveal);
     const shortcuts = document.createElement("div"); shortcuts.className = "shortcut-group";
-    const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı erişim";
+    const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı Erişim";
     const shortcutGrid = document.createElement("div"); shortcutGrid.className = "shortcut-grid";
     const historyButton = document.createElement("button"); historyButton.type = "button"; historyButton.className = "shortcut-button";
     historyButton.textContent = "İzleme Geçmişi"; historyButton.addEventListener("click", () => location.assign("/feed/history"));
@@ -643,6 +643,7 @@
         categoryRoot.append(empty);
       }
       applySearch();
+      refreshModuleControls();
       if (state.selected) {
         const selected = modules.find(m => m.id === state.selected);
         if (selected) updateDetail(selected);
@@ -833,6 +834,7 @@
         }
       } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
+      refreshModuleControls();
       const allowed = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
       for (const module of modules) if (module.requiresModule) {
         const dependent = controls.get(module.id);
