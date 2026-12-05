@@ -42,7 +42,7 @@ test("active/passive is controlled only inside the panel and updates without rel
   assert.match(entry, /storage\.set\("panel\.active", false\)/);
   assert.doesNotMatch(entry, /location\.reload/);
   assert.match(panel, /onSetActive = async active/);
-  assert.match(panel, /activeToggleButton\.textContent = state\.active \? "Ⅱ" : "▶"/);
+  assert.match(panel, /activeToggleButton\.innerHTML = state\.active[\s\S]*?<svg viewBox="0 0 24 24"/);
   assert.match(panel, /setActive: active =>/);
   assert.match(panel, /body\.inert = !state\.active/);
   const manager = await read("src/shared/module-manager.js");
@@ -77,7 +77,7 @@ test("dev.19 build version is synchronized and Other tab label is updated", asyn
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.19");
+  assert.equal(pkg.version, "0.1.0-dev.20");
   assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.19"/);
   assert.match(panel, /version = "0\.1\.0-dev\.19"/);
   assert.match(panel, /aboutTab\.textContent = "Diğer"/);
@@ -86,7 +86,7 @@ test("dev.19 build version is synchronized and Other tab label is updated", asyn
 test("toolbar icons are packaged in both browser builds", async () => {
   for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
     const manifest = JSON.parse(await read(path));
-    assert.equal(manifest.action.default_icon["32"], "icons/panel-closed-32.png");
+    assert.equal(manifest.action.default_icon["32"], "icons/panel-active-32.png");
   }
   const build = await read("scripts/build.mjs");
   assert.match(build, /cp\(path\.join\(root, "icons"\)/);
