@@ -103,6 +103,7 @@
       settings: [{
         key: "visibility",
         label: "İzleme alanları",
+        introducedInVersion: "0.1.0-dev.20",
         type: "layout-actions",
         value: { ...visibility },
         options: AREAS
