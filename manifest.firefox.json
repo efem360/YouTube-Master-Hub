@@ -26,6 +26,7 @@
         "src/shared/storage.js",
         "src/shared/module-manager.js",
         "src/modules/playback-speed.js",
+        "src/modules/subscriptions-settings.js",
         "src/modules/subscribed-channel-highlighter.js",
         "src/modules/subscriptions-only-feed.js",
         "src/shared/membership.js",
