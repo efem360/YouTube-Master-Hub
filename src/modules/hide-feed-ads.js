@@ -4,6 +4,8 @@
   function createHideFeedAdsModule() {
     let style = null;
     let playerObserver = null;
+    let rootObserver = null;
+    let observedPlayer = null;
     let navigationHandler = null;
     let skipCheckQueued = false;
     function trySkipAd() {
@@ -11,6 +13,15 @@
       if (!player) return;
       const skip = player.querySelector("button.ytp-ad-skip-button, button.ytp-ad-skip-button-modern, button.ytp-skip-ad-button, .ytp-ad-skip-button-container button");
       if (skip && !skip.disabled && skip.getAttribute("aria-disabled") !== "true") skip.click();
+    }
+    function attachPlayerObserver() {
+      const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
+      if (!player || player === observedPlayer) { scheduleSkipCheck(); return; }
+      playerObserver?.disconnect();
+      observedPlayer = player;
+      playerObserver = new MutationObserver(scheduleSkipCheck);
+      playerObserver.observe(player, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled", "aria-disabled"] });
+      scheduleSkipCheck();
     }
     function scheduleSkipCheck() {
       if (skipCheckQueued) return;
@@ -36,15 +47,17 @@
         }
       `;
       (document.head || document.documentElement).append(style);
-      playerObserver = new MutationObserver(scheduleSkipCheck);
-      playerObserver.observe(document.body || document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled", "aria-disabled"] });
-      navigationHandler = scheduleSkipCheck;
+      rootObserver = new MutationObserver(attachPlayerObserver);
+      rootObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
+      navigationHandler = attachPlayerObserver;
       document.addEventListener("yt-navigate-finish", navigationHandler);
-      scheduleSkipCheck();
+      attachPlayerObserver();
     }
     function stop() {
       style?.remove(); style = null;
       playerObserver?.disconnect(); playerObserver = null;
+      rootObserver?.disconnect(); rootObserver = null;
+      observedPlayer = null;
       if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
       navigationHandler = null;
       skipCheckQueued = false;
