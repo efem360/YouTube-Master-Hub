@@ -8,6 +8,7 @@
     let domObserver = null;
     let preferredCollapsed = true;
     let currentChat = null;
+    let observedRoot = null;
 
     function updateChatData(data, collapsed) {
       const renderer = data?.liveChatRenderer;
@@ -60,6 +61,17 @@
       }
     }
 
+    function attachChatObserver() {
+      const root = document.querySelector("#secondary, ytd-watch-flexy #columns, ytm-watch, ytd-watch-flexy");
+      if (root === observedRoot) return;
+      domObserver?.disconnect();
+      domObserver = null;
+      observedRoot = root;
+      if (!root) return;
+      domObserver = new MutationObserver(onDomChanged);
+      domObserver.observe(root, { childList: true, subtree: true });
+    }
+
     function collapseCurrentChat() {
       const chat = document.getElementById("chat");
       if (chat) {
@@ -74,13 +86,14 @@
       pageDataHandler = onPageDataFetched;
       document.addEventListener("yt-page-data-fetched", pageDataHandler);
       navigationHandler = () => {
-        if (enabled) syncChatElement();
+        if (!enabled) return;
+        syncChatElement();
+        attachChatObserver();
       };
       document.addEventListener("yt-navigate-finish", navigationHandler);
-      // document_idle can run after yt-page-data-fetched on the first load.
-      // Watch only for #chat insertion/replacement; no polling is needed.
-      domObserver = new MutationObserver(onDomChanged);
-      domObserver.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener("yt-page-data-updated", navigationHandler);
+      // Observe only the watch-layout subtree that can contain the chat.
+      attachChatObserver();
       collapseCurrentChat();
     }
 
@@ -88,9 +101,13 @@
       if (!enabled) return;
       enabled = false;
       if (pageDataHandler) document.removeEventListener("yt-page-data-fetched", pageDataHandler);
-      if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
+      if (navigationHandler) {
+        document.removeEventListener("yt-navigate-finish", navigationHandler);
+        document.removeEventListener("yt-page-data-updated", navigationHandler);
+      }
       domObserver?.disconnect();
       domObserver = null;
+      observedRoot = null;
       currentChat = null;
       pageDataHandler = navigationHandler = null;
     }
