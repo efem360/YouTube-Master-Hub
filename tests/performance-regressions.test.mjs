@@ -54,6 +54,8 @@ test("panel keyboard isolation is installed before YouTube page listeners", asyn
   assert.ok(panel.includes("shadow.activeElement"));
   assert.ok(entry.includes('window.addEventListener(type, isolatePanelKeyboard, true)'));
   assert.ok(entry.includes("event.stopImmediatePropagation()"));
+  assert.ok(entry.includes("if (!event.isTrusted) return;"));
+  assert.ok(panel.includes("if (!event.isTrusted) event.stopPropagation();"));
   assert.ok(entry.indexOf("window.addEventListener(type, isolatePanelKeyboard, true)") < entry.indexOf("async function boot()"));
   assert.equal(chrome.content_scripts[0].run_at, "document_start");
   assert.equal(firefox.content_scripts[0].run_at, "document_start");
