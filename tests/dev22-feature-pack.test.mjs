@@ -142,7 +142,9 @@ test("dislike count is inserted into native dislike control without a page-wide 
   const source = await read("src/modules/return-dislike-display.js");
   assert.ok(source.includes("dislike-button-view-model button"));
   assert.ok(source.includes("button.append(badge)"));
-  assert.ok(!source.includes("MutationObserver"));
+  assert.ok(source.includes("function attachButtonObserver(button = null)"));
+  assert.ok(source.includes("getButtonRoot(button)"));
+  assert.ok(!source.includes("observe(document.documentElement"));
   assert.ok(!source.includes('parent.append(badge)'));
 });
 
