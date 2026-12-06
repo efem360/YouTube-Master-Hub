@@ -16,8 +16,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Beğenmeme sayacı YouTube sayfa verisi olaylarını dinler, isteği 7 saniyede sınırlar ve sayıyı yerel beğenmeme düğmesine ekler. Düğme geç oluşturulursa sınırlı süre hafif aralıklarla aranır; sayfa-geneli MutationObserver kullanılmaz.
 
 ### Doğrulama
-- GitHub Actions [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) başarılı: npm run check, 101/101 test, Chrome ve Firefox derlemeleri geçti.
-- Chrome artifact [15965092444](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15965092444); Firefox artifact [15964823485](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15964823485).
+- GitHub Actions [47596663633](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633) başarılı: npm run check, 101/101 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome artifact [15965122952](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633/artifacts/15965122952); Firefox artifact [15964853815](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633/artifacts/15964853815).
 - Bu doğrulama otomatik test ve paket üretimidir. YouTube üzerinde gerçek tarayıcı/CPU profili ve kullanıcı kabul testi henüz yapılmadı; performans sorununun tamamen çözüldüğü iddia edilmez.
 
 
