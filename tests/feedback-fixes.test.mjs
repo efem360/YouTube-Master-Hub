@@ -35,11 +35,12 @@ test("viewer mode matches Studio label descendants and hides their row", async (
   new vm.Script(source);
 });
 
-test("all keyboard events originating in the panel are isolated after panel handlers", async () => {
+test("panel keyboard events are intercepted before YouTube and safely forwarded", async () => {
   const source = await read("src/content/panel.js");
-  assert.match(source, /host\.addEventListener\(type, isolatePanelInputKeys, false\)/);
-  assert.match(source, /path\.includes\(host\)\) event\.stopPropagation\(\)/);
-  assert.doesNotMatch(source, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
+  assert.match(source, /handleKeydown: event =>/);
+  assert.match(source, /shadow\.activeElement/);
+  assert.match(source, /host\.addEventListener\(type, stopForwardedPanelKeys, false\)/);
+  assert.match(source, /if \(!event\.isTrusted\) event\.stopPropagation\(\)/);
   assert.match(source, /apiPaste\.addEventListener\("click"/);
   assert.match(source, /navigator\.clipboard\?\.readText/);
   assert.match(source, /apiActions\.append\(apiSave, apiPaste, apiClear, apiReveal\)/);
@@ -64,7 +65,7 @@ test("panel receives the complete development version", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.23");
-  assert.ok(entry.includes('"0.1.0-dev.23"'));
-  assert.ok(panel.includes('version = "0.1.0-dev.23"'));
+  assert.equal(pkg.version, "0.1.0-dev.24");
+  assert.ok(entry.includes('"0.1.0-dev.24"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.24"'));
 });
