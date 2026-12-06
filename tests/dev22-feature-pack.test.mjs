@@ -70,7 +70,7 @@ test("wallpaper upload is local-only and requires an image before activation", a
 
 test("Return YouTube Dislike feature only reads public vote counts and has host permission", async () => {
   const source = await read("src/modules/return-dislike-display.js");
-  assert.match(source, /\\/votes\\?videoId=/);
+  assert.ok(source.includes("/votes?videoId="));
   assert.match(source, /credentials:"omit"/);
   assert.doesNotMatch(source, /submitVote|POST|voteClient/);
   for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
