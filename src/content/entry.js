@@ -135,7 +135,10 @@
       manager.list(),
       (id, enabled) => manager.setEnabled(id, enabled),
       storage,
-      (id, key, value) => manager.configure(id, key, value),
+      async (id, key, value) => {
+        await manager.configure(id, key, value);
+        panel?.updateModules?.(manager.list());
+      },
       BUILD_VERSION,
       applyHubState,
       hubActive,
@@ -189,9 +192,9 @@
       }
 
       if (manager && typeof manager.syncExternalChanges === "function") {
-        manager.syncExternalChanges(changes).catch(error =>
-          console.error("[YTMH] cross-tab settings synchronization failed:", error)
-        );
+        manager.syncExternalChanges(changes).then(() => {
+          panel?.updateModules?.(manager.list());
+        }).catch(error => console.error("[YTMH] cross-tab settings synchronization failed:", error));
       }
     });
 

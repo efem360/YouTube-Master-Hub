@@ -105,6 +105,13 @@ test("Other tab controls stay hidden in Features and imported modules reveal the
   assert.ok(wallpaper.includes('introducedInVersion:"0.1.0-dev.22"'));
 });
 
+test("wallpaper upload refreshes the module prerequisite in this and other tabs", async () => {
+  assert.ok(panel.includes("current.canEnable = next.canEnable !== false"));
+  assert.ok(entry.includes("await manager.configure(id, key, value)"));
+  assert.ok(entry.includes("panel?.updateModules?.(manager.list())"));
+  assert.ok(entry.includes("manager.syncExternalChanges(changes).then"));
+});
+
 test("new security and view categories are ordered in the panel", async () => {
   assert.ok(panel.includes('"Güvenlik ve Gizlilik"'));
   assert.ok(panel.includes('"Görünüm ve kişiselleştirme"'));

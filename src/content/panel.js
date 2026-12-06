@@ -1158,6 +1158,9 @@
           if (!current) continue;
           current.isNew = next.isNew === true;
           current.settings = next.settings || [];
+          current.enabled = next.enabled === true;
+          current.canEnable = next.canEnable !== false;
+          current.disabledReason = next.disabledReason || "";
         }
         renderCards();
         if (state.selected) {
