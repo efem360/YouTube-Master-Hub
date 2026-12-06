@@ -170,7 +170,27 @@ Logo uygulaması `#avatar-btn` varlığına ve Google hesap bağlantısı yoklu�
 ### 4.5 Klavye izolasyonu
 Panel kapalı Shadow DOM kullanıyor. Dış dünyada keyboard event hedefi panel host olarak retarget ediliyor; YouTube gerçek INPUT/textarea hedefini göremeyip player kısayolu çalıştırabiliyor. Önceki bubble aşaması dinleyicisi geç kalıyordu. Yeni sürümde manifest `document_start` kullanıyor, erken window-capture dinleyicisi orijinal panel olayını YouTube'a ulaşmadan durduruyor ve panelin kendi kontrol davranışı için odaklı öğeye sentetik keydown iletiyor. Bu yaklaşımın gerçek tarayıcıda doğrulanması şarttır; test ve kullanıcı kabulü olmadan kesin çözüldü denmeyecek.
 
-## 5. dev.24 ilk düzeltme turu
+## 5. Kaynak arşivi statik güvenlik ve performans taraması
+
+Çalışma dalındaki `sources/` kökünde 30 JavaScript dosyası, `sources/incoming/` altında sekiz yeni kaynak olmak üzere toplam 38 JS dosyası statik desen taramasından geçirildi. Arama kapsamı: `fetch`, XHR, GM request API'leri, `MutationObserver`, interval/timeout, eval/Function, `unsafeWindow`, localStorage ve uzak URL'ler. Bu işlem kod çalıştırma veya tarayıcı testi değildir.
+
+Öne çıkan sonuçlar:
+
+- **Gelişmiş Kontrol Paneli (11.065 satır):** 5 fetch çağrısı, 3 MutationObserver, 10 interval, 3 `unsafeWindow` erişimi. Gist üzerinden üçüncü taraf YouTube API key listesi alıyor; YouTube Data API, SponsorBlock ve Return YouTube Dislike gibi dış servislerle çalışıyor. Monolitik ve harici servis bağımlılığı yüksek; ham entegrasyon yapılmamalı.
+- **Yaş Sınırı Atlama (1.349 satır):** 7 XHR, `window.eval` ile Main World enjeksiyonu, Request/XHR prototiplerine müdahale ve iki üçüncü taraf proxy. Proxy'ye oturum/yetkilendirme bağlamı aktarımı riski nedeniyle kapsam dışı kalmalı.
+- **YouTube Music Kontrol Merkezi (yaklaşık 3.940 satır):** global `fetch` ve `XMLHttpRequest` davranışını sararak ses akışı önbelleklemesi yapıyor. Bu, YouTube Music dışındaki modüllerin ağ davranışına da etki edebilecek bir müdahale. Ayrı origin/host ve izole test olmadan ana YouTube eklentisine alınmamalı.
+- **Yapay Zeka İçerik Filtresi:** aynı-origin `/youtubei/v1/next` POST isteğiyle video başına etiket doğrulaması yapıyor; concurrency, queue ve backoff var. Çok sayıda video kartında ağ isteği ve kuyruk maliyeti oluşabilir. Opt-in, cache, eşzamanlı istek sınırı ve iptal mekanizması zorunlu.
+- **Yorumcu İsimlerini Göster:** YouTube `youtubei/v1/navigation/resolve_url` iç endpoint'ini kullanıyor; kaynakta API key yer tutucusu bulunuyor. Ana modüle alınmadan kimlik doğrulama/anahtar gereksinimi ve rate limit çözülmeli.
+- **Otomatik Özetleyici ve Otomatik Soru Sordur:** kaynaklarda çok sayıda timeout/observer bulunuyor. Her biri ayrı lifecycle ve cleanup testinden geçmeden entegre edilmemeli.
+- **Beğenmeme sayacı:** eski 124 KB webpack kaynakta çoklu observer ve interval bulunuyor. Güncel 71 satırlık efem360 adaptörü ayrı tutulmalı; eski bundle doğrudan eklenmemeli.
+- **Abonelik filtresi/vurgulayıcı:** kaynakların birden fazla varyantı ve büyük payload/API çağrıları var. Mevcut modül ile karşılaştırma yapılmadan iki sürüm aynı anda çalıştırılmamalı.
+- **Duvar kâğıdı, dil/ülke seçimi, kompakt düzen ve yorum sütunu:** daha düşük ağ bağımlılığı; ancak DOM cleanup, SPA geçişi ve CSS çakışması testleri gerekli.
+
+### Yüklenen ikon arşivi
+
+`efem360 icons.zip` dosyası doğrulandı: 22 ZIP girdisi, bunlardan 21 PNG (Panel Açık/Kapalı/Pasif durumlarının her biri için 16, 24, 32, 64, 128, 256 ve 512 px). Bu dosya kaynak kod değil, görsel varlık arşividir. Mevcut manifest zaten bu üç durumun yedi boyutunu kullanıyor; bu turda ikon dosyaları değiştirilmedi.
+
+## 6. dev.24 ilk düzeltme turu
 
 - [x] Karaliste CSS attribute seçicisini düzelt.
 - [x] Yalnızca abonelikler modülünde artımlı mutation işleme kullan.
