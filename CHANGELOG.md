@@ -16,8 +16,8 @@ This file records user-visible changes and repository history. Newest entries ap
 - Dislike count lookup follows YouTube page-data events, has a 7-second request timeout and bounded native-button discovery.
 
 ### Verification
-- GitHub Actions [47596663633](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633) passed: 101/101 tests, Chrome and Firefox builds.
-- Chrome artifact [15965122952](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633/artifacts/15965122952); Firefox artifact [15964853815](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633/artifacts/15964853815).
+- GitHub Actions [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed: 101/101 tests, Chrome and Firefox builds.
+- Chrome artifact [15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867); Firefox artifact [15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
 - CI does not measure live YouTube CPU usage. Browser profiling and owner acceptance remain outstanding; complete performance resolution is not claimed.
 
 ## [0.1.0-dev.22] — Blacklist, tabbed view, local wallpaper and dislike counts
