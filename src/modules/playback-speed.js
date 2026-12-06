@@ -184,6 +184,7 @@
 
     return {
       id: "playback-speed-panel",
+      storageKeys: ["playbackSpeed.index"],
       label: "Hız Kontrol Paneli",
       category: "Oynatıcı",
       isNew: false,
