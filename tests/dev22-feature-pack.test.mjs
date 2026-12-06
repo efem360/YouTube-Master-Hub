@@ -105,6 +105,15 @@ test("Other tab controls stay hidden in Features and imported modules reveal the
   assert.ok(wallpaper.includes('introducedInVersion:"0.1.0-dev.22"'));
 });
 
+test("wallpaper reapplies after YouTube SPA navigation without page-wide observation", async () => {
+  const source = await read("src/modules/custom-wallpaper.js");
+  assert.ok(source.includes("function scheduleApply()"));
+  assert.ok(source.includes('document.addEventListener("yt-navigate-finish",onNavigation)'));
+  assert.ok(source.includes('document.addEventListener("yt-page-data-updated",onNavigation)'));
+  assert.ok(source.includes("cancelAnimationFrame(applyFrame)"));
+  new vm.Script(source);
+});
+
 test("wallpaper upload refreshes the module prerequisite in this and other tabs", async () => {
   assert.ok(panel.includes("current.canEnable = next.canEnable !== false"));
   assert.ok(entry.includes("await manager.configure(id, key, value)"));
@@ -142,7 +151,9 @@ test("dislike count is inserted into native dislike control without a page-wide 
   const source = await read("src/modules/return-dislike-display.js");
   assert.ok(source.includes("dislike-button-view-model button"));
   assert.ok(source.includes("button.append(badge)"));
-  assert.ok(!source.includes("MutationObserver"));
+  assert.ok(source.includes("function attachButtonObserver(button = null)"));
+  assert.ok(source.includes("getButtonRoot(button)"));
+  assert.ok(!source.includes("observe(document.documentElement"));
   assert.ok(!source.includes('parent.append(badge)'));
 });
 

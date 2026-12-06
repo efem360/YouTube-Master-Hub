@@ -10,6 +10,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Karaliste işaretleyicisinin CSS seçicisi, JavaScript'in oluşturduğu boş değerli attribute ile eşleştirildi. Kanal ID'si (`UC...`) eşleşmesi eklendi; geç yüklenen href/kanal kimliği değişiklikleri hedefli olarak yeniden taranır ve hızlı ekleme kararlı kanal ID'sini tercih eder.
 - Yalnızca Abonelikler ve Abone Kanal Vurgulayıcı modüllerinin MutationObserver callback'leri artık tam sayfa taraması yerine eklenen kart/link alt ağaçlarını işler; gerekli `href` ve kanal kimliği değişiklikleri de ilgili öğeyi yeniden değerlendirir.
 - Premium tarzı logo, sayfa yenilemesinde geçici avatar/hesap DOM koşulu yüzünden uygulanmaktan vazgeçmez.
+- Duvar kâğıdı YouTube SPA gezinmesinde tekrar uygulanır; beğenmeme etiketi native buton yeniden oluşturulduğunda ilgili watch/Shorts kökünde yeniden bağlanır.
 - Canlı sohbet modülü YouTube'un ilk açık sohbet durumunu kendi varsayılan tercihi sanmaz; yeni veya yeniden kullanılan sohbet öğesine kapalı varsayılanı uygular.
 - Panel klavye izolasyonu erken yüklenen pencere yakalama dinleyicisine taşındı; panelin odaklı kontrolüne sentetik keydown aktarımı eklendi. Manifestler `document_start` kullanır ve modül başlatma DOMContentLoaded sonrasına alınır.
 
@@ -33,7 +34,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Katıl'a özel içerik filtresindeki gereksiz belge-geneli gözlemci kaldırıldı.
 - Modül yöneticisi depolama değişiminde yalnızca değişen anahtarları bildiren modülleri yeniden yükler; ilgisiz modüller durdurulup başlatılmaz.
 - Panel klavye olayları panelin kendi kontrol işleyicileri çalıştıktan sonra belgeye yayılmaz; Ctrl+Alt+Y kısayolu panelin kendi alanlarında tetiklenmez.
-- Beğenmeme sayacı YouTube sayfa verisi olaylarını dinler, isteği 7 saniyede sınırlar ve sayıyı yerel beğenmeme düğmesine ekler. Düğme geç oluşturulursa sınırlı süre hafif aralıklarla aranır; sayfa-geneli MutationObserver kullanılmaz.
+- Beğenmeme sayacı API isteğini 7 saniyede sınırlar; native buton değiştirildiğinde yalnızca ilgili watch/Shorts kökünde gözlemciyle etiketi yeniden bağlar, polling ve önbelleği sınırlar.
 
 ### Doğrulama
 - GitHub Actions [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) başarılı: npm run check, 101/101 test, Chrome ve Firefox derlemeleri geçti.

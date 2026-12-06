@@ -44,8 +44,10 @@ test("dislike count fetch is bounded and follows YouTube data lifecycle events",
   assert.ok(source.includes("yt-page-data-fetched"));
   assert.ok(source.includes("button.append(badge)"));
   assert.ok(source.includes("anchorTimer"));
-  assert.ok(source.includes("anchorAttempts >= 150"));
-  assert.ok(!source.includes("MutationObserver"));
+  assert.ok(source.includes("anchorAttempts >= 100"));
+  assert.ok(source.includes("function attachButtonObserver(button = null)"));
+  assert.ok(source.includes("buttonObserver.observe(root, { childList: true, subtree: true })"));
+  assert.ok(!source.includes("observe(document.documentElement"));
   new vm.Script(source);
 });
 
@@ -88,6 +90,10 @@ test("live chat keeps its collapsed-by-default contract across SPA page data", a
   assert.ok(chat.includes("syncChatElement(true)"));
   assert.ok(!chat.includes("preferredCollapsed = Boolean(chat.collapsed)"));
   assert.ok(chat.includes("function syncChatElement(force = false)"));
+  assert.ok(chat.includes("function onChatInteraction(event)"));
+  assert.ok(chat.includes('currentChat.addEventListener("click", chatClickHandler, true)'));
+  assert.ok(chat.includes("preferredCollapsed = Boolean(currentChat.collapsed)"));
+  assert.ok(chat.includes("cancelAnimationFrame(chatClickFrame)"));
   new vm.Script(chat);
 });
 
