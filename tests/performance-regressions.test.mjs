@@ -33,10 +33,10 @@ test("storage synchronization is restricted to modules declaring changed keys", 
 
 test("dislike count fetch is bounded and follows YouTube data lifecycle events", async () => {
   const source = await read("src/modules/return-dislike-display.js");
-  assert.match(source, /setTimeout\(\(\)=>controller\.abort\(\),5000\)/);
+  assert.ok(source.includes("setTimeout(() => controller.abort(), 7000)"));
   assert.match(source, /yt-page-data-fetched/);
   assert.match(source, /button\.append\(badge\)/);
-  assert.match(source, /anchorObserver\?\.disconnect\(\)/);
+  assert.ok(source.includes("anchorTimer"));\n  assert.ok(source.includes("anchorAttempts < 150"));
   assert.doesNotMatch(source, /setInterval|retryTimer/);
   new vm.Script(source);
 });
