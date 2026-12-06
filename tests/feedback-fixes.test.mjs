@@ -35,11 +35,11 @@ test("viewer mode matches Studio label descendants and hides their row", async (
   new vm.Script(source);
 });
 
-test("API input is isolated from YouTube shortcuts and has compact paste controls", async () => {
+test("all keyboard events originating in the panel are isolated after panel handlers", async () => {
   const source = await read("src/content/panel.js");
-  assert.match(source, /for \(const input of \[search, apiInput\]\)/);
-  assert.match(source, /focusedPanelInputs/);
-  assert.match(source, /event\.stopImmediatePropagation\(\)/);
+  assert.match(source, /host\.addEventListener\(type, isolatePanelInputKeys, false\)/);
+  assert.match(source, /path\.includes\(host\)\) event\.stopPropagation\(\)/);
+  assert.doesNotMatch(source, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
   assert.match(source, /apiPaste\.addEventListener\("click"/);
   assert.match(source, /navigator\.clipboard\?\.readText/);
   assert.match(source, /apiActions\.append\(apiSave, apiPaste, apiClear, apiReveal\)/);
@@ -47,7 +47,10 @@ test("API input is isolated from YouTube shortcuts and has compact paste control
   assert.match(source, /apiInfoButton\.addEventListener/);
   assert.match(source, /versionInfo\.textContent = "Sürüm " \+ version/);
   assert.match(source, /isInvalidExtensionContext/);
+  const entry = await read("src/content/entry.js");
+  assert.match(entry, /event\.composedPath\?\.\(\)\.some\(node => node\?\.id === "ytmh-panel-host"\)/);
   new vm.Script(source);
+  new vm.Script(entry);
 });
 
 test("both browser manifests grant clipboard read for the explicit Paste button", async () => {
