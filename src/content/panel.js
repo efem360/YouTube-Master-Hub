@@ -982,13 +982,13 @@
       input.addEventListener("blur", () => focusedPanelInputs.delete(input));
     }
     const isolatePanelInputKeys = event => {
-      // Kapalı Shadow DOM nedeniyle dışarıdaki composedPath input'u göstermez.
-      // Odak içeride izlenir; olay YouTube'un document kısayollarına ulaşmadan kesilir.
+      // Panel içindeki hedef alanların kendi keydown işleyicileri çalıştıktan sonra
+      // olayın YouTube belge kısayollarına ulaşmasını engelle.
       const path = event.composedPath?.() || [];
-      if (focusedPanelInputs.size && path.includes(host)) event.stopImmediatePropagation();
+      if (path.includes(host)) event.stopPropagation();
     };
     for (const type of ["keydown", "keyup", "keypress"]) {
-      window.addEventListener(type, isolatePanelInputKeys, true);
+      host.addEventListener(type, isolatePanelInputKeys, false);
     }
 
     search.addEventListener("input", applySearch);
