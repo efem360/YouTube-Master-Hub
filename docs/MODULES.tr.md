@@ -95,6 +95,19 @@ Bunlar gelecekteki **tarayıcı eklentisi** özellikleridir; bağımsız userscr
 
 Otomatik oynatmayı engelleme ve canlı sohbeti varsayılan gizleme aktif panel kapsamından çıkarılıp ertelenmiştir. Mevcut özellik olarak sunulmazlar.
 
+## Ek kaynak dosyalarının karşılaştırma sonucu
+
+2026-12-06 tarihinde `sources/` içindeki dört ek JS, efem360 kaynak karşılıklarıyla metadata hariç karşılaştırıldı. Abone Kontrolü / Abone Kanal Vurgulayıcı, Music Control / Music Kontrol Merkezi ve abonelik filtresi çiftlerinin JavaScript gövdeleri birebir aynıdır. Bu dosyalar yeni özellik sayılmaz; ilgili modüllerin kaynak referanslarıdır. Otomatik Soru Sordur ile efem360 Otomatik Özetleyici farklıdır: efem360 sürümünde ek `labelTexts` ve genişletilmiş Türkçe/İngilizce/Japonca arayüz etiketi eşleştirmeleri vardır. Bu farklar korunmalı ve kaynak işlevleriyle eşleştirilmelidir.
+
+### Bu kaynaklardan panel modüllerine aktarılacak işlev kapsamı
+
+- **Abonelik verisi:** Kanal ID/handle/ad normalizasyonu; renderer ve HTML/JSON payload çıkarımı; InnerTube continuation sayfalaması; Authorization başlığı; API ve iframe yedekleri; kayıt birleştirme/indeksleme; yalnızca kesin doğrulanmış abonelikten çıkışta temizleme; periyodik senkronizasyon ve kanal durumu izleme. Mevcut abonelik modülleri bu kapsamın tamamını karşılamıyor.
+- **Abonelik filtresi:** Transliterasyon ve ad normalizasyonu; payload içinden kanal/video ID indeksi; browse payload taraması; izleme sayfası verisi; otomatik kaydırmayla senkronizasyon; belirsiz kayıtları gizlememe. Kaynak dosya mevcut efem360 filtre dosyasıyla aynı olsa da panel aktarımı kısmi.
+- **YouTube Music:** Yüzen kontrol merkezi; açık/koyu ve özel renk temaları; otomatik duraklatma engeli; reklam atlama; 5 bantlı WebAudio EQ ve 6 hazır ayar; tek şarkı döngüsü ve kesintisiz geri sarma; IndexedDB ses önbelleği; Opus akış tercihi; yerel ayarlar entegrasyonu ve taşınabilir panel/FAB. Mevcut panelde bu Music kapsamı uygulanmış değildir.
+- **Ask / Otomatik Özet:** Ask panelini bulma/açma/kapama; özel istem ve dil seçimi; gönderim doğrulama; sohbet paneli görünürlüğü/focus yönetimi; yinelenen composer temizliği; istemci arayüzü etiketlerini çok dilli eşleştirme. Kaynak sürümleri arasındaki etiket farkları ayrıca korunmalıdır.
+
+Bu maddeler kaynakta bulunan işlev kapsamını tanımlar; henüz panelde tamamlandıkları anlamına gelmez.
+
 ## Kapsam dışı
 
 Dört betiği ayrı bir Tampermonkey projesine entegre etme şeklindeki eski talep kapatılmıştır ve kapsam dışıdır. Bu depo bağımsız Tampermonkey betiği üretmez. `sources/` klasörü yalnızca tarayıcı eklentisi aktarımına referans arşivi olarak korunur.
