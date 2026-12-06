@@ -15,18 +15,18 @@
     function updateChatData(data, collapsed) {
       const renderer = data?.liveChatRenderer;
       if (!renderer) return false;
-      const expandedByDefault =
+      const wasExpanded =
         renderer.initialDisplayState === "LIVE_CHAT_DISPLAY_STATE_EXPANDED";
-      if (expandedByDefault && collapsed) {
-        renderer.initialDisplayState = "LIVE_CHAT_DISPLAY_STATE_COLLAPSED";
+      const shouldExpand = !collapsed;
+      if (wasExpanded !== shouldExpand) {
+        const toggle = renderer.showHideButton?.toggleButtonRenderer;
+        if (toggle) [toggle.defaultText, toggle.toggledText] = [toggle.toggledText, toggle.defaultText];
       }
+      renderer.initialDisplayState = shouldExpand
+        ? "LIVE_CHAT_DISPLAY_STATE_EXPANDED"
+        : "LIVE_CHAT_DISPLAY_STATE_COLLAPSED";
       const toggle = renderer.showHideButton?.toggleButtonRenderer;
-      if (toggle) {
-        if (expandedByDefault) {
-          [toggle.defaultText, toggle.toggledText] = [toggle.toggledText, toggle.defaultText];
-        }
-        toggle.isToggled = !collapsed;
-      }
+      if (toggle) toggle.isToggled = shouldExpand;
       return true;
     }
 
