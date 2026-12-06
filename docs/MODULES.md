@@ -1,6 +1,19 @@
 # Feature Inventory and Implementation Status
 
-**Last reconciled:** 2026-12-06 · **Build:** 0.1.0-dev.22 · **PR:** #5, open and unmerged.
+**Last reconciled:** 2026-12-06 · **Build:** 0.1.0-dev.23 · **PR:** #5, open and unmerged.
+
+## dev.23 performance hotfix status
+
+CI [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed 101/101 tests and both browser builds. This is automated verification only; live YouTube behavior and CPU usage have not yet been accepted.
+
+- Blacklist, subscription-only filtering and subscription highlighting process newly inserted renderer/link subtrees incrementally.
+- Premium-style logo processes newly inserted logo subtrees; the members-only filter no longer has a redundant document-wide observer.
+- Live-chat observation is scoped to the watch layout.
+- Storage changes are routed only to modules declaring the affected keys.
+- Panel keyboard events are stopped after internal panel handlers run.
+- Dislike API requests have a 7-second timeout and bounded native-button discovery.
+
+The user's reported blacklist, keyboard, dislike latency and overall CPU/fan issues remain open until live retesting confirms them.
 
 ## Status vocabulary
 
