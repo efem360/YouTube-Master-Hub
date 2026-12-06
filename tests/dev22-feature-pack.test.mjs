@@ -120,3 +120,5 @@ test("new security and view categories are ordered in the panel", async () => {
 // CI rerun after simplifying source assertions.
 
 // Re-run CI for the toolbar, import-marker and Other-tab fixes.
+
+// CI rerun after local wallpaper prerequisite refresh.
