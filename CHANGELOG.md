@@ -20,8 +20,8 @@ This file records user-visible changes and repository history. Newest entries ap
 - See [External Project Research and Stability Plan](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
 
 ### Verification
-- GitHub Actions [47601885623](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623) passed: `npm run check`, 103/103 tests, Chrome and Firefox builds.
-- Chrome artifact [15967243831](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15966927813); Firefox artifact [15967378412](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15967117786).
+- GitHub Actions [47602002277](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277) passed: `npm run check`, 103/103 tests, Chrome and Firefox builds.
+- Chrome artifact [15966764721](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15966927813); Firefox artifact [15967735275](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15967117786).
 - This CI result is not live YouTube acceptance or a measured CPU improvement. Live Chrome/Firefox testing and CPU profiling remain outstanding.
 
 
