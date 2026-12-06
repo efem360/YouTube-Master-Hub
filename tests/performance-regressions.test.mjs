@@ -10,6 +10,7 @@ test("blacklist handles newly inserted renderers incrementally", async () => {
   assert.ok(source.includes("function scanAdded(root)"));
   assert.ok(source.includes("for(const node of record.addedNodes)"));
   assert.ok(source.includes("scanNode(item)"));
+  assert.ok(source.includes("if(!name&&!handle)return"));
   new vm.Script(source);
 });
 
