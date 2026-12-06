@@ -2,13 +2,13 @@
   "use strict";
   const STYLE_ID="ytmh-return-dislike-style", API="https://returnyoutubedislikeapi.com", VIDEO_ID=/^[A-Za-z0-9_-]{11}$/;
   function createReturnDislikeDisplayModule(){
-    let style=null,enabled=false,timer=null,current="",badge=null,lastCount="…",anchorObserver=null,requestController=null;
+    let style=null,enabled=false,timer=null,anchorTimer=null,anchorAttempts=0,current="",badge=null,lastCount="…",requestController=null;
     const cache=new Map();
     function videoId(){const u=new URL(location.href),id=u.searchParams.get("v")||(u.pathname.startsWith("/shorts/")?u.pathname.split("/")[2]:"");return VIDEO_ID.test(id||"")?id:"";}
     function dislikeButton(){
-      const buttons=document.querySelectorAll("dislike-button-view-model button,ytd-segmented-like-dislike-button-renderer button[aria-label]");
-      for(const button of buttons){const label=(button.getAttribute("aria-label")||button.title||"").toLocaleLowerCase();if(label.includes("beğenme")||label.includes("dislike"))return button;}
-      return null;
+      const button=document.querySelector("dislike-button-view-model button")||document.querySelector("ytd-segmented-like-dislike-button-renderer button[aria-label]");
+      const label=(button?.getAttribute("aria-label")||button?.title||"").toLocaleLowerCase();
+      return label.includes("beğenme")||label.includes("dislike")?button:null;
     }
     function ensure(){
       const button=dislikeButton();if(!button)return false;
@@ -18,7 +18,7 @@
     }
     function show(value){lastCount=value;ensure();if(badge)badge.textContent=value;}
     function format(n){const v=Number(n);if(!Number.isFinite(v)||v<0)return "—";try{return new Intl.NumberFormat(undefined,{notation:v>=10000?"compact":"standard",maximumFractionDigits:1}).format(v);}catch{return String(Math.round(v));}}
-    function watchAnchor(){if(!enabled||anchorObserver||ensure())return;anchorObserver=new MutationObserver(records=>{for(const record of records){for(const node of record.addedNodes){if(node.nodeType!==Node.ELEMENT_NODE)continue;if(node.matches?.("dislike-button-view-model")||node.querySelector?.("dislike-button-view-model")){if(ensure()){anchorObserver.disconnect();anchorObserver=null;return;}}}}});anchorObserver.observe(document.body||document.documentElement,{childList:true,subtree:true});}
+    function watchAnchor(){if(!enabled||anchorTimer!==null||ensure())return;anchorTimer=setTimeout(()=>{anchorTimer=null;if(!enabled)return;if(ensure()){anchorAttempts=0;return;}if(++anchorAttempts<150)watchAnchor();},100);}
     async function load(id){
       const cached=cache.get(id);if(cached&&Date.now()-cached.time<900000){show(format(cached.dislikes));return;}
       try{const response=await fetch(API+"/votes?videoId="+encodeURIComponent(id),{method:"GET",credentials:"omit",cache:"default",headers:{Accept:"application/json"}});
