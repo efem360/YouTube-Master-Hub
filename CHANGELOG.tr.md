@@ -9,7 +9,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ### Düzeltildi
 - Karaliste işaretleyicisinin CSS seçicisi, JavaScript'in oluşturduğu boş değerli attribute ile eşleştirildi. Kanal ID'si (`UC...`) eşleşmesi eklendi; geç yüklenen href/kanal kimliği değişiklikleri hedefli olarak yeniden taranır ve hızlı ekleme kararlı kanal ID'sini tercih eder.
 - Yalnızca Abonelikler ve Abone Kanal Vurgulayıcı modüllerinin MutationObserver callback'leri artık tam sayfa taraması yerine eklenen kart/link alt ağaçlarını işler; gerekli `href` ve kanal kimliği değişiklikleri de ilgili öğeyi yeniden değerlendirir.
-- Premium tarzı logo, sayfa yenilemesinde geçici avatar/hesap DOM koşulu yüzünden uygulanmaktan vazgeçmez.
+- Premium tarzı logo, geçici avatar/hesap DOM koşulundan bağımsız uygulanır; YouTube aynı SVG öğesini yeniden kullandığında veya gezinmede logo tekrar uygulanır.
 - Duvar kâğıdı YouTube SPA gezinmesinde tekrar uygulanır; beğenmeme etiketi native buton yeniden oluşturulduğunda ilgili watch/Shorts kökünde yeniden bağlanır.
 - Canlı sohbet modülü YouTube'un ilk açık sohbet durumunu kendi varsayılan tercihi sanmaz; yeni veya yeniden kullanılan sohbet öğesine kapalı varsayılanı uygular.
 - Panel klavye izolasyonu erken yüklenen pencere yakalama dinleyicisine taşındı; panelin odaklı kontrolüne sentetik keydown aktarımı eklendi. Manifestler `document_start` kullanır ve modül başlatma DOMContentLoaded sonrasına alınır.
@@ -20,8 +20,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Ayrıntılar: [Harici Proje Araştırması ve Kararlılık Planı](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
 
 ### Doğrulama
-- GitHub Actions [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) başarılı: `npm run check`, 102/102 test, Chrome ve Firefox derlemeleri geçti.
-- Chrome artifact [15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813); Firefox artifact [15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
+- GitHub Actions [47601885623](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623) başarılı: `npm run check`, 103/103 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome artifact [15967243831](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15966927813); Firefox artifact [15967378412](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15967117786).
 - Bu CI sonucu gerçek YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Chrome/Firefox canlı testleri ve CPU profili henüz yapılmadı.
 
 
