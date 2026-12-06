@@ -1,5 +1,8 @@
 # Mimari ve Proje Yapısı
 
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. [47596982810 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) 101/101 test ile Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ve CPU profili henüz yapılmadı. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
+
+
 ## Amaç
 
 YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, küçük ve yönetilebilir bir tarayıcı eklentisinde birleştirir. Mimari; düşük çalışma maliyeti, en az izin, modül izolasyonu, tarayıcılar arası uyumluluk ve geri alınabilir davranış üzerine kuruludur.
@@ -11,7 +14,7 @@ YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, k�
 ├── .github/workflows/       # Otomatik kontrol ve derleme
 ├── docs/                    # Mimari, geliştirme, modüller, yol haritası ve yayın belgeleri
 ├── scripts/                 # Derleme ve statik kontrol betikleri
-├── sources/                 # 28 özgün JavaScript kaynak dosyası + kataloglar
+├── sources/                 # Tamamlanmış efem360 userscript'leri + kataloglar\n│   └── incoming/             # Yeni gelen ham/orijinal JS kaynakları
 ├── src/
 │   ├── content/              # YouTube sayfası entegrasyonu ve kontrol paneli
 │   ├── modules/              # Bağımsız özellik modülleri
@@ -46,8 +49,8 @@ Her modül şu kuralları izlemelidir:
 ## Performans ilkeleri
 
 - Sürekli çalışan kısa aralıklı polling yerine olay, tekil observer ve debounce kullanılır.
-- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; ortak gözlemci ve hedefli izleme tercih edilir.
-- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır.
+- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; hedefli izleme ve eklenen DOM alt ağaçlarında artımlı işleme tercih edilir.
+- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır; her değişimde tüm sayfa yeniden taranmaz.
 - Görünmeyen sayfada veya kullanılmayan özellikte gereksiz işlem yapılmaz.
 - Ağ çağrısı, önbellek, ses işleme veya arka plan işi yalnızca ilgili modül açıkken çalışır.
 - Büyük veri kümeleri sınırlanır; önbellek için TTL ve üst boyut belirlenir.
@@ -57,6 +60,10 @@ Her modül şu kuralları izlemelidir:
 
 Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>` erişimi, gereksiz host izni, uzaktan JavaScript, gizli veri aktarımı ve kaynağı belirsiz polyfill kullanılmaz. YouTube sayfasından alınan metin ve DOM verileri güvenilmeyen girdi kabul edilir.
 
+## Depolama senkronizasyonu
+
+Modüller harici depolama değişikliklerini `storageKeys` listesiyle tanımlar. Modül yöneticisi yalnızca değişen anahtarları bildiren modüllerin ayarlarını yeniden okur; ilgisiz modüller durdurulup yeniden başlatılmaz. Modül durumu anahtarları ayrı işlenir.
+
 ## Kaynak ve uygulama ayrımı
 
 `sources/` arşivdir; eklenti bu dosyaları doğrudan yüklemez. Eklentinin çalıştırdığı kod yalnızca `src/` ve derleme çıktısıdır. Kaynakta yapılacak düzeltme veya tarayıcı uyarlaması ayrı bir modülde gerçekleştirilir. Böylece kaynak ile yeni uygulama arasındaki farklar denetlenebilir.
@@ -64,7 +71,7 @@ Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>
 
 ## 0.1.0-dev.6 özellikleri
 
-İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Arama alanının klavye olayları YouTube kısayollarına sızmasın diye panel input olayları window capture aşamasında ayrıştırılır.
+İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Panel içindeki klavye olayları panel kontrolleri kendi olay işleyicilerini çalıştırdıktan sonra host sınırında durdurulur; Ctrl+Alt+Y kısayolu da panelin kendi alanlarında tetiklenmez.
 
 
 ## Dev.7 CSS-only görünüm
@@ -103,3 +110,11 @@ Abonelik Ayarları ayrı bir modüldür. Abone Kanal Vurgulayıcı ve Yalnızca 
 Otomatik Beğeni ayarları 1–99 aralığında dar sayı alanı, toplam sayaç ve küçük sıfırlama eylemi kullanır. Hata ayıklama ayarı kaldırılmıştır. Yorum sütunu modülü öneri sütununu ekran yüksekliğiyle sınırlar ve bağımsız dikey kaydırma alanı yapar. Shorts gizleme, rehber/mini rehber girişini de kapsar. Akış reklam modülü statement banner/mealbar tanıtımlarını gizler ve yalnızca reklam aktifken etkin Atla düğmesine tıklar.
 
 Atlanamayan oynatıcı reklamları bu CSS/DOM yaklaşımıyla engellenmez. Ağ katmanında engelleme ayrı DNR mimarisi ve tarayıcı doğrulaması gerektirir; geniş YouTube istek engellemesi oynatımı bozabilir.
+
+
+## dev.22 modül mimarisi
+
+- `blacklist-manager.js`: depolanan kara/beyaz liste ve olay tabanlı DOM taraması.
+- `tabbed-watch-layout.js`: açıklama, yorum ve öneri düğümlerini placeholder ile taşıyıp geri yükler; `comments-side` ile karşılıklı dışlama kullanır.
+- `custom-wallpaper.js`: sıkıştırılmış JPEG data URL'sini `storage.local` içinde tutar; ağ isteği yapmaz.
+- `return-dislike-display.js`: Return YouTube Dislike uç noktasından salt-okunur sayı alır; manifestte yalnız bu API için host izni bulunur.

@@ -1,125 +1,143 @@
-# Feature Inventory and Source Migration Status
+# Feature Inventory and Implementation Status
 
-## Status definitions
+**Last reconciled:** 2026-12-06 · **Build:** 0.1.0-dev.23 · **PR:** #5, open and unmerged.
 
-- **Integrated:** The source behavior is implemented.
-- **Partial:** One or more user-visible source sub-features remain.
-- **Live accepted by owner:** The project owner tested the build and did not report a defect in the listed new behavior.
-- **CI pending:** The current source revision has not yet passed automated checks and packaging.
-- **Not integrated:** No active panel implementation exists.
-- **Source mismatch:** The filename describes behavior not present in the JavaScript body.
+## dev.23 performance hotfix status
 
-## Ownership and migration policy
+CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed 101/101 tests and both browser builds. This is automated verification only; live YouTube behavior and CPU usage have not yet been accepted.
 
-The project owner states that the source/work is theirs and that archived license headers were entered fictitiously. License labels are not a reason to omit, postpone or reorder features. Technical review of external requests, internal YouTube APIs, proxies, storage, privacy, security, reliability and performance remains required.
+- Blacklist, subscription-only filtering and subscription highlighting process newly inserted renderer/link subtrees incrementally.
+- Premium-style logo processes newly inserted logo subtrees; the members-only filter no longer has a redundant document-wide observer.
+- Live-chat observation is scoped to the watch layout.
+- Storage changes are routed only to modules declaring the affected keys.
+- Panel keyboard events are stopped after internal panel handlers run.
+- Dislike API requests have a 7-second timeout and bounded native-button discovery.
 
-## Current panel inventory — dev.19
+The user's reported blacklist, keyboard, dislike latency and overall CPU/fan issues remain open until live retesting confirms them.
 
-There are 20 registered panel features:
+## Status vocabulary
 
-| Panel feature | Source / origin | Current status |
+- **Implemented (code):** an implementation exists; this does not automatically mean all source sub-features are covered.
+- **Partial:** known source behavior or page coverage remains incomplete.
+- **Owner-tested pass:** the owner explicitly tested the behavior and reported it working.
+- **Owner-tested fail:** the owner explicitly tested it and reported a defect. It must remain open.
+- **Automated only:** static/unit/CI checks passed, but live browser behavior has not been accepted.
+- **Deferred:** intentionally not part of the active build at this time.
+- **Not implemented:** no accepted implementation is available.
+
+## dev.21 release and acceptance status
+
+The current branch is `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) targets `main` and has not been merged.
+
+CI run [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed `npm run check`, 77/77 tests, Chrome build and Firefox build. Both ZIP artifacts were inspected: 51 files per package, 21 PNG icons, all manifest icon references present and all seven icon dimensions present. Artifact checksums are recorded in the README and release notes.
+
+### Latest owner test results
+
+| Area | Result | Notes |
 |---|---|---|
-| Playback Speed | efem360 playback-speed source | Integrated |
-| Subscription Settings | Subscription checker sources and dev.17 UI | New central control; DOM scan, cancel and TXT export; API/iframe sync remains partial |
-| Subscribed Channel Highlighter | subscription highlighter/checker variants | Partial: gated by Subscription Settings; full API/iframe sync, safe authoritative pruning, scheduled sync and legacy identities remain |
-| Subscriptions Only Feed | subscription filter variants | Partial: gated by Subscription Settings; payload extraction, full transliteration, video-ID index and remaining page coverage remain |
-| Hide Members-only Videos | members-only source | dev.16 correction tested without a reported defect; remaining source comparison and full layout/language coverage remain |
-| Small Side Recommendations | compact-watch source | Existing CSS behavior; renamed in dev.17 |
-| Premium-style Logo | Premium logo source | Integrated |
-| Rainbow Theme | rainbow theme source | Integrated |
-| Disable Picture-in-Picture | PiP source | Integrated |
-| YouTube Language | language source | Integrated |
-| YouTube Region | region source | Integrated |
-| Viewer Mode | viewer mode source | Integrated |
-| Hide Comments | user-requested module | Integrated |
-| Hide Masthead | Master Hub source | Integrated |
-| Shorts Auto Skip | Master Hub source | dev.16 HUD behavior accepted by owner; remaining source comparison and dev.17 regression test |
-| Automatic Like at Watch Progress | Master Hub source | dev.16 marker behavior accepted by owner; dev.17 compact 1–99 counter/reset UI and debug removal |
-| Hide Shorts | Master Hub source | Feed cards plus Shorts guide/mini-guide entry hiding added in dev.17; live acceptance pending |
-| Move Comments Beside Video | Master Hub and comments-cleanup sources | Independent scrolling and viewport height added in dev.17; responsive/source comparison and live acceptance pending |
-| Hide Community Posts | Master Hub source | Existing implementation; no defect reported in dev.16 feedback |
-| Hide Feed Ads | Master Hub source plus user-provided selectors | Statement banner and mealbar promo hiding; skippable player ads auto-click Skip; unskippable video ads are not blocked |
+| Cross-tab module and setting synchronization | **Owner-tested pass** | Changes propagate; latency varies with tab startup and machine performance. |
+| Other-tab independent sections | **Owner-tested pass** | Three sections no longer share a common card/bubble. |
+| Six visual watch-layout previews | **Owner-tested pass** | All six previews behaved as expected. |
+| Toolbar icon states | **Owner-tested fail** | Icons did not work correctly for open, closed and passive states. |
+| Import-difference red markers | **Owner-tested fail** | Markers did not appear after importing an older backup. |
+| Quick Access / Shared API Key / Settings Import placement | **Owner-tested fail** | These controls were also visible in Features; they must exist only in Other. |
+
+Do not describe dev.21 as live-accepted. Do not merge PR #5 until the three failures above are fixed and retested in Chrome and Firefox.
+
+## Panel feature inventory
+
+The panel currently registers 20 features. The table below describes implementation state conservatively; "implemented" is not a claim that every source variant and YouTube page type has passed live acceptance.
+
+| Feature | Current implementation / dependency | Status |
+|---|---|---|
+| Playback Speed | Player speed control, 0.5x–5.0x | Implemented; browser regression acceptance required |
+| Subscription Settings | DOM scan, cancellation, Subscriptions shortcut and TXT export | Partial; source synchronizer is not complete |
+| Subscribed Channel Highlighter | Uses local subscription records; gated by Subscription Settings and ready data | Partial |
+| Subscriptions Only Feed | Filters using subscription data | Partial; payload/page coverage remains |
+| Hide Members-only Videos | Filters members-only cards | Implemented in code; full page/language coverage not accepted |
+| Small Side Recommendations | Compact watch-page recommendation layout | Implemented in code; live regression acceptance required |
+| Premium-style Logo | YouTube Premium-style logo presentation | Implemented in code |
+| Rainbow Theme | Page theme styling | Implemented in code |
+| Disable Picture-in-Picture | Blocks supported PiP entry paths | Implemented in code; browser-specific acceptance required |
+| YouTube Language | Changes YouTube interface language preference | Implemented in code; cookie/locale acceptance required |
+| YouTube Region | Changes YouTube region preference | Implemented in code; does not change IP or account country |
+| Viewer Mode | Hides selected creator/upload/Studio entry points and handles configured routes | Implemented in code; not an account security boundary |
+| Hide Comments | Hides the comments area | Implemented in code |
+| Hide Masthead | Hides/reveals the top masthead according to interaction | Implemented in code |
+| Shorts Auto Skip | Advances Shorts playback near completion | Implemented in code; live regression acceptance required |
+| Automatic Like at Watch Progress | Likes at configured percentage; total counter/reset | Implemented in code; creates a real account interaction when enabled |
+| Hide Shorts | Hides Shorts cards/navigation entries | Implemented in code; desktop/mobile acceptance required |
+| Move Comments Beside Video | Three-column layout with six orderings and independent areas | Implemented in code; latest visual selector owner-tested pass; full responsive acceptance remains |
+| Hide Community Posts | Hides community post surfaces | Implemented in code |
+| Hide Feed Ads | Hides selected feed promotions and clicks Skip only for an active skippable player ad | Limited implementation; unskippable ads are not blocked |
+
+## Cross-cutting behavior
+
+- Features are independently controlled through the module manager.
+- Features default to disabled unless the module definition explicitly states otherwise.
+- Subscription-dependent modules require Subscription Settings and a non-empty validated local subscription list.
+- Disabling Subscription Settings disables its dependent modules.
+- Settings are stored in browser-local extension storage.
+- Module state and settings synchronize across open YouTube tabs. The owner tested this successfully, with variable propagation delay.
+- Panel visibility is per tab; shared module/settings values are stored across tabs.
+- The toolbar icon must represent the active tab's panel visibility and Hub passive state. This is currently a known live-test failure.
+- Backup import is intended to show red markers only for modules/settings introduced after the backup's recorded app version. This is currently a known live-test failure.
+- Quick Access, Shared API Key and Settings Import/Export belong only in the Other tab. Their duplicate appearance in Features is a known layout defect.
+- The panel's six watch-layout previews and independent Other-tab sections passed the latest owner test.
+
+## Subscription Settings contract and remaining work
+
+The current DOM scan reads rendered channel cards, merges records, supports cancellation and TXT export. It is not equivalent to the full source synchronizer.
+
+Remaining source parity includes continuation-aware InnerTube retrieval, authorization/header handling and fallback paths, iframe fallback, authoritative-only pruning, scheduled synchronization, current-channel state monitoring, legacy channel identities, complete ID/handle/name normalization and complete page coverage.
+
+Never delete existing subscription records based only on incomplete DOM results or ambiguous API responses. Unknown or ambiguous content should remain visible in filtering features.
+
+## Partially migrated source behaviors
+
+1. **Subscription synchronizer:** complete retrieval, continuation pagination, request fallback, iframe fallback, safe pruning, scheduled refresh, state monitoring and legacy identities.
+2. **Subscriptions-only filter:** full payload extraction, video-ID indexing, normalization/transliteration and page coverage.
+3. **Members-only filter:** compare all source selectors and validate desktop/mobile, search, home, watch recommendations, playlists, Shorts, localization, dynamic updates and restoration.
+4. **Comments beside video:** finish selector/responsive comparison, narrow-screen behavior, independent scrolling and cleanup verification.
+5. **Automatic Like / Shorts Auto Skip:** verify thresholds, one action per video, counter/reset, HUD, delay, SPA navigation and cleanup.
+6. **Hide Feed Ads / Hide Shorts:** verify supported renderers, promotions, active skippable-ad handling and Shorts entry points. Unskippable video ads are outside the current guarantee.
+
+## Deferred or not-yet-implemented extension features
+
+Remaining source-derived extension work is tracked in [Roadmap](ROADMAP.md): AI-content filtering; Ask/summarization automation; YouTube Music controls; commenter channel-name resolution; and any safe age-restriction behavior after privacy/security review. Blacklist Manager, Return YouTube Dislike and Tabbed Watch Layout are now present in dev.22. The standalone Tampermonkey counterpart is tracked separately from the WebExtension module.
+
+Autoplay prevention and default live-chat collapse were explicitly removed from the active panel scope and deferred. They are not current features.
+
+## Out of scope
+
+Each accepted feature follows the dual-delivery workflow: preserve the original input in `sources/incoming/`, maintain a standalone efem360 Tampermonkey script in `sources/`, and implement a separate WebExtension module in `src/modules/`. Neither runtime depends on the other. The supplied Age Restriction Bypass source remains excluded for its third-party credential forwarding behavior.
+
+## Completion criteria
+
+Every real user-visible source behavior must be mapped, implemented or explicitly excluded, tested, and accepted in Chrome and Firefox. Automated tests and successful packages are necessary but not sufficient. The project is not complete while known owner-tested failures, partial source migrations or required browser acceptance remain open.
 
 
-## dev.16 owner acceptance record
+## dev.22 new modules
 
-The project owner tested dev.16 and reported no panel opening/closing or visual-use defects. Under the owner's explicit acceptance rule, newly added behavior without negative feedback is recorded as working in that test. No browser/version detail is inferred.
+| Module | Category | Status | Description |
+|---|---|---|---|
+| `blacklist-manager` | Security & Privacy | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Blacklist/whitelist, wildcard matching, quick-add, comment/Shorts/channel-owner controls |
+| `tabbed-watch-layout` | View & Personalization | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Tabs for description, comments and related videos; mutually exclusive with Comments Beside Video |
+| `custom-wallpaper` | View & Personalization | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Compresses a user-selected image and stores it in extension-local storage |
+| `return-dislike-display` | Player | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Reads estimated count from RYD API; does not submit votes |
 
-## dev.19 panel and backup behavior
+The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](ADVANCED-PANEL-AUDIT.md).
 
-- The active/passive control is in the panel header: **Ⅱ** pauses the Hub and **▶** resumes it.
-- In passive mode, enabled modules are stopped but the panel remains accessible. The panel body and module controls are inert.
-- The toolbar icon reflects panel visibility and active state with the supplied **Panel Open**, **Panel Closed**, or **Panel Passive** artwork. Toolbar clicks only open/close the panel.
-- Move Comments Beside Video supports all six orderings of Comments, Video and Recommendations. CSS Grid keeps the player and its controls separate from adjacent columns.
-- The Other tab contains Quick Access, Shared API Key, and Settings Import/Export.
-- JSON backups include extension-local settings and data; the shared API key may be included, so backup files should be kept private.
-- Import replaces current local settings and reloads the tab to apply all module states. The backup stores its app version; features missing from older backups remain disabled and newer modules/settings receive red markers.
 
-## Subscription Settings contract
+## Incoming source mapping — eight original files
 
-- The **Subscription Settings** module must be enabled before any subscription-data consumer can be enabled.
-- A non-empty validated local subscription list must exist before **Subscribed Channel Highlighter** or **Subscriptions Only Feed** can be enabled.
-- The settings section owns scan, cancellation, opening the Subscriptions page and TXT export actions.
-- Disabling Subscription Settings automatically disables dependent modules.
-- The DOM scan merges records and does not delete existing records. TXT export contains channel name, handle and channel ID when available.
-- The current DOM scan is not the complete source synchronizer.
+- **Smart Auto Like:** mapped to `auto-like-at-progress`. The extension carries the threshold, progress marker, one-like-per-video behavior and count/reset. The incoming script's debug switch and total-watch-time statistic are not carried over; this is a documented parity gap, consistent with the earlier decision to keep the panel compact.
+- **Dislike Counter:** mapped to `return-dislike-display` as a read-only count feature. The 3,642-line source also contains vote-transition/submission logic and extensive Shorts handling; those voting paths are intentionally excluded. The extension does not submit votes or register credentials.
+- **Advanced Control Panel:** 78 plugin registrations were statically inventoried in [the audit](ADVANCED-PANEL-AUDIT.md). Registration and `_runtime` presence do not prove current YouTube compatibility; per-plugin behavioral tests remain open. Three entries require an API key.
+- **User Blocker:** mapped to `blacklist-manager`, including blacklist/whitelist, wildcard matching, quick-add, comment/Shorts filtering and optional playback pause.
+- **Tabbed Watch Layout:** mapped to `tabbed-watch-layout`; six orders are supported and moved DOM nodes are restored on cleanup. The incoming and existing standalone userscript bodies match after excluding metadata.
+- **Age Restriction Bypass:** excluded. The source captures Google authorization/session headers and forwards them to a third-party proxy.
+- **Comments Column and Cleanup:** its CSS layout and cleanup selectors are distributed across `comments-side`, `hide-feed-ads` and `hide-community-posts`; no duplicate monolithic module is added.
+- **Background Changer:** the original CSS references a remote image URL. The requested implementation instead uses a user-uploaded image stored locally by the extension; no remote wallpaper URL is used.
 
-## Phase 1 — partial migrations still open
-
-No untouched feature may start before every item below is complete.
-
-### Subscription checker and synchronizer
-- InnerTube browse continuation pagination and complete subscription retrieval.
-- API authorization/header construction and request fallback.
-- Iframe fallback.
-- Authoritative-only removal of channels confirmed to be unsubscribed.
-- Six-hour full sync and hourly state checks.
-- Current-channel subscription-state monitoring.
-- Registered-channel listing, reset/resync, progress/title feedback and update-version notice.
-- Legacy /c/ and /user/ URL identities.
-- Complete ID/handle/name matching and transliteration.
-- Browse/InnerTube payload extraction, watch-page data collection and subscription video-ID indexing.
-- Continuation-aware collection and complete page coverage.
-
-### Advanced subscriptions-only filter
-- Full payload extraction and video-ID indexing.
-- Full transliteration/normalization variants.
-- Complete source page coverage and all filter controls.
-- Unknown or ambiguous cards must remain visible.
-
-### Members-only
-- Compare every source behavior and verify home, search, watch recommendations, playlists, Shorts, desktop/mobile, localization, dynamic updates and restoration.
-
-### Comments beside video
-- Compare every source selector and responsive rule.
-- Verify player, comments and recommendation dimensions; independent mouse-wheel scrolling; narrow-screen fallback and cleanup.
-
-### Automatic Like / Shorts Auto Skip
-- Verify 1–99 threshold, marker, one action per video, total counter and reset.
-- Verify HUD position, progress, colors, delay, SPA navigation and cleanup.
-- Debug controls are intentionally removed from Automatic Like.
-
-### Hide Feed Ads / Hide Shorts
-- Verify statement banner, mealbar popup and feed renderers.
-- Verify automatic Skip only while an ad is active and the button is enabled.
-- Unskippable pre-roll ads are outside the current module's guaranteed capability. Reliable network blocking would require a separate DNR design and may disrupt video playback.
-- Verify Shorts cards/shelves and guide/mini-guide entry on desktop and mobile.
-
-## Phase 2 — untouched source features, fixed order
-
-1. Blacklist / whitelist manager.
-2. Return YouTube Dislike.
-3. Disable Autoplay.
-4. Hide Live Chat by Default.
-5. AI Content Filter.
-6. Auto Summarize / Ask automation.
-7. YouTube Music Control Center.
-8. Show Commenter Channel Names.
-9. Age Restriction Bypass (after proxy/network privacy and reliability review).
-10. Tabbed Watch View only if a real implementation is found; the archived file currently duplicates the Age Restriction Bypass JavaScript body.
-
-Overlapping source variants are merged into one behavior, not duplicated as parallel features.
-
-## Final completion gate
-
-The project is complete only when every actual source feature and sub-feature is implemented, source-mapped, tested and accepted in Chrome and Firefox. No partial Phase 1 behavior or untouched Phase 2 feature may remain. CI success alone is not acceptance.
+These are source-to-module mappings and static findings. The dev.22 CI validates code and packaging, not live behavior of every source feature or standalone userscript.

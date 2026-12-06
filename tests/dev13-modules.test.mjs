@@ -22,23 +22,25 @@ for (const [id, factory, file] of modules) {
     }
     const source = await read(file);
     assert.ok(source.includes(`id: "${id}"`));
-    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.13"'));
+    assert.ok(source.includes('introducedInVersion: "0.1.0-dev.20"') || source.includes('introducedInVersion: "0.1.0-dev.13"'));
     assert.match(source, /function start\(\)/);
     assert.match(source, /function stop\(\)/);
     new vm.Script(source);
   });
 }
 
-test("hide comments targets full comment containers and restores them by removing its style", async () => {
+test("watch-area visibility supports independent hide/remove modes and cleanup", async () => {
   const source = await read("src/modules/hide-comments.js");
-  for (const selector of [
-    "ytd-comments", "ytd-comment-thread-renderer", "ytd-comment-view-model",
-    "ytd-comment-replies-renderer", "ytd-comment-renderer", "ytm-comment-section-renderer",
-    "ytm-comment-thread-renderer", "ytm-comment-renderer", "ytm-comment-replies-renderer", "ytcp-comments", "ytcp-comment", "ytcp-comment-thread"
-  ]) assert.ok(source.includes(selector), selector);
-  assert.match(source, /display:none !important/);
+  assert.match(source, /MODES = \["normal", "remove", "hide"\]/);
+  assert.match(source, /ytmh-video-remove/);
+  assert.match(source, /ytmh-comments-remove/);
+  assert.match(source, /ytmh-recommendations-remove/);
+  assert.match(source, /visibility: hidden !important/);
+  assert.match(source, /display: none !important/);
+  assert.match(source, /watchLayout\.visibility/);
   assert.match(source, /style\?\.remove\(\)/);
   assert.doesNotMatch(source, /setInterval|MutationObserver/);
+  new vm.Script(source);
 });
 
 test("masthead visibility follows hover and keyboard focus", async () => {
@@ -62,12 +64,15 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
   assert.doesNotMatch(source, /setInterval/);
 });
 
-test("new marker is derived from the current build version, not hardcoded true flags", async () => {
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.19"'));
-  assert.match(entry, /module\.isNew = module\.isNew === true \|\|/);
-  assert.ok(entry.includes('"0.1.0-dev.19"'));
+test("new marker is restricted to imported backup differences", async () => {
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.24"'));
+  assert.match(entry, /module\.isNew = importBadgePending === true &&/);
+  assert.match(entry, /setting\.isNew = importBadgePending === true/);
+  assert.doesNotMatch(entry, /module\.isNew = module\.isNew === true/);
+  assert.match(entry, /panel\.importBadgePending/);
+  assert.ok(entry.includes('"0.1.0-dev.24"'));
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('version = "0.1.0-dev.19"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.24"'));
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
   const manager = await read("src/shared/module-manager.js");

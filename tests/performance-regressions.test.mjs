@@ -1,0 +1,113 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("blacklist handles newly inserted renderers incrementally", async () => {
+  const source = await read("src/modules/blacklist-manager.js");
+  assert.ok(source.includes("function scanAdded(root)"));
+  assert.ok(source.includes('style.textContent="["+BLOCKED+"]{display:none!important;}"'));
+  assert.ok(!source.includes('style.textContent="["+BLOCKED+"=true]'));
+  assert.ok(source.includes("for(const node of record.addedNodes)"));
+  assert.ok(source.includes("scanNode(item)"));
+  assert.ok(source.includes("if(!name&&!handle&&!channelId)return"));
+  assert.ok(source.includes("function getChannelId(node,userEl)"));
+  assert.ok(source.includes('attributeFilter:["href","channel-id","data-channel-id"]'));
+  assert.ok(source.includes('attributes:true,attributeFilter:["href","channel-id","data-channel-id"]'));
+  assert.ok(source.includes("matches(name,handle,channelId)"));
+  new vm.Script(source);
+});
+
+test("premium logo observer processes only inserted logo subtrees", async () => {
+  const source = await read("src/modules/premium-style-logo.js");
+  assert.ok(source.includes("function applyRoot(root)"));
+  assert.ok(source.includes("for (const node of record.addedNodes)"));
+  assert.ok(source.includes("applyRoot(node)"));
+  assert.ok(source.includes('document.querySelector("ytd-masthead, #masthead-container")'));
+  assert.ok(source.includes('svg.querySelector(\'path[d^="M14.4848 20"]\')'));
+  assert.ok(source.includes('document.addEventListener("yt-navigate-finish", refresh)'));
+  assert.ok(source.includes('document.addEventListener("yt-page-data-updated", refresh)'));
+  assert.ok(source.includes("function observeRoot()"));
+  assert.ok(!source.includes("new MutationObserver(apply)"));
+  new vm.Script(source);
+});
+
+test("storage synchronization is restricted to modules declaring changed keys", async () => {
+  const manager = await read("src/shared/module-manager.js");
+  assert.ok(manager.includes("Array.isArray(module.storageKeys)"));
+  assert.ok(manager.includes("keys.some(key => changedKeys.has(key))"));
+  assert.ok(manager.includes("const changedKeys = new Set(entries.map"));
+  new vm.Script(manager);
+});
+
+test("dislike count fetch is bounded and follows YouTube data lifecycle events", async () => {
+  const source = await read("src/modules/return-dislike-display.js");
+  assert.ok(source.includes("setTimeout(() => controller.abort(), 7000)"));
+  assert.ok(source.includes("yt-page-data-fetched"));
+  assert.ok(source.includes("button.append(badge)"));
+  assert.ok(source.includes("anchorTimer"));
+  assert.ok(source.includes("anchorAttempts >= 100"));
+  assert.ok(source.includes("function attachButtonObserver(button = null)"));
+  assert.ok(source.includes("buttonObserver.observe(root, { childList: true, subtree: true })"));
+  assert.ok(!source.includes("observe(document.documentElement"));
+  new vm.Script(source);
+});
+
+test("panel keyboard isolation is installed before YouTube page listeners", async () => {
+  const panel = await read("src/content/panel.js");
+  const entry = await read("src/content/entry.js");
+  const chrome = JSON.parse(await read("manifest.chrome.json"));
+  const firefox = JSON.parse(await read("manifest.firefox.json"));
+  assert.ok(panel.includes("handleKeydown: event =>"));
+  assert.ok(panel.includes("shadow.activeElement"));
+  assert.ok(entry.includes('window.addEventListener(type, isolatePanelKeyboard, true)'));
+  assert.ok(entry.includes("event.stopImmediatePropagation()"));
+  assert.ok(entry.includes("if (!event.isTrusted) return;"));
+  assert.ok(panel.includes("if (!event.isTrusted) event.stopPropagation();"));
+  assert.ok(entry.indexOf("window.addEventListener(type, isolatePanelKeyboard, true)") < entry.indexOf("async function boot()"));
+  assert.equal(chrome.content_scripts[0].run_at, "document_start");
+  assert.equal(firefox.content_scripts[0].run_at, "document_start");
+  new vm.Script(panel);
+  new vm.Script(entry);
+});
+
+test("subscription filters process added cards rather than rescanning full feed", async () => {
+  const filter = await read("src/modules/subscriptions-only-feed.js");
+  const highlighter = await read("src/modules/subscribed-channel-highlighter.js");
+  assert.ok(filter.includes("function scanAdded(node, cards = new Set(), root = pageRoot())"));
+  assert.ok(filter.includes("new MutationObserver(handleMutations)"));
+  assert.ok(filter.includes("scanAdded(node, cards, root)"));
+  assert.ok(!filter.includes("new MutationObserver(scheduleScan)"));
+  assert.ok(highlighter.includes("function scanAdded(node)"));
+  assert.ok(highlighter.includes("new MutationObserver(handleMutations)"));
+  assert.ok(!highlighter.includes("new MutationObserver(scheduleScan)"));
+  assert.ok(highlighter.includes('attributeFilter: ["href"]'));
+  assert.ok(highlighter.includes("processLink(link, pageRoot)"));
+  new vm.Script(filter);
+  new vm.Script(highlighter);
+});
+
+test("live chat keeps its collapsed-by-default contract across SPA page data", async () => {
+  const chat = await read("src/modules/hide-live-chat.js");
+  assert.ok(chat.includes("syncChatElement(true)"));
+  assert.ok(!chat.includes("preferredCollapsed = Boolean(chat.collapsed)"));
+  assert.ok(chat.includes("function syncChatElement(force = false)"));
+  assert.ok(chat.includes("function onChatInteraction(event)"));
+  assert.ok(chat.includes('chat.addEventListener("click", chatClickHandler, true)'));
+  assert.ok(chat.includes("preferredCollapsed = Boolean(currentChat.collapsed)"));
+  assert.ok(chat.includes("cancelAnimationFrame(chatClickFrame)"));
+  new vm.Script(chat);
+});
+
+test("members-only and live-chat observers avoid unnecessary document-wide watches", async () => {
+  const members = await read("src/modules/hide-members-only.js");
+  const chat = await read("src/modules/hide-live-chat.js");
+  assert.ok(!members.includes("pageObserver"));
+  assert.ok(chat.includes("function attachChatObserver()"));
+  assert.ok(chat.includes('document.querySelector("#secondary, ytd-watch-flexy #columns, ytm-watch, ytd-watch-flexy")'));
+  assert.ok(!chat.includes("observe(document.documentElement"));
+  new vm.Script(members);
+  new vm.Script(chat);
+});

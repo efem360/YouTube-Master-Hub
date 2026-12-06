@@ -1,5 +1,14 @@
 # Geliştirme, Test ve CI
 
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. [47596982810 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) 101/101 test ile Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ve CPU profili henüz yapılmadı. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
+
+
+## Yeni özellik ve Tampermonkey teslimat standardı
+
+Her yeni özellik iki ayrı hedefte hazırlanır: panelin yönettiği WebExtension modülü ve bağımsız Tampermonkey betiği. Ham/orijinal JS girdisi `sources/incoming/` altına eklenir; tamamlanmış efem360 userscript `sources/` köküne, eklenti modülü `src/modules/` altına yerleştirilir. Ham kaynak değiştirilmeden korunur. Tampermonkey betiği WebExtension API'lerine bağımlı olamaz.
+
+Uygulama sırası, test zorunlulukları ve dosya adlandırma standardı için [Yeni Özellik Geliştirme ve Kaynak Taşıma](FEATURE-WORKFLOW.tr.md) belgesini esas alın.
+
 ## Gereksinimler
 
 - Node.js LTS
@@ -17,6 +26,16 @@ npm run build:firefox
 ```
 
 Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. Derleme çıktıları `.gitignore` kapsamındaki `dist/chrome/` ve `dist/firefox/` klasörlerinde oluşturulur.
+
+## Eklenti bağlamının yaşam döngüsü
+
+Eklenti güncellendiğinde veya yeniden yüklendiğinde açık YouTube sekmelerindeki eski content script yürütme bağlamı geçersizleşebilir. Geçersizleşmiş bir script, eklenti API bağlantılarını veya runtime listener'larını kendi başına yeniden kuramaz. Depolama hataları tek bir kurtarma mesajına dönüştürülür; yeni content script'in yüklenmesi için etkilenen YouTube sekmesi yenilenmelidir. Kalıcı olarak geçersizleşmiş bağlam üzerinde tekrar deneme döngüsü kurulmaz.
+
+Panel durum mesajları sekme kapsamındadır: content script görünürlük ve aktiflik bilgisini gönderen sekmenin kimliğiyle bildirir; background worker ilgili sekmenin araç çubuğu ikonunu/başlığını günceller. Sekme değişiminde başka sekmenin görünürlük durumu kullanılmamalıdır. Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında varsayılan ikonu varsaymak yerine ilgili sekmenin gerçek panel durumunu ister. Eklenti depolaması sekmeler arasında ortaktır: modül anahtarı değişiklikleri her sekmenin modül yöneticisine uygulanır. Modüller harici ayar anahtarlarını `storageKeys` ile bildirir; yalnızca etkilenen modüller ayarlarını yeniden yükler ve gerekiyorsa yeniden başlatılır. Panel konumu, sabitlenen modüller, ortak API anahtarı ve içe aktarma farkı işaretlerinin durumu da açık diğer sekmelere aktarılır.
+
+## İçe aktarma farkı işaretleri
+
+Yeni özellik işaretleri genel sürüm rozetleri değildir. Yalnızca başarılı ayar içe aktarma işleminde ve içe aktarılan yedeğin uygulama sürümünden daha sonra eklenmiş modül/ayarlar için etkinleştirilir. İçe aktarma sonrasındaki ilk panel oturumu boyunca görünür; o oturumda panel kapatıldığında temizlenir. Normal sürüm yükseltmesi veya sıradan panel/kart tıklamaları bu işaretleri oluşturmamalı ya da tüketmemelidir.
 
 ## Yeni özellik taşıma süreci
 
@@ -102,8 +121,8 @@ Her anlamlı proje etkileşiminde verilen yeni talimatlar, geri bildirimler, kar
 Her çalışma sonunda, değişikliğin kapsamına göre aşağıdaki belgeler aynı çalışma kapsamında güncellenir:
 
 - `CHANGELOG.tr.md`: Eklenen, değiştirilen, kaldırılan ve ertelenen işler; kendi testlerim ve kararlarımla yaptığım düzeltmeler; doğrulama sonucu.
-- `docs/ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
-- `docs/MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
+- `ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
+- `MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
 - `docs/DEVELOPMENT.md`: Süreç, mimari karar, test yöntemi veya geliştirme kuralı değiştiğinde ilgili kalıcı kural.
 
 Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydalar, maliyetler/dezavantajlar, bilinen riskler ve henüz çözülmemiş noktalar kaydedilir. Kendi tarayıcı testlerimi CI ve otomatik test sonuçlarından ayrı kaydederim; her doğrulama türünü gerçek kanıtına göre belirtirim. Yapılmamış iş tamamlandı olarak işaretlenmez.
@@ -225,3 +244,8 @@ Proje sahibi dev.16'yı test ettiğini, panel açma/kapatma veya görsel kullan�
 Atlanamayan pre-roll reklamları engellendi olarak kabul edilmez. DNR ağ katmanı engellemesi ayrı tasarım, dar kurallar ve Chrome/Firefox testleri gerektirir; geniş kapsamlı YouTube engellemesi oynatımı bozabilir. Abonelik DOM taraması mevcut kayıtları silmez; InnerTube continuation, iframe yedeği ve zamanlanmış senkronizasyon hâlâ 1. Faz işidir.
 
 CI 47542325710 kod commit'i `40fa3d29e814c7c764fe8e7848cd7d4d0b22970f8583e00f324ef8ec6444f5a4` için başarılıdır: `npm run check`, 66/66 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi. Chrome artifact [15941817616](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941817616/zip); Firefox artifact [15941982500](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941982500/zip). Canlı kabul bekliyor.
+
+
+## dev.22 test kapsamı
+
+Yeni `dev22-feature-pack.test.mjs` dört modülün sözdizimini, kayıtlarını, manifest girdilerini, yerel görsel depolamasını, API'nin salt-okunur kullanımını ve kategori sunumunu kontrol eder. Bu testler YouTube DOM davranışını canlı olarak kanıtlamaz. CI bu commit için henüz çalıştırılmadı.

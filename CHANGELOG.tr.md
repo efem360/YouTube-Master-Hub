@@ -4,6 +4,91 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.24 — Kararlılık ve DOM işleme düzeltmeleri
+
+### Düzeltildi
+- Karaliste işaretleyicisinin CSS seçicisi, JavaScript'in oluşturduğu boş değerli attribute ile eşleştirildi. Kanal ID'si (`UC...`) eşleşmesi eklendi; geç yüklenen href/kanal kimliği değişiklikleri hedefli olarak yeniden taranır ve hızlı ekleme kararlı kanal ID'sini tercih eder.
+- Yalnızca Abonelikler ve Abone Kanal Vurgulayıcı modüllerinin MutationObserver callback'leri artık tam sayfa taraması yerine eklenen kart/link alt ağaçlarını işler; gerekli `href` ve kanal kimliği değişiklikleri de ilgili öğeyi yeniden değerlendirir.
+- Premium tarzı logo, geçici avatar/hesap DOM koşulundan bağımsız uygulanır; YouTube aynı SVG öğesini yeniden kullandığında veya gezinmede logo tekrar uygulanır.
+- Duvar kâğıdı YouTube SPA gezinmesinde tekrar uygulanır; beğenmeme etiketi native buton yeniden oluşturulduğunda ilgili watch/Shorts kökünde yeniden bağlanır.
+- Canlı sohbet modülü YouTube'un ilk açık sohbet durumunu kendi varsayılan tercihi sanmaz; yeni veya yeniden kullanılan sohbet öğesine kapalı varsayılanı uygular.
+- Panel klavye izolasyonu erken yüklenen pencere yakalama dinleyicisine taşındı; panelin odaklı kontrolüne sentetik keydown aktarımı eklendi. Manifestler `document_start` kullanır ve modül başlatma DOMContentLoaded sonrasına alınır.
+
+### Araştırma
+- YouTube Enhancer, FilterTube, BlockTube, SponsorBlock, ImprovedTube, Return YouTube Dislike ve YouTube Live Chat Filter projeleri incelendi.
+- Ortak DOM Mutation Bus, UC kanal kimliği/handle/video eşlemesi ve video/player lifecycle yönetimi sonraki mimari işler olarak belirlendi.
+- Ayrıntılar: [Harici Proje Araştırması ve Kararlılık Planı](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
+
+### Doğrulama
+- GitHub Actions [47602002277](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277) başarılı: `npm run check`, 103/103 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome artifact [15966764721](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15966927813); Firefox artifact [15967735275](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15967117786).
+- Bu CI sonucu gerçek YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Chrome/Firefox canlı testleri ve CPU profili henüz yapılmadı.
+
+
+## 0.1.0-dev.23 — Performans ve etkileşim düzeltmeleri
+
+### Düzeltildi
+- Karaliste taraması tam sayfa yeniden taraması yerine yeni eklenen renderer alt ağaçlarını işler; hızlı ekleme, kanal handle'ını tercih eder.
+- Abonelik kanal vurgulama ve yalnızca abone olunan kanallar filtresi yeni eklenen kart/link'leri artımlı işler.
+- Premium tarzı logo gözlemcisi her DOM değişiminde tüm belgeyi taramaz; yalnızca eklenen logo alt ağaçlarını işler.
+- Katıl'a özel içerik filtresindeki gereksiz belge-geneli gözlemci kaldırıldı.
+- Modül yöneticisi depolama değişiminde yalnızca değişen anahtarları bildiren modülleri yeniden yükler; ilgisiz modüller durdurulup başlatılmaz.
+- Panel klavye olayları panelin kendi kontrol işleyicileri çalıştıktan sonra belgeye yayılmaz; Ctrl+Alt+Y kısayolu panelin kendi alanlarında tetiklenmez.
+- Beğenmeme sayacı API isteğini 7 saniyede sınırlar; native buton değiştirildiğinde yalnızca ilgili watch/Shorts kökünde gözlemciyle etiketi yeniden bağlar, polling ve önbelleği sınırlar.
+
+### Doğrulama
+- GitHub Actions [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) başarılı: npm run check, 101/101 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome artifact [15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867); Firefox artifact [15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
+- Bu doğrulama otomatik test ve paket üretimidir. YouTube üzerinde gerçek tarayıcı/CPU profili ve kullanıcı kabul testi henüz yapılmadı; performans sorununun tamamen çözüldüğü iddia edilmez.
+
+
+## 0.1.0-dev.22 — Karaliste, sekmeli görünüm, yerel duvarkağıdı ve beğenmeme sayısı
+
+- Karaliste/beyaz liste, joker karakter, hızlı ekleme, yorum/Shorts denetimi ve video sahibi kontrolü içeren Karaliste Oluştur modülü eklendi.
+- Açıklama, yorumlar ve önerilen videolar için altı sıralama önizlemeli Sekmeli Görünüm eklendi. Yorumları Video Yanına Taşı ile aynı anda etkinleştirilemez.
+- Görseli küçültüp sıkıştırarak eklentinin yerel depolamasına kaydeden Duvarkağıdı Oluştur eklendi; uzak görsel sunucusu kullanılmaz.
+- Yalnızca Return YouTube Dislike API'den sayı okuyan, oy göndermeyen Beğenmeme Sayılarını Göster eklendi.
+- Gelişmiş Kontrol Paneli kaynağındaki 78 eklenti için statik denetim belgesi oluşturuldu.
+- Sağlanan Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için entegre edilmedi.
+- [47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini geçti. İş akışındaki artifact eylemi `actions/upload-artifact@v7.0.2` sürümüne yükseltildi; Node 20 / `punycode` / `url.parse()` deprecation uyarıları giderildi. Artifact'ler: [Chrome 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797), SHA-256 `ca72f95f162f23f1e6dfbf3074127da35f09a73716348c52813c4ed84ffa8218`; [Firefox 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592), SHA-256 `8f229a535c46ce25bc9d30f83b7d6e1a2f6e8eb8d2d0cde2a6f916525b264a9b`. YouTube canlı kabulü bekliyor.
+
+## 0.1.0-dev.21 — Sekmeler arası senkronizasyon ve görsel ayar geri bildirimi
+
+### Düzeltildi
+- Yedek dosyasındaki uygulama sürümünü doğru ayrıştır; geçersiz sürüm ifadesi nedeniyle karşılaştırmanın yanlışlıkla `0.0.0` sürümüne düşmesi engellendi.
+- Modülün yeni olma işareti ile ayarın yeni olma işaretini ayır; kırmızı işaret yalnızca içe aktarılan yedekten sonra eklenen ilgili modül veya ayarda görünür.
+- Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında araç çubuğu ikonunu gerçek panel görünürlüğüyle eşleştir.
+- Modül anahtarlarını, kayıtlı modül ayarlarını, panel konumunu, sabitlenmiş modülleri, ortak API anahtarını ve içe aktarma farkı işaretlerinin durumunu açık YouTube sekmeleri arasında eşitle.
+
+### Değiştirildi
+- Altı izleme düzeni seçeneği, metin etiketli kutular yerine küçük görsel sütun önizlemeleriyle sunulur.
+- Diğer sekmesindeki üç bağımsız bölümün ortak kart/balon görünümü kaldırıldı.
+- Sağlanan 21 araç çubuğu PNG dosyası ve yedi ikon boyutu korunur.
+
+### Doğrulama
+- GitHub Actions [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) başarılı: `npm run check`, 77/77 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome paketi [15954728526](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954728526) — SHA-256 `5b1cb3128ef760181f4ba983de7004dc541ee61b3e8fc8f348d0e2466fa01285`.
+- Firefox paketi [15954991346](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954991346) — SHA-256 `db2db0b8afdeb35691a4329711cce4422960e3612b41d5854d418c6df6abb84b`.
+- İki ZIP incelendi: her birinde 51 dosya ve 21 PNG ikon var; manifestteki tüm ikon yolları mevcut ve yedi ikon boyutunun ölçüleri doğru. Chrome ve Firefox canlı kabul testleri hâlâ gereklidir.
+
+## 0.1.0-dev.20 — Panel iletişimi, Diğer akordeonları ve içe aktarma farkları
+
+### Düzeltildi
+- `Extension context invalidated` depolama hatası, tek ve uygulanabilir bir kullanıcı mesajına dönüştürüldü. Eklenti güncellendiğinde/yeniden yüklendiğinde açık YouTube sekmesindeki eski content script bağlamı geçersizleşirse sekmenin yenilenmesi gerekir; geçersiz bağlam kendi listener'larını yeniden kaydedemez.
+- Aktif/pasif düğmesinin panel başlığındaki diğer düğmelerle dikey hizası sabitlendi.
+- Tıklama sayısına bağlı kırmızı işaretler kaldırılarak tek seferlik içe aktarma farkı işaretleri kullanıldı.
+
+### Değiştirildi
+- Diğer sekmesinde üç bağımsız açılır-kapanır bölüm bulunur: Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe-Dışa Aktar.
+- Kırmızı işaretler yalnızca bir yedek içe aktarıldıktan sonra ve yedek dosyasının uygulama sürümünden daha yeni modül/ayarlar için üretilir. İlk panel oturumu boyunca görünür; panel o oturumda ilk kez kapatıldığında kalıcı olarak temizlenir.
+- Her iki tarayıcı manifestinde yedi ikon boyutu ve sekme bazlı araç çubuğu durumu korunur.
+
+### Doğrulama
+- GitHub Actions [47565002839](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839) başarılı: `npm run check`, 76/76 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome paketi [15952110352](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15952110352) — SHA-256 `ae4c4b756d88798fd41c49e691a02446134a977797e16dc8110d570ded3fb098`.
+- Firefox paketi [15951801291](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15951801291) — SHA-256 `67c5608c50840cf2ccb6a2c5486334c89987b6235212d681c951e497ab28b2d9`.
+- İki ZIP de incelendi: her birinde 51 dosya ve 21 PNG ikon var; manifestteki ikon yollarının tamamı mevcut ve yedi ikon boyutunun ölçüleri doğru. Chrome/Firefox üzerinde canlı YouTube kabul testi henüz yapılmadı.
+
 ## 0.1.0-dev.19 — Aktif/pasif akışı, sütun sıralaması ve ayar yedekleme
 
 ### Düzeltildi
@@ -419,3 +504,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ## Sürüm geçmişi hakkında not
 
 Git geçmişinde 0.1.0-dev.3 için ayrı bir sürüm numarası/artış kaydı bulamadım. Bu nedenle dev.3 için özellik veya değişiklik uydurup ayrı bir sürüm bölümü oluşturmadım.
+
+
+### Canlı kabul geri bildirimi — 2026-12-06
+
+Kullanıcı dev.21 paketini CI sonrasında test etti. Sekmeler arası modül/ayar senkronizasyonu (değişken yayılım gecikmesiyle), Diğer sekmesindeki üç bağımsız bölüm ve altı görsel izleme yerleşimi önizlemesi başarılı oldu. Araç çubuğu ikonları canlı kullanımda başarısız; içe aktarma farkı kırmızı işaretleri görünmedi; Hızlı Erişim / Ortak API Anahtarı / Ayarları İçe Aktar kontrolleri yalnızca Diğer sekmesinde olmaları gerekirken Özellikler alanında da göründü. Bunlar açık hatalardır, kabul edilmiş düzeltmeler değildir. PR #5, düzeltilip Chrome ve Firefox'ta yeniden test edilmeden birleştirilmemelidir.

@@ -1,57 +1,126 @@
 (() => {
   "use strict";
   const extensionApi = globalThis.browser || globalThis.chrome;
-  const action = extensionApi?.action;
-  if (!action?.onClicked) return;
+  const action = extensionApi?.action || extensionApi?.browserAction;
+  if (!extensionApi?.runtime || !action) return;
 
+  const makeIcon = state => Object.fromEntries([16, 24, 32, 64, 128, 256, 512].map(size => [
+    size,
+    `icons/panel-${state}-${size}.png`
+  ]));
   const ICONS = {
-    activeVisible: { 16: "icons/panel-active-16.png", 32: "icons/panel-active-32.png" },
-    activeHidden: { 16: "icons/panel-closed-16.png", 32: "icons/panel-closed-32.png" },
-    passive: { 16: "icons/panel-passive-16.png", 32: "icons/panel-passive-32.png" }
+    active: makeIcon("active"),
+    closed: makeIcon("closed"),
+    passive: makeIcon("passive")
+  };
+  const TITLES = {
+    active: "YouTube Master Hub — Panel Açık",
+    closed: "YouTube Master Hub — Panel Kapalı",
+    passive: "YouTube Master Hub — Panel Pasif"
   };
 
-  async function applyActionState(active, visible) {
-    const passive = active === false;
-    const iconKey = passive ? "passive" : (visible ? "activeVisible" : "activeHidden");
-    const title = passive
-      ? "YouTube Master Hub pasif — paneli aç"
-      : (visible ? "YouTube Master Hub paneli açık" : "YouTube Master Hub paneli kapalı — açmak için tıklayın");
-    try { await action.setTitle({ title }); } catch {}
-    try { await action.setIcon({ path: ICONS[iconKey] }); }
-    catch (error) { console.warn("[YTMH] toolbar icon could not be updated:", error); }
-  }
+  let hubActive = true;
+  const tabVisibility = new Map();
 
-  let toolbarState = { active: true, visible: false };
-  async function loadToolbarState() {
+  async function refreshActiveState() {
     try {
-      const values = await extensionApi.storage.local.get(["panel.active"]);
-      toolbarState.active = values?.["panel.active"] !== false;
+      const stored = await extensionApi.storage.local.get("panel.active");
+      hubActive = stored?.["panel.active"] !== false;
     } catch {}
-    await applyActionState(toolbarState.active, toolbarState.visible);
+    return hubActive;
   }
-  void loadToolbarState();
 
-  extensionApi?.runtime?.onMessage?.addListener(message => {
+  function stateForTab(tabId) {
+    const visible = tabVisibility.get(tabId) === true;
+    return hubActive ? (visible ? "active" : "closed") : "passive";
+  }
+
+  async function applyTabState(tabId) {
+    if (tabId == null) return;
+    const state = stateForTab(tabId);
+    try {
+      await action.setIcon({ tabId, path: ICONS[state] });
+      await action.setTitle({ tabId, title: TITLES[state] });
+    } catch (error) {
+      if (!/tab|closed|invalid/i.test(String(error?.message || error))) {
+        console.warn("[YTMH] toolbar state update failed:", error);
+      }
+    }
+  }
+
+  async function syncAllTabs() {
+    try {
+      const tabs = await extensionApi.tabs.query({});
+      await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => syncTabState(tab.id)));
+    } catch (error) {
+      console.warn("[YTMH] toolbar tabs synchronization failed:", error);
+    }
+  }
+
+  async function syncTabState(tabId) {
+    if (tabId == null) return;
+    await refreshActiveState();
+    try {
+      const panelState = await extensionApi.tabs.sendMessage(tabId, { type: "YTMH_GET_PANEL_STATE" });
+      if (panelState && typeof panelState.visible === "boolean") {
+        tabVisibility.set(tabId, panelState.visible);
+      }
+    } catch {
+      // The tab may not be a YouTube page or its content script may not be ready.
+      tabVisibility.set(tabId, false);
+    }
+    await applyTabState(tabId);
+  }
+
+  async function syncActiveTab() {
+    try {
+      const tabs = await extensionApi.tabs.query({ active: true, lastFocusedWindow: true });
+      if (tabs?.[0]?.id != null) await syncTabState(tabs[0].id);
+    } catch {}
+  }
+
+  void refreshActiveState().then(async () => {
+    const defaultState = hubActive ? "closed" : "passive";
+    try {
+      await action.setIcon({ path: ICONS[defaultState] });
+      await action.setTitle({ title: TITLES[defaultState] });
+    } catch {}
+    await syncAllTabs();
+  });
+
+  extensionApi.runtime.onMessage?.addListener((message, sender) => {
     if (message?.type !== "YTMH_PANEL_STATE") return;
-    toolbarState = {
-      active: message.active !== false,
-      visible: message.visible === true
-    };
-    void applyActionState(toolbarState.active, toolbarState.visible);
+    const tabId = sender?.tab?.id;
+    if (tabId == null) return;
+    tabVisibility.set(tabId, message.visible === true);
+    if (typeof message.active === "boolean") hubActive = message.active;
+    void applyTabState(tabId);
   });
 
-  extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
+  extensionApi.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== "local" || !changes["panel.active"]) return;
-    toolbarState.active = changes["panel.active"].newValue !== false;
-    void applyActionState(toolbarState.active, toolbarState.visible);
+    hubActive = changes["panel.active"].newValue !== false;
+    void syncAllTabs();
   });
 
-  // Toolbar action only opens/closes the panel. Active/passive is controlled inside the panel.
-  action.onClicked.addListener(tab => {
+  extensionApi.tabs?.onActivated?.addListener(({ tabId }) => {
+    void syncTabState(tabId);
+  });
+
+  extensionApi.tabs?.onUpdated?.addListener((tabId, changeInfo) => {
+    if (changeInfo?.status === "complete") void syncTabState(tabId);
+  });
+
+  extensionApi.tabs?.onRemoved?.addListener(tabId => tabVisibility.delete(tabId));
+  extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => { tabVisibility.delete(removedTabId); void syncTabState(addedTabId); });
+
+  action.onClicked?.addListener(tab => {
     if (tab?.id == null) return;
-    const result = extensionApi.tabs.sendMessage(tab.id, { type: "YTMH_TOGGLE_PANEL" });
-    if (result && typeof result.catch === "function") {
-      result.catch(error => console.debug("[YTMH] panel message unavailable:", error));
+    try {
+      const pending = extensionApi.tabs.sendMessage(tab.id, { type: "YTMH_TOGGLE_PANEL" });
+      pending?.then?.(() => syncTabState(tab.id)).catch?.(error => console.debug("[YTMH] panel toggle message unavailable:", error));
+    } catch (error) {
+      console.debug("[YTMH] panel toggle message unavailable:", error);
     }
   });
 })();

@@ -241,6 +241,13 @@
 
     return {
       id: "subscriptions-settings",
+      storageKeys: [STORAGE_KEY],
+      onStorageChange: async changes => {
+        if (!enabled || !changes?.[STORAGE_KEY]) return;
+        await loadRecords();
+        publishState();
+        document.dispatchEvent(new CustomEvent("ytmh-subscriptions-updated", { detail: { count: records.size } }));
+      },
       label: "Abonelik Ayarları",
       category: "Abonelikler",
       introducedInVersion: "0.1.0-dev.17",

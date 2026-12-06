@@ -112,7 +112,7 @@ test("compact panel has branded inline search, selectable details, categories an
   assert.match(panel, /panel\.pinnedModules/);
   assert.match(panel, /movePinned\(module\.id, -1\)/);
   assert.match(panel, /movePinned\(module\.id, 1\)/);
-  assert.match(panel, /panel\.moduleSeen\./);
+  assert.doesNotMatch(panel, /panel\.moduleSeen\./);
   assert.match(panel, /module\.isNew !== true/);
   assert.match(entry, /manager\.list\(\),\s*\(id, enabled\) =>[\s\S]*?storage/);
   assert.match(manager, /category: module\.category/);
@@ -134,15 +134,19 @@ test("current modules have explicit categories and detailed descriptions", async
 });
 
 
-test("panel search isolates keyboard input from YouTube player shortcuts", async () => {
+test("panel keyboard isolation is registered before YouTube page listeners", async () => {
   const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
-  assert.match(panel, /isolatePanelInputKeys/);
-  assert.match(panel, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
-  assert.match(panel, /event\.stopImmediatePropagation\(\)/);
-  assert.match(panel, /focusedPanelInputs\.size && path\.includes\(host\)/);
-  assert.match(panel, /for \(const input of \[search, apiInput\]\)/);
-  assert.match(panel, /input\.addEventListener\("focus"/);
-  assert.match(panel, /input\.addEventListener\("blur"/);
+  assert.ok(panel.includes("handleKeydown: event =>"));
+  assert.ok(panel.includes("stopForwardedPanelKeys"));
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  assert.ok(entry.includes('window.addEventListener(type, isolatePanelKeyboard, true)'));
+  assert.ok(entry.includes("event.stopImmediatePropagation()"));
+  assert.ok(entry.includes("if (!event.isTrusted) return;"));
+  assert.ok(entry.indexOf("isolatePanelKeyboard") < entry.indexOf("async function boot()"));
+  for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
+    assert.equal(manifest.content_scripts[0].run_at, "document_start");
+  }
 });
 
 test("additional content and player features are registered and clean up", async () => {

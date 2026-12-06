@@ -1,5 +1,8 @@
 # Sürümleme ve Yayın Süreci
 
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. [47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094), `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini başarıyla tamamladı; iki ZIP artifact olarak yüklendi. YouTube üzerinde canlı kabul testi henüz yapılmadı. Yaş Sınırı Atlama kaynağı, Google oturum/yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine aktardığı için kapsam dışında. [Gelişmiş Panel Denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](docs/MODULES.tr.md) ve [Yol Haritası](docs/ROADMAP.tr.md) belgelerine bakın.
+
+
 ## SemVer
 
 Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proje Semantic Versioning kullanır: `MAJOR.MINOR.PATCH`.
@@ -32,6 +35,16 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 - İngilizce ve Türkçe changelog.
 - Paket dosyaları ve SHA-256 checksum.
 - Geri alma ve ayar şeması yükseltme notları.
+
+## dev.21 kabul notları
+
+dev.21; sekme bazlı araç çubuğu durumunun yeniden kurulmasını düzeltir, modül anahtarlarını ve ayarlarını açık sekmeler arasında senkronize eder, yedek sürümü ayrıştırma hatasını giderir ve modül/ayar içe aktarma işaretlerini birbirinden ayırır. Diğer bölümlerindeki ortak kart arka planı kaldırılır; izleme yerleşimi seçimleri görsel önizlemelerle sunulur. CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) 77/77 test ile Chrome/Firefox derlemelerini başarıyla tamamladı; iki ZIP de incelendi (her birinde 51 dosya ve ölçüleri doğru 21 ikon). Chrome/Firefox canlı testleri geçmeden dev.21 kabul edilmiş sayılmaz.
+
+## dev.20 kabul notları
+
+dev.20; Diğer sekmesinde bağımsız açılır-kapanır bölümleri, sekme bazlı araç çubuğu ikon durumunu, hizalanmış aktif/pasif başlık düğmesini, geçersizleşmiş eklenti bağlamı için anlaşılır hata yönetimini ve tek panel oturumluk içe aktarma farkı işaretlerini kapsar. Eklenti yeniden yüklendikten sonra eski content script bağlamı canlandırılamaz; desteklenen kurtarma yöntemi YouTube sekmesini yenilemektir.
+
+CI iş akışı geçmeden, iki tarayıcı ZIP'i üretilip her ZIP'in manifest/kaynak/ikon içeriği incelenmeden ve Chrome ile Firefox üzerinde canlı kabul testi kaydedilmeden dev.20 yayınlanmaya hazır olarak tanımlanmamalıdır. Otomatik test ve paket oluşturma canlı tarayıcı kabul testinin yerine geçmez.
 
 ## Dal düzeni
 
@@ -86,3 +99,8 @@ Proje şu anda 1. Fazda: kısmen aktarılmış kaynak özelliklerinin eksik alt 
 dev.17; Abonelik Ayarları modülünü, tarama/durdurma/TXT dışa aktarma kontrollerini ve abonelik verisine bağlı modüller için ön koşul yönetimini ekler. Otomatik Beğeni ayarları 1–99 aralığında daraltılır, sayaç ve küçük sıfırlama kontrolü aynı satıra alınır ve Hata Ayıklama kaldırılır. Yorumlar video yanına taşındığında öneri sütunu bağımsız dikey kaydırılır. Akış reklam modülü statement banner ve mealbar tanıtımlarını gizler, atlanabilir reklamda Skip düğmesine basar. Shorts gizleme sol menüdeki Shorts girişini de kapsar.
 
 Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkronizasyonu ve gelişmiş filtre payload çıkarımı hâlâ 1. Fazda açıktır. dev.17 CI çalışması [47542325710](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47542325710) 66/66 test ve Chrome/Firefox derlemelerini başarıyla tamamladı. İki tarayıcıda canlı kabul bekleniyor.
+
+
+## dev.22 yayın kapısı
+
+[47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094), `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini geçti. Paketler: [Chrome artifact 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797), SHA-256 `ca72f95f162f23f1e6dfbf3074127da35f09a73716348c52813c4ed84ffa8218`; [Firefox artifact 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592), SHA-256 `8f229a535c46ce25bc9d30f83b7d6e1a2f6e8eb8d2d0cde2a6f916525b264a9b`. Bu sonuç yalnızca otomatik kontrolleri ve paketlemeyi doğrular; her iki tarayıcıda YouTube canlı kabul testi bekliyor. Toolbar durumu, içe aktarma fark işaretleri ve Diğer sekmesi yerleşimi için kod düzeltmeleri dala işlendi; kullanıcı tarafından yeniden test edilmelidir. Sağlanan kaynak Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için Yaş Sınırı Atlama modülü kapsam dışıdır.

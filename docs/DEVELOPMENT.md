@@ -1,5 +1,8 @@
 # Development, Testing and CI
 
+> **Current development state (2026-12-06):** `0.1.0-dev.23` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed 101/101 tests and both Chrome/Firefox builds. Live YouTube acceptance and CPU profiling remain outstanding. Age Restriction Bypass remains excluded because the supplied source forwards Google authorization/session headers to a third-party proxy.
+
+
 ## Requirements
 
 - Node.js 20 or newer
@@ -17,6 +20,16 @@ npm run build:firefox
 ```
 
 Do not claim a command succeeded unless its output or CI result confirms it. Build output is written to ignored `dist/chrome/` and `dist/firefox/` directories.
+
+## Extension context lifecycle
+
+An extension update or reload can invalidate the content-script execution context in already-open YouTube tabs. Once invalidated, that script cannot restore its extension API bindings or re-register runtime listeners. Storage errors are normalized to a single recovery message; refresh the affected YouTube tab to inject a fresh content script. Do not implement retry loops against a permanently invalid context.
+
+Panel state messages are tab-scoped: the content script reports visibility and active state with its sender tab identity, and the background worker updates that tab's toolbar icon/title. A tab switch must not reuse another tab's visibility state. On worker startup and tab activation/navigation, the background requests the active tab's current panel state instead of assuming the default icon. Extension storage is shared across tabs: module enablement changes are applied through each tab's module manager, and modules reload changed settings when their in-memory values differ. Panel position, pinned modules, the shared API key and import-difference marker state are also propagated to other open tabs.
+
+## Import-difference indicators
+
+New-feature indicators are not general release badges. They are enabled only by a successful settings import, and only for modules/settings whose introduction version is newer than the imported backup's app version. They remain visible for the first panel session after import and are cleared when that session closes. Normal upgrades and ordinary panel/card clicks must not create or consume these indicators.
 
 ## Source migration workflow
 
@@ -82,3 +95,8 @@ The project owner tested dev.16 and reported no panel opening/closing or visual-
 Unskippable pre-roll ads are not considered blocked. Network-layer filtering needs a separate DNR architecture and narrow rules; broad YouTube request blocking may break playback. The subscription DOM scan does not replace InnerTube continuation pagination, iframe fallback or scheduled synchronization.
 
 CI 47542325710 passed for code commit `40fa3d29e814c7c764fe8e7848cd7d4d0b22970f8583e00f324ef8ec6444f5a4`: `npm run check`, 66/66 tests, Chrome/Firefox builds and both artifacts. Chrome artifact [15941817616](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941817616/zip); Firefox artifact [15941982500](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941982500/zip). Live acceptance remains pending.
+
+
+## dev.22 test scope
+
+The new `dev22-feature-pack.test.mjs` checks syntax, registration, manifest entries, local wallpaper storage, read-only API usage and panel category presentation for the four modules. These tests do not prove live YouTube DOM behavior. CI has not yet run for this commit.

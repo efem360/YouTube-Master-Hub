@@ -1,5 +1,8 @@
 # Architecture and Project Structure
 
+> **Current development state (2026-12-06):** `0.1.0-dev.23` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed 101/101 tests and both Chrome/Firefox builds. Live YouTube acceptance and CPU profiling remain outstanding. Age Restriction Bypass remains excluded because the supplied source forwards Google authorization/session headers to a third-party proxy.
+
+
 ## Purpose
 
 YouTube Master Hub combines independent YouTube UI features in a small, modular browser extension. The architecture prioritizes low idle overhead, least-privilege permissions, module isolation, Chrome/Firefox compatibility and reversible behavior.
@@ -76,3 +79,11 @@ Subscription scanning merges existing records, supports cancellation and exports
 Automatic Like uses a compact 1–99 threshold input, inline total counter and small reset action; debug controls were removed. The recommendations column beside comments is height-bounded and independently scrollable. Hide Shorts also targets the guide and mini-guide entry. Hide Feed Ads hides statement-banner and mealbar promos and clicks Skip only when an active player ad exposes an enabled Skip button.
 
 Unskippable player ads are not blocked by this CSS/DOM approach. Network-layer blocking requires a separate declarativeNetRequest design, carefully scoped rules and cross-browser testing; broad YouTube request blocking can break playback.
+
+
+## dev.22 module architecture
+
+- `blacklist-manager.js`: stored blacklist/whitelist data and event-driven DOM scanning.
+- `tabbed-watch-layout.js`: moves and restores description, comments and related nodes using placeholders; it is mutually exclusive with `comments-side`.
+- `custom-wallpaper.js`: stores a compressed JPEG data URL in `storage.local`; it performs no image upload.
+- `return-dislike-display.js`: reads estimated counts from Return YouTube Dislike; the manifest grants host access only to that API.

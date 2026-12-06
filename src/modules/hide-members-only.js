@@ -26,7 +26,6 @@
   function createHideMembersOnlyModule() {
     let content = null;
     let observer = null;
-    let pageObserver = null;
     let navigationHandler = null;
     let enabled = false;
     const style = document.createElement("style");
@@ -111,10 +110,6 @@
     function start() {
       if (enabled) return;
       enabled = true;
-      pageObserver = new MutationObserver(() => {
-        if (!content?.isConnected) connect();
-      });
-      pageObserver.observe(document.documentElement, { childList: true, subtree: true });
       connect();
       navigationHandler = () => { if (enabled) connect(); };
       document.addEventListener("yt-navigate-finish", navigationHandler, true);
@@ -125,8 +120,7 @@
       if (!enabled) return;
       enabled = false;
       observer?.disconnect();
-      pageObserver?.disconnect();
-      observer = pageObserver = null;
+      observer = null;
       if (navigationHandler) {
         document.removeEventListener("yt-navigate-finish", navigationHandler, true);
         document.removeEventListener("yt-page-data-updated", navigationHandler, true);
@@ -141,6 +135,7 @@
       id: "hide-members-only",
       label: "Katıl'a Özel Videoları Gizle",
       category: "İçerik kontrolü",
+      introducedInVersion: "0.1.0-dev.15",
       isNew: true,
       description: "Yalnızca kanal üyelerine açık video kartlarını gizler.",
       details: "Yalnızca kanal üyelerine açık olan videoları ana sayfa, arama sonuçları ve desteklenen video listelerinde gizler. Herkese açık videolar görünmeye devam eder. YouTube bu içeriklerin işaretini değiştirirse bazı videolar gözden kaçabilir.",

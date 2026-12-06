@@ -1,5 +1,8 @@
 # Source Ownership and License Metadata
 
+> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) passed 90/90 tests and both Chrome/Firefox builds. Live YouTube acceptance remains pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party proxy.
+
+
 ## Project-owner statement
 
 The project owner has stated that the work and source material are their own and that license headers in the archived JavaScript files were entered fictitiously. Under this project instruction, those headers are not treated as real license declarations and are not used to exclude, postpone or reorder feature migration.
@@ -28,3 +31,13 @@ The absence of a license gate does not remove technical risks. In particular:
 ## Completion rule
 
 No feature may be omitted or postponed because of the archived license header. Features may still be sequenced for technical dependencies, correctness, safety, privacy, performance or acceptance testing. The project is complete only after every actual user-visible source feature and sub-feature has been implemented and accepted in Chrome and Firefox.
+
+
+## dev.22 source and delivery record
+
+Four new modules and two new standalone Tampermonkey scripts were added to the owner's GPL-3.0 source pool. The eight inputs under `sources/incoming/` remain preserved unchanged. The external Return YouTube Dislike service and the supplied age-bypass source require data-flow/privacy review independently of source licensing.
+
+
+## dev.22 source and delivery record
+
+Four new modules and two new standalone Tampermonkey scripts were added to the owner's GPL-3.0 source pool. The eight inputs under `sources/incoming/` remain preserved unchanged. The external Return YouTube Dislike service and the supplied age-bypass source require data-flow/privacy review independently of source licensing.

@@ -162,6 +162,7 @@
 
     return {
       id: "shorts-auto-skip",
+      storageKeys: ["shortsAutoSkip.delay"],
       label: "Shorts'ları Otomatik Geç",
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",

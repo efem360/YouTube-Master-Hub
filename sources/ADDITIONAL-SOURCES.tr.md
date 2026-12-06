@@ -1,5 +1,8 @@
 # Ek Kaynak Girdileri
 
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve birleştirilmedi. [47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) 90/90 test ile Chrome/Firefox derlemelerini geçti; YouTube canlı kabulü bekliyor. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
+
+
 Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler.
 
 | Dosya | Başlık metadata'sı | Özellik ailesi | Aktarım notları |
@@ -22,6 +25,19 @@ Proje sahibi tüm çalışma/kaynak materyalinin kendisine ait olduğunu ve lisa
 - Eklentiye uzaktan çalıştırılabilir kod kopyalama.
 - Seçilen temel sürümü ve bilerek aktarılmayan davranışları docs/MODULES.tr.md içinde kaydet.
 
+## Kod gövdesi karşılaştırması — 2026-12-06
+
+Dört ek JS dosyası, aynı depodaki efem360 karşılıklarıyla metadata bloğu hariç karşılaştırıldı:
+
+| Ek dosya | Karşılaştırılan efem360 dosyası | Sonuç |
+|---|---|---|
+| `Youtube Abone Kontrolü yap.js` | `efem360 YouTube Abone Kanal Vurgulayıcı.js` | Metadata dışında JavaScript gövdesi birebir aynı. Yeni özellik veya yeni kod farkı yok. |
+| `Youtube Music Control paneli.js` | `efem360 YouTube Music Kontrol Merkezi.js` | Metadata dışında JavaScript gövdesi birebir aynı. Yeni özellik veya yeni kod farkı yok. |
+| `YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js` | `efem360 YouTube Abonelik Filtresi.js` | Metadata dışında JavaScript gövdesi birebir aynı. Yeni özellik veya yeni kod farkı yok. |
+| `Youtube Otomatik Soru Sordur.js` | `efem360 YouTube Otomatik Özetleyici.js` | Gövdeler farklı. efem360 sürümünde ek `labelTexts` tanımı ve daha geniş Türkçe/İngilizce/Japonca Ask/özet etiket eşleştirmeleri bulunuyor. |
+
+Bu karşılaştırma kaynak dosyalarının mevcut depo kopyaları arasında yapılmıştır; canlı YouTube davranışının aynı olduğunu kanıtlamaz. Üç birebir kopya ayrı özellik olarak tekrar geliştirilmemelidir. Otomatik Özetleyici için iki sürümün farklı davranışları kaynak bazında eşleştirilmeli; mevcut efem360 sürümündeki ek etiket kapsamı kaybedilmemelidir.
+
 ## Master Hub görüntü karşılaştırması
 
 Master-Hub.js ve efem360 Master-Hub.js dosyalarının userscript metadata bloklarından sonraki JavaScript gövdeleri birebir aynıdır. Dosyalar metadata başlık alanları ve uzunluk bakımından farklıdır. Aktarımda ana kataloglanmış temel olarak efem360 Master-Hub.js kullanılır; ek görüntü değiştirilmeden korunur.
@@ -29,3 +45,8 @@ Master-Hub.js ve efem360 Master-Hub.js dosyalarının userscript metadata blokla
 ## dev.16 aktarım notu
 
 Abonelik kontrolü ve filtre varyantları 1. Fazda kalır; kaynak alt işlevlerinin bir kısmı henüz eklentide yoktur. Music ve Ask varyantları 2. Fazdadır ve tüm kısmi aktarımlar tamamlandıktan sonra eklenecektir.
+
+
+## sources/incoming — 2026-12-06
+
+`main/sources/incoming/` altında sekiz yeni ham JavaScript girdisi korunur: Akıllı Otomatik Beğeni, Beğenmeme Sayacı, Gelişmiş Kontrol Paneli, Kullanıcı Engelleyici, Oynatma Ekranı Sekmeli Görünüm, Yaş Sınırı Atlama, Yorum Sütunu ve Temizlik Düzeni, Youtube Arka Planı Değiştir. Bu dosyalar özgün girdi olarak bırakılır; uygulama karşılıkları ayrı modüllerde hazırlanır. Dört dev.22 modülünün durumu [Özellik Envanteri](../docs/MODULES.tr.md) içindedir.

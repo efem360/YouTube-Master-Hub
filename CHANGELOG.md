@@ -4,6 +4,95 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.24] — Stability and DOM processing fixes
+
+### Fixed
+- Match the blacklist CSS selector to the empty-valued marker attribute created by JavaScript. Add exact UC channel-ID matching; reprocess late href/channel-ID hydration and prefer the stable channel ID for quick-add.
+- Subscription-only filtering and subscription highlighting now process added card/link subtrees in their MutationObserver callbacks instead of scheduling full-page scans; relevant href/channel identity changes re-evaluate the affected item.
+- Premium-style logo application no longer depends on transient avatar/account DOM state and is reapplied when YouTube reuses the same SVG or navigates.
+- Reapply the wallpaper after YouTube SPA navigation and reattach the dislike badge when YouTube replaces its native button, using a scoped watch/Shorts observer.
+- Live chat no longer overwrites its collapsed-by-default preference with YouTube's initial expanded state; manual user expansion/collapse is preserved across SPA navigation.
+- Move panel keyboard isolation to an early window-capture listener, forward keydown to the focused panel control, use `document_start`, and defer module startup until DOMContentLoaded.
+
+### Research
+- Reviewed YouTube Enhancer, FilterTube, BlockTube, SponsorBlock, ImprovedTube, Return YouTube Dislike and YouTube Live Chat Filter.
+- Prioritized a shared DOM Mutation Bus, stable UC channel identity/video mapping, and a common video/player lifecycle manager.
+- See [External Project Research and Stability Plan](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
+
+### Verification
+- GitHub Actions [47602002277](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277) passed: `npm run check`, 103/103 tests, Chrome and Firefox builds.
+- Chrome artifact [15966764721](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15966927813); Firefox artifact [15967735275](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15967117786).
+- This CI result is not live YouTube acceptance or a measured CPU improvement. Live Chrome/Firefox testing and CPU profiling remain outstanding.
+
+
+## [0.1.0-dev.23] — Performance and interaction hotfix
+
+### Fixed
+- Blacklist filtering now processes newly inserted renderer subtrees instead of rescanning the entire page; quick-add prefers the channel handle.
+- Subscription highlighting and subscribed-only filtering process newly inserted links/cards incrementally.
+- Premium-style logo handling processes newly inserted logo subtrees rather than rescanning the document after every mutation.
+- Removed the redundant document-wide observer from the members-only filter and scoped the live-chat observer to the watch layout.
+- Storage synchronization reloads only modules that declare the changed storage key.
+- Panel keyboard events are stopped at the host boundary after panel controls process them; the global panel shortcut ignores events originating inside the panel.
+- Dislike count lookup follows YouTube page-data events, has a 7-second request timeout and bounded native-button discovery.
+
+### Verification
+- GitHub Actions [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed: 101/101 tests, Chrome and Firefox builds.
+- Chrome artifact [15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867); Firefox artifact [15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
+- CI does not measure live YouTube CPU usage. Browser profiling and owner acceptance remain outstanding; complete performance resolution is not claimed.
+
+## [0.1.0-dev.22] — Blacklist, tabbed view, local wallpaper and dislike counts
+
+- Added the Blacklist Manager with blacklist/whitelist, wildcard matching, quick-add buttons, comment/Shorts controls and direct-watch owner handling.
+- Added Tabbed View for description, comments and related videos, with six tab-order previews. It is mutually exclusive with Comments Beside Video.
+- Added local custom wallpaper upload. Images are resized/compressed and stored in extension-local storage; no remote image host is used.
+- Added read-only Return YouTube Dislike count display. It reads the public votes endpoint and does not submit votes.
+- Added a static audit of all 78 Advanced Control Panel source plugins.
+- Age-restriction bypass was not integrated: the supplied source forwards captured Google authorization headers to a third-party account proxy.
+- CI run [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. The workflow now uses `actions/upload-artifact@v7.0.2`, removing the Node 20 / `punycode` / `url.parse()` deprecation warnings. Artifacts: [Chrome 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797), SHA-256 `ca72f95f162f23f1e6dfbf3074127da35f09a73716348c52813c4ed84ffa8218`; [Firefox 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592), SHA-256 `8f229a535c46ce25bc9d30f83b7d6e1a2f6e8eb8d2d0cde2a6f916525b264a9b`. Live YouTube acceptance remains pending.
+
+## [0.1.0-dev.21]
+
+### Live acceptance follow-up — 2026-12-06
+
+The owner tested the dev.21 package after the CI run. Cross-tab module/setting synchronization passed (with variable propagation delay); the three independent Other-tab sections passed; and all six visual watch-layout previews passed. Toolbar icon states failed in live use, import-difference red markers did not appear, and Quick Access / Shared API Key / Settings Import controls were also visible in Features instead of only in Other. These were open defects at the time of the dev.21 test. Code-level corrections are included in dev.22; the owner must retest them in Chrome and Firefox before PR #5 is merged.
+ — Cross-tab synchronization and visual settings feedback
+
+### Fixed
+- Correct backup-version parsing so imported app versions are compared as semantic version strings rather than falling back to `0.0.0`.
+- Separate module-introduction markers from setting-introduction markers; each red marker now belongs only to the module or setting introduced after the imported backup.
+- Reconcile the toolbar icon from the active tab's actual panel visibility when the background worker starts, a tab becomes active, or navigation completes.
+- Synchronize module enablement, stored module settings, panel position, pinned modules, the shared API key and import-difference marker state across open YouTube tabs.
+
+### Changed
+- Replace text chips in the six watch-layout choices with miniature visual column previews.
+- Remove the shared card/bubble treatment from the three independent Other-tab sections.
+- Keep the supplied 21 toolbar PNG assets and seven size variants.
+
+### Verification
+- GitHub Actions [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed: `npm run check`, 77/77 tests, Chrome build and Firefox build.
+- Chrome artifact [15954728526](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954728526) — SHA-256 `5b1cb3128ef760181f4ba983de7004dc541ee61b3e8fc8f348d0e2466fa01285`.
+- Firefox artifact [15954991346](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954991346) — SHA-256 `db2db0b8afdeb35691a4329711cce4422960e3612b41d5854d418c6df6abb84b`.
+- Both ZIPs inspected: 51 files each, 21 PNG icons, all manifest icon paths present, and all seven icon dimensions valid. Live Chrome and Firefox acceptance is still required.
+
+## [0.1.0-dev.20] — Panel communication, Other accordions and import-diff feedback
+
+### Fixed
+- Normalize the `Extension context invalidated` storage failure into a single actionable message. When an extension update/reload invalidates an existing content-script context, the affected YouTube tab must be refreshed; an invalidated context cannot re-register its listeners by itself.
+- Vertically center the active/passive control alongside the panel header buttons.
+- Replace click-count-based red markers with one-time import-difference markers.
+
+### Changed
+- The Other tab now has three independent collapsible sections: Quick Access, Shared API Key, and Settings Import/Export.
+- Red markers are generated only after importing a backup, and only for modules/settings introduced after that backup's recorded app version. They remain visible for the first panel session and are permanently cleared when that session closes.
+- Keep per-tab toolbar icon state and all seven supplied icon sizes in both browser manifests.
+
+### Verification
+- GitHub Actions [47565002839](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839) passed: `npm run check`, 76/76 tests, Chrome build and Firefox build.
+- Chrome artifact [15952110352](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15952110352) — SHA-256 `ae4c4b756d88798fd41c49e691a02446134a977797e16dc8110d570ded3fb098`.
+- Firefox artifact [15951801291](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15951801291) — SHA-256 `67c5608c50840cf2ccb6a2c5486334c89987b6235212d681c951e497ab28b2d9`.
+- Both ZIPs inspected: 51 entries each, 21 PNG icons, all referenced icon files present and all seven icon dimensions valid. Live Chrome/Firefox YouTube acceptance remains unperformed.
+
 ## [0.1.0-dev.19] — Active/passive lifecycle, column ordering and settings backup
 
 ### Fixed

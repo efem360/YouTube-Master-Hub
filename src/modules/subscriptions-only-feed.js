@@ -97,6 +97,13 @@
       document.querySelectorAll('[' + MARKER + '="1"]').forEach(node => node.removeAttribute(MARKER));
     }
 
+    function updateCard(card) {
+      if (!card) return;
+      const status = cardIsSubscribed(card);
+      if (status === false) card.setAttribute(MARKER, "1");
+      else if (status === true || status === null) card.removeAttribute(MARKER);
+    }
+
     function scan() {
       scanTimer = null;
       if (!enabled) return;
@@ -105,14 +112,36 @@
         restoreHidden();
         return;
       }
-      for (const card of root.querySelectorAll(CARD_SELECTOR)) {
-        const status = cardIsSubscribed(card);
-        if (status === false) card.setAttribute(MARKER, "1");
-        else if (status === true || status === null) card.removeAttribute(MARKER);
-      }
+      for (const card of root.querySelectorAll(CARD_SELECTOR)) updateCard(card);
     }
 
-    function scheduleScan() {
+    function scanAdded(node, cards = new Set(), root = pageRoot()) {
+      if (!enabled || !(node instanceof Element) || !root) return cards;
+      const ancestor = node.closest(CARD_SELECTOR);
+      if (ancestor && root.contains(ancestor)) cards.add(ancestor);
+      if (node.matches(CARD_SELECTOR) && root.contains(node)) cards.add(node);
+      for (const card of node.querySelectorAll(CARD_SELECTOR)) cards.add(card);
+      return cards;
+    }
+
+    function handleMutations(records) {
+      if (!enabled) return;
+      const root = pageRoot();
+      if (!root) return;
+      const cards = new Set();
+      for (const record of records) {
+        if (record.type === "childList") {
+          for (const node of record.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) scanAdded(node, cards, root);
+          }
+        } else if (record.type === "attributes" && record.target instanceof Element) {
+          scanAdded(record.target, cards, root);
+        }
+      }
+      for (const card of cards) updateCard(card);
+    }
+
+        function scheduleScan() {
       if (!enabled || scanTimer) return;
       scanTimer = setTimeout(scan, 220);
     }
@@ -129,8 +158,8 @@
       observer?.disconnect();
       const root = document.querySelector("#page-manager") || document.body;
       if (!root) return;
-      observer = new MutationObserver(scheduleScan);
-      observer.observe(root, { childList: true, subtree: true });
+      observer = new MutationObserver(handleMutations);
+      observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["href", "channel-id", "data-channel-id"] });
     }
 
     async function start() {
@@ -183,6 +212,7 @@
 
     return {
       id: "subscriptions-only-feed",
+      storageKeys: [STORAGE_KEY],
       label: "Yalnızca Abone Olunan Kanallar",
       category: "Abonelikler",
       isNew: false,
