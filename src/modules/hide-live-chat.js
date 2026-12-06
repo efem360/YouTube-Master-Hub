@@ -34,18 +34,20 @@
       const conversationBar =
         response?.contents?.twoColumnWatchNextResults?.conversationBar;
       if (!conversationBar) return;
-      const chat = document.getElementById("chat");
-      // İlk açılışta sohbet kapalı başlar; aynı sekmede gezinirken kullanıcının
-      // o anki açık/kapalı tercihi korunur.
-      if (chat) preferredCollapsed = Boolean(chat.collapsed);
+      // This feature's contract is "collapsed by default". Do not infer the
+      // preference from YouTube's initial expanded state; that would overwrite
+      // our default with the very state we are trying to change.
       updateChatData(conversationBar, preferredCollapsed);
+      syncChatElement(true);
     }
 
-    function syncChatElement() {
+    function syncChatElement(force = false) {
       const chat = document.getElementById("chat");
-      if (!chat || chat === currentChat) return;
-      currentChat = chat;
-      chat.collapsed = preferredCollapsed;
+      if (!chat) return;
+      if (chat !== currentChat) currentChat = chat;
+      if (force || Boolean(chat.collapsed) !== preferredCollapsed) {
+        chat.collapsed = preferredCollapsed;
+      }
     }
 
     function onDomChanged(records) {
@@ -54,7 +56,7 @@
         for (const node of record.addedNodes) {
           if (node.nodeType !== Node.ELEMENT_NODE) continue;
           if (node.id === "chat" || node.querySelector?.("#chat")) {
-            syncChatElement();
+            syncChatElement(true);
             return;
           }
         }
@@ -87,7 +89,7 @@
       document.addEventListener("yt-page-data-fetched", pageDataHandler);
       navigationHandler = () => {
         if (!enabled) return;
-        syncChatElement();
+        syncChatElement(true);
         attachChatObserver();
       };
       document.addEventListener("yt-navigate-finish", navigationHandler);
