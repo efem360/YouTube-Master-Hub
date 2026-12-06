@@ -1,6 +1,6 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve birleştirilmedi. [47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) 90/90 test ile Chrome/Firefox derlemelerini geçti. YouTube canlı kabulü bekliyor. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. [47595899427 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) 99/99 test ile Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ve CPU profili henüz yapılmadı. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
 
 
 ## Yeni özellik ve Tampermonkey teslimat standardı
@@ -31,7 +31,7 @@ Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. 
 
 Eklenti güncellendiğinde veya yeniden yüklendiğinde açık YouTube sekmelerindeki eski content script yürütme bağlamı geçersizleşebilir. Geçersizleşmiş bir script, eklenti API bağlantılarını veya runtime listener'larını kendi başına yeniden kuramaz. Depolama hataları tek bir kurtarma mesajına dönüştürülür; yeni content script'in yüklenmesi için etkilenen YouTube sekmesi yenilenmelidir. Kalıcı olarak geçersizleşmiş bağlam üzerinde tekrar deneme döngüsü kurulmaz.
 
-Panel durum mesajları sekme kapsamındadır: content script görünürlük ve aktiflik bilgisini gönderen sekmenin kimliğiyle bildirir; background worker ilgili sekmenin araç çubuğu ikonunu/başlığını günceller. Sekme değişiminde başka sekmenin görünürlük durumu kullanılmamalıdır. Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında varsayılan ikonu varsaymak yerine ilgili sekmenin gerçek panel durumunu ister. Eklenti depolaması sekmeler arasında ortaktır: modül anahtarı değişiklikleri her sekmenin modül yöneticisine uygulanır; modüller de bellekteki değerleri farklıysa değişen ayarları yeniden yükler. Panel konumu, sabitlenen modüller, ortak API anahtarı ve içe aktarma farkı işaretlerinin durumu da açık diğer sekmelere aktarılır.
+Panel durum mesajları sekme kapsamındadır: content script görünürlük ve aktiflik bilgisini gönderen sekmenin kimliğiyle bildirir; background worker ilgili sekmenin araç çubuğu ikonunu/başlığını günceller. Sekme değişiminde başka sekmenin görünürlük durumu kullanılmamalıdır. Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında varsayılan ikonu varsaymak yerine ilgili sekmenin gerçek panel durumunu ister. Eklenti depolaması sekmeler arasında ortaktır: modül anahtarı değişiklikleri her sekmenin modül yöneticisine uygulanır. Modüller harici ayar anahtarlarını `storageKeys` ile bildirir; yalnızca etkilenen modüller ayarlarını yeniden yükler ve gerekiyorsa yeniden başlatılır. Panel konumu, sabitlenen modüller, ortak API anahtarı ve içe aktarma farkı işaretlerinin durumu da açık diğer sekmelere aktarılır.
 
 ## İçe aktarma farkı işaretleri
 
