@@ -6,8 +6,8 @@
 
 - Sürüm: `0.1.0-dev.24`
 - Çalışma dalı: `fix/dev24-stability`
-- CI: [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) başarılı; 102/102 test, Chrome ve Firefox derlemeleri başarılı.
-- Paketler: [Chrome 15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
+- CI: [47601885623](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) başarılı; 103/103 test, Chrome ve Firefox derlemeleri başarılı.
+- Paketler: [Chrome 15967243831](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967378412](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), `main` dalına açık ve henüz birleştirilmemiş.
 - CI: [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) başarılı; 101/101 test, Chrome ve Firefox derlemeleri başarılı.
 - Artifact: [Chrome artifact 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867) ve [Firefox artifact 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
@@ -33,7 +33,7 @@ CI veya paket üretimi canlı kabul yerine geçmez. PR #5, dev.21 kullanıcı te
 2. Ortak route/video lifecycle yöneticisi geliştir; video ID değişimi, player DOM değişimi ve navigation ayrı olaylar olsun.
 3. Karalisteyi UC channel ID + handle + alias modeline geçir; isim eşleşmesini zayıf fallback olarak tut.
 4. Shorts için exact videoId-channelId öğrenilmiş eşlemesi ve belirsiz kimlikte fail-open politikası ekle.
-5. Beğenmeme sayacına API bütçesi, cache/dedupe ve native button replacement gözlemcisi ekle.
+5. Beğenmeme sayacına API bütçesi ve cache/dedupe ekle; native button replacement gözlemcisi dev.24'te eklendi.
 6. Duvar kâğıdında storage quota, veri boyutu, decode, CSS kalıcılığı ve SPA yeniden uygulamasını ayrı test et.
 
 Ayrıntılı dış proje karşılaştırması: [Harici Proje Araştırması ve Kararlılık Planı](EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
