@@ -82,6 +82,46 @@ Aşağıdaki başlıklar mevcut kaynak envanterinde kısmi olarak tanımlanmış
 - Atlanamayan reklamların engellendiği iddia edilmemeli.
 - Shorts kartları/rafları ve gezinme girişleri masaüstü/mobilde test edilmeli.
 
+## Önerilen sonraki özellik paketi — dev.22 adayları
+
+Aşağıdaki beş özellik kaynak arşivinde karşılığı bulunan, mevcut panel envanterinde tamamlanmamış ve ayrı modül olarak ele alınabilecek adaylardır. Bu bölüm planlama kaydıdır; uygulandıkları veya test edildikleri anlamına gelmez.
+
+1. **Karaliste / Beyazliste Yöneticisi**
+   - Kanal adı, @handle ve kanal kimliğiyle kayıt.
+   - Tam eşleşme ve `*` jokerli kısmi eşleşme.
+   - Video, Shorts ve yorumlarda filtreleme; isteğe bağlı oynatmayı durdurma.
+   - Hızlı ekleme, dışa aktarma ve eşleşme istatistikleri.
+   - Belirsiz kanal eşleşmesinde içeriği yanlışlıkla gizlememe.
+
+2. **Return YouTube Dislike**
+   - Beğenmeme sayısını desteklenen API üzerinden gösterme.
+   - API hatası, kota ve yanıt yokluğu durumlarında YouTube arayüzünü bozmadan geri çekilme.
+   - İstek/yanıt önbelleği ve gizlilik açısından gereksiz veri toplamama.
+   - API anahtarı gerekiyorsa ortak ayarların yalnızca Diğer sekmesinde yönetilmesi.
+
+3. **Canlı Sohbeti Varsayılan Gizleme**
+   - Canlı yayın izleme sayfasında sohbeti varsayılan kapalı başlatma.
+   - Kullanıcının elle açma/kapatma tercihine saygı.
+   - SPA gezinmesi ve YouTube'un geç yüklenen sohbet bileşenleri.
+   - Modül kapatıldığında sayfa davranışını geri yükleme.
+
+4. **Yapay Zekâ İçerik Filtresi**
+   - Kaynaktaki Made with AI etiketini ve ilgili renderer verisini tanıma.
+   - Gizle/soluklaştır ve ters filtre modları.
+   - Shorts kapsamı, önbellek süresi ve eşzamanlı istek sınırı.
+   - Etiket bulunmayan içeriği varsayılan olarak yanlış sınıflandırmama.
+
+5. **Otomatik Özet / Ask Otomasyonu**
+   - Ask paneli etiketlerini Türkçe ve diğer dillerde tanıma.
+   - Özel özet istemi ve dil seçimi.
+   - Panel açma, composer/focus yönetimi ve gönderim doğrulaması.
+   - Kaynak sürümleri arasındaki ek etiket eşleştirmelerini koruma.
+   - Kullanıcı açıkça etkinleştirmedikçe otomatik sohbet/istem göndermeme.
+
+### Bu paketin dışında tutulacak büyük kapsam
+
+YouTube Music Kontrol Merkezi; EQ, IndexedDB ses önbelleği, Opus akış tercihi, reklam davranışı ve otomatik duraklatma müdahalesi nedeniyle ayrı bir büyük özellik paketi olarak ele alınmalıdır. Abonelik senkronizasyonunun eksikleri de Öncelik 1 altında bitirilmeden yeni bir abonelik filtresi varyantı eklenmemelidir.
+
 ## Öncelik 2 — henüz tamamlanmamış kaynak özellikleri
 
 Aşağıdaki sıra, kaynak envanterindeki geçmiş plan sırasıdır; bir özellik başlamadan önce teknik uygulanabilirlik, gizlilik, izin ve YouTube uyumluluğu incelenmelidir:
