@@ -4,14 +4,26 @@
 
 ## Current baseline
 
-- Version: `0.1.0-dev.22`
+- Version: `0.1.0-dev.23`
 - Working branch: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
-- CI: [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) passed; 90/90 tests and both browser builds passed.
-- Artifacts: [Chrome artifact 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) and [Firefox artifact 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
+- CI: [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed; 101/101 tests and both browser builds passed.
+- Artifacts: [Chrome artifact 15965092444](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) and [Firefox artifact 15964823485](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
 - Live acceptance: incomplete. The owner passed cross-tab synchronization, independent Other sections and six visual layout previews; toolbar icons and import-difference markers failed; the three Other controls were also visible in Features.
 
 CI and package creation are not live acceptance. PR #5 remains open until the dev.21 owner-reported UI defects are retested in Chrome and Firefox.
+
+## Priority 0 — dev.23 performance and behavior acceptance
+
+The code-level hotfix adds incremental DOM processing, module-specific storage synchronization and panel keyboard isolation. CI passed 101/101 tests and both browser builds. This is not live browser acceptance or a measured CPU profile.
+
+1. Measure CPU/fan behavior on YouTube home, watch, Shorts and search pages.
+2. Verify that blacklist rules hide only the selected channel's video cards, comments and Shorts.
+3. Verify whitelist exemptions across the same renderer types.
+4. Confirm that typing in panel text fields does not trigger Space/K/J/L or other YouTube player shortcuts.
+5. Verify dislike count placement and latency on normal videos and Shorts, including API timeout and SPA navigation.
+6. Enable features one at a time and measure CPU deltas to isolate remaining load.
+7. Record Chrome and Firefox acceptance separately. CI does not replace live testing.
 
 ## Priority 0 — dev.21 acceptance blockers
 
