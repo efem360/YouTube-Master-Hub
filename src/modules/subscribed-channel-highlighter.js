@@ -161,23 +161,52 @@
       });
     }
 
+    function processLink(link, pageRoot) {
+      if (!link?.isConnected || !pageRoot.contains(link)) return;
+      if (link.closest("ytd-guide-renderer, #guide, #sections, ytd-mini-guide-renderer, #masthead")) return;
+      const matched = isSubscribed(link);
+      if (matched) link.setAttribute(MARKER, "1");
+      else if (link.hasAttribute(MARKER)) link.removeAttribute(MARKER);
+    }
+
     function scanPage() {
       scanTimer = null;
       if (!enabled) return;
       collectSubscriptions();
       const pageRoot = document.querySelector("#page-manager") || document.body;
       if (!pageRoot) return;
-      const links = pageRoot.querySelectorAll('a[href*="/channel/"], a[href*="/@"]');
-      for (const link of links) {
-        if (!link.isConnected) continue;
-        if (link.closest("ytd-guide-renderer, #guide, #sections, ytd-mini-guide-renderer, #masthead")) continue;
-        const matched = isSubscribed(link);
-        if (matched) link.setAttribute(MARKER, "1");
-        else if (link.hasAttribute(MARKER)) link.removeAttribute(MARKER);
+      for (const link of pageRoot.querySelectorAll('a[href*="/channel/"], a[href*="/@"]')) {
+        processLink(link, pageRoot);
       }
     }
 
-    function scheduleScan() {
+    function scanAdded(node) {
+      if (!enabled || !(node instanceof Element)) return;
+      if (location.pathname.startsWith("/feed/channels")) {
+        const renderers = new Set();
+        const ancestor = node.closest("ytd-channel-renderer, ytd-grid-channel-renderer");
+        if (ancestor) renderers.add(ancestor);
+        if (node.matches("ytd-channel-renderer, ytd-grid-channel-renderer")) renderers.add(node);
+        for (const item of node.querySelectorAll("ytd-channel-renderer, ytd-grid-channel-renderer")) renderers.add(item);
+        let changed = false;
+        for (const renderer of renderers) {
+          const record = recordFromRenderer(renderer);
+          if (record) changed = mergeRecord(record) || changed;
+        }
+        if (changed) void saveRecords();
+      }
+
+      const pageRoot = document.querySelector("#page-manager") || document.body;
+      if (!pageRoot) return;
+      const links = new Set();
+      const anchor = node.matches('a[href*="/channel/"], a[href*="/@"]') ? node :
+        node.closest('a[href*="/channel/"], a[href*="/@"]');
+      if (anchor) links.add(anchor);
+      for (const link of node.querySelectorAll('a[href*="/channel/"], a[href*="/@"]')) links.add(link);
+      for (const link of links) processLink(link, pageRoot);
+    }
+
+        function scheduleScan() {
       if (!enabled || scanTimer) return;
       scanTimer = setTimeout(scanPage, 180);
     }
