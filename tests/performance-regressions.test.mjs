@@ -45,11 +45,20 @@ test("dislike count fetch is bounded and follows YouTube data lifecycle events",
   new vm.Script(source);
 });
 
-test("panel key isolation runs after shadow-panel controls handle their keys", async () => {
+test("panel keyboard isolation is installed before YouTube page listeners", async () => {
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes("host.addEventListener(type, isolatePanelInputKeys, false)"));
-  assert.ok(panel.includes("event.stopPropagation()"));
+  const entry = await read("src/content/entry.js");
+  const chrome = JSON.parse(await read("manifest.chrome.json"));
+  const firefox = JSON.parse(await read("manifest.firefox.json"));
+  assert.ok(panel.includes("handleKeydown: event =>"));
+  assert.ok(panel.includes("shadow.activeElement"));
+  assert.ok(entry.includes('window.addEventListener(type, isolatePanelKeyboard, true)'));
+  assert.ok(entry.includes("event.stopImmediatePropagation()"));
+  assert.ok(entry.indexOf("window.addEventListener(type, isolatePanelKeyboard, true)") < entry.indexOf("async function boot()"));
+  assert.equal(chrome.content_scripts[0].run_at, "document_start");
+  assert.equal(firefox.content_scripts[0].run_at, "document_start");
   new vm.Script(panel);
+  new vm.Script(entry);
 });
 
 test("subscription filters process added cards rather than rescanning full feed", async () => {
