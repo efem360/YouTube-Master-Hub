@@ -250,6 +250,7 @@
 
     return {
       id: "subscribed-channel-highlighter",
+      storageKeys: [STORAGE_KEY],
       label: "Abone Kanal Vurgulayıcı",
       category: "Abonelikler",
       isNew: false,
