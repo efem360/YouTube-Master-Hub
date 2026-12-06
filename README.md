@@ -2,7 +2,16 @@
 
 A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3).
 
-> **Current development state (2026-12-06):** `0.1.0-dev.23` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed `npm run check`, 101/101 tests, Chrome and Firefox builds. Artifacts: [Chrome 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867) and [Firefox 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408). This is automated verification only; live YouTube acceptance and CPU profiling remain outstanding. The supplied Age Restriction Bypass source remains excluded because it forwards Google authorization/session headers to a third-party account proxy.
+> **Current development state (2026-12-06):** `0.1.0-dev.24` is committed on `fix/dev24-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed `npm run check`, 101/101 tests, Chrome and Firefox builds. Artifacts: [Chrome 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867) and [Firefox 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408). This is automated verification only; live YouTube acceptance and CPU profiling remain outstanding. The supplied Age Restriction Bypass source remains excluded because it forwards Google authorization/session headers to a third-party account proxy.
+
+## dev.24 stability pass
+
+- Fixed the blacklist marker/CSS selector mismatch found during owner acceptance.
+- Subscription filtering and highlighting now process affected inserted card/link subtrees in mutation callbacks instead of rescanning the full feed after each mutation.
+- Corrected Premium-style logo startup and live-chat collapsed-default lifecycle behavior.
+- Moved keyboard isolation ahead of YouTube page listeners; manifests now inject at `document_start`.
+- External project findings and the next architecture work are documented in [External Project Research and Stability Plan](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
+- CI and real Chrome/Firefox acceptance for dev.24 are still pending.
 
 ## Project purpose and scope
 
