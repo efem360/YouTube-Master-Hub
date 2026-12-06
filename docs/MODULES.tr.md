@@ -128,3 +128,17 @@ Kaynakta gerçekten bulunan her kullanıcı davranışı kaynakla eşleştirilme
 | `return-dislike-display` | Oynatıcı | Kod eklendi; CI 90/90 ve Chrome/Firefox derlemeleri geçti; canlı kabul bekliyor | RYD API'den yalnızca tahmini sayı okur; oy göndermez |
 
 Yaş Sınırı Atlama modülü eklenmedi. Sağlanan kaynak Google `Authorization` ve ilgili oturum başlıklarını yakalayıp üçüncü taraf hesap proxy'sine iletiyor. Bu veri aktarımı güvenli biçimde kaldırılmadan özellik etkinleştirilmeyecek. Gelişmiş Kontrol Paneli'nin 78 eklentilik statik denetimi [ayrı belgede](ADVANCED-PANEL-AUDIT.tr.md).
+
+
+## Sekiz ham kaynak dosyasının eşlemesi ve farkları
+
+- **Akıllı Otomatik Beğeni:** `auto-like-at-progress` modülüne eşlendi. Eklenti; eşik, ilerleme çubuğu işareti, video başına tek beğeni ve sayaç/sıfırlama davranışlarını içerir. Kaynak betikteki hata ayıklama anahtarı ve toplam izleme süresi istatistiği aktarılmadı; bu, paneli kompakt tutma yönündeki önceki kararla uyumlu, belgelenmiş bir parity farkıdır.
+- **Beğenmeme Sayacı:** `return-dislike-display` modülüne salt okunur sayı gösterimi olarak eşlendi. 3.642 satırlık kaynakta oy geçişi/gönderimi ve kapsamlı Shorts kodu da var; oy gönderme yolları bilerek aktarılmadı. Eklenti oy göndermez ve kimlik bilgisi kaydetmez.
+- **Gelişmiş Kontrol Paneli:** 78 eklenti kaydı [statik denetimde](ADVANCED-PANEL-AUDIT.tr.md) envanterlendi. Kayıt ve `_runtime` işlevinin varlığı, güncel YouTube uyumluluğunu kanıtlamaz; eklenti başına davranış testleri bekliyor. Üç kayıt API anahtarı gerektiriyor.
+- **Kullanıcı Engelleyici:** `blacklist-manager` modülüne eşlendi; kara/beyaz liste, joker eşleşme, hızlı ekleme, yorum/Shorts filtreleme ve isteğe bağlı oynatma durdurma kapsamda.
+- **Oynatma Ekranı Sekmeli Görünüm:** `tabbed-watch-layout` modülüne eşlendi; altı sıralama desteklenir ve taşınan DOM düğümleri cleanup sırasında geri yüklenir. Metadata başlığı hariç tutulduğunda ham kaynak ile mevcut bağımsız userscript gövdeleri aynıdır.
+- **Yaş Sınırı Atlama:** kapsam dışında. Kaynak Google oturum/yetkilendirme başlıklarını yakalayıp üçüncü taraf proxy'ye iletiyor.
+- **Yorum Sütunu ve Temizlik Düzeni:** CSS yerleşimi ve temizlik seçicileri `comments-side`, `hide-feed-ads` ve `hide-community-posts` modüllerine dağıtıldı; ikinci bir monolitik modül eklenmedi.
+- **Arka Planı Değiştir:** özgün CSS uzaktaki bir görsel URL'sine bağlı. İstenen uygulama bunun yerine kullanıcının yüklediği görseli eklentinin yerel depolamasında tutar; uzak duvarkağıdı URL'si kullanılmaz.
+
+Bunlar kaynak-modül eşlemesi ve statik bulgulardır. dev.22 CI, kodu ve paketlemeyi doğrular; her kaynak alt işlevinin veya bağımsız userscript'in canlı YouTube davranışını doğrulamaz.

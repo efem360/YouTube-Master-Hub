@@ -114,3 +114,17 @@ Every real user-visible source behavior must be mapped, implemented or explicitl
 | `return-dislike-display` | Player | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Reads estimated count from RYD API; does not submit votes |
 
 The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](ADVANCED-PANEL-AUDIT.md).
+
+
+## Incoming source mapping — eight original files
+
+- **Smart Auto Like:** mapped to `auto-like-at-progress`. The extension carries the threshold, progress marker, one-like-per-video behavior and count/reset. The incoming script's debug switch and total-watch-time statistic are not carried over; this is a documented parity gap, consistent with the earlier decision to keep the panel compact.
+- **Dislike Counter:** mapped to `return-dislike-display` as a read-only count feature. The 3,642-line source also contains vote-transition/submission logic and extensive Shorts handling; those voting paths are intentionally excluded. The extension does not submit votes or register credentials.
+- **Advanced Control Panel:** 78 plugin registrations were statically inventoried in [the audit](ADVANCED-PANEL-AUDIT.md). Registration and `_runtime` presence do not prove current YouTube compatibility; per-plugin behavioral tests remain open. Three entries require an API key.
+- **User Blocker:** mapped to `blacklist-manager`, including blacklist/whitelist, wildcard matching, quick-add, comment/Shorts filtering and optional playback pause.
+- **Tabbed Watch Layout:** mapped to `tabbed-watch-layout`; six orders are supported and moved DOM nodes are restored on cleanup. The incoming and existing standalone userscript bodies match after excluding metadata.
+- **Age Restriction Bypass:** excluded. The source captures Google authorization/session headers and forwards them to a third-party proxy.
+- **Comments Column and Cleanup:** its CSS layout and cleanup selectors are distributed across `comments-side`, `hide-feed-ads` and `hide-community-posts`; no duplicate monolithic module is added.
+- **Background Changer:** the original CSS references a remote image URL. The requested implementation instead uses a user-uploaded image stored locally by the extension; no remote wallpaper URL is used.
+
+These are source-to-module mappings and static findings. The dev.22 CI validates code and packaging, not live behavior of every source feature or standalone userscript.
