@@ -19,8 +19,9 @@ This file records user-visible changes and repository history. Newest entries ap
 - See [External Project Research and Stability Plan](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
 
 ### Verification
-- CI for this commit is pending.
-- Live YouTube acceptance and CPU profiling have not been performed. New behavior, including keyboard isolation, is not considered accepted until tested in real Chrome and Firefox sessions.
+- GitHub Actions [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) passed: `npm run check`, 102/102 tests, Chrome and Firefox builds.
+- Chrome artifact [15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813); Firefox artifact [15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
+- This CI result is not live YouTube acceptance or a measured CPU improvement. Live Chrome/Firefox testing and CPU profiling remain outstanding.
 
 
 ## [0.1.0-dev.23] — Performance and interaction hotfix
