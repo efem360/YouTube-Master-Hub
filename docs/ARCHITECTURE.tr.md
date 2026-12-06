@@ -1,6 +1,6 @@
 # Mimari ve Proje Yapısı
 
-> **Güncel proje durumu (2026-12-06):** Sürüm `0.1.0-dev.21`, dal `fix/dev20-stability`, açık PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5). CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) 77/77 test ile Chrome/Firefox derlemelerini geçti; iki paket de incelendi. Bu başarı canlı kabul değildir. Kullanıcının son testinde sekmeler arası senkronizasyon, Diğer sekmesinin bağımsız bölümleri ve altı görsel yerleşim önizlemesi başarılı; toolbar ikonları ve içe aktarma farkı işaretleri başarısız; Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe Aktar kontrollerinin Özellikler alanında da görünmesi hata olarak kaydedildi. Bu üç sorun açık kalır; PR #5 düzeltilip Chrome/Firefox'ta yeniden test edilmeden birleştirilmez. Aşağıdaki eski sürüm başlıklı kayıtlar tarihsel geliştirme notlarıdır, güncel durum beyanı değildir.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](MODULES.tr.md) ve [Yol Haritası](ROADMAP.tr.md) belgelerine bakın.
 
 
 ## Amaç

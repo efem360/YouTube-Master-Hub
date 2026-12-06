@@ -1,6 +1,6 @@
 # Ek Kaynak Girdileri
 
-> **Güncel proje kapsamı (2026-12-06):** Bu belge, dev.21 sürümündeki YouTube Master Hub tarayıcı eklentisi deposunun parçasıdır. Her yeni özellik için bağımsız Tampermonkey betiği de teslim edilir. Ham kaynaklar `sources/incoming/` altında, tamamlanmış efem360 userscript dosyaları `sources/` kökünde, eklenti modülleri `src/modules/` altında tutulur. Güncel geliştirme ve kabul durumu için [Özellik Envanteri](MODULES.tr.md) ve [Yol Haritası](ROADMAP.tr.md) belgelerine bakın. PR #5 açık; toolbar ikonları, içe aktarma farkı işaretleri ve Diğer sekmesi kontrollerinin konumu canlı testte başarısızdır.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](../docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) belgelerine bakın.
 
 
 Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler.
@@ -45,6 +45,11 @@ Master-Hub.js ve efem360 Master-Hub.js dosyalarının userscript metadata blokla
 ## dev.16 aktarım notu
 
 Abonelik kontrolü ve filtre varyantları 1. Fazda kalır; kaynak alt işlevlerinin bir kısmı henüz eklentide yoktur. Music ve Ask varyantları 2. Fazdadır ve tüm kısmi aktarımlar tamamlandıktan sonra eklenecektir.
+
+
+## sources/incoming — 2026-12-06
+
+`main/sources/incoming/` altında sekiz yeni ham JavaScript girdisi korunur: Akıllı Otomatik Beğeni, Beğenmeme Sayacı, Gelişmiş Kontrol Paneli, Kullanıcı Engelleyici, Oynatma Ekranı Sekmeli Görünüm, Yaş Sınırı Atlama, Yorum Sütunu ve Temizlik Düzeni, Youtube Arka Planı Değiştir. Bu dosyalar özgün girdi olarak bırakılır; uygulama karşılıkları ayrı modüllerde hazırlanır. Dört dev.22 modülünün durumu [Özellik Envanteri](../docs/MODULES.tr.md) içindedir.
 
 
 ## sources/incoming — 2026-12-06

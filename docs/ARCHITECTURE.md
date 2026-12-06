@@ -1,6 +1,6 @@
 # Architecture and Project Structure
 
-> **Current project status (2026-12-06):** Version `0.1.0-dev.21`, branch `fix/dev20-stability`, open PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5). CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed 77/77 tests and both Chrome/Firefox builds; both packages were inspected. This is not live acceptance. The owner's latest test passed cross-tab synchronization, independent Other sections and six visual layout previews; toolbar icons and import-difference markers failed; Quick Access, Shared API Key and Settings Import also appearing in Features was reported as a defect. These three issues remain open. Do not merge PR #5 until corrected and retested in Chrome and Firefox. Older version-labelled sections below are historical development records, not current status statements.
+> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](ADVANCED-PANEL-AUDIT.md), [Feature Inventory](MODULES.md) and [Roadmap](ROADMAP.md).
 
 
 ## Purpose

@@ -1,6 +1,6 @@
 # Katkıda Bulunma
 
-> **Current project scope (2026-12-06):** This document belongs to the dev.21 YouTube Master Hub browser-extension repository. The old request to integrate four scripts into a separate Tampermonkey project is obsolete and is not part of this project's deliverables. The `sources/` directory is reference material only. See the [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md) for current development and acceptance status. PR #5 remains open; toolbar icons, backup-difference markers and Other-tab control placement failed live testing.
+> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
 
 
 ## Değişiklikten önce

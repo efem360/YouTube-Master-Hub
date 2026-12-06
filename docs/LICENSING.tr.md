@@ -1,6 +1,6 @@
 # Kaynak Sahipliği ve Lisans Metadata'sı
 
-> **Güncel proje kapsamı (2026-12-06):** Bu belge, dev.21 sürümündeki YouTube Master Hub tarayıcı eklentisi deposunun parçasıdır. Eski dört betiği ayrı bir Tampermonkey projesine entegre etme talebi artık geçerli değildir ve bu projenin teslimat kapsamına dahil değildir. `sources/` içeriği yalnızca referans arşividir. Güncel geliştirme ve kabul durumu için [Özellik Envanteri](MODULES.tr.md) ve [Yol Haritası](ROADMAP.tr.md) belgelerine bakın. PR #5 açık; toolbar ikonları, içe aktarma farkı işaretleri ve Diğer sekmesi kontrollerinin konumu canlı testte başarısızdır.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](../docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) belgelerine bakın.
 
 
 ## Proje sahibinin beyanı
@@ -31,6 +31,11 @@ Lisans engelinin olmaması teknik riskleri ortadan kaldırmaz. Özellikle:
 ## Tamamlanma kuralı
 
 Hiçbir özellik, arşivdeki lisans başlığı nedeniyle dışarıda bırakılamaz veya ertelenemez. Özellikler teknik bağımlılık, doğruluk, güvenlik, gizlilik, performans veya kabul testleri nedeniyle sıralanabilir. Proje ancak gerçek kaynaklarda bulunan kullanıcıya dönük tüm özellikler ve alt işlevler uygulanıp Chrome ve Firefox'ta kabul edildiğinde tamamlanır.
+
+
+## dev.22 kaynak ve teslimat kaydı
+
+Yeni dört modül ve iki yeni bağımsız Tampermonkey betiği proje sahibinin GPL-3.0 lisanslı kaynak havuzuna eklenmiştir. `sources/incoming/` altındaki sekiz girdi değiştirilmeden korunur. Harici Return YouTube Dislike servisi ve sağlanan yaş atlatma kaynağı, kaynak kodunun lisansından bağımsız veri akışı/gizlilik incelemesine tabidir.
 
 
 ## dev.22 kaynak ve teslimat kaydı

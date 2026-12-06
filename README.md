@@ -2,7 +2,7 @@
 
 A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3).
 
-> **Current development version: 0.1.0-dev.21.** The dev.21 source is on the open, unmerged pull request [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), branch `fix/dev20-stability`. Automated verification passed (77/77 tests; Chrome and Firefox builds). Both ZIP packages were inspected. This does **not** mean the build has passed live browser acceptance.
+> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
 
 ## Project purpose and scope
 
@@ -107,3 +107,13 @@ A passing CI run proves the checks and builds recorded by that workflow. It does
 - [Source archive guide](sources/README.md)
 - [Source catalog](sources/SOURCE-CATALOG.md)
 - [Additional source inputs](sources/ADDITIONAL-SOURCES.md)
+
+
+## dev.22 additions
+
+- Blacklist Manager (blacklist/whitelist, wildcard matching, quick-add and comment/Shorts controls).
+- Tabbed View for description, comments and related videos.
+- Local wallpaper upload stored in extension-local storage.
+- Read-only Return YouTube Dislike estimated count display.
+- Static inventory of all 78 Advanced Control Panel plugins: [audit](docs/ADVANCED-PANEL-AUDIT.md).
+- CI and live browser acceptance are still pending; see [release gates](docs/RELEASE.md).

@@ -1,6 +1,6 @@
 # Kaynak Arşivi
 
-> **Proje kapsamı ve durum notu (2026-12-06):** Bu klasör hem ham/orijinal kaynakları hem de tamamlanmış efem360 Tampermonkey betiklerini barındırır. Yeni gelen ham kaynaklar `incoming/` altına konur; tamamlanmış bağımsız userscript dosyaları bu klasörün kökünde tutulur. Eklenti bu userscript dosyalarını doğrudan çalıştırmaz; eklenti uygulaması `src/modules/` altındadır. Kaynak dosyasının arşivde bulunması, davranışın eklentiye aktarıldığı anlamına gelmez. Güncel aktarım/kabul durumu için [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) esas alınmalıdır. Güncel sürüm dev.21; PR #5 açık. Son kullanıcı testinde toolbar ikonları, yedek farkı işaretleri ve Diğer kontrollerinin sekme yerleşimi başarısızdır.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](../docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) belgelerine bakın.
 
 
 Bu klasör, YouTube Master Hub için değerlendirilen özgün userscript referanslarını içerir. Bu dizinde doğrudan bulunan toplam 30 JavaScript dosyası vardır; bunlara dev.22 için eklenen iki bağımsız userscript dahildir. `incoming/` altında ayrıca sekiz ham JS girdisi bulunur.
@@ -21,6 +21,14 @@ Proje sahibi kaynak/çalışmanın kendisine ait olduğunu ve arşivdeki lisans 
 ## dev.15, dev.16 ve dev.17 aktarım notları
 
 dev.15 dört bağımsız modül ekledi: Shorts Kartlarını Gizle, Yorumları Yan Sütuna Taşı, Topluluk Gönderilerini Gizle ve Akış Reklamlarını Gizle. dev.16 Otomatik Beğeni eşik işaretini ve hata ayıklama seçeneğini, Shorts yüzde HUD'ını, normalize abonelik adı eşleşmesini ve DOM taramasını, ek yorum temizliği seçicilerini ve Katıl rozeti algılama düzeltmesini ekledi. Proje sahibi dev.16 testinde panel açma/kapatma veya görsel kullanım sorunu bildirmedi; olumsuz bildirim almayan yeni işlevler çalışıyor kabul edildi. dev.17 bu geri bildirim üzerine Abonelik Ayarları modülünü, tarama/durdurma/TXT indirme kontrollerini, bağımlı modül kilidini, kompakt Otomatik Beğeni düzenini, bağımsız kaydırılan öneri sütununu, Premium tanıtım temizliğini, atlanabilir reklamda Skip tıklamasını ve Shorts menü girişini gizlemeyi ekler. Atlanamayan video reklamları engellenmez. Kalan işlerin tamamı [özellik envanteri](../docs/MODULES.tr.md) ve [yol haritası](../docs/ROADMAP.tr.md) içinde izlenir.
+
+
+## dev.22 bağımsız betikleri
+
+- `efem360 YouTube Beğenmeme Sayılarını Göster.js`
+- `efem360 YouTube Duvarkağıdı Oluştur.js`
+
+Sekmeli Görünüm ve Kullanıcı Engelleyici için mevcut kök userscript dosyaları korunur.
 
 
 ## dev.22 bağımsız betikleri

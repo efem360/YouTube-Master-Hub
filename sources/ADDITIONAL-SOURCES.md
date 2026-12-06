@@ -1,6 +1,6 @@
 # Additional Source Inputs
 
-> **Project scope and status (2026-12-06):** This directory is a preserved reference archive for source comparison and migration tracking in the YouTube Master Hub browser extension. Its JavaScript files are not standalone Tampermonkey deliverables and are not injected or executed as userscripts by the extension. The old request to integrate four scripts into a separate Tampermonkey project is closed. A source file being archived does not mean its behavior has been migrated. Use the [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md) for current migration and acceptance status. Current version is dev.21; PR #5 is open. The latest owner test failed toolbar icons, backup-difference markers and Other-control placement.
+> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](../docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md).
 
 
 These five files were supplied separately and are preserved beside the 23 main-pool files. They are additional inputs, not replacements for similarly named source files.
@@ -32,6 +32,11 @@ The JavaScript bodies of Master-Hub.js and efem360 Master-Hub.js are byte-identi
 ## dev.16 migration note
 
 The subscription checker and filter variants remain part of Phase 1 because some source sub-functions are not yet present in the extension. The Music and Ask variants belong to Phase 2 and will be integrated after all partially migrated features are complete.
+
+
+## sources/incoming — 2026-12-06
+
+Eight raw JavaScript inputs are preserved under `main/sources/incoming/`: Smart Auto Like, Dislike Counter, Advanced Control Panel, User Blocker, Tabbed Watch Layout, Age Restriction Bypass, Comments Column and Cleanup, and YouTube Background Changer. These remain original inputs; extension implementations are separate modules. See the [Feature Inventory](../docs/MODULES.md) for the four dev.22 modules.
 
 
 ## sources/incoming — 2026-12-06

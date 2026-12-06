@@ -1,6 +1,6 @@
 # Source Ownership and License Metadata
 
-> **Current project scope (2026-12-06):** This document belongs to the dev.21 YouTube Master Hub browser-extension repository. The old request to integrate four scripts into a separate Tampermonkey project is obsolete and is not part of this project's deliverables. The `sources/` directory is reference material only. See the [Feature Inventory](MODULES.md) and [Roadmap](ROADMAP.md) for current development and acceptance status. PR #5 remains open; toolbar icons, backup-difference markers and Other-tab control placement failed live testing.
+> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](../docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md).
 
 
 ## Project-owner statement
@@ -31,6 +31,11 @@ The absence of a license gate does not remove technical risks. In particular:
 ## Completion rule
 
 No feature may be omitted or postponed because of the archived license header. Features may still be sequenced for technical dependencies, correctness, safety, privacy, performance or acceptance testing. The project is complete only after every actual user-visible source feature and sub-feature has been implemented and accepted in Chrome and Firefox.
+
+
+## dev.22 source and delivery record
+
+Four new modules and two new standalone Tampermonkey scripts were added to the owner's GPL-3.0 source pool. The eight inputs under `sources/incoming/` remain preserved unchanged. The external Return YouTube Dislike service and the supplied age-bypass source require data-flow/privacy review independently of source licensing.
 
 
 ## dev.22 source and delivery record

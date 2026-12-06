@@ -2,7 +2,7 @@
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
 
-> **Güncel geliştirme sürümü: 0.1.0-dev.21.** Kod, [#5 numaralı açık ve birleştirilmemiş PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) içindeki `fix/dev20-stability` dalındadır. Otomatik doğrulama başarılıdır (77/77 test; Chrome ve Firefox derlemeleri). İki ZIP paketi de incelenmiştir. Bu sonuç, canlı tarayıcı kabul testlerinin geçtiği anlamına gelmez.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](docs/MODULES.tr.md) ve [Yol Haritası](docs/ROADMAP.tr.md) belgelerine bakın.
 
 ## Projenin amacı ve kapsamı
 
@@ -101,3 +101,13 @@ CI başarısı yalnızca ilgili iş akışında kaydedilen kontrollerin ve derle
 - [Kaynak arşivi rehberi](sources/README.tr.md)
 - [Kaynak kataloğu](sources/SOURCE-CATALOG.tr.md)
 - [Ek kaynak girdileri](sources/ADDITIONAL-SOURCES.tr.md)
+
+
+## dev.22 yenilikleri
+
+- Karaliste Oluştur: kara/beyaz liste, joker eşleşme, hızlı ekleme, yorum ve Shorts denetimi.
+- Açıklama, yorumlar ve videolar için Sekmeli Görünüm.
+- Eklentinin yerel depolamasında tutulan kullanıcı duvarkağıdı.
+- Oy göndermeyen, tahmini beğenmeme sayısını okuyan modül.
+- Gelişmiş Kontrol Paneli'ndeki 78 eklentinin [statik denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md).
+- CI ve canlı tarayıcı kabulü henüz tamamlanmadı; [yayın kapılarına](docs/RELEASE.tr.md) bakın.
