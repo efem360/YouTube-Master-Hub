@@ -2,7 +2,7 @@
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. [47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094), `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini başarıyla tamamladı; iki ZIP artifact olarak yüklendi. YouTube üzerinde canlı kabul testi henüz yapılmadı. Yaş Sınırı Atlama kaynağı, Google oturum/yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine aktardığı için kapsam dışında. [Gelişmiş Panel Denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](docs/MODULES.tr.md) ve [Yol Haritası](docs/ROADMAP.tr.md) belgelerine bakın.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve henüz birleştirilmedi. [47595899427 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) `npm run check`, 99/99 test ve Chrome/Firefox derlemelerini geçti. Chrome artifact [15964398368](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964398368), Firefox artifact [15964782239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964782239). Bu sonuç canlı YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Son kullanıcı bildirimindeki performans, Karaliste ve klavye sorunları için artımlı DOM taraması, depolama senkronizasyonu ve panel klavye izolasyonu düzeltmeleri eklendi. Yaş Sınırı Atlama kaynağı üçüncü taraf proxy'ye Google oturum/yetkilendirme başlıkları aktardığı için kapsam dışında.
 
 ## Projenin amacı ve kapsamı
 
@@ -27,6 +27,16 @@ Bu depo hem Chrome/Firefox tarayıcı eklentisini hem de her yeni özelliğin ba
 - Modül durumu, modül ayarları ve seçili ortak panel tercihlerinin sekmeler arasında eşitlenmesi.
 
 Kesin uygulama ve kabul durumu için [Özellik Envanteri](docs/MODULES.tr.md) belgesine bakın. Bir özelliğin panelde listelenmesi, kaynak davranışının veya YouTube sayfa türlerinin tamamının eksiksiz uygulandığını tek başına kanıtlamaz.
+
+## dev.23 performans hotfix doğrulaması
+
+- Karaliste, abonelik filtresi ve abone kanal vurgulama taramaları tam sayfa tekrar taraması yerine eklenen DOM alt ağaçlarıyla sınırlandırıldı.
+- Premium logo ve Katıl'a özel içerik modüllerindeki gereksiz belge-geneli izleme azaltıldı.
+- Depolama değişiklikleri yalnızca ilgili modüllere yönlendiriliyor.
+- Panel içindeki klavye olayları kontrol işleyicilerinden sonra YouTube belge kısayollarına yayılmıyor.
+- Beğenmeme sayacı istek zaman aşımı ve düğme keşif sınırıyla yeniden düzenlendi.
+- CI: 99/99 test; Chrome ve Firefox paketleri üretildi.
+- Canlı tarayıcı kabulü ve CPU profili henüz yapılmadı. Bu nedenle performans sorununun tamamen çözüldüğü kabul edilmez.
 
 ## dev.21 doğrulama ve kullanıcı kabulü
 
