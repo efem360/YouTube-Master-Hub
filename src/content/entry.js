@@ -200,7 +200,8 @@
 
     document.addEventListener("keydown", event => {
       if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
-          event.code === "KeyY" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) {
+          event.code === "KeyY" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "") &&
+          !event.composedPath?.().some(node => node?.id === "ytmh-panel-host")) {
         event.preventDefault();
         event.stopPropagation();
         panel.toggle();
