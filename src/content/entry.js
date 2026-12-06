@@ -9,6 +9,21 @@
   let manager = null;
   let hubActive = true;
 
+  // Register before YouTube's page scripts. Closed Shadow DOM retargets keyboard
+  // events to the host, so the page sees them as keystrokes on a DIV and triggers
+  // player shortcuts. Forward keydown into the focused panel control, then stop
+  // the original event before it reaches YouTube's listeners.
+  const isolatePanelKeyboard = event => {
+    const path = event.composedPath?.() || [];
+    if (event.target?.id !== "ytmh-panel-host" &&
+        !path.some(node => node?.id === "ytmh-panel-host")) return;
+    if (event.type === "keydown") panel?.handleKeydown?.(event);
+    event.stopImmediatePropagation();
+  };
+  for (const type of ["keydown", "keyup", "keypress"]) {
+    window.addEventListener(type, isolatePanelKeyboard, true);
+  }
+
   function notifyToolbarState(visible = false) {
     try {
       const runtime = extensionApi?.runtime;
@@ -59,6 +74,9 @@
   });
 
   async function boot() {
+    if (document.readyState === "loading") {
+      await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+    }
     hubActive = await storage.get("panel.active", true) !== false;
     let settingsSourceVersion = await storage.get("panel.settingsSourceVersion", BUILD_VERSION);
     let importBadgePending = await storage.get("panel.importBadgePending", false) === true;
