@@ -173,6 +173,11 @@
         requestController?.abort();
         requestController = null;
         if (anchorTimer !== null) clearTimeout(anchorTimer);
+        if (observerFrame !== null) cancelAnimationFrame(observerFrame);
+        buttonObserver?.disconnect();
+        buttonObserver = null;
+        observedButtonRoot = null;
+        observerFrame = null;
         anchorTimer = null;
         anchorAttempts = 0;
         badge?.remove();
