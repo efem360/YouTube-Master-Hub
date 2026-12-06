@@ -14,6 +14,9 @@
     let anchorTimer = null;
     let anchorAttempts = 0;
     let requestController = null;
+    let buttonObserver = null;
+    let observedButtonRoot = null;
+    let observerFrame = null;
     const cache = new Map();
 
     function getVideoId() {
@@ -31,9 +34,49 @@
       return label.includes("beğenme") || label.includes("dislike") ? button : null;
     }
 
+    function getButtonRoot(button = null) {
+      if (location.pathname.startsWith("/shorts/")) {
+        return button?.closest("ytd-reel-video-renderer, ytd-shorts") ||
+          document.querySelector("ytd-reel-video-renderer, ytd-shorts");
+      }
+      return button?.closest("ytd-watch-metadata, ytd-watch-flexy") ||
+        document.querySelector("ytd-watch-metadata, ytd-watch-flexy #columns");
+    }
+
+    function scheduleEnsureBadge() {
+      if (!enabled || observerFrame !== null) return;
+      observerFrame = requestAnimationFrame(() => {
+        observerFrame = null;
+        if (!enabled) return;
+        if (!ensureBadge()) watchForButton();
+      });
+    }
+
+    function attachButtonObserver(button = null) {
+      const root = getButtonRoot(button);
+      if (!root || root === observedButtonRoot) return;
+      buttonObserver?.disconnect();
+      observedButtonRoot = root;
+      buttonObserver = new MutationObserver(records => {
+        for (const record of records) {
+          const changed = [...record.addedNodes, ...record.removedNodes];
+          if (changed.some(node => node !== badge && node.nodeType === Node.ELEMENT_NODE &&
+              (node.id !== "ytmh-return-dislike-count" || node.querySelector?.("#ytmh-return-dislike-count")))) {
+            scheduleEnsureBadge();
+            return;
+          }
+        }
+      });
+      buttonObserver.observe(root, { childList: true, subtree: true });
+    }
+
     function ensureBadge() {
       const button = findDislikeButton();
-      if (!button) return false;
+      if (!button) {
+        attachButtonObserver();
+        return false;
+      }
+      attachButtonObserver(button);
       if (!badge || !badge.isConnected) {
         badge = document.createElement("span");
         badge.id = "ytmh-return-dislike-count";
@@ -64,7 +107,8 @@
 
     function watchForButton() {
       if (!enabled || anchorTimer !== null || ensureBadge()) return;
-      if (anchorAttempts >= 150) return;
+      attachButtonObserver();
+      if (anchorAttempts >= 100) return;
       anchorTimer = setTimeout(() => {
         anchorTimer = null;
         if (!enabled) return;
@@ -74,7 +118,7 @@
         }
         anchorAttempts++;
         watchForButton();
-      }, 100);
+      }, 200);
     }
 
     async function loadCount(id) {
@@ -107,6 +151,7 @@
             !Number.isFinite(data.dislikes) || data.dislikes < 0) return;
 
         cache.set(id, { dislikes: data.dislikes, time: Date.now() });
+        if (cache.size > 200) cache.delete(cache.keys().next().value);
         show(formatCount(data.dislikes));
       } catch (error) {
         if (enabled && getVideoId() === id) {
@@ -189,6 +234,11 @@
       window.removeEventListener("popstate", schedule, true);
       if (scheduleTimer !== null) clearTimeout(scheduleTimer);
       if (anchorTimer !== null) clearTimeout(anchorTimer);
+      if (observerFrame !== null) cancelAnimationFrame(observerFrame);
+      buttonObserver?.disconnect();
+      buttonObserver = null;
+      observedButtonRoot = null;
+      observerFrame = null;
       scheduleTimer = anchorTimer = null;
       requestController?.abort();
       requestController = null;
