@@ -83,3 +83,5 @@ test("new security and view categories are ordered in the panel", async () => {
   assert.match(panel, /"Güvenlik ve Gizlilik"/);
   assert.match(panel, /"Görünüm ve kişiselleştirme"/);
 });
+
+// Trigger the repository CI for the dev.22 feature pack.
