@@ -976,11 +976,6 @@
 
     // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
     // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
-    const focusedPanelInputs = new Set();
-    for (const input of [search, apiInput]) {
-      input.addEventListener("focus", () => focusedPanelInputs.add(input));
-      input.addEventListener("blur", () => focusedPanelInputs.delete(input));
-    }
     const isolatePanelInputKeys = event => {
       // Panel içindeki hedef alanların kendi keydown işleyicileri çalıştıktan sonra
       // olayın YouTube belge kısayollarına ulaşmasını engelle.
