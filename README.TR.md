@@ -6,7 +6,7 @@ Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube 
 
 ## dev.24 kararlılık turu
 
-- Kullanıcı kabul testinde görülen Karaliste CSS hatası düzeltildi.
+- Kullanıcı kabul testinde görülen Karaliste CSS hatası düzeltildi; UC kanal ID'si eşleşmesi ve geç yüklenen href/kimlik değişiklikleri eklendi.
 - Abonelik filtreleri ve vurgulayıcı, mutation callback'lerinde ilgili eklenen kart/link'leri işler; her değişiklikte tam sayfa taraması yapmaz.
 - Premium logo ve canlı sohbetin sayfa yenilemesi/SPA yaşam döngüsü davranışı düzeltildi.
 - Klavye izolasyonu YouTube sayfa dinleyicilerinden önce çalışan yakalama katmanına taşındı; manifestler `document_start` kullanıyor.
