@@ -2,7 +2,7 @@
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve henüz birleştirilmedi. [47595899427 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) `npm run check`, 99/99 test ve Chrome/Firefox derlemelerini geçti. Chrome artifact [15964398368](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964398368), Firefox artifact [15964782239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964782239). Bu sonuç canlı YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Son kullanıcı bildirimindeki performans, Karaliste ve klavye sorunları için artımlı DOM taraması, depolama senkronizasyonu ve panel klavye izolasyonu düzeltmeleri eklendi. Yaş Sınırı Atlama kaynağı üçüncü taraf proxy'ye Google oturum/yetkilendirme başlıkları aktardığı için kapsam dışında.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve henüz birleştirilmedi. [47596433078 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) `npm run check`, 101/101 test ve Chrome/Firefox derlemelerini geçti. Chrome artifact [15965092444](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15965092444), Firefox artifact [15964823485](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15964823485). Bu sonuç canlı YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Son kullanıcı bildirimindeki performans, Karaliste ve klavye sorunları için artımlı DOM taraması, depolama senkronizasyonu ve panel klavye izolasyonu düzeltmeleri eklendi. Yaş Sınırı Atlama kaynağı üçüncü taraf proxy'ye Google oturum/yetkilendirme başlıkları aktardığı için kapsam dışında.
 
 ## Projenin amacı ve kapsamı
 
@@ -35,7 +35,7 @@ Kesin uygulama ve kabul durumu için [Özellik Envanteri](docs/MODULES.tr.md) be
 - Depolama değişiklikleri yalnızca ilgili modüllere yönlendiriliyor.
 - Panel içindeki klavye olayları kontrol işleyicilerinden sonra YouTube belge kısayollarına yayılmıyor.
 - Beğenmeme sayacı istek zaman aşımı ve düğme keşif sınırıyla yeniden düzenlendi.
-- CI: 99/99 test; Chrome ve Firefox paketleri üretildi.
+- CI: 101/101 test; Chrome ve Firefox paketleri üretildi.
 - Canlı tarayıcı kabulü ve CPU profili henüz yapılmadı. Bu nedenle performans sorununun tamamen çözüldüğü kabul edilmez.
 
 ## dev.21 doğrulama ve kullanıcı kabulü
