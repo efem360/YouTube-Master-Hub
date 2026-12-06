@@ -974,18 +974,6 @@
     const status = document.createElement("div"); status.className = "status"; status.textContent = "Hazır";
     footer.append(status);
 
-    // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
-    // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
-    const isolatePanelInputKeys = event => {
-      // Panel içindeki hedef alanların kendi keydown işleyicileri çalıştıktan sonra
-      // olayın YouTube belge kısayollarına ulaşmasını engelle.
-      const path = event.composedPath?.() || [];
-      if (path.includes(host)) event.stopPropagation();
-    };
-    for (const type of ["keydown", "keyup", "keypress"]) {
-      host.addEventListener(type, isolatePanelInputKeys, false);
-    }
-
     search.addEventListener("input", applySearch);
     modulesTab.addEventListener("click", () => {
       state.activeTab = "modules"; modulesTab.classList.add("active"); aboutTab.classList.remove("active");
@@ -1195,6 +1183,17 @@
           const selected = modules.find(module => module.id === state.selected);
           if (selected) renderSettings(selected);
         }
+      },
+      handleKeydown: event => {
+        const target = shadow.activeElement;
+        if (!target || target === host) return;
+        const forwarded = new KeyboardEvent("keydown", {
+          key: event.key, code: event.code, location: event.location,
+          ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey,
+          metaKey: event.metaKey, repeat: event.repeat, isComposing: event.isComposing,
+          bubbles: true, cancelable: true, composed: true
+        });
+        target.dispatchEvent(forwarded);
       },
       isVisible: () => !panel.hidden
     };
