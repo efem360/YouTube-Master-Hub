@@ -85,3 +85,5 @@ test("new security and view categories are ordered in the panel", async () => {
 });
 
 // Trigger the repository CI for the dev.22 feature pack.
+
+// Re-run CI after updating stale version assertions.
