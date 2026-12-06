@@ -4,6 +4,25 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.24] — Stability and DOM processing fixes
+
+### Fixed
+- Match the blacklist CSS selector to the empty-valued marker attribute created by JavaScript.
+- Subscription-only filtering and subscription highlighting now process added card/link subtrees in their MutationObserver callbacks instead of scheduling full-page scans; relevant href/channel identity changes re-evaluate the affected item.
+- Premium-style logo application no longer depends on transient avatar/account DOM state during page refresh.
+- Live chat no longer overwrites its collapsed-by-default preference with YouTube's initial expanded state; new/reused chat elements are synchronized.
+- Move panel keyboard isolation to an early window-capture listener, forward keydown to the focused panel control, use `document_start`, and defer module startup until DOMContentLoaded.
+
+### Research
+- Reviewed YouTube Enhancer, FilterTube, BlockTube, SponsorBlock, ImprovedTube, Return YouTube Dislike and YouTube Live Chat Filter.
+- Prioritized a shared DOM Mutation Bus, stable UC channel identity/video mapping, and a common video/player lifecycle manager.
+- See [External Project Research and Stability Plan](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
+
+### Verification
+- CI for this commit is pending.
+- Live YouTube acceptance and CPU profiling have not been performed. New behavior, including keyboard isolation, is not considered accepted until tested in real Chrome and Firefox sessions.
+
+
 ## [0.1.0-dev.23] — Performance and interaction hotfix
 
 ### Fixed
