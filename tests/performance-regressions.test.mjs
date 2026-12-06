@@ -19,6 +19,7 @@ test("premium logo observer processes only inserted logo subtrees", async () => 
   assert.ok(source.includes("function applyRoot(root)"));
   assert.ok(source.includes("for (const node of record.addedNodes)"));
   assert.ok(source.includes("applyRoot(node)"));
+  assert.ok(source.includes('document.querySelector("ytd-masthead, #masthead-container")'));
   assert.ok(!source.includes("new MutationObserver(apply)"));
   new vm.Script(source);
 });
