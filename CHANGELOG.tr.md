@@ -4,6 +4,25 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.24 — Kararlılık ve DOM işleme düzeltmeleri
+
+### Düzeltildi
+- Karaliste işaretleyicisinin CSS seçicisi, JavaScript'in oluşturduğu boş değerli attribute ile eşleştirildi.
+- Yalnızca Abonelikler ve Abone Kanal Vurgulayıcı modüllerinin MutationObserver callback'leri artık tam sayfa taraması yerine eklenen kart/link alt ağaçlarını işler; gerekli `href` ve kanal kimliği değişiklikleri de ilgili öğeyi yeniden değerlendirir.
+- Premium tarzı logo, sayfa yenilemesinde geçici avatar/hesap DOM koşulu yüzünden uygulanmaktan vazgeçmez.
+- Canlı sohbet modülü YouTube'un ilk açık sohbet durumunu kendi varsayılan tercihi sanmaz; yeni veya yeniden kullanılan sohbet öğesine kapalı varsayılanı uygular.
+- Panel klavye izolasyonu erken yüklenen pencere yakalama dinleyicisine taşındı; panelin odaklı kontrolüne sentetik keydown aktarımı eklendi. Manifestler `document_start` kullanır ve modül başlatma DOMContentLoaded sonrasına alınır.
+
+### Araştırma
+- YouTube Enhancer, FilterTube, BlockTube, SponsorBlock, ImprovedTube, Return YouTube Dislike ve YouTube Live Chat Filter projeleri incelendi.
+- Ortak DOM Mutation Bus, UC kanal kimliği/handle/video eşlemesi ve video/player lifecycle yönetimi sonraki mimari işler olarak belirlendi.
+- Ayrıntılar: [Harici Proje Araştırması ve Kararlılık Planı](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
+
+### Doğrulama durumu
+- Bu commit için CI sonucu henüz alınmadı.
+- Chrome/Firefox üzerinde canlı YouTube kabulü ve CPU profili henüz yapılmadı. Klavye izolasyonu dahil yeni davranışlar gerçek tarayıcıda doğrulanmadan tamamlanmış sayılmaz.
+
+
 ## 0.1.0-dev.23 — Performans ve etkileşim düzeltmeleri
 
 ### Düzeltildi
