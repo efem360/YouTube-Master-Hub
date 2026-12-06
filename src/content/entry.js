@@ -14,6 +14,7 @@
   // player shortcuts. Forward keydown into the focused panel control, then stop
   // the original event before it reaches YouTube's listeners.
   const isolatePanelKeyboard = event => {
+    if (!event.isTrusted) return;
     const path = event.composedPath?.() || [];
     if (event.target?.id !== "ytmh-panel-host" &&
         !path.some(node => node?.id === "ytmh-panel-host")) return;
