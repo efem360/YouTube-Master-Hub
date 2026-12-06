@@ -4,14 +4,37 @@
 
 ## Current baseline
 
-- Version: `0.1.0-dev.23`
-- Working branch: `fix/dev20-stability`
+- Version: `0.1.0-dev.24`
+- Working branch: `fix/dev24-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
 - CI: [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed; 101/101 tests and both browser builds passed.
 - Artifacts: [Chrome artifact 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) and [Firefox artifact 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
 - Live acceptance: incomplete. The owner passed cross-tab synchronization, independent Other sections and six visual layout previews; toolbar icons and import-difference markers failed; the three Other controls were also visible in Features.
 
 CI and package creation are not live acceptance. PR #5 remains open until the dev.21 owner-reported UI defects are retested in Chrome and Firefox.
+
+## Priority 0 — dev.24 fix acceptance
+
+The first source-level fixes are committed; CI and live YouTube acceptance are pending.
+
+1. Verify blacklist hiding on Home, Search, comments and Shorts renderer types.
+2. Use CPU profiling to confirm subscription filtering/highlighting process only affected inserted cards in mutation callbacks.
+3. Test keyboard isolation in Chrome and Firefox with text input, Enter, Space, K/J/L/M and checkbox controls.
+4. Test Premium logo with signed-in/signed-out state, delayed avatar hydration and SPA navigation.
+5. Test live chat on first load, video navigation, user expansion and module disable.
+6. Measure observer/timer/listener counts at startup, navigation and module enable/disable.
+7. Do not mark dev.24 stable until these acceptance checks pass.
+
+## Priority 1 — shared DOM and video lifecycle architecture
+
+1. Build a shared DOM Mutation Bus inspired by YouTube Enhancer: shallow matching by default, explicit deep opt-in, attributeFilter and mandatory unsubscribe.
+2. Build a shared route/video lifecycle manager; separate video ID changes, player DOM replacement and navigation.
+3. Move blacklist identity to UC channel ID + handle + aliases; keep channel-name matching as a weaker fallback.
+4. Add exact videoId-to-channelId learned mapping for Shorts and fail-open behavior when identity is uncertain.
+5. Add API request budget, cache/deduplication and native-button replacement observation to dislike display.
+6. Test wallpaper storage quota, payload size, image decode, CSS persistence and SPA reapplication separately.
+
+See [External Project Research and Stability Plan](EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md) for the repository comparison.
 
 ## Priority 0 — dev.23 performance and behavior acceptance
 
