@@ -9,9 +9,9 @@ This file records user-visible changes and repository history. Newest entries ap
 ### Fixed
 - Match the blacklist CSS selector to the empty-valued marker attribute created by JavaScript. Add exact UC channel-ID matching; reprocess late href/channel-ID hydration and prefer the stable channel ID for quick-add.
 - Subscription-only filtering and subscription highlighting now process added card/link subtrees in their MutationObserver callbacks instead of scheduling full-page scans; relevant href/channel identity changes re-evaluate the affected item.
-- Premium-style logo application no longer depends on transient avatar/account DOM state during page refresh.
+- Premium-style logo application no longer depends on transient avatar/account DOM state and is reapplied when YouTube reuses the same SVG or navigates.
 - Reapply the wallpaper after YouTube SPA navigation and reattach the dislike badge when YouTube replaces its native button, using a scoped watch/Shorts observer.
-- Live chat no longer overwrites its collapsed-by-default preference with YouTube's initial expanded state; new/reused chat elements are synchronized.
+- Live chat no longer overwrites its collapsed-by-default preference with YouTube's initial expanded state; manual user expansion/collapse is preserved across SPA navigation.
 - Move panel keyboard isolation to an early window-capture listener, forward keydown to the focused panel control, use `document_start`, and defer module startup until DOMContentLoaded.
 
 ### Research
@@ -20,8 +20,8 @@ This file records user-visible changes and repository history. Newest entries ap
 - See [External Project Research and Stability Plan](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
 
 ### Verification
-- GitHub Actions [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) passed: `npm run check`, 102/102 tests, Chrome and Firefox builds.
-- Chrome artifact [15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813); Firefox artifact [15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
+- GitHub Actions [47601885623](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623) passed: `npm run check`, 103/103 tests, Chrome and Firefox builds.
+- Chrome artifact [15967243831](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15966927813); Firefox artifact [15967378412](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15967117786).
 - This CI result is not live YouTube acceptance or a measured CPU improvement. Live Chrome/Firefox testing and CPU profiling remain outstanding.
 
 
