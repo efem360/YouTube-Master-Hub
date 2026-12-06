@@ -47,3 +47,25 @@ test("panel key isolation runs after shadow-panel controls handle their keys", a
   assert.ok(panel.includes("event.stopPropagation()"));
   new vm.Script(panel);
 });
+
+test("subscription filters process added cards rather than rescanning full feed", async () => {
+  const filter = await read("src/modules/subscriptions-only-feed.js");
+  const highlighter = await read("src/modules/subscribed-channel-highlighter.js");
+  assert.ok(filter.includes("function scanAdded(node)"));
+  assert.ok(filter.includes("scanAdded(node)"));
+  assert.ok(highlighter.includes("function scanAdded(node)"));
+  assert.ok(highlighter.includes("processLink(link, pageRoot)"));
+  new vm.Script(filter);
+  new vm.Script(highlighter);
+});
+
+test("members-only and live-chat observers avoid unnecessary document-wide watches", async () => {
+  const members = await read("src/modules/hide-members-only.js");
+  const chat = await read("src/modules/hide-live-chat.js");
+  assert.ok(!members.includes("pageObserver"));
+  assert.ok(chat.includes("function attachChatObserver()"));
+  assert.ok(chat.includes('document.querySelector("#secondary, ytd-watch-flexy #columns, ytm-watch, ytd-watch-flexy")'));
+  assert.ok(!chat.includes("observe(document.documentElement"));
+  new vm.Script(members);
+  new vm.Script(chat);
+});
