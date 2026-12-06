@@ -4,12 +4,36 @@
   function createPremiumStyleLogoModule() {
     let observer = null;
     let enabled = false;
+    let observedRoot = null;
     const originals = new Map();
+    function findRoot() {
+      return document.querySelector("ytd-masthead, #masthead-container") ||
+        document.querySelector("ytd-app") || document.documentElement;
+    }
+    function observeRoot() {
+      const root = findRoot();
+      if (!root || root === observedRoot) return;
+      observer?.disconnect();
+      observedRoot = root;
+      if (!observer) observer = new MutationObserver(records => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) applyRoot(node);
+          }
+        }
+      });
+      observer.observe(root, {childList:true, subtree:true});
+    }
+    function refresh() {
+      if (!enabled) return;
+      applyRoot(document);
+      observeRoot();
+    }
     function applyLogo(logo) {
       if (!enabled || !logo?.matches?.("ytd-logo")) return;
       for (const svg of logo.querySelectorAll("yt-icon svg, svg")) {
-        if (originals.has(svg)) continue;
-        originals.set(svg, {
+        if (originals.has(svg) && svg.querySelector('path[d^="M14.4848 20"]')) continue;
+        if (!originals.has(svg)) originals.set(svg, {
           width:svg.getAttribute("width"), height:svg.getAttribute("height"),
           viewBox:svg.getAttribute("viewBox"),
           children:[...svg.childNodes].map(node => node.cloneNode(true)),
@@ -37,20 +61,16 @@
       if (enabled) return;
       enabled = true;
       applyRoot(document);
-      observer = new MutationObserver(records => {
-        for (const record of records) {
-          for (const node of record.addedNodes) {
-            if (node.nodeType === Node.ELEMENT_NODE) applyRoot(node);
-          }
-        }
-      });
-      const root = document.querySelector("ytd-masthead, #masthead-container") || document.querySelector("ytd-app") || document.documentElement;
-      observer.observe(root, {childList:true, subtree:true});
+      observeRoot();
+      document.addEventListener("yt-navigate-finish", refresh);
+      document.addEventListener("yt-page-data-updated", refresh);
     }
     function stop() {
       if (!enabled) return;
       enabled = false;
-      observer?.disconnect(); observer = null;
+      observer?.disconnect(); observer = null; observedRoot = null;
+      document.removeEventListener("yt-navigate-finish", refresh);
+      document.removeEventListener("yt-page-data-updated", refresh);
       for (const [svg, original] of originals) {
         if (!svg.isConnected) continue;
         for (const [name, value] of [["width",original.width],["height",original.height],["viewBox",original.viewBox]]) {

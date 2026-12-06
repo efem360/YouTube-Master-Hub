@@ -26,6 +26,10 @@ test("premium logo observer processes only inserted logo subtrees", async () => 
   assert.ok(source.includes("for (const node of record.addedNodes)"));
   assert.ok(source.includes("applyRoot(node)"));
   assert.ok(source.includes('document.querySelector("ytd-masthead, #masthead-container")'));
+  assert.ok(source.includes('svg.querySelector(\'path[d^="M14.4848 20"]\')'));
+  assert.ok(source.includes('document.addEventListener("yt-navigate-finish", refresh)'));
+  assert.ok(source.includes('document.addEventListener("yt-page-data-updated", refresh)'));
+  assert.ok(source.includes("function observeRoot()"));
   assert.ok(!source.includes("new MutationObserver(apply)"));
   new vm.Script(source);
 });
@@ -91,7 +95,7 @@ test("live chat keeps its collapsed-by-default contract across SPA page data", a
   assert.ok(!chat.includes("preferredCollapsed = Boolean(chat.collapsed)"));
   assert.ok(chat.includes("function syncChatElement(force = false)"));
   assert.ok(chat.includes("function onChatInteraction(event)"));
-  assert.ok(chat.includes('currentChat.addEventListener("click", chatClickHandler, true)'));
+  assert.ok(chat.includes('chat.addEventListener("click", chatClickHandler, true)'));
   assert.ok(chat.includes("preferredCollapsed = Boolean(currentChat.collapsed)"));
   assert.ok(chat.includes("cancelAnimationFrame(chatClickFrame)"));
   new vm.Script(chat);
