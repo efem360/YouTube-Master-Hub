@@ -4,14 +4,37 @@
 
 ## Güncel temel
 
-- Sürüm: `0.1.0-dev.23`
-- Çalışma dalı: `fix/dev20-stability`
+- Sürüm: `0.1.0-dev.24`
+- Çalışma dalı: `fix/dev24-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), `main` dalına açık ve henüz birleştirilmemiş.
 - CI: [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) başarılı; 101/101 test, Chrome ve Firefox derlemeleri başarılı.
 - Artifact: [Chrome artifact 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867) ve [Firefox artifact 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
 - Canlı kabul: tamamlanmadı. Kullanıcının son testinde çapraz sekme senkronizasyonu, Diğer sekmesinin bağımsız bölümleri ve altı görsel yerleşim önizlemesi başarılı; toolbar ikonları ve yedek farkı işaretleri başarısız; üç Diğer kontrolünün Özellikler bölümünde de görünmesi yerleşim hatası olarak bildirildi.
 
 CI veya paket üretimi canlı kabul yerine geçmez. PR #5, dev.21 kullanıcı testinde bildirilen arayüz sorunları Chrome ve Firefox'ta yeniden denenmeden birleştirilmemelidir.
+
+## Öncelik 0 — dev.24 düzeltmelerinin kabulü
+
+İlk kod düzeltmeleri yapıldı; CI ve gerçek YouTube kabulü bekleniyor.
+
+1. Karaliste işaretleyicisinin ana sayfa, arama, yorum ve Shorts renderer'larında doğru gizlendiğini doğrula.
+2. Yalnızca Abonelikler ve Abone Kanal Vurgulayıcı modüllerinde kaydırma sırasında mutation callback'lerinin tam tarama yapmadığını CPU profiliyle doğrula.
+3. Klavye izolasyonunu Chrome/Firefox'ta metin, Enter, Space, K/J/L/M ve checkbox kontrolleriyle doğrula.
+4. Premium logo için oturum açılmış/açılmamış, yavaş avatar yüklenmesi ve SPA navigasyonu testlerini yap.
+5. Canlı sohbeti ilk yükleme, video geçişi, kullanıcı tarafından açma ve modülü kapatma senaryolarında doğrula.
+6. Başlangıç, sayfa geçişi ve modül açma/kapatma sırasında observer/timer/listener sayısını ölç.
+7. Sonuçlar kabul edilene kadar dev.24 kararlı kabul edilmemeli.
+
+## Öncelik 1 — ortak DOM ve video yaşam döngüsü
+
+1. YouTube Enhancer örneğinden esinlenen ortak DOM Mutation Bus geliştir; shallow eşleştirme varsayılan, deep tarama açıkça opt-in, attributeFilter ve unsubscribe zorunlu olsun.
+2. Ortak route/video lifecycle yöneticisi geliştir; video ID değişimi, player DOM değişimi ve navigation ayrı olaylar olsun.
+3. Karalisteyi UC channel ID + handle + alias modeline geçir; isim eşleşmesini zayıf fallback olarak tut.
+4. Shorts için exact videoId-channelId öğrenilmiş eşlemesi ve belirsiz kimlikte fail-open politikası ekle.
+5. Beğenmeme sayacına API bütçesi, cache/dedupe ve native button replacement gözlemcisi ekle.
+6. Duvar kâğıdında storage quota, veri boyutu, decode, CSS kalıcılığı ve SPA yeniden uygulamasını ayrı test et.
+
+Ayrıntılı dış proje karşılaştırması: [Harici Proje Araştırması ve Kararlılık Planı](EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
 
 ## Öncelik 0 — dev.23 performans ve davranış kabulü
 
