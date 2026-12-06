@@ -7,7 +7,7 @@ This file records user-visible changes and repository history. Newest entries ap
 ## [0.1.0-dev.24] — Stability and DOM processing fixes
 
 ### Fixed
-- Match the blacklist CSS selector to the empty-valued marker attribute created by JavaScript.
+- Match the blacklist CSS selector to the empty-valued marker attribute created by JavaScript. Add exact UC channel-ID matching; reprocess late href/channel-ID hydration and prefer the stable channel ID for quick-add.
 - Subscription-only filtering and subscription highlighting now process added card/link subtrees in their MutationObserver callbacks instead of scheduling full-page scans; relevant href/channel identity changes re-evaluate the affected item.
 - Premium-style logo application no longer depends on transient avatar/account DOM state during page refresh.
 - Live chat no longer overwrites its collapsed-by-default preference with YouTube's initial expanded state; new/reused chat elements are synchronized.
