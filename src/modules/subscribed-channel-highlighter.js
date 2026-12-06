@@ -206,6 +206,21 @@
       for (const link of links) processLink(link, pageRoot);
     }
 
+    function handleMutations(records) {
+      if (!enabled) return;
+      const nodes = new Set();
+      for (const record of records) {
+        if (record.type === "childList") {
+          for (const node of record.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) nodes.add(node);
+          }
+        } else if (record.type === "attributes" && record.target instanceof Element) {
+          nodes.add(record.target);
+        }
+      }
+      for (const node of nodes) scanAdded(node);
+    }
+
         function scheduleScan() {
       if (!enabled || scanTimer) return;
       scanTimer = setTimeout(scanPage, 180);
@@ -225,8 +240,8 @@
       observer?.disconnect();
       root = document.querySelector("#page-manager") || document.body;
       if (!root) return;
-      observer = new MutationObserver(scheduleScan);
-      observer.observe(root, { childList: true, subtree: true });
+      observer = new MutationObserver(handleMutations);
+      observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
     }
 
     function onNavigate() {
