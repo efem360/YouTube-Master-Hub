@@ -203,7 +203,7 @@ Panel kapalı Shadow DOM kullanıyor. Dış dünyada keyboard event hedefi panel
 - [ ] Chrome ve Firefox'ta gerçek YouTube kabulü.
 - [ ] CPU/Long Task/heap profilini karşılaştırmalı al.
 
-## 6. Bir sonraki mimari işler
+## 7. Bir sonraki mimari işler
 
 1. Ortak DOM Mutation Bus tasarla ve birim testleri yaz.
 2. Ortak YouTube route/video lifecycle yöneticisi tasarla.
@@ -215,7 +215,7 @@ Panel kapalı Shadow DOM kullanıyor. Dış dünyada keyboard event hedefi panel
 8. CPU profili: modül kapalı, tek modül, tüm modüller; Home/Watch/Search/Shorts; 60 saniyelik idle ve scroll senaryoları.
 9. Chrome ve Firefox sonuçlarını ayrı tut. Node statik testleri browser acceptance yerine geçmez.
 
-## 7. Kabul kriterleri
+## 8. Kabul kriterleri
 
 - Her etkin modül için aktif observer, timer, listener ve fetch sayısı ölçülebilir olmalı.
 - Modül kapatıldığında kendi observer/listener/timer/request kaynakları kalmamalı.
@@ -226,7 +226,7 @@ Panel kapalı Shadow DOM kullanıyor. Dış dünyada keyboard event hedefi panel
 - Testler yalnızca fonksiyon adını aramamalı; observer callback'in doğru işleyiciyi çağırdığını ve davranış çıktısını sınamalı.
 - Chrome ve Firefox'ta canlı kabul kaydı olmadan kararlılık iddiası verilmemeli.
 
-## 8. Kaynak bağlantıları
+## 9. Kaynak bağlantıları
 
 - https://github.com/YouTube-Enhancer/extension
 - https://github.com/varshneydevansh/FilterTube
