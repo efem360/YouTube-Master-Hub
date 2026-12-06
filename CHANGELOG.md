@@ -10,6 +10,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Match the blacklist CSS selector to the empty-valued marker attribute created by JavaScript. Add exact UC channel-ID matching; reprocess late href/channel-ID hydration and prefer the stable channel ID for quick-add.
 - Subscription-only filtering and subscription highlighting now process added card/link subtrees in their MutationObserver callbacks instead of scheduling full-page scans; relevant href/channel identity changes re-evaluate the affected item.
 - Premium-style logo application no longer depends on transient avatar/account DOM state during page refresh.
+- Reapply the wallpaper after YouTube SPA navigation and reattach the dislike badge when YouTube replaces its native button, using a scoped watch/Shorts observer.
 - Live chat no longer overwrites its collapsed-by-default preference with YouTube's initial expanded state; new/reused chat elements are synchronized.
 - Move panel keyboard isolation to an early window-capture listener, forward keydown to the focused panel control, use `document_start`, and defer module startup until DOMContentLoaded.
 
