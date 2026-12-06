@@ -974,6 +974,15 @@
     const status = document.createElement("div"); status.className = "status"; status.textContent = "Hazır";
     footer.append(status);
 
+    // The early entry listener forwards a synthetic keydown into the closed
+    // shadow root. Stop that forwarded event at the host so YouTube never sees it.
+    const stopForwardedPanelKeys = event => {
+      if (!event.isTrusted) event.stopPropagation();
+    };
+    for (const type of ["keydown", "keyup", "keypress"]) {
+      host.addEventListener(type, stopForwardedPanelKeys, false);
+    }
+
     search.addEventListener("input", applySearch);
     modulesTab.addEventListener("click", () => {
       state.activeTab = "modules"; modulesTab.classList.add("active"); aboutTab.classList.remove("active");
