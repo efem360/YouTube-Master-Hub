@@ -162,10 +162,10 @@ Gözlenen son güncelleme: 2023-05-03
 `subscriptions-only-feed.js` ve `subscribed-channel-highlighter.js` içinde `scanAdded()` tanımlıydı; MutationObserver callback'i `scheduleScan` çağırarak bütün ilgili sayfayı yeniden tarıyordu. Yeni sürümde observer callback'i eklenen düğüm ve belirli kimlik niteliği değişikliklerini ilgili kart/link'e yönlendiriyor. Tam tarama navigasyon ve abonelik listesi değişimi gibi seyrek olaylarda kalıyor.
 
 ### 4.3 Premium logo oturum kontrolü
-Logo uygulaması `#avatar-btn` varlığına ve Google hesap bağlantısı yokluğuna bağlanmıştı. Bu DOM koşulu sayfa yenilemesinde geçici/yanlış olabiliyor. Kozmetik logo özelliği için oturum şartı kaldırıldı; logo DOM'u oluştuğunda uygulanabilir.
+Logo uygulaması `#avatar-btn` varlığına ve Google hesap bağlantısı yokluğuna bağlanmıştı. Bu DOM koşulu sayfa yenilemesinde geçici/yanlış olabiliyor. Kozmetik logo özelliği için oturum şartı kaldırıldı; aynı SVG düğümünün YouTube tarafından yeniden kullanılması durumunda custom path kontrolüyle tekrar uygulanır ve SPA gezinmesinde kök yeniden bağlanır.
 
 ### 4.4 Canlı sohbet tercihi
-`yt-page-data-fetched` anında mevcut `chat.collapsed` değeri varsayılan tercihin üzerine yazılıyordu. YouTube sohbeti açık oluşturduğunda modül kendi kapalı varsayılanını kaybedebiliyordu. Yeni sürümde modülün sözleşmesi net: varsayılan olarak kapalı; yeni/yenilenen chat elementi aynı tercihle yeniden senkronize ediliyor.
+`yt-page-data-fetched` anında mevcut `chat.collapsed` değeri varsayılan tercihin üzerine yazılıyordu. YouTube sohbeti açık oluşturduğunda modül kendi kapalı varsayılanını kaybedebiliyordu. Yeni sürümde modül varsayılan olarak kapalı başlar; kullanıcı toggle'a tıklarsa tercih requestAnimationFrame sonrasında okunur ve yeni/yenilenen chat elementine SPA geçişlerinde uygulanır.
 
 ### 4.5 Klavye izolasyonu
 Panel kapalı Shadow DOM kullanıyor. Dış dünyada keyboard event hedefi panel host olarak retarget ediliyor; YouTube gerçek INPUT/textarea hedefini göremeyip player kısayolu çalıştırabiliyor. Önceki bubble aşaması dinleyicisi geç kalıyordu. Yeni sürümde manifest `document_start` kullanıyor, erken window-capture dinleyicisi orijinal panel olayını YouTube'a ulaşmadan durduruyor ve panelin kendi kontrol davranışı için odaklı öğeye sentetik keydown iletiyor. Bu yaklaşımın gerçek tarayıcıda doğrulanması şarttır; test ve kullanıcı kabulü olmadan kesin çözüldü denmeyecek.
@@ -213,9 +213,9 @@ Duvarkağıdı modülünde CSS yalnızca `body` üzerine uygulanıyor ve YouTube
 
 1. Ortak DOM Mutation Bus tasarla ve birim testleri yaz.
 2. Ortak YouTube route/video lifecycle yöneticisi tasarla.
-3. Karalisteyi UC ID/handle/alias tabanlı modele geçir.
+3. Karalisteye UC ID + handle + ad eşleşmesi eklendi; alias birleştirme ve kanal/video öğrenme tablosu sonraki aşama.
 4. Shorts için exact videoId-channelId eşleştirmesi ekle; belirsiz kimlikte fail-open davran.
-5. Beğenmeme sayacına API istek bütçesi, dedupe, route generation ve native-button observer ekle.
+5. Beğenmeme sayacına API istek bütçesi, dedupe ve route generation ekle; native-button replacement observer dev.24'te eklendi.
 6. Duvar kâğıdında depolama kota/başarısızlık, base64 boyutu, görsel decode ve SPA CSS kalıcılığını ayrı test et.
 7. Her modül için start/stop/start, navigation, DOM replacement ve error rollback testleri yaz.
 8. CPU profili: modül kapalı, tek modül, tüm modüller; Home/Watch/Search/Shorts; 60 saniyelik idle ve scroll senaryoları.
