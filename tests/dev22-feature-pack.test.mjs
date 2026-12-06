@@ -24,7 +24,7 @@ for (const [id, factory, path] of modules) {
   test(id + " is registered, packaged and syntactically valid", async () => {
     assert.ok(entry.includes(factory), factory);
     const source = await read(path);
-    assert.ok(source.includes('id:"' + id + '"'));
+    assert.ok(source.includes('id: "' + id + '"') || source.includes('id:"' + id + '"'));
     assert.ok(source.includes("function start(){"));
     assert.ok(source.includes("function stop(){"));
     assert.ok(!source.includes("GM_getValue"));
@@ -75,7 +75,7 @@ test("wallpaper upload is local-only and requires an image before activation", a
 test("Return YouTube Dislike feature only reads public vote counts and has host permission", async () => {
   const source = await read("src/modules/return-dislike-display.js");
   assert.ok(source.includes("/votes?videoId="));
-  assert.ok(source.includes('credentials:"omit"'));
+  assert.ok(source.includes('credentials: "omit"'));
   assert.ok(!source.includes("submitVote"));
   assert.ok(!source.includes("POST"));
   assert.ok(!source.includes("voteClient"));
