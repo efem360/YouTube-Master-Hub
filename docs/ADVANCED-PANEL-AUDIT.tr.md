@@ -14,7 +14,7 @@ Gelişmiş panel kaynak envanterinden ayrı olarak WebExtension çalışma zaman
 - Panel klavye olaylarının belgeye yayılması engellendi.
 - Beğenmeme API isteğine zaman aşımı ve sınırlı buton keşif döngüsü eklendi.
 
-[CI 47595899427](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) önceki değişiklik setinde 99/99 test ve iki tarayıcı derlemesini geçti. Sonraki dev.23 güncellemeleri için CI yeniden çalıştırılmaktadır. Statik testler CPU kullanımını ölçmez; gerçek YouTube oturumunda profiler ve kullanıcı kabul testi gereklidir.
+[CI 47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) önceki değişiklik setinde 101/101 test ve iki tarayıcı derlemesini geçti. Sonraki dev.23 güncellemeleri için CI yeniden çalıştırılmaktadır. Statik testler CPU kullanımını ölçmez; gerçek YouTube oturumunda profiler ve kullanıcı kabul testi gereklidir.
 
 ## Genel sonuç
 
