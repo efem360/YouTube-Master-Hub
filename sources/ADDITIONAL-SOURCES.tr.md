@@ -50,8 +50,3 @@ Abonelik kontrolü ve filtre varyantları 1. Fazda kalır; kaynak alt işlevleri
 ## sources/incoming — 2026-12-06
 
 `main/sources/incoming/` altında sekiz yeni ham JavaScript girdisi korunur: Akıllı Otomatik Beğeni, Beğenmeme Sayacı, Gelişmiş Kontrol Paneli, Kullanıcı Engelleyici, Oynatma Ekranı Sekmeli Görünüm, Yaş Sınırı Atlama, Yorum Sütunu ve Temizlik Düzeni, Youtube Arka Planı Değiştir. Bu dosyalar özgün girdi olarak bırakılır; uygulama karşılıkları ayrı modüllerde hazırlanır. Dört dev.22 modülünün durumu [Özellik Envanteri](../docs/MODULES.tr.md) içindedir.
-
-
-## sources/incoming — 2026-12-06
-
-`main/sources/incoming/` altında sekiz yeni ham JavaScript girdisi korunur: Akıllı Otomatik Beğeni, Beğenmeme Sayacı, Gelişmiş Kontrol Paneli, Kullanıcı Engelleyici, Oynatma Ekranı Sekmeli Görünüm, Yaş Sınırı Atlama, Yorum Sütunu ve Temizlik Düzeni, Youtube Arka Planı Değiştir. Bu dosyalar özgün girdi olarak bırakılır; uygulama karşılıkları ayrı modüllerde hazırlanır. Dört dev.22 modülünün durumu [Özellik Envanteri](../docs/MODULES.tr.md) içindedir.
