@@ -1,6 +1,6 @@
 # Mimari ve Proje Yapısı
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. [47595899427 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) 99/99 test ile Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ve CPU profili henüz yapılmadı. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. [47596433078 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) 101/101 test ile Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ve CPU profili henüz yapılmadı. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
 
 
 ## Amaç
