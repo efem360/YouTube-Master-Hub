@@ -18,9 +18,10 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Ortak DOM Mutation Bus, UC kanal kimliği/handle/video eşlemesi ve video/player lifecycle yönetimi sonraki mimari işler olarak belirlendi.
 - Ayrıntılar: [Harici Proje Araştırması ve Kararlılık Planı](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
 
-### Doğrulama durumu
-- Bu commit için CI sonucu henüz alınmadı.
-- Chrome/Firefox üzerinde canlı YouTube kabulü ve CPU profili henüz yapılmadı. Klavye izolasyonu dahil yeni davranışlar gerçek tarayıcıda doğrulanmadan tamamlanmış sayılmaz.
+### Doğrulama
+- GitHub Actions [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) başarılı: `npm run check`, 102/102 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome artifact [15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813); Firefox artifact [15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
+- Bu CI sonucu gerçek YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Chrome/Firefox canlı testleri ve CPU profili henüz yapılmadı.
 
 
 ## 0.1.0-dev.23 — Performans ve etkileşim düzeltmeleri
