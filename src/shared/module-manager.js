@@ -160,14 +160,10 @@
         }
       }
 
-      const relevant = entries.some(([key]) =>
-        !key.startsWith("panel.") &&
-        !key.startsWith("settings.") &&
-        !/^module\..+\.enabled$/.test(key)
-      );
-      if (!relevant) return;
-
+      const changedKeys = new Set(entries.map(([key]) => key));
       for (const module of this.modules.values()) {
+        const keys = Array.isArray(module.storageKeys) ? module.storageKeys : [];
+        if (!keys.some(key => changedKeys.has(key))) continue;
         if (typeof module.onStorageChange === "function") {
           try { await module.onStorageChange(changes); }
           catch (error) { console.warn("[YTMH] module storage sync failed:", module.id, error); }
