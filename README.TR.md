@@ -2,7 +2,7 @@
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](docs/MODULES.tr.md) ve [Yol Haritası](docs/ROADMAP.tr.md) belgelerine bakın.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. [47590982719 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719), `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini başarıyla tamamladı; iki ZIP artifact olarak yüklendi. YouTube üzerinde canlı kabul testi henüz yapılmadı. Yaş Sınırı Atlama kaynağı, Google oturum/yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine aktardığı için kapsam dışında. [Gelişmiş Panel Denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](docs/MODULES.tr.md) ve [Yol Haritası](docs/ROADMAP.tr.md) belgelerine bakın.
 
 ## Projenin amacı ve kapsamı
 
@@ -110,4 +110,4 @@ CI başarısı yalnızca ilgili iş akışında kaydedilen kontrollerin ve derle
 - Eklentinin yerel depolamasında tutulan kullanıcı duvarkağıdı.
 - Oy göndermeyen, tahmini beğenmeme sayısını okuyan modül.
 - Gelişmiş Kontrol Paneli'ndeki 78 eklentinin [statik denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md).
-- CI ve canlı tarayıcı kabulü henüz tamamlanmadı; [yayın kapılarına](docs/RELEASE.tr.md) bakın.
+- CI 90/90 test ve iki tarayıcı derlemesini geçti; canlı tarayıcı kabulü bekliyor. [Yayın kapılarına](docs/RELEASE.tr.md) bakın.

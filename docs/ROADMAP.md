@@ -7,11 +7,11 @@
 - Version: `0.1.0-dev.22`
 - Working branch: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
-- CI: [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed; 77/77 tests and both browser builds passed.
-- Package inspection: both ZIPs contain 51 files; 21 PNG icons and all seven icon sizes were verified.
+- CI: [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed; 90/90 tests and both browser builds passed.
+- Artifacts: [Chrome artifact 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906) and [Firefox artifact 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960).
 - Live acceptance: incomplete. The owner passed cross-tab synchronization, independent Other sections and six visual layout previews; toolbar icons and import-difference markers failed; the three Other controls were also visible in Features.
 
-CI and package creation are not live acceptance. Do not merge PR #5 until the live-test failures below are corrected.
+CI and package creation are not live acceptance. PR #5 remains open until the dev.21 owner-reported UI defects are retested in Chrome and Firefox.
 
 ## Priority 0 — dev.21 acceptance blockers
 
@@ -83,24 +83,19 @@ The following behaviors are marked partial in the current source inventory. Comp
 
 ## Priority 2 — remaining source-derived extension features
 
-The following order is retained from the source inventory. Before implementation, review technical feasibility, privacy, permissions and YouTube compatibility:
+The dev.22 pack now includes Blacklist Manager, Tabbed Watch Layout, local wallpaper and read-only Return YouTube Dislike display. Remaining candidates, subject to technical, privacy, permission and YouTube compatibility review:
 
-1. Blacklist/whitelist manager.
-2. Return YouTube Dislike.
-3. Disable autoplay.
-4. Hide live chat by default.
-5. AI content filter.
-6. Auto-summarize / Ask automation.
-7. YouTube Music controls.
-8. Resolve commenter channel names.
-9. Age-restriction behavior, only after proxy/network privacy and security review.
-10. Tabbed watch view: the archived candidate currently has the same JavaScript body as the age-restriction source. Do not infer a feature from its filename.
+1. AI content filter.
+2. Auto-summarize / Ask automation.
+3. YouTube Music controls (separate large feature package).
+4. Resolve commenter channel names.
+5. Safe age-restriction behavior only if it can avoid third-party account/session credential forwarding.
 
 Autoplay prevention and default live-chat collapse were previously removed from the active panel scope and deferred. They are not current features; reconsideration requires an explicit scope decision.
 
 ## Out of scope
 
-Creating standalone Tampermonkey scripts or integrating the old four-script request into a separate Tampermonkey project is closed and excluded. The `sources/` archive is retained as reference material for the browser-extension project only.
+Standalone Tampermonkey scripts are part of the dual-delivery workflow, but they are not injected into or executed by the WebExtension. Original inputs, standalone userscripts and extension modules remain separate artifacts.
 
 ## Final completion gate
 
@@ -117,8 +112,8 @@ A CI pass or archived source file alone does not make a feature complete.
 
 ## Post-dev.22 priorities
 
-1. Run CI; distinguish stale test expectations from real regressions.
-2. Live-test the four dev.22 modules in Chrome and Firefox: blacklist matching/cleanup, tabbed DOM relocation/restoration, local image persistence, and RYD API CORS/DOM placement.
-3. Close the previously reported dev.21 acceptance defects for toolbar icons, import-difference markers and Other-tab control placement.
-4. Port low-to-medium complexity candidates from the [78-plugin audit](ADVANCED-PANEL-AUDIT.md) one at a time; consolidate overlaps.
-5. Do not create an Age Restriction Bypass module unless it can avoid sending account/session authorization data to a third-party proxy.
+1. Live-test the four dev.22 modules in Chrome and Firefox: blacklist matching/cleanup, tabbed DOM relocation/restoration, local image persistence, and RYD API CORS/DOM placement.
+2. Retest toolbar icons, import-difference markers and Other-tab control placement after the dev.22 code fixes.
+3. Review the [78-plugin audit](ADVANCED-PANEL-AUDIT.md), classify features by usefulness, overlap, permissions and risk, then implement only selected items one at a time.
+4. Verify upgrades, storage preservation, cleanup and performance in both browsers.
+5. Keep Age Restriction Bypass excluded unless account/session credential forwarding can be removed entirely.

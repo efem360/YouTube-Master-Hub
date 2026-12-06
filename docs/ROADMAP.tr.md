@@ -7,11 +7,11 @@
 - Sürüm: `0.1.0-dev.22`
 - Çalışma dalı: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), `main` dalına açık ve henüz birleştirilmemiş.
-- CI: [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) başarılı; 77/77 test, Chrome ve Firefox derlemeleri başarılı.
-- Paket incelemesi: iki ZIP 51 dosya içeriyor; 21 PNG ikon ve yedi boyut doğrulandı.
+- CI: [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) başarılı; 90/90 test, Chrome ve Firefox derlemeleri başarılı.
+- Artifact: [Chrome artifact 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906) ve [Firefox artifact 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960).
 - Canlı kabul: tamamlanmadı. Kullanıcının son testinde çapraz sekme senkronizasyonu, Diğer sekmesinin bağımsız bölümleri ve altı görsel yerleşim önizlemesi başarılı; toolbar ikonları ve yedek farkı işaretleri başarısız; üç Diğer kontrolünün Özellikler bölümünde de görünmesi yerleşim hatası olarak bildirildi.
 
-CI veya paket üretimi canlı kabul yerine geçmez. PR #5, aşağıdaki canlı test hataları giderilmeden birleştirilmemelidir.
+CI veya paket üretimi canlı kabul yerine geçmez. PR #5, dev.21 kullanıcı testinde bildirilen arayüz sorunları Chrome ve Firefox'ta yeniden denenmeden birleştirilmemelidir.
 
 ## Öncelik 0 — dev.21 kabul engelleri
 
@@ -82,9 +82,9 @@ Aşağıdaki başlıklar mevcut kaynak envanterinde kısmi olarak tanımlanmış
 - Atlanamayan reklamların engellendiği iddia edilmemeli.
 - Shorts kartları/rafları ve gezinme girişleri masaüstü/mobilde test edilmeli.
 
-## Önerilen sonraki özellik paketi — dev.22 adayları
+## dev.22 özellik paketi ve sonraki adaylar
 
-Aşağıdaki beş özellik kaynak arşivinde karşılığı bulunan, mevcut panel envanterinde tamamlanmamış ve ayrı modül olarak ele alınabilecek adaylardır. Bu bölüm planlama kaydıdır; uygulandıkları veya test edildikleri anlamına gelmez.
+Karaliste Yöneticisi, Sekmeli Görünüm, yerel duvarkağıdı ve salt okunur Beğenmeme Sayısı dev.22 modülleri olarak eklendi. Aşağıdaki kalan kaynak adayları ayrı teknik/gizlilik değerlendirmesine tabidir.
 
 1. **Karaliste / Beyazliste Yöneticisi**
    - Kanal adı, @handle ve kanal kimliğiyle kayıt.
@@ -122,26 +122,21 @@ Aşağıdaki beş özellik kaynak arşivinde karşılığı bulunan, mevcut pane
 
 YouTube Music Kontrol Merkezi; EQ, IndexedDB ses önbelleği, Opus akış tercihi, reklam davranışı ve otomatik duraklatma müdahalesi nedeniyle ayrı bir büyük özellik paketi olarak ele alınmalıdır. Abonelik senkronizasyonunun eksikleri de Öncelik 1 altında bitirilmeden yeni bir abonelik filtresi varyantı eklenmemelidir.
 
-## Öncelik 2 — henüz tamamlanmamış kaynak özellikleri
+## Öncelik 2 — kalan kaynak özellikleri
 
-Aşağıdaki sıra, kaynak envanterindeki geçmiş plan sırasıdır; bir özellik başlamadan önce teknik uygulanabilirlik, gizlilik, izin ve YouTube uyumluluğu incelenmelidir:
+Dev.22 ile Karaliste Yöneticisi, Sekmeli Görünüm, yerel duvarkağıdı ve salt okunur Return YouTube Dislike eklendi. Kalan adaylar; teknik uygulanabilirlik, gizlilik, izin ve YouTube uyumluluğu incelemesiyle sıralanmalıdır:
 
-1. Karaliste/beyazliste yönetimi.
-2. Return YouTube Dislike.
-3. Otomatik oynatmayı kapatma.
-4. Canlı sohbeti varsayılan olarak gizleme.
-5. Yapay zekâ içerik filtresi.
-6. Otomatik özet / Ask otomasyonu.
-7. YouTube Music kontrol özellikleri.
-8. Yorumcu kanal adlarını gösterme.
-9. Yaş kısıtlaması davranışı (proxy/ağ bağımlılıkları güvenlik ve gizlilik incelemesinden sonra).
-10. Sekmeli izleme görünümü: arşivdeki ilgili dosyanın gövdesi yaş kısıtlaması kaynağıyla aynı olduğundan, gerçek bir uygulama bulunmadan bu özellik varmış gibi geliştirilmemeli.
+1. Yapay zekâ içerik filtresi.
+2. Otomatik özet / Ask otomasyonu.
+3. YouTube Music kontrol özellikleri (ayrı büyük paket).
+4. Yorumcu kanal adlarını gösterme.
+5. Yalnızca üçüncü taraf hesap/oturum kimlik bilgisi aktarımı olmadan güvenli yaş kısıtlaması davranışı.
 
 Otomatik oynatma ve canlı sohbeti varsayılan gizleme, daha önce aktif panel kapsamından çıkarılmış/ertelenmiştir. Bu nedenle mevcut özellik olarak sunulmaz; yeniden ele alınmaları ayrı kapsam kararı gerektirir.
 
 ## Kapsam dışı
 
-Bağımsız Tampermonkey betiği üretmek veya eski dört betiği ayrı bir Tampermonkey projesine entegre etmek bu projenin işi değildir. `sources/` arşivinin korunması, yeni userscript teslim edileceği anlamına gelmez.
+Bağımsız Tampermonkey betikleri çift teslimat standardının parçasıdır; ancak WebExtension tarafından enjekte edilmez veya çalıştırılmaz. Ham kaynaklar, bağımsız userscript'ler ve eklenti modülleri ayrı teslimatlardır.
 
 ## Nihai tamamlanma kapısı
 
@@ -158,8 +153,8 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 
 ## dev.22 sonrası öncelikler
 
-1. CI testlerini çalıştır; başarısızsa eski test beklentileri ile gerçek regresyonları ayır.
-2. Dört dev.22 modülünü Chrome ve Firefox'ta canlı test et: kara liste eşleşmeleri/temizleme, sekmeli DOM taşıma ve geri yükleme, yerel görsel kalıcılığı ve RYD API CORS/DOM yerleşimi.
-3. Toolbar ikonları, içe aktarma farkı işaretleri ve Diğer sekmesi kontrollerinin yerleşimi için daha önce bildirilen dev.21 kabul hatalarını kapat.
-4. Gelişmiş Panel denetimindeki düşük-orta karmaşıklık adaylarını tek tek taşı; mevcut modüllerle örtüşenleri çoğaltma.
-5. Yaş Sınırı Atlama için üçüncü taraf proxy'ye oturum/yetkilendirme verisi göndermeyen bir tasarım bulunmadan modül oluşturma.
+1. Dört dev.22 modülünü Chrome ve Firefox'ta canlı test et: kara liste eşleşmeleri/temizleme, sekmeli DOM taşıma ve geri yükleme, yerel görsel kalıcılığı ve RYD API CORS/DOM yerleşimi.
+2. Toolbar ikonları, içe aktarma fark işaretleri ve Diğer sekmesi yerleşimini dev.22 kod düzeltmelerinden sonra yeniden dene.
+3. Gelişmiş Panel denetimindeki 78 eklentiyi fayda, örtüşme, izin ve risk bakımından sınıflandır; yalnızca seçilenleri tek tek aktar.
+4. Her iki tarayıcıda yükseltme, depolama korunumu, cleanup ve performansı doğrula.
+5. Üçüncü tarafa hesap/oturum kimlik bilgisi aktarımı tamamen kaldırılmadıkça Yaş Sınırı Atlama'yı kapsam dışında tut.

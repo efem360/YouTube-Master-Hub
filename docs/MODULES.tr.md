@@ -91,7 +91,7 @@ Eksik DOM taraması veya belirsiz API yanıtıyla abonelik kayıtları silinmeme
 
 ## Ertelenen veya henüz uygulanmayan eklenti özellikleri
 
-Bunlar gelecekteki **tarayıcı eklentisi** özellikleridir; bağımsız userscript teslimatı değildir. Sıraları [Yol Haritası](ROADMAP.tr.md) belgesindedir: karaliste/beyazliste yöneticisi; Return YouTube Dislike; otomatik oynatmayı engelleme; canlı sohbeti varsayılan gizleme; yapay zekâ içerik filtresi; Ask/özet otomasyonu; YouTube Music kontrolleri; yorumcu kanal adlarını çözümleme; gizlilik/güvenlik incelemesinden sonra yaş kısıtlaması davranışı. Sekmeli izleme görünümü yalnızca dosya adına bakılarak var kabul edilmemelidir; arşivdeki aday dosyanın gövdesi başka kaynakla aynıdır.
+Kalan kaynak-türevli eklenti işleri [Yol Haritası](ROADMAP.tr.md) içinde izlenir: yapay zekâ içerik filtresi; Ask/özet otomasyonu; YouTube Music kontrolleri; yorumcu kanal adlarını çözümleme ve gizlilik/güvenlik incelemesinden sonra güvenli yaş kısıtlaması davranışı. Karaliste Yöneticisi, Return YouTube Dislike ve Sekmeli Görünüm dev.22 içinde modül olarak eklendi. Bağımsız Tampermonkey karşılıkları WebExtension modüllerinden ayrı izlenir.
 
 Otomatik oynatmayı engelleme ve canlı sohbeti varsayılan gizleme aktif panel kapsamından çıkarılıp ertelenmiştir. Mevcut özellik olarak sunulmazlar.
 
@@ -108,9 +108,9 @@ Otomatik oynatmayı engelleme ve canlı sohbeti varsayılan gizleme aktif panel 
 
 Bu maddeler kaynakta bulunan işlev kapsamını tanımlar; henüz panelde tamamlandıkları anlamına gelmez.
 
-## Kapsam dışı
+## Çift teslimat standardı
 
-Dört betiği ayrı bir Tampermonkey projesine entegre etme şeklindeki eski talep kapatılmıştır ve kapsam dışıdır. Bu depo bağımsız Tampermonkey betiği üretmez. `sources/` klasörü yalnızca tarayıcı eklentisi aktarımına referans arşivi olarak korunur.
+Kabul edilen her özellik için ham/orijinal JS `sources/incoming/` altında korunur, bağımsız efem360 Tampermonkey betiği `sources/` kökünde tutulur ve ayrı WebExtension modülü `src/modules/` altında uygulanır. İki çalışma zamanı birbirine bağımlı değildir. Sağlanan Yaş Sınırı Atlama kaynağı üçüncü tarafa kimlik doğrulama verisi aktardığı için kapsam dışında kalır.
 
 ## Her yeni özellik için çift teslimat
 
@@ -125,7 +125,7 @@ Kaynakta gerçekten bulunan her kullanıcı davranışı kaynakla eşleştirilme
 
 | Modül | Kategori | Durum | Açıklama |
 |---|---|---|---|
-| `blacklist-manager` | Güvenlik ve Gizlilik | Kod eklendi; CI ve canlı kabul bekliyor | Kara/beyaz liste, joker eşleşme, hızlı ekleme, yorum/Shorts/video sahibi kontrolleri |
+| `blacklist-manager` | Güvenlik ve Gizlilik | Kod eklendi; CI 90/90 ve Chrome/Firefox derlemeleri geçti; canlı kabul bekliyor | Kara/beyaz liste, joker eşleşme, hızlı ekleme, yorum/Shorts/video sahibi kontrolleri |
 | `tabbed-watch-layout` | Görünüm ve kişiselleştirme | Kod eklendi; CI ve canlı kabul bekliyor | Açıklama, yorumlar ve videoları sekmeli alanda sunar; yorum sütunu modülüyle karşılıklı dışlama |
 | `custom-wallpaper` | Görünüm ve kişiselleştirme | Kod eklendi; CI ve canlı kabul bekliyor | Kullanıcının seçtiği görseli sıkıştırıp eklenti yerel depolamasında saklar |
 | `return-dislike-display` | Oynatıcı | Kod eklendi; CI ve canlı kabul bekliyor | RYD API'den yalnızca tahmini sayı okur; oy göndermez |

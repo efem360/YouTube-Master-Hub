@@ -1,6 +1,6 @@
 # Versioning and Release Process
 
-> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](../docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md).
+> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build; both ZIP artifacts were uploaded. Live YouTube acceptance is still pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
 
 
 ## Semantic versioning
@@ -69,9 +69,4 @@ Unskippable player ads are not claimed to be blocked. InnerTube/iframe subscript
 
 ## dev.22 release gate
 
-Four new modules, two standalone Tampermonkey scripts and a static audit of 78 source plugins were added. CI has not run yet; Chrome/Firefox packages and live YouTube behavior are unverified. Therefore dev.22 must not be marked as a validated/distributable build. Age Restriction Bypass remains excluded for security reasons.
-
-
-## dev.22 release gate
-
-Four new modules, two standalone Tampermonkey scripts and a static audit of 78 source plugins were added. CI has not yet passed; Chrome/Firefox packages and live YouTube behavior remain unverified. Therefore dev.22 must not be marked as a validated/distributable build. Age Restriction Bypass remains excluded for security reasons.
+CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. Artifacts: [Chrome artifact 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906) and [Firefox artifact 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960). This validates automated checks and packaging only; live YouTube acceptance remains pending in both browsers. Toolbar state, import-difference markers and Other-tab placement have code-level fixes in the branch and require owner retesting. The Age Restriction Bypass module remains excluded because its supplied source forwards Google authorization/session headers to a third-party proxy.

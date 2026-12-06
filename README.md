@@ -2,13 +2,13 @@
 
 A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3).
 
-> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
+> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build; both ZIP artifacts were uploaded. Live YouTube acceptance is still pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
 
 ## Project purpose and scope
 
 YouTube Master Hub consolidates independent YouTube interface and workflow features in one browser extension. Features are independently controlled and default to off unless their behavior requires otherwise. Modules must clean up their own listeners, observers, styles, timers and DOM changes when disabled.
 
-This repository is a **browser-extension project**. The project does not produce or maintain standalone Tampermonkey scripts. The `sources/` directory is a preserved reference archive used for source-to-extension comparison and migration tracking; its files are not injected or executed as userscripts by the extension.
+This repository maintains **two independent deliverables** for each accepted feature: a WebExtension module under `src/modules/` and a standalone efem360 Tampermonkey script under `sources/`. Original inputs are preserved under `sources/incoming/`. The extension never injects or executes the standalone userscripts; each implementation has its own runtime and tests. See [Feature Workflow](docs/FEATURE-WORKFLOW.tr.md).
 
 ## Current feature groups
 
@@ -28,7 +28,7 @@ This repository is a **browser-extension project**. The project does not produce
 
 See [Feature Inventory](docs/MODULES.md) for exact implementation and acceptance status. A feature being listed in the interface does not, by itself, prove that all source behavior or all YouTube page variants are complete.
 
-## dev.21 verification and owner acceptance
+## dev.21 owner test and dev.22 follow-up
 
 ### Automated verification
 
@@ -50,18 +50,16 @@ The project owner tested the dev.21 build and reported:
 - **Failed:** red markers for features/settings newer than an imported backup did not appear.
 - **Layout defect:** Quick Access, Shared API Key and Settings Import controls were also visible in the Features area; they must exist only in the Other tab.
 
-These failures remain open. The automated tests and package inspection do not override the owner's live-test results. Do not merge PR #5 until the failures are corrected and Chrome/Firefox acceptance is recorded.
+The dev.22 branch now contains code-level corrections for toolbar state synchronization, import-difference markers and Other-tab visibility. These corrections have passed the current automated suite, but the owner has not yet repeated the live Chrome/Firefox checks. Keep PR #5 open until that acceptance is recorded.
 
 ## Work still required
 
-1. Correct toolbar icon state updates and verify all three states per tab.
-2. Restore import-difference markers and test older/newer backup combinations, first panel open, close and reload behavior.
-3. Remove duplicate/misplaced Quick Access, Shared API Key and Settings Import controls from Features; keep them only in Other.
-4. Continue completing the partially migrated source behaviors listed in [Feature Inventory](docs/MODULES.md).
-5. Add untouched extension features only in the order defined by [Roadmap](docs/ROADMAP.md).
-6. Complete live acceptance in Chrome and Firefox, including upgrade and persistence tests.
-
-The earlier request to integrate four scripts into a standalone Tampermonkey project is obsolete and is **not** part of this repository's scope or backlog. No standalone Tampermonkey deliverable is planned.
+1. Re-test toolbar open/closed/passive icons independently in Chrome and Firefox.
+2. Test import-difference markers with older and newer backups, first panel open, close and reload behavior.
+3. Verify Quick Access, Shared API Key and Settings Import appear only in Other.
+4. Live-test the four dev.22 modules, including cleanup, local image persistence and RYD API failure handling.
+5. Continue the source-to-module work in [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
+6. Complete upgrade, storage preservation and performance acceptance in both browsers.
 
 ## Repository layout
 
@@ -116,4 +114,4 @@ A passing CI run proves the checks and builds recorded by that workflow. It does
 - Local wallpaper upload stored in extension-local storage.
 - Read-only Return YouTube Dislike estimated count display.
 - Static inventory of all 78 Advanced Control Panel plugins: [audit](docs/ADVANCED-PANEL-AUDIT.md).
-- CI and live browser acceptance are still pending; see [release gates](docs/RELEASE.md).
+- CI passed 90/90 tests and both browser builds; live browser acceptance remains pending. See [release gates](docs/RELEASE.md).

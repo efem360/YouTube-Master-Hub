@@ -91,13 +91,13 @@ Never delete existing subscription records based only on incomplete DOM results 
 
 ## Deferred or not-yet-implemented extension features
 
-These are future browser-extension features, not standalone userscript deliverables. Their order is maintained in [Roadmap](ROADMAP.md): blacklist/whitelist manager; Return YouTube Dislike; autoplay prevention; default live-chat collapse; AI-content filtering; Ask/summarization automation; YouTube Music controls; commenter channel-name resolution; age-restriction behavior after privacy/security review. A tabbed watch view must not be inferred from a filename: the archived candidate currently duplicates another source body.
+Remaining source-derived extension work is tracked in [Roadmap](ROADMAP.md): AI-content filtering; Ask/summarization automation; YouTube Music controls; commenter channel-name resolution; and any safe age-restriction behavior after privacy/security review. Blacklist Manager, Return YouTube Dislike and Tabbed Watch Layout are now present in dev.22. The standalone Tampermonkey counterpart is tracked separately from the WebExtension module.
 
 Autoplay prevention and default live-chat collapse were explicitly removed from the active panel scope and deferred. They are not current features.
 
 ## Out of scope
 
-The obsolete request to integrate four scripts into a separate Tampermonkey project is closed and excluded. This repository does not create standalone Tampermonkey scripts. The `sources/` folder remains a reference archive for the browser-extension migration only.
+Each accepted feature follows the dual-delivery workflow: preserve the original input in `sources/incoming/`, maintain a standalone efem360 Tampermonkey script in `sources/`, and implement a separate WebExtension module in `src/modules/`. Neither runtime depends on the other. The supplied Age Restriction Bypass source remains excluded for its third-party credential forwarding behavior.
 
 ## Completion criteria
 
@@ -108,7 +108,7 @@ Every real user-visible source behavior must be mapped, implemented or explicitl
 
 | Module | Category | Status | Description |
 |---|---|---|---|
-| `blacklist-manager` | Security & Privacy | Code added; CI/live acceptance pending | Blacklist/whitelist, wildcard matching, quick-add, comment/Shorts/channel-owner controls |
+| `blacklist-manager` | Security & Privacy | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Blacklist/whitelist, wildcard matching, quick-add, comment/Shorts/channel-owner controls |
 | `tabbed-watch-layout` | View & Personalization | Code added; CI/live acceptance pending | Tabs for description, comments and related videos; mutually exclusive with Comments Beside Video |
 | `custom-wallpaper` | View & Personalization | Code added; CI/live acceptance pending | Compresses a user-selected image and stores it in extension-local storage |
 | `return-dislike-display` | Player | Code added; CI/live acceptance pending | Reads estimated count from RYD API; does not submit votes |
