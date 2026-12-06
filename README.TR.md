@@ -20,6 +20,10 @@ Bu depo hem Chrome/Firefox tarayıcı eklentisini hem de her yeni özelliğin ba
 - Belirlenen izlenme yüzdesinde otomatik beğeni.
 - Video, yorum ve öneriler için altı görsel izleme yerleşimi.
 - JSON ayar yedekleme ve geri yükleme.
+- Beyaz liste, joker eşleşme, hızlı ekleme ve içerik kontrolleriyle Karaliste Oluştur.
+- Açıklama, yorumlar ve önerilen videolar için Sekmeli Görünüm.
+- Kullanıcının yüklediği ve eklentinin yerel depolamasında tutulan duvarkağıdı.
+- Oy göndermeyen, yalnızca tahmini beğenmeme sayısını gösteren modül.
 - Modül durumu, modül ayarları ve seçili ortak panel tercihlerinin sekmeler arasında eşitlenmesi.
 
 Kesin uygulama ve kabul durumu için [Özellik Envanteri](docs/MODULES.tr.md) belgesine bakın. Bir özelliğin panelde listelenmesi, kaynak davranışının veya YouTube sayfa türlerinin tamamının eksiksiz uygulandığını tek başına kanıtlamaz.
@@ -85,6 +89,8 @@ npm run build:firefox
 CI başarısı yalnızca ilgili iş akışında kaydedilen kontrollerin ve derlemelerin geçtiğini kanıtlar. YouTube'un değişebilen DOM/API yapısında veya gerçek tarayıcıda çalışma davranışını tek başına kanıtlamaz.
 
 ## Belgeler
+
+- [Gelişmiş Kontrol Paneli kaynak denetimi — 78 eklenti](docs/ADVANCED-PANEL-AUDIT.tr.md)
 
 - [Mimari](docs/ARCHITECTURE.tr.md)
 - [Geliştirme ve test](docs/DEVELOPMENT.tr.md)\n- [Yeni özellik geliştirme ve kaynak taşıma](docs/FEATURE-WORKFLOW.tr.md)

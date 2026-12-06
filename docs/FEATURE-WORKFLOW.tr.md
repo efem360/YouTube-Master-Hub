@@ -38,3 +38,12 @@ Tamamlanmış Tampermonkey dosyasını sizin ayrıca hazırlamanız veya `src/mo
 ## Tamamlanma ölçütü
 
 Bir özellik ancak kaynak davranış eşlemesi, panel entegrasyonu, bağımsız Tampermonkey dosyası, dokümantasyon ve ilgili testler tamamlandığında teslim edilmiş sayılır. CI başarısı canlı tarayıcı testinin yerine geçmez. Bilinen sınırlamalar ve test edilmeyen ortamlar açıkça belirtilir.
+
+
+## dev.22 teslimat örneği
+
+- `blacklist-manager`: `src/modules/blacklist-manager.js` ve `sources/efem360 YouTube Kullanıcı Engelleyici.js`.
+- `tabbed-watch-layout`: `src/modules/tabbed-watch-layout.js` ve `sources/efem360 YouTube Sekmeli Görünüm.js`.
+- `return-dislike-display`: `src/modules/return-dislike-display.js` ve `sources/efem360 YouTube Beğenmeme Sayılarını Göster.js`.
+- `custom-wallpaper`: `src/modules/custom-wallpaper.js` ve `sources/efem360 YouTube Duvarkağıdı Oluştur.js`.
+- Yaş Sınırı Atlama, üçüncü taraf proxy'ye Google yetkilendirme başlıkları aktardığı için bu sürümde taşınmadı.

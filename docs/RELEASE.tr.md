@@ -99,3 +99,8 @@ Proje şu anda 1. Fazda: kısmen aktarılmış kaynak özelliklerinin eksik alt 
 dev.17; Abonelik Ayarları modülünü, tarama/durdurma/TXT dışa aktarma kontrollerini ve abonelik verisine bağlı modüller için ön koşul yönetimini ekler. Otomatik Beğeni ayarları 1–99 aralığında daraltılır, sayaç ve küçük sıfırlama kontrolü aynı satıra alınır ve Hata Ayıklama kaldırılır. Yorumlar video yanına taşındığında öneri sütunu bağımsız dikey kaydırılır. Akış reklam modülü statement banner ve mealbar tanıtımlarını gizler, atlanabilir reklamda Skip düğmesine basar. Shorts gizleme sol menüdeki Shorts girişini de kapsar.
 
 Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkronizasyonu ve gelişmiş filtre payload çıkarımı hâlâ 1. Fazda açıktır. dev.17 CI çalışması [47542325710](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47542325710) 66/66 test ve Chrome/Firefox derlemelerini başarıyla tamamladı. İki tarayıcıda canlı kabul bekleniyor.
+
+
+## dev.22 yayın kapısı
+
+Dört yeni modül, iki bağımsız Tampermonkey betiği ve 78 eklentilik statik kaynak denetimi eklendi. CI henüz çalıştırılmadı; Chrome/Firefox paketleri ve canlı YouTube davranışları doğrulanmadı. Bu nedenle dev.22 henüz dağıtılabilir/testi geçmiş sürüm olarak işaretlenemez. Yaş Sınırı Atlama güvenlik gerekçesiyle kapsam dışında bırakıldı.

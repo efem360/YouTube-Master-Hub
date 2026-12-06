@@ -3,7 +3,7 @@
 > **Project scope and status (2026-12-06):** This directory is a preserved reference archive for source comparison and migration tracking in the YouTube Master Hub browser extension. Its JavaScript files are not standalone Tampermonkey deliverables and are not injected or executed as userscripts by the extension. The old request to integrate four scripts into a separate Tampermonkey project is closed. A source file being archived does not mean its behavior has been migrated. Use the [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md) for current migration and acceptance status. Current version is dev.21; PR #5 is open. The latest owner test failed toolbar icons, backup-difference markers and Other-control placement.
 
 
-This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The complete archive therefore contains 28 JavaScript files.
+This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The root archive now contains 30 JavaScript files, including two new standalone dev.22 scripts; eight raw inputs are separately preserved in `incoming/`.
 
 Each JavaScript file retains its original userscript metadata header. The project owner states that license headers are fictitious and that the work is their own; any MIT/GPL wording below describes only text found in those headers, not an actual license declaration or migration gate. The files are reference inputs and are not loaded by the YouTube Master Hub WebExtension.
 
@@ -110,3 +110,8 @@ The Master Hub source's Automatic Like progress marker and debug logging are now
 ## dev.17 implementation notes
 
 Subscription Settings is a separate control module. Subscribed Channel Highlighter and the subscriptions filter cannot be enabled until this module is on and a list is ready. The scan merges existing records, can be cancelled and exports UTF-8 TXT; it is not the complete InnerTube/iframe synchronizer. Automatic Like removes Debug and uses a 1–99 threshold with inline total/reset controls. Recommendations beside comments scroll independently within the viewport. Hide Feed Ads hides statement-banner/mealbar promos and clicks an enabled Skip control during an active player ad; unskippable ads are not blocked. Hide Shorts also hides the guide entry. See the [feature inventory](../docs/MODULES.md) and [roadmap](../docs/ROADMAP.md).
+
+
+## dev.22 standalone deliverables
+
+Standalone Tampermonkey scripts for dislike-count display and local wallpaper were added to the root. Existing User Blocker and Tabbed View root scripts remain preserved. No standalone Age Restriction Bypass deliverable was produced because the supplied script forwards Google session/authorization headers to a third-party proxy.

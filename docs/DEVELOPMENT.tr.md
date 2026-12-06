@@ -121,8 +121,8 @@ Her anlamlı proje etkileşiminde verilen yeni talimatlar, geri bildirimler, kar
 Her çalışma sonunda, değişikliğin kapsamına göre aşağıdaki belgeler aynı çalışma kapsamında güncellenir:
 
 - `CHANGELOG.tr.md`: Eklenen, değiştirilen, kaldırılan ve ertelenen işler; kendi testlerim ve kararlarımla yaptığım düzeltmeler; doğrulama sonucu.
-- `docs/ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
-- `docs/MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
+- `ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
+- `MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
 - `docs/DEVELOPMENT.md`: Süreç, mimari karar, test yöntemi veya geliştirme kuralı değiştiğinde ilgili kalıcı kural.
 
 Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydalar, maliyetler/dezavantajlar, bilinen riskler ve henüz çözülmemiş noktalar kaydedilir. Kendi tarayıcı testlerimi CI ve otomatik test sonuçlarından ayrı kaydederim; her doğrulama türünü gerçek kanıtına göre belirtirim. Yapılmamış iş tamamlandı olarak işaretlenmez.
@@ -244,3 +244,8 @@ Proje sahibi dev.16'yı test ettiğini, panel açma/kapatma veya görsel kullan�
 Atlanamayan pre-roll reklamları engellendi olarak kabul edilmez. DNR ağ katmanı engellemesi ayrı tasarım, dar kurallar ve Chrome/Firefox testleri gerektirir; geniş kapsamlı YouTube engellemesi oynatımı bozabilir. Abonelik DOM taraması mevcut kayıtları silmez; InnerTube continuation, iframe yedeği ve zamanlanmış senkronizasyon hâlâ 1. Faz işidir.
 
 CI 47542325710 kod commit'i `40fa3d29e814c7c764fe8e7848cd7d4d0b22970f8583e00f324ef8ec6444f5a4` için başarılıdır: `npm run check`, 66/66 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi. Chrome artifact [15941817616](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941817616/zip); Firefox artifact [15941982500](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941982500/zip). Canlı kabul bekliyor.
+
+
+## dev.22 test kapsamı
+
+Yeni `dev22-feature-pack.test.mjs` dört modülün sözdizimini, kayıtlarını, manifest girdilerini, yerel görsel depolamasını, API'nin salt-okunur kullanımını ve kategori sunumunu kontrol eder. Bu testler YouTube DOM davranışını canlı olarak kanıtlamaz. CI bu commit için henüz çalıştırılmadı.

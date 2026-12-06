@@ -31,3 +31,8 @@ The absence of a license gate does not remove technical risks. In particular:
 ## Completion rule
 
 No feature may be omitted or postponed because of the archived license header. Features may still be sequenced for technical dependencies, correctness, safety, privacy, performance or acceptance testing. The project is complete only after every actual user-visible source feature and sub-feature has been implemented and accepted in Chrome and Firefox.
+
+
+## dev.22 source and delivery record
+
+Four new modules and two new standalone Tampermonkey scripts were added to the owner's GPL-3.0 source pool. The eight inputs under `sources/incoming/` remain preserved unchanged. The external Return YouTube Dislike service and the supplied age-bypass source require data-flow/privacy review independently of source licensing.

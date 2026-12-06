@@ -31,3 +31,8 @@
 ## Commit mesajları
 
 `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:` ve `security:` gibi kısa Conventional Commit önekleri kullan.
+
+
+## New feature delivery
+
+Every accepted feature has two deliverables: a standalone Tampermonkey script in `sources/` and a WebExtension module under `src/modules/`. Keep the original source unchanged under `sources/incoming/`. Do not port third-party account/session credentials to external services. See [Feature Workflow](docs/FEATURE-WORKFLOW.tr.md) and the [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md).

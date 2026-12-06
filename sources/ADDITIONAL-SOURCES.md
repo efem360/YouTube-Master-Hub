@@ -32,3 +32,8 @@ The JavaScript bodies of Master-Hub.js and efem360 Master-Hub.js are byte-identi
 ## dev.16 migration note
 
 The subscription checker and filter variants remain part of Phase 1 because some source sub-functions are not yet present in the extension. The Music and Ask variants belong to Phase 2 and will be integrated after all partially migrated features are complete.
+
+
+## sources/incoming — 2026-12-06
+
+Eight raw JavaScript inputs are preserved under `main/sources/incoming/`: Smart Auto Like, Dislike Counter, Advanced Control Panel, User Blocker, Tabbed Watch Layout, Age Restriction Bypass, Comments Column and Cleanup, and YouTube Background Changer. These remain original inputs; extension implementations are separate modules. See the [Feature Inventory](../docs/MODULES.md) for the four dev.22 modules.

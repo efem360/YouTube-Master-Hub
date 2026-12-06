@@ -31,3 +31,8 @@ Lisans engelinin olmaması teknik riskleri ortadan kaldırmaz. Özellikle:
 ## Tamamlanma kuralı
 
 Hiçbir özellik, arşivdeki lisans başlığı nedeniyle dışarıda bırakılamaz veya ertelenemez. Özellikler teknik bağımlılık, doğruluk, güvenlik, gizlilik, performans veya kabul testleri nedeniyle sıralanabilir. Proje ancak gerçek kaynaklarda bulunan kullanıcıya dönük tüm özellikler ve alt işlevler uygulanıp Chrome ve Firefox'ta kabul edildiğinde tamamlanır.
+
+
+## dev.22 kaynak ve teslimat kaydı
+
+Yeni dört modül ve iki yeni bağımsız Tampermonkey betiği proje sahibinin GPL-3.0 lisanslı kaynak havuzuna eklenmiştir. `sources/incoming/` altındaki sekiz girdi değiştirilmeden korunur. Harici Return YouTube Dislike servisi ve sağlanan yaş atlatma kaynağı, kaynak kodunun lisansından bağımsız veri akışı/gizlilik incelemesine tabidir.

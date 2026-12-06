@@ -45,3 +45,8 @@ Master-Hub.js ve efem360 Master-Hub.js dosyalarının userscript metadata blokla
 ## dev.16 aktarım notu
 
 Abonelik kontrolü ve filtre varyantları 1. Fazda kalır; kaynak alt işlevlerinin bir kısmı henüz eklentide yoktur. Music ve Ask varyantları 2. Fazdadır ve tüm kısmi aktarımlar tamamlandıktan sonra eklenecektir.
+
+
+## sources/incoming — 2026-12-06
+
+`main/sources/incoming/` altında sekiz yeni ham JavaScript girdisi korunur: Akıllı Otomatik Beğeni, Beğenmeme Sayacı, Gelişmiş Kontrol Paneli, Kullanıcı Engelleyici, Oynatma Ekranı Sekmeli Görünüm, Yaş Sınırı Atlama, Yorum Sütunu ve Temizlik Düzeni, Youtube Arka Planı Değiştir. Bu dosyalar özgün girdi olarak bırakılır; uygulama karşılıkları ayrı modüllerde hazırlanır. Dört dev.22 modülünün durumu [Özellik Envanteri](../docs/MODULES.tr.md) içindedir.

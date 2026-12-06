@@ -4,7 +4,7 @@
 
 ## Güncel temel
 
-- Sürüm: `0.1.0-dev.21`
+- Sürüm: `0.1.0-dev.22`
 - Çalışma dalı: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), `main` dalına açık ve henüz birleştirilmemiş.
 - CI: [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) başarılı; 77/77 test, Chrome ve Firefox derlemeleri başarılı.
@@ -154,3 +154,12 @@ Bağımsız Tampermonkey betiği üretmek veya eski dört betiği ayrı bir Tamp
 - README, changelog, özellik envanteri, mimari, geliştirme, yol haritası, kaynak kataloğu ve yayın belgeleri gerçek kod ve kabul sonuçlarıyla eşleşiyor.
 
 Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tamamlandı demek değildir.
+
+
+## dev.22 sonrası öncelikler
+
+1. CI testlerini çalıştır; başarısızsa eski test beklentileri ile gerçek regresyonları ayır.
+2. Dört dev.22 modülünü Chrome ve Firefox'ta canlı test et: kara liste eşleşmeleri/temizleme, sekmeli DOM taşıma ve geri yükleme, yerel görsel kalıcılığı ve RYD API CORS/DOM yerleşimi.
+3. Toolbar ikonları, içe aktarma farkı işaretleri ve Diğer sekmesi kontrollerinin yerleşimi için daha önce bildirilen dev.21 kabul hatalarını kapat.
+4. Gelişmiş Panel denetimindeki düşük-orta karmaşıklık adaylarını tek tek taşı; mevcut modüllerle örtüşenleri çoğaltma.
+5. Yaş Sınırı Atlama için üçüncü taraf proxy'ye oturum/yetkilendirme verisi göndermeyen bir tasarım bulunmadan modül oluşturma.

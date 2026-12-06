@@ -106,3 +106,11 @@ Abonelik Ayarları ayrı bir modüldür. Abone Kanal Vurgulayıcı ve Yalnızca 
 Otomatik Beğeni ayarları 1–99 aralığında dar sayı alanı, toplam sayaç ve küçük sıfırlama eylemi kullanır. Hata ayıklama ayarı kaldırılmıştır. Yorum sütunu modülü öneri sütununu ekran yüksekliğiyle sınırlar ve bağımsız dikey kaydırma alanı yapar. Shorts gizleme, rehber/mini rehber girişini de kapsar. Akış reklam modülü statement banner/mealbar tanıtımlarını gizler ve yalnızca reklam aktifken etkin Atla düğmesine tıklar.
 
 Atlanamayan oynatıcı reklamları bu CSS/DOM yaklaşımıyla engellenmez. Ağ katmanında engelleme ayrı DNR mimarisi ve tarayıcı doğrulaması gerektirir; geniş YouTube istek engellemesi oynatımı bozabilir.
+
+
+## dev.22 modül mimarisi
+
+- `blacklist-manager.js`: depolanan kara/beyaz liste ve olay tabanlı DOM taraması.
+- `tabbed-watch-layout.js`: açıklama, yorum ve öneri düğümlerini placeholder ile taşıyıp geri yükler; `comments-side` ile karşılıklı dışlama kullanır.
+- `custom-wallpaper.js`: sıkıştırılmış JPEG data URL'sini `storage.local` içinde tutar; ağ isteği yapmaz.
+- `return-dislike-display.js`: Return YouTube Dislike uç noktasından salt-okunur sayı alır; manifestte yalnız bu API için host izni bulunur.

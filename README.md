@@ -20,6 +20,10 @@ This repository is a **browser-extension project**. The project does not produce
 - Automatic Like at a configured watch percentage.
 - Watch-page layout controls, including six visual arrangements for video, comments and recommendations.
 - JSON settings backup and restore.
+- Blacklist Manager with whitelist, wildcard matching, quick-add and content controls.
+- Tabbed watch layout for description, comments and related videos.
+- User-uploaded local wallpaper image stored in extension-local storage.
+- Read-only Return YouTube Dislike estimated count display.
 - Cross-tab synchronization for module state, module settings and selected shared panel preferences.
 
 See [Feature Inventory](docs/MODULES.md) for exact implementation and acceptance status. A feature being listed in the interface does not, by itself, prove that all source behavior or all YouTube page variants are complete.
@@ -91,6 +95,8 @@ npm run build:firefox
 A passing CI run proves the checks and builds recorded by that workflow. It does not prove live behavior against YouTube's changing DOM, APIs or browser-specific behavior.
 
 ## Documentation
+
+- [Advanced Control Panel source audit — 78 plugins](docs/ADVANCED-PANEL-AUDIT.md)
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Development and testing](docs/DEVELOPMENT.md)

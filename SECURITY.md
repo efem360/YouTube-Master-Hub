@@ -24,3 +24,10 @@ Açık ayrıntılarını herkese açık issue içinde yayımlamayın. Depoda Git
 ## Bilinen inceleme alanları
 
 Kaynak seviyesindeki riskler ve taşıma engelleri [Modül envanteri](docs/MODULES.md) ile [Lisans incelemesi](docs/LICENSING.md) içinde tutulur.
+
+
+## Current data-flow notes
+
+- Custom wallpaper images are compressed and stored in extension-local storage; the feature does not upload them to an image host.
+- Return YouTube Dislike makes read-only requests to `returnyoutubedislikeapi.com`; it does not submit votes.
+- The supplied age-restriction bypass source captures Google authorization headers and sends them to a third-party account proxy. That behavior is excluded from the extension until a privacy-safe design is available.

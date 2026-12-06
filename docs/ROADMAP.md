@@ -4,7 +4,7 @@
 
 ## Current baseline
 
-- Version: `0.1.0-dev.21`
+- Version: `0.1.0-dev.22`
 - Working branch: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
 - CI: [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed; 77/77 tests and both browser builds passed.
@@ -113,3 +113,12 @@ Creating standalone Tampermonkey scripts or integrating the old four-script requ
 - README, changelog, feature inventory, architecture, development, roadmap, source catalog and release documents match the actual code and acceptance evidence.
 
 A CI pass or archived source file alone does not make a feature complete.
+
+
+## Post-dev.22 priorities
+
+1. Run CI; distinguish stale test expectations from real regressions.
+2. Live-test the four dev.22 modules in Chrome and Firefox: blacklist matching/cleanup, tabbed DOM relocation/restoration, local image persistence, and RYD API CORS/DOM placement.
+3. Close the previously reported dev.21 acceptance defects for toolbar icons, import-difference markers and Other-tab control placement.
+4. Port low-to-medium complexity candidates from the [78-plugin audit](ADVANCED-PANEL-AUDIT.md) one at a time; consolidate overlaps.
+5. Do not create an Age Restriction Bypass module unless it can avoid sending account/session authorization data to a third-party proxy.

@@ -4,6 +4,16 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.22 — Karaliste, sekmeli görünüm, yerel duvarkağıdı ve beğenmeme sayısı
+
+- Karaliste/beyaz liste, joker karakter, hızlı ekleme, yorum/Shorts denetimi ve video sahibi kontrolü içeren Karaliste Oluştur modülü eklendi.
+- Açıklama, yorumlar ve önerilen videolar için altı sıralama önizlemeli Sekmeli Görünüm eklendi. Yorumları Video Yanına Taşı ile aynı anda etkinleştirilemez.
+- Görseli küçültüp sıkıştırarak eklentinin yerel depolamasına kaydeden Duvarkağıdı Oluştur eklendi; uzak görsel sunucusu kullanılmaz.
+- Yalnızca Return YouTube Dislike API'den sayı okuyan, oy göndermeyen Beğenmeme Sayılarını Göster eklendi.
+- Gelişmiş Kontrol Paneli kaynağındaki 78 eklenti için statik denetim belgesi oluşturuldu.
+- Sağlanan Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için entegre edilmedi.
+- Bu commit için CI ve Chrome/Firefox canlı kabulü henüz bekleniyor.
+
 ## 0.1.0-dev.21 — Sekmeler arası senkronizasyon ve görsel ayar geri bildirimi
 
 ### Düzeltildi

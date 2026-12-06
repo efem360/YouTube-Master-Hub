@@ -1,6 +1,6 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-**Son eşitleme:** 2026-12-06 · **Sürüm:** 0.1.0-dev.21 · **PR:** #5, açık ve birleştirilmemiş.
+**Son eşitleme:** 2026-12-06 · **Sürüm:** 0.1.0-dev.22 · **PR:** #5, açık ve birleştirilmemiş.
 
 ## Durum tanımları
 
@@ -119,3 +119,15 @@ Yeni özellikler hem panelin yönettiği WebExtension modülü hem de bağımsı
 ## Tamamlanma ölçütü
 
 Kaynakta gerçekten bulunan her kullanıcı davranışı kaynakla eşleştirilmeli, uygulanmalı veya açıkça kapsam dışı bırakılmalı, test edilmeli ve Chrome ile Firefox'ta kabul edilmelidir. Otomatik test ve paket başarısı gerekli ama yeterli değildir. Kullanıcı testinde başarısız işler, kısmi kaynak aktarımları veya zorunlu tarayıcı kabulü açıkken proje tamamlanmış sayılmaz.
+
+
+## dev.22 yeni modülleri
+
+| Modül | Kategori | Durum | Açıklama |
+|---|---|---|---|
+| `blacklist-manager` | Güvenlik ve Gizlilik | Kod eklendi; CI ve canlı kabul bekliyor | Kara/beyaz liste, joker eşleşme, hızlı ekleme, yorum/Shorts/video sahibi kontrolleri |
+| `tabbed-watch-layout` | Görünüm ve kişiselleştirme | Kod eklendi; CI ve canlı kabul bekliyor | Açıklama, yorumlar ve videoları sekmeli alanda sunar; yorum sütunu modülüyle karşılıklı dışlama |
+| `custom-wallpaper` | Görünüm ve kişiselleştirme | Kod eklendi; CI ve canlı kabul bekliyor | Kullanıcının seçtiği görseli sıkıştırıp eklenti yerel depolamasında saklar |
+| `return-dislike-display` | Oynatıcı | Kod eklendi; CI ve canlı kabul bekliyor | RYD API'den yalnızca tahmini sayı okur; oy göndermez |
+
+Yaş Sınırı Atlama modülü eklenmedi. Sağlanan kaynak Google `Authorization` ve ilgili oturum başlıklarını yakalayıp üçüncü taraf hesap proxy'sine iletiyor. Bu veri aktarımı güvenli biçimde kaldırılmadan özellik etkinleştirilmeyecek. Gelişmiş Kontrol Paneli'nin 78 eklentilik statik denetimi [ayrı belgede](ADVANCED-PANEL-AUDIT.tr.md).

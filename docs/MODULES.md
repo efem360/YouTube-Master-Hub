@@ -1,6 +1,6 @@
 # Feature Inventory and Implementation Status
 
-**Last reconciled:** 2026-12-06 · **Build:** 0.1.0-dev.21 · **PR:** #5, open and unmerged.
+**Last reconciled:** 2026-12-06 · **Build:** 0.1.0-dev.22 · **PR:** #5, open and unmerged.
 
 ## Status vocabulary
 
@@ -102,3 +102,15 @@ The obsolete request to integrate four scripts into a separate Tampermonkey proj
 ## Completion criteria
 
 Every real user-visible source behavior must be mapped, implemented or explicitly excluded, tested, and accepted in Chrome and Firefox. Automated tests and successful packages are necessary but not sufficient. The project is not complete while known owner-tested failures, partial source migrations or required browser acceptance remain open.
+
+
+## dev.22 new modules
+
+| Module | Category | Status | Description |
+|---|---|---|---|
+| `blacklist-manager` | Security & Privacy | Code added; CI/live acceptance pending | Blacklist/whitelist, wildcard matching, quick-add, comment/Shorts/channel-owner controls |
+| `tabbed-watch-layout` | View & Personalization | Code added; CI/live acceptance pending | Tabs for description, comments and related videos; mutually exclusive with Comments Beside Video |
+| `custom-wallpaper` | View & Personalization | Code added; CI/live acceptance pending | Compresses a user-selected image and stores it in extension-local storage |
+| `return-dislike-display` | Player | Code added; CI/live acceptance pending | Reads estimated count from RYD API; does not submit votes |
+
+The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](ADVANCED-PANEL-AUDIT.md).

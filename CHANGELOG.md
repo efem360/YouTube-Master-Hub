@@ -4,6 +4,16 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.22] — Blacklist, tabbed view, local wallpaper and dislike counts
+
+- Added the Blacklist Manager with blacklist/whitelist, wildcard matching, quick-add buttons, comment/Shorts controls and direct-watch owner handling.
+- Added Tabbed View for description, comments and related videos, with six tab-order previews. It is mutually exclusive with Comments Beside Video.
+- Added local custom wallpaper upload. Images are resized/compressed and stored in extension-local storage; no remote image host is used.
+- Added read-only Return YouTube Dislike count display. It reads the public votes endpoint and does not submit votes.
+- Added a static audit of all 78 Advanced Control Panel source plugins.
+- Age-restriction bypass was not integrated: the supplied source forwards captured Google authorization headers to a third-party account proxy.
+- CI and live browser acceptance are pending for this commit.
+
 ## [0.1.0-dev.21]
 
 ### Live acceptance follow-up — 2026-12-06

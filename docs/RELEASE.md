@@ -65,3 +65,8 @@ Record every user-visible change. Use Added, Changed, Fixed, Security, Deprecate
 dev.17 adds the Subscription Settings module, scan/cancel/TXT export controls and prerequisite management for subscription-dependent modules. Automatic Like uses a compact 1–99 threshold and inline total/reset controls; debug was removed. Recommendations beside comments scroll independently within the viewport. Hide Feed Ads hides statement-banner and mealbar promos and clicks Skip for skippable active player ads. Hide Shorts also hides the guide entry.
 
 Unskippable player ads are not claimed to be blocked. InnerTube/iframe subscription synchronization and advanced filter payload extraction remain Phase 1 work. dev.17 CI run [47542325710](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47542325710) passed 66/66 tests and Chrome/Firefox builds. Live acceptance in both browsers remains pending.
+
+
+## dev.22 release gate
+
+Four new modules, two standalone Tampermonkey scripts and a static audit of 78 source plugins were added. CI has not run yet; Chrome/Firefox packages and live YouTube behavior are unverified. Therefore dev.22 must not be marked as a validated/distributable build. Age Restriction Bypass remains excluded for security reasons.
