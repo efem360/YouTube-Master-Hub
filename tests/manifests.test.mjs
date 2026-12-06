@@ -134,15 +134,14 @@ test("current modules have explicit categories and detailed descriptions", async
 });
 
 
-test("panel search isolates keyboard input from YouTube player shortcuts", async () => {
+test("panel keyboard events are isolated after internal controls process them", async () => {
   const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
   assert.match(panel, /isolatePanelInputKeys/);
-  assert.match(panel, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
-  assert.match(panel, /event\.stopImmediatePropagation\(\)/);
-  assert.match(panel, /focusedPanelInputs\.size && path\.includes\(host\)/);
-  assert.match(panel, /for \(const input of \[search, apiInput\]\)/);
-  assert.match(panel, /input\.addEventListener\("focus"/);
-  assert.match(panel, /input\.addEventListener\("blur"/);
+  assert.match(panel, /host\\.addEventListener\\(type, isolatePanelInputKeys, false\\)/);
+  assert.match(panel, /event\\.stopPropagation\\(\\)/);
+  assert.match(panel, /path\\.includes\\(host\\)/);
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  assert.match(entry, /event\\.composedPath\\?\\.\\(\\)\\.some/);
 });
 
 test("additional content and player features are registered and clean up", async () => {
