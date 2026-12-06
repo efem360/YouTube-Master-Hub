@@ -119,6 +119,7 @@
       .other-accordion-toggle { display:flex; align-items:center; width:100%; padding:4px 0; border:0; background:transparent; color:#dce7ff; text-align:left; cursor:pointer; }
       .other-accordion-toggle:after { content:none; }
       .other-accordion-content[hidden] { display:none !important; }
+      .about-sections[hidden] { display:none !important; }
       .active-toggle-button { align-self:center; flex:0 0 31px; width:31px; height:29px; margin:0; padding:3px; line-height:0; vertical-align:middle; }
       .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
       .module-grid[hidden],.new-dot[hidden] { display:none !important; }
@@ -907,7 +908,9 @@
       });
       for (const category of ordered) {
         const section = document.createElement("section"); section.className = "section";
-        const collapsed = !state.expandedCategories.has(category);
+        const hasNewModule = grouped.get(category).some(module => module.isNew === true);
+        const collapsed = !state.expandedCategories.has(category) && !hasNewModule;
+        if (hasNewModule) state.expandedCategories.add(category);
         const heading = document.createElement("button"); heading.type = "button"; heading.className = "section-title category-toggle";
         heading.setAttribute("aria-expanded", String(!collapsed));
         const headingLabel = document.createElement("span"); headingLabel.textContent = category;

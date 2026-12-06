@@ -50,9 +50,10 @@
     notifyToolbarState(panel?.isVisible() === true);
   }
 
-  extensionApi?.runtime?.onMessage?.addListener(message => {
+  extensionApi?.runtime?.onMessage?.addListener((message, sender, sendResponse) => {
     if (message?.type === "YTMH_GET_PANEL_STATE") {
-      return { active: hubActive, visible: panel?.isVisible() === true };
+      sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true });
+      return false;
     }
     if (message?.type === "YTMH_TOGGLE_PANEL") panel?.toggle();
   });
@@ -100,13 +101,11 @@
       return 0;
     };
     for (const module of modules) {
-      module.isNew = importBadgePending === true &&
-        Boolean(module.introducedInVersion) &&
+      module.isNew = importBadgePending === true && Boolean(module.introducedInVersion) &&
         compareVersions(module.introducedInVersion, settingsSourceVersion) > 0;
       for (const setting of module.settings || []) {
-        setting.isNew = importBadgePending === true &&
-          Boolean(setting.introducedInVersion) &&
-          compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
+        setting.isNew = importBadgePending === true && (module.isNew === true ||
+          (Boolean(setting.introducedInVersion) && compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0));
       }
     }
     const handlePanelVisibility = visible => {
@@ -176,8 +175,8 @@
           module.isNew = importBadgePending && Boolean(module.introducedInVersion) &&
             compareVersions(module.introducedInVersion, settingsSourceVersion) > 0;
           for (const setting of module.settings || []) {
-            setting.isNew = importBadgePending && Boolean(setting.introducedInVersion) &&
-              compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
+            setting.isNew = importBadgePending && (module.isNew === true ||
+              (Boolean(setting.introducedInVersion) && compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0));
           }
         }
         panel?.updateModules?.(manager.list());

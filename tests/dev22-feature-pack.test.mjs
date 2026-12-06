@@ -85,6 +85,26 @@ test("Return YouTube Dislike feature only reads public vote counts and has host 
   }
 });
 
+test("toolbar state replies correctly and synchronizes every open tab", async () => {
+  const background = await read("src/background.js");
+  assert.ok(background.includes("async function syncAllTabs()"));
+  assert.ok(background.includes("extensionApi.tabs.query({})"));
+  assert.ok(background.includes("void syncAllTabs()"));
+  assert.ok(entry.includes("sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true })"));
+});
+
+test("Other tab controls stay hidden in Features and imported modules reveal their category", async () => {
+  assert.ok(panel.includes(".about-sections[hidden] { display:none !important; }"));
+  assert.ok(panel.includes("const hasNewModule = grouped.get(category).some(module => module.isNew === true)"));
+  assert.ok(entry.includes("module.isNew === true ||"));
+  const blacklist = await read("src/modules/blacklist-manager.js");
+  const tabbed = await read("src/modules/tabbed-watch-layout.js");
+  const wallpaper = await read("src/modules/custom-wallpaper.js");
+  assert.ok(blacklist.includes('introducedInVersion:"0.1.0-dev.22"'));
+  assert.ok(tabbed.includes('introducedInVersion:"0.1.0-dev.22"'));
+  assert.ok(wallpaper.includes('introducedInVersion:"0.1.0-dev.22"'));
+});
+
 test("new security and view categories are ordered in the panel", async () => {
   assert.ok(panel.includes('"Güvenlik ve Gizlilik"'));
   assert.ok(panel.includes('"Görünüm ve kişiselleştirme"'));

@@ -48,8 +48,13 @@
     }
   }
 
-  async function applyAllKnownTabs() {
-    for (const tabId of tabVisibility.keys()) await applyTabState(tabId);
+  async function syncAllTabs() {
+    try {
+      const tabs = await extensionApi.tabs.query({});
+      await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => syncTabState(tab.id)));
+    } catch (error) {
+      console.warn("[YTMH] toolbar tabs synchronization failed:", error);
+    }
   }
 
   async function syncTabState(tabId) {
@@ -80,7 +85,7 @@
       await action.setIcon({ path: ICONS[defaultState] });
       await action.setTitle({ title: TITLES[defaultState] });
     } catch {}
-    await syncActiveTab();
+    await syncAllTabs();
   });
 
   extensionApi.runtime.onMessage?.addListener((message, sender) => {
@@ -95,8 +100,7 @@
   extensionApi.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== "local" || !changes["panel.active"]) return;
     hubActive = changes["panel.active"].newValue !== false;
-    void applyAllKnownTabs();
-    void syncActiveTab();
+    void syncAllTabs();
   });
 
   extensionApi.tabs?.onActivated?.addListener(({ tabId }) => {
@@ -108,12 +112,13 @@
   });
 
   extensionApi.tabs?.onRemoved?.addListener(tabId => tabVisibility.delete(tabId));
+  extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => { tabVisibility.delete(removedTabId); void syncTabState(addedTabId); });
 
   action.onClicked?.addListener(tab => {
     if (tab?.id == null) return;
     try {
       const pending = extensionApi.tabs.sendMessage(tab.id, { type: "YTMH_TOGGLE_PANEL" });
-      pending?.catch?.(error => console.debug("[YTMH] panel toggle message unavailable:", error));
+      pending?.then?.(() => syncTabState(tab.id)).catch?.(error => console.debug("[YTMH] panel toggle message unavailable:", error));
     } catch (error) {
       console.debug("[YTMH] panel toggle message unavailable:", error);
     }

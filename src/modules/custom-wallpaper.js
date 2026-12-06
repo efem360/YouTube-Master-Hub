@@ -8,7 +8,7 @@
     async function setSetting(key,value){if(key!=="imageDataUrl")throw new Error("Bilinmeyen duvarkağıdı ayarı.");if(value!==""&&(typeof value!=="string"||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value)||value.length>MAX_LENGTH))throw new Error("Görsel geçersiz veya 1,9 MB sınırını aşıyor.");image=value;await storage.set(KEY,image);settings[0].value={hasImage:Boolean(image),imageDataUrl:image};if(enabled&&image)apply();}
     function start(){if(!image)throw new Error("Önce ayarlardan bir duvarkağıdı görseli yükleyin.");enabled=true;apply();}
     function stop(){enabled=false;style?.remove();style=null;document.documentElement.classList.remove("ytmh-custom-wallpaper-active");}
-    const settings=[{key:"imageDataUrl",label:"Duvarkağıdı görseli",type:"wallpaper-upload",value:{hasImage:false,imageDataUrl:""}}];
+    const settings=[{key:"imageDataUrl",label:"Duvarkağıdı görseli",type:"wallpaper-upload",introducedInVersion:"0.1.0-dev.22",value:{hasImage:false,imageDataUrl:""}}];
     return {id:"custom-wallpaper",label:"Duvarkağıdı Oluştur",category:"Görünüm ve kişiselleştirme",introducedInVersion:"0.1.0-dev.22",description:"Bilgisayarından yüklediğin görseli YouTube arka planı olarak kullanır.",details:"Görsel herhangi bir web sitesinden alınmaz. Seçtiğin dosya tarayıcı eklentisinin yerel depolamasına sıkıştırılmış veri olarak kaydedilir. Önce görseli yüklemen gerekir; ardından özellik anahtarını açabilirsin. Görseli kaldırmak için önce özelliği kapat.",defaultEnabled:false,settings,loadSettings,setSetting,canEnable:()=>Boolean(image),disabledReason:"Önce ayarlardan bir duvarkağıdı görseli yükleyin.",start,stop};
   }
   globalThis.YTMH.createCustomWallpaperModule=createCustomWallpaperModule;
