@@ -20,8 +20,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Ayrıntılar: [Harici Proje Araştırması ve Kararlılık Planı](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md).
 
 ### Doğrulama
-- GitHub Actions [47601885623](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623) başarılı: `npm run check`, 103/103 test, Chrome ve Firefox derlemeleri geçti.
-- Chrome artifact [15967243831](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15966927813); Firefox artifact [15967378412](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601885623/artifacts/15967117786).
+- GitHub Actions [47602002277](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277) başarılı: `npm run check`, 103/103 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome artifact [15966764721](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15966927813); Firefox artifact [15967735275](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15967117786).
 - Bu CI sonucu gerçek YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Chrome/Firefox canlı testleri ve CPU profili henüz yapılmadı.
 
 
