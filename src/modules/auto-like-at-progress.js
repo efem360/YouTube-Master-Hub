@@ -166,6 +166,7 @@
 
     return {
       id: "auto-like-at-progress",
+      storageKeys: ["autoLikeAtProgress.percent"],
       label: "İzlenme Yüzdesinde Otomatik Beğeni",
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
