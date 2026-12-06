@@ -25,8 +25,8 @@ for (const [id, factory, path] of modules) {
     assert.ok(entry.includes(factory), factory);
     const source = await read(path);
     assert.ok(source.includes('id: "' + id + '"') || source.includes('id:"' + id + '"'));
-    assert.ok(source.includes("function start(){"));
-    assert.ok(source.includes("function stop(){"));
+    assert.ok(source.includes("function start()"));
+    assert.ok(source.includes("function stop()"));
     assert.ok(!source.includes("GM_getValue"));
     assert.ok(!source.includes("GM_setValue"));
     assert.ok(!source.includes("unsafeWindow"));
