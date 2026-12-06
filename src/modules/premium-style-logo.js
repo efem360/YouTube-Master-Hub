@@ -48,7 +48,8 @@
           }
         }
       });
-      observer.observe(document.documentElement, {childList:true, subtree:true});
+      const root = document.querySelector("ytd-masthead, #masthead-container") || document.querySelector("ytd-app") || document.documentElement;
+      observer.observe(root, {childList:true, subtree:true});
     }
     function stop() {
       if (!enabled) return;
