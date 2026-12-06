@@ -17,7 +17,7 @@ CI and package creation are not live acceptance. PR #5 remains open until the de
 
 ## Priority 0 — dev.24 fix acceptance
 
-The first source-level fixes are committed; CI passed 102/102 tests and both browser builds. Live YouTube acceptance and CPU profiling are pending. PR #5 head tracks dev.24.
+The first source-level fixes are committed; CI passed 102/102 tests and both browser builds. Live YouTube acceptance and CPU profiling are pending. PR #5 head tracks dev.24. The blacklist now also matches exact UC channel IDs and watches late identity hydration.
 
 1. Verify blacklist hiding on Home, Search, comments and Shorts renderer types.
 2. Use CPU profiling to confirm subscription filtering/highlighting process only affected inserted cards in mutation callbacks.
