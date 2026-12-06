@@ -4,14 +4,26 @@
 
 ## Güncel temel
 
-- Sürüm: `0.1.0-dev.22`
+- Sürüm: `0.1.0-dev.23`
 - Çalışma dalı: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), `main` dalına açık ve henüz birleştirilmemiş.
-- CI: [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) başarılı; 90/90 test, Chrome ve Firefox derlemeleri başarılı.
-- Artifact: [Chrome artifact 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) ve [Firefox artifact 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
+- CI: [47595899427](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) başarılı; 99/99 test, Chrome ve Firefox derlemeleri başarılı.
+- Artifact: [Chrome artifact 15964398368](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964398368) ve [Firefox artifact 15964782239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964782239).
 - Canlı kabul: tamamlanmadı. Kullanıcının son testinde çapraz sekme senkronizasyonu, Diğer sekmesinin bağımsız bölümleri ve altı görsel yerleşim önizlemesi başarılı; toolbar ikonları ve yedek farkı işaretleri başarısız; üç Diğer kontrolünün Özellikler bölümünde de görünmesi yerleşim hatası olarak bildirildi.
 
 CI veya paket üretimi canlı kabul yerine geçmez. PR #5, dev.21 kullanıcı testinde bildirilen arayüz sorunları Chrome ve Firefox'ta yeniden denenmeden birleştirilmemelidir.
+
+## Öncelik 0 — dev.23 performans ve davranış kabulü
+
+Kod düzeyinde artımlı DOM taraması, modül bazlı depolama senkronizasyonu ve panel klavye izolasyonu düzeltildi. CI 99/99 test ve iki tarayıcı derlemesini geçti. Bu, canlı kabul veya CPU profili değildir.
+
+1. YouTube ana sayfa, izleme, Shorts ve arama sayfalarında fan/CPU davranışını ölç.
+2. Karalisteye eklenen kanalın video kartı, yorumları ve Shorts içeriklerinin yalnızca o kanala ait olanları gizlediğini doğrula.
+3. Beyaz liste muafiyetini aynı kanalın farklı renderer türlerinde doğrula.
+4. Paneldeki Karaliste metin alanlarına yazarken Space/K/J/L ve diğer YouTube kısayollarının oynatıcıyı etkilemediğini doğrula.
+5. Beğenmeme sayısının normal video ve Shorts üzerinde API gecikmesi, zaman aşımı ve sayfa geçişlerinde doğru butona eklendiğini doğrula.
+6. Her özelliği tek tek açıp kapatarak CPU kullanımındaki farkı ölç; özellik kaynaklı yükü ayır.
+7. Chrome ve Firefox kabul sonuçlarını ayrı kaydet. CI başarısı canlı testin yerine geçmez.
 
 ## Öncelik 0 — dev.21 kabul engelleri
 
