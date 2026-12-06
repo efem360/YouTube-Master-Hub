@@ -134,13 +134,19 @@ test("current modules have explicit categories and detailed descriptions", async
 });
 
 
-test("panel keyboard events are isolated after internal controls process them", async () => {
+test("panel keyboard isolation is registered before YouTube page listeners", async () => {
   const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
-  assert.ok(panel.includes("host.addEventListener(type, isolatePanelInputKeys, false)"));
-  assert.ok(panel.includes("event.stopPropagation()"));
-  assert.ok(panel.includes("path.includes(host)"));
+  assert.ok(panel.includes("handleKeydown: event =>"));
+  assert.ok(panel.includes("stopForwardedPanelKeys"));
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
-  assert.ok(entry.includes('event.composedPath?.().some(node => node?.id === "ytmh-panel-host")'));
+  assert.ok(entry.includes('window.addEventListener(type, isolatePanelKeyboard, true)'));
+  assert.ok(entry.includes("event.stopImmediatePropagation()"));
+  assert.ok(entry.includes("if (!event.isTrusted) return;"));
+  assert.ok(entry.indexOf("isolatePanelKeyboard") < entry.indexOf("async function boot()"));
+  for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
+    assert.equal(manifest.content_scripts[0].run_at, "document_start");
+  }
 });
 
 test("additional content and player features are registered and clean up", async () => {
