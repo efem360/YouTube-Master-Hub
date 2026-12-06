@@ -2,6 +2,20 @@
 
 > Audit date: 2026-12-06. This inventory statically records source entries, `_runtime` functions and declared page scopes. It is not evidence that the plugins currently work on YouTube.
 
+## dev.23 runtime performance audit
+
+The WebExtension runtime was statically reviewed separately from the 78-plugin source inventory. The following unnecessary work patterns were corrected:
+
+- Blacklist and subscription filters process added renderer/link subtrees rather than rescanning the entire page after each mutation.
+- Premium-style logo processes inserted logo subtrees only.
+- The members-only filter's redundant document-wide observer was removed.
+- Live-chat observation is scoped to the watch layout.
+- Storage synchronization is limited to modules declaring changed keys.
+- Panel keyboard events are isolated from document-level shortcuts.
+- Dislike count requests have a timeout and bounded button discovery.
+
+CI [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed 101/101 tests and both browser builds. Static tests do not measure CPU use; live YouTube profiling and owner acceptance remain required.
+
 ## Summary
 
 - The source contains **78 plugin registrations**, each with a `_runtime` function. Presence in source does not prove current runtime compatibility.
