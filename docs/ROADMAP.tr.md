@@ -6,6 +6,8 @@
 
 - Sürüm: `0.1.0-dev.24`
 - Çalışma dalı: `fix/dev24-stability`
+- CI: [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) başarılı; 102/102 test, Chrome ve Firefox derlemeleri başarılı.
+- Paketler: [Chrome 15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), `main` dalına açık ve henüz birleştirilmemiş.
 - CI: [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) başarılı; 101/101 test, Chrome ve Firefox derlemeleri başarılı.
 - Artifact: [Chrome artifact 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867) ve [Firefox artifact 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
@@ -15,7 +17,7 @@ CI veya paket üretimi canlı kabul yerine geçmez. PR #5, dev.21 kullanıcı te
 
 ## Öncelik 0 — dev.24 düzeltmelerinin kabulü
 
-İlk kod düzeltmeleri yapıldı; CI ve gerçek YouTube kabulü bekleniyor.
+İlk kod düzeltmeleri yapıldı; CI 102/102 test ve iki tarayıcı derlemesini geçti. Gerçek YouTube kabulü ve CPU profili bekleniyor.
 
 1. Karaliste işaretleyicisinin ana sayfa, arama, yorum ve Shorts renderer'larında doğru gizlendiğini doğrula.
 2. Yalnızca Abonelikler ve Abone Kanal Vurgulayıcı modüllerinde kaydırma sırasında mutation callback'lerinin tam tarama yapmadığını CPU profiliyle doğrula.
