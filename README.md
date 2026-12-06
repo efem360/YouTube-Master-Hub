@@ -6,7 +6,7 @@ A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3
 
 ## dev.24 stability pass
 
-- Fixed the blacklist marker/CSS selector mismatch found during owner acceptance.
+- Fixed the blacklist marker/CSS selector mismatch found during owner acceptance; added exact UC channel-ID matching and targeted reprocessing for late href/identity hydration.
 - Subscription filtering and highlighting now process affected inserted card/link subtrees in mutation callbacks instead of rescanning the full feed after each mutation.
 - Corrected Premium-style logo startup and live-chat collapsed-default lifecycle behavior.
 - Moved keyboard isolation ahead of YouTube page listeners; manifests now inject at `document_start`.
