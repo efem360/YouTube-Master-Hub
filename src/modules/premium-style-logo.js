@@ -9,12 +9,10 @@
       return Boolean(document.querySelector("#avatar-btn")) &&
         !document.querySelector('a[href^="https://accounts.google.com"]');
     }
-    function apply() {
-      if (!enabled || !isSignedIn()) return;
-      for (const svg of document.querySelectorAll("ytd-logo > yt-icon svg, ytd-logo svg")) {
+    function applyLogo(logo) {
+      if (!enabled || !logo?.matches?.("ytd-logo") || !isSignedIn()) return;
+      for (const svg of logo.querySelectorAll("yt-icon svg, svg")) {
         if (originals.has(svg)) continue;
-        const logo = svg.closest("ytd-logo");
-        if (!logo) continue;
         originals.set(svg, {
           width:svg.getAttribute("width"), height:svg.getAttribute("height"),
           viewBox:svg.getAttribute("viewBox"),
@@ -31,11 +29,25 @@
         logo.setAttribute("is-red-logo", "");
       }
     }
+    function applyRoot(root) {
+      if (!enabled || !root) return;
+      if (root.nodeType === Node.ELEMENT_NODE) {
+        const logo = root.matches?.("ytd-logo") ? root : root.closest?.("ytd-logo");
+        if (logo) applyLogo(logo);
+      }
+      for (const logo of root.querySelectorAll?.("ytd-logo") || []) applyLogo(logo);
+    }
     function start() {
       if (enabled) return;
       enabled = true;
-      apply();
-      observer = new MutationObserver(apply);
+      applyRoot(document);
+      observer = new MutationObserver(records => {
+        for (const record of records) {
+          for (const node of record.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) applyRoot(node);
+          }
+        }
+      });
       observer.observe(document.documentElement, {childList:true, subtree:true});
     }
     function stop() {
