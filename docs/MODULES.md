@@ -4,7 +4,7 @@
 
 ## dev.23 performance hotfix status
 
-CI [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed 101/101 tests and both browser builds. This is automated verification only; live YouTube behavior and CPU usage have not yet been accepted.
+CI [47596663633](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633) passed 101/101 tests and both browser builds. This is automated verification only; live YouTube behavior and CPU usage have not yet been accepted.
 
 - Blacklist, subscription-only filtering and subscription highlighting process newly inserted renderer/link subtrees incrementally.
 - Premium-style logo processes newly inserted logo subtrees; the members-only filter no longer has a redundant document-wide observer.
