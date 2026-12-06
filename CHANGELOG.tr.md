@@ -4,6 +4,23 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.23 — Performans ve etkileşim düzeltmeleri
+
+### Düzeltildi
+- Karaliste taraması tam sayfa yeniden taraması yerine yeni eklenen renderer alt ağaçlarını işler; hızlı ekleme, kanal handle'ını tercih eder.
+- Abonelik kanal vurgulama ve yalnızca abone olunan kanallar filtresi yeni eklenen kart/link'leri artımlı işler.
+- Premium tarzı logo gözlemcisi her DOM değişiminde tüm belgeyi taramaz; yalnızca eklenen logo alt ağaçlarını işler.
+- Katıl'a özel içerik filtresindeki gereksiz belge-geneli gözlemci kaldırıldı.
+- Modül yöneticisi depolama değişiminde yalnızca değişen anahtarları bildiren modülleri yeniden yükler; ilgisiz modüller durdurulup başlatılmaz.
+- Panel klavye olayları panelin kendi kontrol işleyicileri çalıştıktan sonra belgeye yayılmaz; Ctrl+Alt+Y kısayolu panelin kendi alanlarında tetiklenmez.
+- Beğenmeme sayacı YouTube sayfa verisi olaylarını dinler, isteği 7 saniyede sınırlar ve sayıyı yerel beğenmeme düğmesine ekler. Düğme geç oluşturulursa sınırlı süre hafif aralıklarla aranır; sayfa-geneli MutationObserver kullanılmaz.
+
+### Doğrulama
+- GitHub Actions [47595899427](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) başarılı: npm run check, 99/99 test, Chrome ve Firefox derlemeleri geçti.
+- Chrome artifact [15964398368](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964398368); Firefox artifact [15964782239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427/artifacts/15964782239).
+- Bu doğrulama otomatik test ve paket üretimidir. YouTube üzerinde gerçek tarayıcı/CPU profili ve kullanıcı kabul testi henüz yapılmadı; performans sorununun tamamen çözüldüğü iddia edilmez.
+
+
 ## 0.1.0-dev.22 — Karaliste, sekmeli görünüm, yerel duvarkağıdı ve beğenmeme sayısı
 
 - Karaliste/beyaz liste, joker karakter, hızlı ekleme, yorum/Shorts denetimi ve video sahibi kontrolü içeren Karaliste Oluştur modülü eklendi.
