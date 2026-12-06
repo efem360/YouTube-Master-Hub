@@ -4,7 +4,7 @@
 
 ## dev.23 performans hotfix durumu
 
-[CI 47595899427](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) başarılı: 99/99 test, Chrome ve Firefox derlemeleri tamamlandı. Bu yalnızca otomatik doğrulamadır; gerçek YouTube performansı ve işlev kabulü kullanıcı tarafından henüz yeniden test edilmedi.
+[CI 47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) başarılı: 101/101 test, Chrome ve Firefox derlemeleri tamamlandı. Bu yalnızca otomatik doğrulamadır; gerçek YouTube performansı ve işlev kabulü kullanıcı tarafından henüz yeniden test edilmedi.
 
 - Karaliste, abonelik filtresi ve abone kanal vurgulama: yeni eklenen renderer/link alt ağaçları üzerinde artımlı tarama.
 - Premium tarzı logo: her DOM değişiminde belgeyi yeniden taramak yerine eklenen logo alt ağaçlarını işleme.
