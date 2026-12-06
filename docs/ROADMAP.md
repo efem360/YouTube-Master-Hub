@@ -6,8 +6,8 @@
 
 - Version: `0.1.0-dev.24`
 - Working branch: `fix/dev24-stability`
-- CI: [47601885623](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) passed 103/103 tests and both Chrome/Firefox builds.
-- Packages: [Chrome 15967243831](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967378412](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
+- CI: [47602002277](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) passed 103/103 tests and both Chrome/Firefox builds.
+- Packages: [Chrome 15966764721](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967735275](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
 - CI: [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed; 101/101 tests and both browser builds passed.
 - Artifacts: [Chrome artifact 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) and [Firefox artifact 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
