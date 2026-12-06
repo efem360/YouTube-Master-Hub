@@ -2,7 +2,7 @@
 
 A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3).
 
-> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build; both ZIP artifacts were uploaded. Live YouTube acceptance is still pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
+> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI run [47592311336](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336) passed `npm run check`, 90/90 tests, Chrome build and Firefox build; both ZIP artifacts were uploaded. Live YouTube acceptance is still pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
 
 ## Project purpose and scope
 
@@ -114,4 +114,4 @@ A passing CI run proves the checks and builds recorded by that workflow. It does
 - Local wallpaper upload stored in extension-local storage.
 - Read-only Return YouTube Dislike estimated count display.
 - Static inventory of all 78 Advanced Control Panel plugins: [audit](docs/ADVANCED-PANEL-AUDIT.md).
-- CI passed 90/90 tests and both browser builds. Chrome ZIP SHA-256: `94aaa51db61ac2dfdfc893400177e2687b315397a33ec8ef01d18152e239145e`; Firefox ZIP SHA-256: `f771abae98eabed94ba050a8530cc93b291decb6203135156c3febe31a34f005`. Live browser acceptance remains pending. See [release gates](docs/RELEASE.md).
+- CI passed 90/90 tests and both browser builds. Chrome ZIP SHA-256: `62766f42e33d38afd1149cec1dfe464cf730fdc3e5cd04edfb9a22da3e6cae25`; Firefox ZIP SHA-256: `97c3467d1b6f6f0ccfac093a6475e963126b41873544a0eacc926c4c7eda8be2`. Live browser acceptance remains pending. See [release gates](docs/RELEASE.md).

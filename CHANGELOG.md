@@ -12,7 +12,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Added read-only Return YouTube Dislike count display. It reads the public votes endpoint and does not submit votes.
 - Added a static audit of all 78 Advanced Control Panel source plugins.
 - Age-restriction bypass was not integrated: the supplied source forwards captured Google authorization headers to a third-party account proxy.
-- CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. Artifacts: [Chrome 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906), SHA-256 `94aaa51db61ac2dfdfc893400177e2687b315397a33ec8ef01d18152e239145e`; [Firefox 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960), SHA-256 `f771abae98eabed94ba050a8530cc93b291decb6203135156c3febe31a34f005`. Live YouTube acceptance remains pending.
+- CI run [47592311336](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. The workflow now uses `actions/upload-artifact@v7.0.2`, removing the Node 20 / `punycode` / `url.parse()` deprecation warnings. Artifacts: [Chrome 15962832928](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336/artifacts/15962832928), SHA-256 `62766f42e33d38afd1149cec1dfe464cf730fdc3e5cd04edfb9a22da3e6cae25`; [Firefox 15962857861](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336/artifacts/15962857861), SHA-256 `97c3467d1b6f6f0ccfac093a6475e963126b41873544a0eacc926c4c7eda8be2`. Live YouTube acceptance remains pending.
 
 ## [0.1.0-dev.21]
 

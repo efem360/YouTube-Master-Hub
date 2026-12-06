@@ -7,8 +7,8 @@
 - Version: `0.1.0-dev.22`
 - Working branch: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
-- CI: [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed; 90/90 tests and both browser builds passed.
-- Artifacts: [Chrome artifact 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906) and [Firefox artifact 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960).
+- CI: [47592311336](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336) passed; 90/90 tests and both browser builds passed.
+- Artifacts: [Chrome artifact 15962832928](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336/artifacts/15962832928) and [Firefox artifact 15962857861](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336/artifacts/15962857861).
 - Live acceptance: incomplete. The owner passed cross-tab synchronization, independent Other sections and six visual layout previews; toolbar icons and import-difference markers failed; the three Other controls were also visible in Features.
 
 CI and package creation are not live acceptance. PR #5 remains open until the dev.21 owner-reported UI defects are retested in Chrome and Firefox.
