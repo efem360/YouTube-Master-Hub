@@ -14,7 +14,7 @@ The WebExtension runtime was statically reviewed separately from the 78-plugin s
 - Panel keyboard events are isolated from document-level shortcuts.
 - Dislike count requests have a timeout and bounded button discovery.
 
-CI [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed 101/101 tests and both browser builds. Static tests do not measure CPU use; live YouTube profiling and owner acceptance remain required.
+CI [47596663633](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596663633) passed 101/101 tests and both browser builds. Static tests do not measure CPU use; live YouTube profiling and owner acceptance remain required.
 
 ## Summary
 
