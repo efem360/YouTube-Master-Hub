@@ -9,6 +9,8 @@
     let preferredCollapsed = true;
     let currentChat = null;
     let observedRoot = null;
+    let chatClickHandler = null;
+    let chatClickFrame = null;
 
     function updateChatData(data, collapsed) {
       const renderer = data?.liveChatRenderer;
@@ -41,11 +43,26 @@
       syncChatElement(true);
     }
 
+    function onChatInteraction(event) {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (!target?.closest("#show-hide-button, button[aria-label*='collapse chat' i], button[aria-label*='expand chat' i]")) return;
+      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
+      chatClickFrame = requestAnimationFrame(() => {
+        chatClickFrame = null;
+        if (enabled && currentChat?.isConnected) preferredCollapsed = Boolean(currentChat.collapsed);
+      });
+    }
+
     function syncChatElement(force = false) {
       const chat = document.getElementById("chat");
       if (!chat) return;
-      if (chat !== currentChat) currentChat = chat;
-      if (force || Boolean(chat.collapsed) !== preferredCollapsed) {
+      if (chat !== currentChat) {
+        currentChat?.removeEventListener("click", chatClickHandler, true);
+        currentChat = chat;
+        if (!chatClickHandler) chatClickHandler = onChatInteraction;
+        chat.addEventListener("click", chatClickHandler, true);
+        chat.collapsed = preferredCollapsed;
+      } else if (force) {
         chat.collapsed = preferredCollapsed;
       }
     }
@@ -110,7 +127,11 @@
       domObserver?.disconnect();
       domObserver = null;
       observedRoot = null;
+      currentChat?.removeEventListener("click", chatClickHandler, true);
       currentChat = null;
+      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
+      chatClickFrame = null;
+      chatClickHandler = null;
       pageDataHandler = navigationHandler = null;
     }
 
