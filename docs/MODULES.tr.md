@@ -1,6 +1,19 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-**Son eşitleme:** 2026-12-06 · **Sürüm:** 0.1.0-dev.22 · **PR:** #5, açık ve birleştirilmemiş.
+**Son eşitleme:** 2026-12-06 · **Sürüm:** 0.1.0-dev.23 · **PR:** #5, açık ve birleştirilmemiş.
+
+## dev.23 performans hotfix durumu
+
+[CI 47595899427](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) başarılı: 99/99 test, Chrome ve Firefox derlemeleri tamamlandı. Bu yalnızca otomatik doğrulamadır; gerçek YouTube performansı ve işlev kabulü kullanıcı tarafından henüz yeniden test edilmedi.
+
+- Karaliste, abonelik filtresi ve abone kanal vurgulama: yeni eklenen renderer/link alt ağaçları üzerinde artımlı tarama.
+- Premium tarzı logo: her DOM değişiminde belgeyi yeniden taramak yerine eklenen logo alt ağaçlarını işleme.
+- Katıl'a özel içerik: gereksiz belge-geneli gözlemci kaldırıldı.
+- Depolama: yalnızca değişen anahtarı tanımlayan modüller yeniden yüklenir.
+- Panel klavyesi: panel içi olaylar kendi kontrolleri işlendikten sonra belgeye yayılmaz.
+- Beğenmeme sayacı: 7 saniyelik istek sınırı, 15 dakikalık önbellek ve sınırlı buton keşif denemesi.
+
+**Kullanıcı testinde başarısız olarak kayıtlı konular kapanmış sayılmaz:** Karaliste eşleştirmesi, Shorts kapsamı, panelde yazarken YouTube kısayolları, beğenmeme API gecikmesi ve genel CPU/fan yükü canlı test bekliyor.
 
 ## Durum tanımları
 
