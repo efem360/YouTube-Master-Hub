@@ -1,6 +1,6 @@
 # Ana Kaynak Kataloğu — efem360 YouTube Kontrol Paneli
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](../docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](../docs/MODULES.tr.md) ve [Yol Haritası](../docs/ROADMAP.tr.md) belgelerine bakın.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve birleştirilmedi. [47590982719 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) 90/90 test ile Chrome/Firefox derlemelerini geçti; YouTube canlı kabulü bekliyor. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
 
 
 Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **23 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Kök arşivde dev.22 için eklenen iki bağımsız userscript ile toplam 30 JavaScript dosyası bulunur; sekiz ham girdi ayrıca `incoming/` altında korunur.
@@ -113,11 +113,6 @@ Master Hub kaynağındaki Otomatik Beğeni eşik işareti ve hata ayıklama kay�
 ## dev.17 uygulama notu
 
 Abonelik Ayarları ayrı bir kontrol modülüdür; Abone Kanal Vurgulayıcı ve abonelik filtresi bu modül açık ve liste hazır olmadan etkinleşemez. Tarama mevcut kayıtları birleştirir, durdurulabilir ve UTF-8 TXT olarak dışa aktarılabilir; tam InnerTube/iframe senkronizasyonu değildir. Otomatik Beğeni arayüzünde Hata Ayıklama kaldırıldı, 1–99 eşik alanı ve aynı satırda sayaç/sıfırlama kullanılır. Yorum sütunu yanındaki öneriler ekran yüksekliğinde bağımsız kaydırılır. Akış reklam filtresi statement banner/mealbar tanıtımlarını gizler ve aktif reklamda etkin Skip düğmesine basar; atlanamayan reklamlar engellenmez. Shorts menü girişi de gizlenir. Ayrıntılar [özellik envanteri](../docs/MODULES.tr.md) ve [yol haritasında](../docs/ROADMAP.tr.md).
-
-
-## dev.22 bağımsız teslimatlar
-
-Beğenmeme sayısı ve yerel duvarkağıdı için bağımsız Tampermonkey betikleri kök dizine eklendi. Kullanıcı Engelleyici ve Sekmeli Görünümün mevcut kök betikleri korunur. Yaş Sınırı Atlama betiği, üçüncü taraf proxy'ye Google oturum/yetkilendirme başlıkları aktardığı için bağımsız teslimat olarak da üretilmedi.
 
 
 ## dev.22 bağımsız teslimatlar

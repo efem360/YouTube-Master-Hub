@@ -86,32 +86,19 @@ Aşağıdaki başlıklar mevcut kaynak envanterinde kısmi olarak tanımlanmış
 
 Karaliste Yöneticisi, Sekmeli Görünüm, yerel duvarkağıdı ve salt okunur Beğenmeme Sayısı dev.22 modülleri olarak eklendi. Aşağıdaki kalan kaynak adayları ayrı teknik/gizlilik değerlendirmesine tabidir.
 
-1. **Karaliste / Beyazliste Yöneticisi**
-   - Kanal adı, @handle ve kanal kimliğiyle kayıt.
-   - Tam eşleşme ve `*` jokerli kısmi eşleşme.
-   - Video, Shorts ve yorumlarda filtreleme; isteğe bağlı oynatmayı durdurma.
-   - Hızlı ekleme, dışa aktarma ve eşleşme istatistikleri.
-   - Belirsiz kanal eşleşmesinde içeriği yanlışlıkla gizlememe.
-
-2. **Return YouTube Dislike**
-   - Beğenmeme sayısını desteklenen API üzerinden gösterme.
-   - API hatası, kota ve yanıt yokluğu durumlarında YouTube arayüzünü bozmadan geri çekilme.
-   - İstek/yanıt önbelleği ve gizlilik açısından gereksiz veri toplamama.
-   - API anahtarı gerekiyorsa ortak ayarların yalnızca Diğer sekmesinde yönetilmesi.
-
-3. **Canlı Sohbeti Varsayılan Gizleme**
+1. **Canlı Sohbeti Varsayılan Gizleme**
    - Canlı yayın izleme sayfasında sohbeti varsayılan kapalı başlatma.
    - Kullanıcının elle açma/kapatma tercihine saygı.
    - SPA gezinmesi ve YouTube'un geç yüklenen sohbet bileşenleri.
    - Modül kapatıldığında sayfa davranışını geri yükleme.
 
-4. **Yapay Zekâ İçerik Filtresi**
+2. **Yapay Zekâ İçerik Filtresi**
    - Kaynaktaki Made with AI etiketini ve ilgili renderer verisini tanıma.
    - Gizle/soluklaştır ve ters filtre modları.
    - Shorts kapsamı, önbellek süresi ve eşzamanlı istek sınırı.
    - Etiket bulunmayan içeriği varsayılan olarak yanlış sınıflandırmama.
 
-5. **Otomatik Özet / Ask Otomasyonu**
+3. **Otomatik Özet / Ask Otomasyonu**
    - Ask paneli etiketlerini Türkçe ve diğer dillerde tanıma.
    - Özel özet istemi ve dil seçimi.
    - Panel açma, composer/focus yönetimi ve gönderim doğrulaması.

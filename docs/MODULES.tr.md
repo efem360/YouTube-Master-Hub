@@ -112,9 +112,6 @@ Bu maddeler kaynakta bulunan işlev kapsamını tanımlar; henüz panelde tamaml
 
 Kabul edilen her özellik için ham/orijinal JS `sources/incoming/` altında korunur, bağımsız efem360 Tampermonkey betiği `sources/` kökünde tutulur ve ayrı WebExtension modülü `src/modules/` altında uygulanır. İki çalışma zamanı birbirine bağımlı değildir. Sağlanan Yaş Sınırı Atlama kaynağı üçüncü tarafa kimlik doğrulama verisi aktardığı için kapsam dışında kalır.
 
-## Her yeni özellik için çift teslimat
-
-Yeni özellikler hem panelin yönettiği WebExtension modülü hem de bağımsız Tampermonkey betiği olarak teslim edilir. Ham/orijinal JS girdisi `sources/incoming/` altında korunur; tamamlanmış efem360 userscript `sources/` köküne, eklenti modülü `src/modules/` altına eklenir. İki uygulama birbirinin çalışma zamanı bağımlılığı değildir. Tamamlanma ölçütü ve işlem sırası [Yeni Özellik Geliştirme ve Kaynak Taşıma](FEATURE-WORKFLOW.tr.md) belgesinde tanımlıdır.
 
 ## Tamamlanma ölçütü
 
@@ -126,8 +123,8 @@ Kaynakta gerçekten bulunan her kullanıcı davranışı kaynakla eşleştirilme
 | Modül | Kategori | Durum | Açıklama |
 |---|---|---|---|
 | `blacklist-manager` | Güvenlik ve Gizlilik | Kod eklendi; CI 90/90 ve Chrome/Firefox derlemeleri geçti; canlı kabul bekliyor | Kara/beyaz liste, joker eşleşme, hızlı ekleme, yorum/Shorts/video sahibi kontrolleri |
-| `tabbed-watch-layout` | Görünüm ve kişiselleştirme | Kod eklendi; CI ve canlı kabul bekliyor | Açıklama, yorumlar ve videoları sekmeli alanda sunar; yorum sütunu modülüyle karşılıklı dışlama |
-| `custom-wallpaper` | Görünüm ve kişiselleştirme | Kod eklendi; CI ve canlı kabul bekliyor | Kullanıcının seçtiği görseli sıkıştırıp eklenti yerel depolamasında saklar |
-| `return-dislike-display` | Oynatıcı | Kod eklendi; CI ve canlı kabul bekliyor | RYD API'den yalnızca tahmini sayı okur; oy göndermez |
+| `tabbed-watch-layout` | Görünüm ve kişiselleştirme | Kod eklendi; CI 90/90 ve Chrome/Firefox derlemeleri geçti; canlı kabul bekliyor | Açıklama, yorumlar ve videoları sekmeli alanda sunar; yorum sütunu modülüyle karşılıklı dışlama |
+| `custom-wallpaper` | Görünüm ve kişiselleştirme | Kod eklendi; CI 90/90 ve Chrome/Firefox derlemeleri geçti; canlı kabul bekliyor | Kullanıcının seçtiği görseli sıkıştırıp eklenti yerel depolamasında saklar |
+| `return-dislike-display` | Oynatıcı | Kod eklendi; CI 90/90 ve Chrome/Firefox derlemeleri geçti; canlı kabul bekliyor | RYD API'den yalnızca tahmini sayı okur; oy göndermez |
 
 Yaş Sınırı Atlama modülü eklenmedi. Sağlanan kaynak Google `Authorization` ve ilgili oturum başlıklarını yakalayıp üçüncü taraf hesap proxy'sine iletiyor. Bu veri aktarımı güvenli biçimde kaldırılmadan özellik etkinleştirilmeyecek. Gelişmiş Kontrol Paneli'nin 78 eklentilik statik denetimi [ayrı belgede](ADVANCED-PANEL-AUDIT.tr.md).

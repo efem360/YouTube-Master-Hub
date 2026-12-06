@@ -12,13 +12,13 @@ This file records user-visible changes and repository history. Newest entries ap
 - Added read-only Return YouTube Dislike count display. It reads the public votes endpoint and does not submit votes.
 - Added a static audit of all 78 Advanced Control Panel source plugins.
 - Age-restriction bypass was not integrated: the supplied source forwards captured Google authorization headers to a third-party account proxy.
-- CI and live browser acceptance are pending for this commit.
+- CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. Artifacts: [Chrome 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906) and [Firefox 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960). Live YouTube acceptance remains pending.
 
 ## [0.1.0-dev.21]
 
 ### Live acceptance follow-up — 2026-12-06
 
-The owner tested the dev.21 package after the CI run. Cross-tab module/setting synchronization passed (with variable propagation delay); the three independent Other-tab sections passed; and all six visual watch-layout previews passed. Toolbar icon states failed in live use, import-difference red markers did not appear, and Quick Access / Shared API Key / Settings Import controls were also visible in Features instead of only in Other. These are open defects, not accepted fixes. PR #5 remains open and must not be merged until corrected and retested in Chrome and Firefox.
+The owner tested the dev.21 package after the CI run. Cross-tab module/setting synchronization passed (with variable propagation delay); the three independent Other-tab sections passed; and all six visual watch-layout previews passed. Toolbar icon states failed in live use, import-difference red markers did not appear, and Quick Access / Shared API Key / Settings Import controls were also visible in Features instead of only in Other. These were open defects at the time of the dev.21 test. Code-level corrections are included in dev.22; the owner must retest them in Chrome and Firefox before PR #5 is merged.
  — Cross-tab synchronization and visual settings feedback
 
 ### Fixed

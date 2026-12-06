@@ -109,8 +109,8 @@ Every real user-visible source behavior must be mapped, implemented or explicitl
 | Module | Category | Status | Description |
 |---|---|---|---|
 | `blacklist-manager` | Security & Privacy | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Blacklist/whitelist, wildcard matching, quick-add, comment/Shorts/channel-owner controls |
-| `tabbed-watch-layout` | View & Personalization | Code added; CI/live acceptance pending | Tabs for description, comments and related videos; mutually exclusive with Comments Beside Video |
-| `custom-wallpaper` | View & Personalization | Code added; CI/live acceptance pending | Compresses a user-selected image and stores it in extension-local storage |
-| `return-dislike-display` | Player | Code added; CI/live acceptance pending | Reads estimated count from RYD API; does not submit votes |
+| `tabbed-watch-layout` | View & Personalization | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Tabs for description, comments and related videos; mutually exclusive with Comments Beside Video |
+| `custom-wallpaper` | View & Personalization | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Compresses a user-selected image and stores it in extension-local storage |
+| `return-dislike-display` | Player | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Reads estimated count from RYD API; does not submit votes |
 
 The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](ADVANCED-PANEL-AUDIT.md).
