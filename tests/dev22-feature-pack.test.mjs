@@ -62,7 +62,7 @@ test("wallpaper upload is local-only and requires an image before activation", a
   assert.match(source, /wallpaper\\.imageDataUrl/);
   assert.match(source, /canEnable: \\(\\) => Boolean\\(image\\)/);
   assert.match(source, /data:image/);
-  assert.doesNotMatch(source, /https?:\\/\\//);
+  assert.equal(source.includes("https://") || source.includes("http://"), false);
   assert.match(panel, /setting\\.type === "wallpaper-upload"/);
   assert.match(panel, /createImageBitmap\\(file\\)/);
   assert.match(panel, /Duvarkağıdı yerel depolamaya kaydedildi/);
