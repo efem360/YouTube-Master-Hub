@@ -122,3 +122,32 @@ test("new security and view categories are ordered in the panel", async () => {
 // Re-run CI for the toolbar, import-marker and Other-tab fixes.
 
 // CI rerun after local wallpaper prerequisite refresh.
+
+
+test("blacklist matches channel handles and does not globally hide Shorts", async () => {
+  const source = await read("src/modules/blacklist-manager.js");
+  assert.ok(source.includes('matches(name,handle="")'));
+  assert.ok(source.includes('matches(name,handle)&&(!isShort||config.hideShorts)'));
+  assert.ok(!source.includes("ytd-reel-shelf-renderer,ytd-rich-section-renderer"));
+  assert.ok(panel.includes("Karalistedeki kanalların Shorts'larını gizle"));
+});
+
+test("wallpaper avoids fixed-background repaint behavior", async () => {
+  const source = await read("src/modules/custom-wallpaper.js");
+  assert.ok(!source.includes("background-attachment:fixed"));
+  assert.ok(source.includes("background-attachment:scroll"));
+});
+
+test("dislike count is inserted into native dislike control without a page-wide observer", async () => {
+  const source = await read("src/modules/return-dislike-display.js");
+  assert.ok(source.includes("dislike-button-view-model button"));
+  assert.ok(source.includes("button.append(badge)"));
+  assert.ok(!source.includes("MutationObserver"));
+  assert.ok(!source.includes('parent.append(badge)'));
+});
+
+test("tabbed layout has no order-selection setting", async () => {
+  const source = await read("src/modules/tabbed-watch-layout.js");
+  assert.ok(source.includes("const settings=[]"));
+  assert.ok(!source.includes('type:"tabbed-layout"'));
+});
