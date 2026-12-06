@@ -81,6 +81,20 @@
       .layout-preview-text:before,.layout-preview-text:after { content:""; display:block; height:2px; border-radius:2px; background:#7184a7; }
       .layout-preview-text:after { width:65%; opacity:.65; }
       .layout-actions-grid { display:grid; gap:6px; margin-top:4px; }
+      .custom-setting-box { display:grid; gap:7px; width:100%; margin-top:5px; }
+      .custom-setting-box textarea { width:100%; min-height:76px; resize:vertical; padding:7px; border:1px solid #465777; border-radius:7px; background:#101626; color:#eef2ff; font:10px/1.45 ui-monospace,Consolas,monospace; }
+      .custom-setting-hint { color:#8fa0c2; font-size:9px; line-height:1.4; }
+      .custom-setting-inline { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+      .custom-setting-inline label { display:flex; align-items:center; gap:4px; color:#cbd6ee; font-size:9px; }
+      .custom-setting-inline input[type="text"],.custom-setting-inline input[type="number"] { width:60px; padding:5px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }
+      .custom-setting-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+      .custom-setting-checks label { display:flex; align-items:center; gap:5px; color:#cbd6ee; font-size:9px; }
+      .tabbed-preview { display:flex; gap:3px; width:100%; padding:5px; border:1px solid #405274; border-radius:7px; background:#101a2c; }
+      .tabbed-preview span { flex:1; min-width:0; padding:6px 2px; border:1px solid #52698e; border-radius:5px; color:#dce7ff; background:#1b2a45; font-size:8px; text-align:center; white-space:nowrap; overflow:hidden; }
+      .tabbed-preview span:first-child { background:#405b91; border-color:#8da7ff; color:#fff; }
+      .wallpaper-preview { display:block; width:100%; max-height:110px; object-fit:cover; border:1px solid #405274; border-radius:8px; background:#101626; }
+      .wallpaper-file { width:100%; color:#cbd6ee; font-size:9px; }
+
       .layout-action-group { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; padding:7px; border:1px solid #30415f; border-radius:8px; background:#141f34; }
       .layout-action-name { min-width:0; color:#dce7ff; font-size:10px; font-weight:800; }
       .layout-action-buttons { display:flex; gap:4px; }
@@ -447,7 +461,7 @@
     const controls = new Map();
     const cards = new Map();
     const categories = new Map();
-    const categoryOrder = ["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Müzik", "Diğer"];
+    const categoryOrder = ["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Müzik", "Diğer", "Güvenlik ve Gizlilik"];
 
     function refreshModuleControls() {
       const prerequisitesReady = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;
@@ -578,6 +592,115 @@
           }
           settingsBox.append(caption, grid);
           continue;
+        }
+        if (setting.type === "blacklist-manager") {
+          const value = setting.value || {};
+          const box = document.createElement("div"); box.className = "custom-setting-box";
+          const makeArea = (labelText, key, hint) => {
+            const label = document.createElement("label"); label.textContent = labelText;
+            const area = document.createElement("textarea"); area.spellcheck = false;
+            area.value = Array.isArray(value[key]) ? value[key].join((value.separator || ",") + " ") : "";
+            area.placeholder = key === "blacklist" ? "@kanal, Kanal Adı, *kelime" : "@kanal veya Kanal Adı";
+            label.append(area);
+            if (hint) { const small = document.createElement("span"); small.className = "custom-setting-hint"; small.textContent = hint; label.append(small); }
+            box.append(label); return area;
+          };
+          const blacklist = makeArea("Karaliste", "blacklist", "Tam eşleşme veya başında * ile kısmi eşleşme.");
+          const whitelist = makeArea("Beyaz liste", "whitelist", "Beyaz listedeki kullanıcılar engellenmez.");
+          const inline = document.createElement("div"); inline.className = "custom-setting-inline";
+          const separatorLabel = document.createElement("label"); separatorLabel.textContent = "Ayırıcı";
+          const separator = document.createElement("input"); separator.type = "text"; separator.maxLength = 1; separator.value = value.separator || ",";
+          separatorLabel.append(separator);
+          const delayLabel = document.createElement("label"); delayLabel.textContent = "Tarama gecikmesi (ms)";
+          const delay = document.createElement("input"); delay.type = "number"; delay.min = "250"; delay.max = "5000"; delay.step = "50"; delay.value = String(value.scanDelay || 650);
+          delayLabel.append(delay); inline.append(separatorLabel, delayLabel); box.append(inline);
+          const checks = document.createElement("div"); checks.className = "custom-setting-checks";
+          const options = [
+            ["showButtons","Hızlı × düğmeleri"],["includeOwner","Video sahibini denetle"],
+            ["pauseVideo","Engellenen videoyu durdur"],["hideComments","Yorumları da gizle"],
+            ["hideShorts","Tüm Shorts'ları gizle"],["paused","Engellemeyi duraklat"]
+          ];
+          const inputs = {};
+          for (const [key,labelText] of options) {
+            const label = document.createElement("label"); const input = document.createElement("input");
+            input.type = "checkbox"; input.checked = value[key] === true; inputs[key] = input;
+            label.append(input, document.createTextNode(labelText)); checks.append(label);
+          }
+          box.append(checks);
+          const save = document.createElement("button"); save.type = "button"; save.className = "setting-apply"; save.textContent = "Karaliste ayarlarını kaydet";
+          save.addEventListener("click", async () => {
+            const sep = separator.value || ",";
+            if (sep.length !== 1 || /[*"\s]/.test(sep)) { setStatus("Ayırıcı tek karakter olmalı; *, tırnak veya boşluk kullanılamaz."); return; }
+            const parse = text => [...new Set(text.split(sep).map(x => x.trim()).filter(Boolean))];
+            const next = { blacklist:parse(blacklist.value), whitelist:parse(whitelist.value), separator:sep,
+              scanDelay:Math.min(5000,Math.max(250,Number(delay.value)||650)) };
+            for (const [key,input] of Object.entries(inputs)) next[key] = input.checked;
+            save.disabled = true;
+            try { await onConfigure(module.id, setting.key, next); setting.value = next; setStatus("Karaliste ayarları kaydedildi."); renderSettings(module); }
+            catch (error) { setStatus("Karaliste kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
+            finally { save.disabled = false; }
+          });
+          box.append(save); row.append(caption, box); settingsBox.append(row); continue;
+        }
+        if (setting.type === "tabbed-layout") {
+          const grid = document.createElement("div"); grid.className = "layout-order-grid";
+          const labels = { description:"Açıklama", comments:"Yorumlar", related:"Videolar" };
+          for (const option of setting.options || []) {
+            const button = document.createElement("button"); button.type = "button";
+            button.className = "layout-order-option" + (setting.value === option.value ? " active" : "");
+            button.setAttribute("aria-pressed", String(setting.value === option.value)); button.title = option.label;
+            const preview = document.createElement("span"); preview.className = "tabbed-preview";
+            for (const name of option.value.split("-")) { const tab = document.createElement("span"); tab.textContent = labels[name] || name; preview.append(tab); }
+            button.append(preview);
+            button.addEventListener("click", async () => {
+              if (setting.value === option.value) return;
+              button.disabled = true;
+              try { await onConfigure(module.id, setting.key, option.value); setting.value = option.value; setStatus("Sekme sırası güncellendi."); renderSettings(module); }
+              catch (error) { setStatus("Sekme sırası uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
+              finally { button.disabled = false; }
+            });
+            grid.append(button);
+          }
+          settingsBox.append(caption, grid); continue;
+        }
+        if (setting.type === "wallpaper-upload") {
+          const value = setting.value || {};
+          const box = document.createElement("div"); box.className = "custom-setting-box";
+          const hint = document.createElement("span"); hint.className = "custom-setting-hint";
+          hint.textContent = "JPG, PNG veya WebP. Görsel küçültülerek eklentinin yerel depolamasına kaydedilir; dış sunucuya yüklenmez.";
+          const input = document.createElement("input"); input.type = "file"; input.accept = "image/jpeg,image/png,image/webp"; input.className = "wallpaper-file";
+          const preview = document.createElement("img"); preview.className = "wallpaper-preview"; preview.alt = "Yüklenen duvarkağıdı önizlemesi"; preview.hidden = !value.imageDataUrl;
+          if (value.imageDataUrl) preview.src = value.imageDataUrl;
+          const actions = document.createElement("div"); actions.className = "custom-setting-inline";
+          const clear = document.createElement("button"); clear.type = "button"; clear.className = "setting-apply"; clear.textContent = "Görseli kaldır";
+          clear.disabled = !value.hasImage || module.enabled === true;
+          clear.title = module.enabled === true ? "Önce Duvarkağıdı Oluştur özelliğini kapatın." : "";
+          clear.addEventListener("click", async () => {
+            clear.disabled = true;
+            try { await onConfigure(module.id, setting.key, ""); setting.value = {hasImage:false,imageDataUrl:""}; setStatus("Duvarkağıdı kaldırıldı."); renderSettings(module); }
+            catch (error) { setStatus("Görsel kaldırılamadı: " + errorText(error, "Bilinmeyen hata")); }
+            finally { clear.disabled = false; }
+          });
+          input.addEventListener("change", async () => {
+            const file = input.files?.[0]; if (!file) return;
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setStatus("Yalnızca JPG, PNG veya WebP görseli seçin."); input.value = ""; return; }
+            input.disabled = true;
+            try {
+              const bitmap = await createImageBitmap(file);
+              const scale = Math.min(1, 1600 / bitmap.width, 900 / bitmap.height);
+              const canvas = document.createElement("canvas"); canvas.width = Math.max(1,Math.round(bitmap.width*scale)); canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+              const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Görsel dönüştürme alanı oluşturulamadı.");
+              ctx.drawImage(bitmap,0,0,canvas.width,canvas.height); bitmap.close?.();
+              const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",0.78));
+              if (!blob) throw new Error("Görsel sıkıştırılamadı.");
+              if (blob.size > 1900000) throw new Error("Sıkıştırılmış görsel 1,9 MB sınırını aşıyor. Daha küçük bir görsel seçin.");
+              const dataUrl = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error("Görsel okunamadı.")); reader.readAsDataURL(blob); });
+              await onConfigure(module.id, setting.key, dataUrl);
+              setting.value = {hasImage:true,imageDataUrl:dataUrl}; setStatus("Duvarkağıdı yerel depolamaya kaydedildi."); renderSettings(module);
+            } catch (error) { setStatus("Duvarkağıdı kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
+            finally { input.disabled = false; input.value = ""; }
+          });
+          actions.append(clear); box.append(hint,input,preview,actions); row.append(caption,box); settingsBox.append(row); continue;
         }
         if (setting.type === "info-action") {
           const value = document.createElement("span"); value.className = "setting-value"; value.textContent = String(setting.value ?? "");

@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.21";
+  const BUILD_VERSION = "0.1.0-dev.22";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
@@ -82,6 +82,10 @@
       globalThis.YTMH.createAutoLikeAtProgressModule(storage),
       globalThis.YTMH.createHideShortsModule(),
       globalThis.YTMH.createCommentsSideModule(storage),
+      globalThis.YTMH.createTabbedWatchLayoutModule(storage),
+      globalThis.YTMH.createCustomWallpaperModule(storage),
+      globalThis.YTMH.createBlacklistManagerModule(storage),
+      globalThis.YTMH.createReturnDislikeDisplayModule(),
       globalThis.YTMH.createHideCommunityPostsModule(),
       globalThis.YTMH.createHideFeedAdsModule()
     ];

@@ -92,7 +92,9 @@
     }
 
     async function start() {
+      if (document.documentElement.classList.contains("ytmh-tabbed-watch-layout-active")) throw new Error("Yorumları Video Yanına Taşı, Sekmeli Görünüm ile aynı anda kullanılamaz.");
       if (style?.isConnected) return;
+      document.documentElement.classList.add("ytmh-comments-side-active");
       order = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;
       if (!ORDER_OPTIONS.some(option => option.value === order)) order = DEFAULT_ORDER;
       style = document.createElement("style");
@@ -245,6 +247,7 @@
     }
 
     function stop() {
+      document.documentElement.classList.remove("ytmh-comments-side-active");
       observer?.disconnect();
       observer = null;
       document.removeEventListener("yt-navigate-finish", queueSync);

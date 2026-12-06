@@ -60,6 +60,10 @@
         "src/modules/auto-like-at-progress.js",
         "src/modules/hide-shorts.js",
         "src/modules/comments-side.js",
+        "src/modules/tabbed-watch-layout.js",
+        "src/modules/custom-wallpaper.js",
+        "src/modules/blacklist-manager.js",
+        "src/modules/return-dislike-display.js",
         "src/modules/hide-community-posts.js",
         "src/modules/hide-feed-ads.js",
         "src/content/panel.js",
@@ -68,5 +72,8 @@
       "run_at": "document_idle",
       "all_frames": false
     }
+  ],
+  "host_permissions": [
+    "https://returnyoutubedislikeapi.com/*"
   ]
 }
