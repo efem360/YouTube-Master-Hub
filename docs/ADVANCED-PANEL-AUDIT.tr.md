@@ -2,6 +2,20 @@
 
 > İnceleme tarihi: 2026-12-06. Bu belge kaynak kodundaki kayıtları, `_runtime` fonksiyonlarını ve görünen sayfa kapsamlarını statik olarak envanterler. YouTube üzerinde canlı çalışma testi yapılmış anlamına gelmez.
 
+## dev.23 genel performans denetimi notu
+
+Gelişmiş panel kaynak envanterinden ayrı olarak WebExtension çalışma zamanı da statik performans incelemesine alındı. Bu incelemede şu yüksek maliyetli kalıplar bulundu ve düzeltildi:
+
+- Karaliste ile abonelik filtreleri, her DOM değişiminde tam sayfa taraması yerine yeni eklenen renderer/link alt ağaçlarını işler.
+- Premium logo özelliği tüm belgeyi yeniden sorgulamak yerine yeni eklenen logo alt ağaçlarını işler.
+- Katıl'a özel içerik filtresinin belge-geneli yeniden bağlanma gözlemcisi kaldırıldı.
+- Canlı sohbet gözlemcisi tüm belge yerine izleme alanı alt ağacına sınırlandı.
+- Depolama senkronizasyonu değişen anahtara göre ilgili modüllerle sınırlandı.
+- Panel klavye olaylarının belgeye yayılması engellendi.
+- Beğenmeme API isteğine zaman aşımı ve sınırlı buton keşif döngüsü eklendi.
+
+[CI 47595899427](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) önceki değişiklik setinde 99/99 test ve iki tarayıcı derlemesini geçti. Sonraki dev.23 güncellemeleri için CI yeniden çalıştırılmaktadır. Statik testler CPU kullanımını ölçmez; gerçek YouTube oturumunda profiler ve kullanıcı kabul testi gereklidir.
+
 ## Genel sonuç
 
 - Kaynakta **78 eklenti kaydı** var; her kayıtta bir `_runtime` işlevi tanımlı. Bu, işlevlerin güncel YouTube arayüzünde çalıştığını kanıtlamaz.
