@@ -179,7 +179,7 @@ Panel kapalı Shadow DOM kullanıyor. Dış dünyada keyboard event hedefi panel
 - [x] Canlı sohbetin varsayılan kapalı durumunu koru ve yeniden kullanılan chat elementini zorla senkronize et.
 - [x] Klavye izolasyonunu erken yüklenen event boundary yaklaşımıyla yeniden tasarla.
 - [x] Test beklentilerini uygulama davranışına yaklaştır.
-- [ ] CI'da test/check/Chrome/Firefox build doğrulaması.
+- [x] CI'da test/check/Chrome/Firefox build doğrulaması: [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199), 102/102 test; Chrome [15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), Firefox [15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
 - [ ] Chrome ve Firefox'ta gerçek YouTube kabulü.
 - [ ] CPU/Long Task/heap profilini karşılaştırmalı al.
 
