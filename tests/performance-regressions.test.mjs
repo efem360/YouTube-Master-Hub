@@ -90,6 +90,10 @@ test("live chat keeps its collapsed-by-default contract across SPA page data", a
   assert.ok(chat.includes("syncChatElement(true)"));
   assert.ok(!chat.includes("preferredCollapsed = Boolean(chat.collapsed)"));
   assert.ok(chat.includes("function syncChatElement(force = false)"));
+  assert.ok(chat.includes("function onChatInteraction(event)"));
+  assert.ok(chat.includes('currentChat.addEventListener("click", chatClickHandler, true)'));
+  assert.ok(chat.includes("preferredCollapsed = Boolean(currentChat.collapsed)"));
+  assert.ok(chat.includes("cancelAnimationFrame(chatClickFrame)"));
   new vm.Script(chat);
 });
 
