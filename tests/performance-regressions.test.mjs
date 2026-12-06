@@ -12,7 +12,10 @@ test("blacklist handles newly inserted renderers incrementally", async () => {
   assert.ok(!source.includes('style.textContent="["+BLOCKED+"=true]'));
   assert.ok(source.includes("for(const node of record.addedNodes)"));
   assert.ok(source.includes("scanNode(item)"));
-  assert.ok(source.includes("if(!name&&!handle)return"));
+  assert.ok(source.includes("if(!name&&!handle&&!channelId)return"));
+  assert.ok(source.includes("function getChannelId(node,userEl)"));
+  assert.ok(source.includes('attributeFilter:["href","channel-id","data-channel-id"]'));
+  assert.ok(source.includes("matches(name,handle,channelId)"));
   new vm.Script(source);
 });
 
