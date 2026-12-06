@@ -12,7 +12,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Yalnızca Return YouTube Dislike API'den sayı okuyan, oy göndermeyen Beğenmeme Sayılarını Göster eklendi.
 - Gelişmiş Kontrol Paneli kaynağındaki 78 eklenti için statik denetim belgesi oluşturuldu.
 - Sağlanan Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için entegre edilmedi.
-- [47590982719 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini geçti. Artifact'ler: [Chrome 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906) ve [Firefox 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960). YouTube canlı kabulü bekliyor.
+- [47590982719 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini geçti. Artifact'ler: [Chrome 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906), SHA-256 `94aaa51db61ac2dfdfc893400177e2687b315397a33ec8ef01d18152e239145e`; [Firefox 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960), SHA-256 `f771abae98eabed94ba050a8530cc93b291decb6203135156c3febe31a34f005`. YouTube canlı kabulü bekliyor.
 
 ## 0.1.0-dev.21 — Sekmeler arası senkronizasyon ve görsel ayar geri bildirimi
 

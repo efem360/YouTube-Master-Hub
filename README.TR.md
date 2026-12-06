@@ -110,4 +110,4 @@ CI başarısı yalnızca ilgili iş akışında kaydedilen kontrollerin ve derle
 - Eklentinin yerel depolamasında tutulan kullanıcı duvarkağıdı.
 - Oy göndermeyen, tahmini beğenmeme sayısını okuyan modül.
 - Gelişmiş Kontrol Paneli'ndeki 78 eklentinin [statik denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md).
-- CI 90/90 test ve iki tarayıcı derlemesini geçti; canlı tarayıcı kabulü bekliyor. [Yayın kapılarına](docs/RELEASE.tr.md) bakın.
+- CI 90/90 test ve iki tarayıcı derlemesini geçti. Chrome ZIP SHA-256: `94aaa51db61ac2dfdfc893400177e2687b315397a33ec8ef01d18152e239145e`; Firefox ZIP SHA-256: `f771abae98eabed94ba050a8530cc93b291decb6203135156c3febe31a34f005`. Canlı tarayıcı kabulü bekliyor. [Yayın kapılarına](docs/RELEASE.tr.md) bakın.

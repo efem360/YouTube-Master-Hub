@@ -114,4 +114,4 @@ A passing CI run proves the checks and builds recorded by that workflow. It does
 - Local wallpaper upload stored in extension-local storage.
 - Read-only Return YouTube Dislike estimated count display.
 - Static inventory of all 78 Advanced Control Panel plugins: [audit](docs/ADVANCED-PANEL-AUDIT.md).
-- CI passed 90/90 tests and both browser builds; live browser acceptance remains pending. See [release gates](docs/RELEASE.md).
+- CI passed 90/90 tests and both browser builds. Chrome ZIP SHA-256: `94aaa51db61ac2dfdfc893400177e2687b315397a33ec8ef01d18152e239145e`; Firefox ZIP SHA-256: `f771abae98eabed94ba050a8530cc93b291decb6203135156c3febe31a34f005`. Live browser acceptance remains pending. See [release gates](docs/RELEASE.md).

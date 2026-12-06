@@ -12,7 +12,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Added read-only Return YouTube Dislike count display. It reads the public votes endpoint and does not submit votes.
 - Added a static audit of all 78 Advanced Control Panel source plugins.
 - Age-restriction bypass was not integrated: the supplied source forwards captured Google authorization headers to a third-party account proxy.
-- CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. Artifacts: [Chrome 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906) and [Firefox 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960). Live YouTube acceptance remains pending.
+- CI run [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. Artifacts: [Chrome 15962696906](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15962696906), SHA-256 `94aaa51db61ac2dfdfc893400177e2687b315397a33ec8ef01d18152e239145e`; [Firefox 15961944960](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719/artifacts/15961944960), SHA-256 `f771abae98eabed94ba050a8530cc93b291decb6203135156c3febe31a34f005`. Live YouTube acceptance remains pending.
 
 ## [0.1.0-dev.21]
 
