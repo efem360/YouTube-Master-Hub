@@ -1,6 +1,6 @@
 # Mimari ve Proje Yapısı
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve birleştirilmedi. [47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) 90/90 test ile Chrome/Firefox derlemelerini geçti. YouTube canlı kabulü bekliyor. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. [47595899427 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47595899427) 99/99 test ile Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ve CPU profili henüz yapılmadı. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
 
 
 ## Amaç
@@ -49,8 +49,8 @@ Her modül şu kuralları izlemelidir:
 ## Performans ilkeleri
 
 - Sürekli çalışan kısa aralıklı polling yerine olay, tekil observer ve debounce kullanılır.
-- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; ortak gözlemci ve hedefli izleme tercih edilir.
-- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır.
+- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; hedefli izleme ve eklenen DOM alt ağaçlarında artımlı işleme tercih edilir.
+- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır; her değişimde tüm sayfa yeniden taranmaz.
 - Görünmeyen sayfada veya kullanılmayan özellikte gereksiz işlem yapılmaz.
 - Ağ çağrısı, önbellek, ses işleme veya arka plan işi yalnızca ilgili modül açıkken çalışır.
 - Büyük veri kümeleri sınırlanır; önbellek için TTL ve üst boyut belirlenir.
@@ -60,6 +60,10 @@ Her modül şu kuralları izlemelidir:
 
 Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>` erişimi, gereksiz host izni, uzaktan JavaScript, gizli veri aktarımı ve kaynağı belirsiz polyfill kullanılmaz. YouTube sayfasından alınan metin ve DOM verileri güvenilmeyen girdi kabul edilir.
 
+## Depolama senkronizasyonu
+
+Modüller harici depolama değişikliklerini `storageKeys` listesiyle tanımlar. Modül yöneticisi yalnızca değişen anahtarları bildiren modüllerin ayarlarını yeniden okur; ilgisiz modüller durdurulup yeniden başlatılmaz. Modül durumu anahtarları ayrı işlenir.
+
 ## Kaynak ve uygulama ayrımı
 
 `sources/` arşivdir; eklenti bu dosyaları doğrudan yüklemez. Eklentinin çalıştırdığı kod yalnızca `src/` ve derleme çıktısıdır. Kaynakta yapılacak düzeltme veya tarayıcı uyarlaması ayrı bir modülde gerçekleştirilir. Böylece kaynak ile yeni uygulama arasındaki farklar denetlenebilir.
@@ -67,7 +71,7 @@ Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>
 
 ## 0.1.0-dev.6 özellikleri
 
-İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Arama alanının klavye olayları YouTube kısayollarına sızmasın diye panel input olayları window capture aşamasında ayrıştırılır.
+İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Panel içindeki klavye olayları panel kontrolleri kendi olay işleyicilerini çalıştırdıktan sonra host sınırında durdurulur; Ctrl+Alt+Y kısayolu da panelin kendi alanlarında tetiklenmez.
 
 
 ## Dev.7 CSS-only görünüm
