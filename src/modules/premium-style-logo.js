@@ -5,12 +5,8 @@
     let observer = null;
     let enabled = false;
     const originals = new Map();
-    function isSignedIn() {
-      return Boolean(document.querySelector("#avatar-btn")) &&
-        !document.querySelector('a[href^="https://accounts.google.com"]');
-    }
     function applyLogo(logo) {
-      if (!enabled || !logo?.matches?.("ytd-logo") || !isSignedIn()) return;
+      if (!enabled || !logo?.matches?.("ytd-logo")) return;
       for (const svg of logo.querySelectorAll("yt-icon svg, svg")) {
         if (originals.has(svg)) continue;
         originals.set(svg, {
