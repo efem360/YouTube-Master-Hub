@@ -136,12 +136,11 @@ test("current modules have explicit categories and detailed descriptions", async
 
 test("panel keyboard events are isolated after internal controls process them", async () => {
   const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
-  assert.match(panel, /isolatePanelInputKeys/);
-  assert.match(panel, /host\\.addEventListener\\(type, isolatePanelInputKeys, false\\)/);
-  assert.match(panel, /event\\.stopPropagation\\(\\)/);
-  assert.match(panel, /path\\.includes\\(host\\)/);
+  assert.ok(panel.includes("host.addEventListener(type, isolatePanelInputKeys, false)"));
+  assert.ok(panel.includes("event.stopPropagation()"));
+  assert.ok(panel.includes("path.includes(host)"));
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
-  assert.match(entry, /event\\.composedPath\\?\\.\\(\\)\\.some/);
+  assert.ok(entry.includes('event.composedPath?.().some(node => node?.id === "ytmh-panel-host")'));
 });
 
 test("additional content and player features are registered and clean up", async () => {
