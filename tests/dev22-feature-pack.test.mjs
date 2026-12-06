@@ -16,8 +16,8 @@ const modules = [
 ];
 
 test("dev.22 package version is synchronized", async () => {
-  assert.equal(pkg.version, "0.1.0-dev.22");
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.22"'));
+  assert.equal(pkg.version, "0.1.0-dev.23");
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.23"'));
 });
 
 for (const [id, factory, path] of modules) {
@@ -100,9 +100,9 @@ test("Other tab controls stay hidden in Features and imported modules reveal the
   const blacklist = await read("src/modules/blacklist-manager.js");
   const tabbed = await read("src/modules/tabbed-watch-layout.js");
   const wallpaper = await read("src/modules/custom-wallpaper.js");
-  assert.ok(blacklist.includes('introducedInVersion:"0.1.0-dev.22"'));
-  assert.ok(tabbed.includes('introducedInVersion:"0.1.0-dev.22"'));
-  assert.ok(wallpaper.includes('introducedInVersion:"0.1.0-dev.22"'));
+  assert.ok(blacklist.includes('introducedInVersion:"0.1.0-dev.23"'));
+  assert.ok(tabbed.includes('introducedInVersion:"0.1.0-dev.23"'));
+  assert.ok(wallpaper.includes('introducedInVersion:"0.1.0-dev.23"'));
 });
 
 test("wallpaper upload refreshes the module prerequisite in this and other tabs", async () => {
