@@ -1,6 +1,6 @@
 # Architecture and Project Structure
 
-> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) passed 90/90 tests and both Chrome/Firefox builds. Live YouTube acceptance remains pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party proxy.
+> **Current development state (2026-12-06):** `0.1.0-dev.23` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed 101/101 tests and both Chrome/Firefox builds. Live YouTube acceptance and CPU profiling remain outstanding. Age Restriction Bypass remains excluded because the supplied source forwards Google authorization/session headers to a third-party proxy.
 
 
 ## Purpose
