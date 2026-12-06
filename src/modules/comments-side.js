@@ -260,6 +260,7 @@
 
     const module = {
       id: "comments-side",
+      storageKeys: ["commentsSide.order"],
       label: "Video, Yorumlar, Öneriler Konumunu Değiştir",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
