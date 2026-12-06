@@ -183,6 +183,7 @@
 
     return {
       id: "subscriptions-only-feed",
+      storageKeys: [STORAGE_KEY],
       label: "Yalnızca Abone Olunan Kanallar",
       category: "Abonelikler",
       isNew: false,
