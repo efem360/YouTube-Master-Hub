@@ -6,6 +6,8 @@
 
 - Version: `0.1.0-dev.24`
 - Working branch: `fix/dev24-stability`
+- CI: [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) passed 102/102 tests and both Chrome/Firefox builds.
+- Packages: [Chrome 15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
 - CI: [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed; 101/101 tests and both browser builds passed.
 - Artifacts: [Chrome artifact 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) and [Firefox artifact 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
@@ -15,7 +17,7 @@ CI and package creation are not live acceptance. PR #5 remains open until the de
 
 ## Priority 0 — dev.24 fix acceptance
 
-The first source-level fixes are committed; CI and live YouTube acceptance are pending. PR #5 head now tracks dev.24.
+The first source-level fixes are committed; CI passed 102/102 tests and both browser builds. Live YouTube acceptance and CPU profiling are pending. PR #5 head tracks dev.24.
 
 1. Verify blacklist hiding on Home, Search, comments and Shorts renderer types.
 2. Use CPU profiling to confirm subscription filtering/highlighting process only affected inserted cards in mutation callbacks.
