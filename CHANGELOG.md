@@ -4,6 +4,22 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## [0.1.0-dev.23] — Performance and interaction hotfix
+
+### Fixed
+- Blacklist filtering now processes newly inserted renderer subtrees instead of rescanning the entire page; quick-add prefers the channel handle.
+- Subscription highlighting and subscribed-only filtering process newly inserted links/cards incrementally.
+- Premium-style logo handling processes newly inserted logo subtrees rather than rescanning the document after every mutation.
+- Removed the redundant document-wide observer from the members-only filter and scoped the live-chat observer to the watch layout.
+- Storage synchronization reloads only modules that declare the changed storage key.
+- Panel keyboard events are stopped at the host boundary after panel controls process them; the global panel shortcut ignores events originating inside the panel.
+- Dislike count lookup follows YouTube page-data events, has a 7-second request timeout and bounded native-button discovery.
+
+### Verification
+- GitHub Actions [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed: 101/101 tests, Chrome and Firefox builds.
+- Chrome artifact [15965092444](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15965092444); Firefox artifact [15964823485](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15964823485).
+- CI does not measure live YouTube CPU usage. Browser profiling and owner acceptance remain outstanding; complete performance resolution is not claimed.
+
 ## [0.1.0-dev.22] — Blacklist, tabbed view, local wallpaper and dislike counts
 
 - Added the Blacklist Manager with blacklist/whitelist, wildcard matching, quick-add buttons, comment/Shorts controls and direct-watch owner handling.
