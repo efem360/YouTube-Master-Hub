@@ -25,6 +25,19 @@ Proje sahibi tüm çalışma/kaynak materyalinin kendisine ait olduğunu ve lisa
 - Eklentiye uzaktan çalıştırılabilir kod kopyalama.
 - Seçilen temel sürümü ve bilerek aktarılmayan davranışları docs/MODULES.tr.md içinde kaydet.
 
+## Kod gövdesi karşılaştırması — 2026-12-06
+
+Dört ek JS dosyası, aynı depodaki efem360 karşılıklarıyla metadata bloğu hariç karşılaştırıldı:
+
+| Ek dosya | Karşılaştırılan efem360 dosyası | Sonuç |
+|---|---|---|
+| `Youtube Abone Kontrolü yap.js` | `efem360 YouTube Abone Kanal Vurgulayıcı.js` | Metadata dışında JavaScript gövdesi birebir aynı. Yeni özellik veya yeni kod farkı yok. |
+| `Youtube Music Control paneli.js` | `efem360 YouTube Music Kontrol Merkezi.js` | Metadata dışında JavaScript gövdesi birebir aynı. Yeni özellik veya yeni kod farkı yok. |
+| `YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js` | `efem360 YouTube Abonelik Filtresi.js` | Metadata dışında JavaScript gövdesi birebir aynı. Yeni özellik veya yeni kod farkı yok. |
+| `Youtube Otomatik Soru Sordur.js` | `efem360 YouTube Otomatik Özetleyici.js` | Gövdeler farklı. efem360 sürümünde ek `labelTexts` tanımı ve daha geniş Türkçe/İngilizce/Japonca Ask/özet etiket eşleştirmeleri bulunuyor. |
+
+Bu karşılaştırma kaynak dosyalarının mevcut depo kopyaları arasında yapılmıştır; canlı YouTube davranışının aynı olduğunu kanıtlamaz. Üç birebir kopya ayrı özellik olarak tekrar geliştirilmemelidir. Otomatik Özetleyici için iki sürümün farklı davranışları kaynak bazında eşleştirilmeli; mevcut efem360 sürümündeki ek etiket kapsamı kaybedilmemelidir.
+
 ## Master Hub görüntü karşılaştırması
 
 Master-Hub.js ve efem360 Master-Hub.js dosyalarının userscript metadata bloklarından sonraki JavaScript gövdeleri birebir aynıdır. Dosyalar metadata başlık alanları ve uzunluk bakımından farklıdır. Aktarımda ana kataloglanmış temel olarak efem360 Master-Hub.js kullanılır; ek görüntü değiştirilmeden korunur.
