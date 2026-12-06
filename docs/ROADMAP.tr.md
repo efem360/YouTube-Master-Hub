@@ -7,8 +7,8 @@
 - Sürüm: `0.1.0-dev.22`
 - Çalışma dalı: `fix/dev20-stability`
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), `main` dalına açık ve henüz birleştirilmemiş.
-- CI: [47592311336](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336) başarılı; 90/90 test, Chrome ve Firefox derlemeleri başarılı.
-- Artifact: [Chrome artifact 15962832928](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336/artifacts/15962832928) ve [Firefox artifact 15962857861](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336/artifacts/15962857861).
+- CI: [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) başarılı; 90/90 test, Chrome ve Firefox derlemeleri başarılı.
+- Artifact: [Chrome artifact 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) ve [Firefox artifact 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
 - Canlı kabul: tamamlanmadı. Kullanıcının son testinde çapraz sekme senkronizasyonu, Diğer sekmesinin bağımsız bölümleri ve altı görsel yerleşim önizlemesi başarılı; toolbar ikonları ve yedek farkı işaretleri başarısız; üç Diğer kontrolünün Özellikler bölümünde de görünmesi yerleşim hatası olarak bildirildi.
 
 CI veya paket üretimi canlı kabul yerine geçmez. PR #5, dev.21 kullanıcı testinde bildirilen arayüz sorunları Chrome ve Firefox'ta yeniden denenmeden birleştirilmemelidir.

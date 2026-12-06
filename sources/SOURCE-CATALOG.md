@@ -1,6 +1,6 @@
 # Main Source Catalog — efem360 YouTube Control Panel
 
-> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47592311336](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336) passed 90/90 tests and both Chrome/Firefox builds; live YouTube acceptance remains pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party proxy.
+> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) passed 90/90 tests and both Chrome/Firefox builds; live YouTube acceptance remains pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party proxy.
 
 
 This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The root archive now contains 30 JavaScript files, including two new standalone dev.22 scripts; eight raw inputs are separately preserved in `incoming/`.

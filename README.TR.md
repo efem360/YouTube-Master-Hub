@@ -2,7 +2,7 @@
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. [47592311336 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592311336), `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini başarıyla tamamladı; iki ZIP artifact olarak yüklendi. YouTube üzerinde canlı kabul testi henüz yapılmadı. Yaş Sınırı Atlama kaynağı, Google oturum/yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine aktardığı için kapsam dışında. [Gelişmiş Panel Denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](docs/MODULES.tr.md) ve [Yol Haritası](docs/ROADMAP.tr.md) belgelerine bakın.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. [47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094), `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini başarıyla tamamladı; iki ZIP artifact olarak yüklendi. YouTube üzerinde canlı kabul testi henüz yapılmadı. Yaş Sınırı Atlama kaynağı, Google oturum/yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine aktardığı için kapsam dışında. [Gelişmiş Panel Denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](docs/MODULES.tr.md) ve [Yol Haritası](docs/ROADMAP.tr.md) belgelerine bakın.
 
 ## Projenin amacı ve kapsamı
 
@@ -110,4 +110,4 @@ CI başarısı yalnızca ilgili iş akışında kaydedilen kontrollerin ve derle
 - Eklentinin yerel depolamasında tutulan kullanıcı duvarkağıdı.
 - Oy göndermeyen, tahmini beğenmeme sayısını okuyan modül.
 - Gelişmiş Kontrol Paneli'ndeki 78 eklentinin [statik denetimi](docs/ADVANCED-PANEL-AUDIT.tr.md).
-- CI 90/90 test ve iki tarayıcı derlemesini geçti. Chrome ZIP SHA-256: `62766f42e33d38afd1149cec1dfe464cf730fdc3e5cd04edfb9a22da3e6cae25`; Firefox ZIP SHA-256: `97c3467d1b6f6f0ccfac093a6475e963126b41873544a0eacc926c4c7eda8be2`. Canlı tarayıcı kabulü bekliyor. [Yayın kapılarına](docs/RELEASE.tr.md) bakın.
+- CI 90/90 test ve iki tarayıcı derlemesini geçti. Chrome ZIP SHA-256: `ca72f95f162f23f1e6dfbf3074127da35f09a73716348c52813c4ed84ffa8218`; Firefox ZIP SHA-256: `8f229a535c46ce25bc9d30f83b7d6e1a2f6e8eb8d2d0cde2a6f916525b264a9b`. Canlı tarayıcı kabulü bekliyor. [Yayın kapılarına](docs/RELEASE.tr.md) bakın.
