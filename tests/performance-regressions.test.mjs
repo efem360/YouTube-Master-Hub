@@ -8,6 +8,8 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 test("blacklist handles newly inserted renderers incrementally", async () => {
   const source = await read("src/modules/blacklist-manager.js");
   assert.ok(source.includes("function scanAdded(root)"));
+  assert.ok(source.includes('style.textContent="["+BLOCKED+"]{display:none!important;}"'));
+  assert.ok(!source.includes('style.textContent="["+BLOCKED+"=true]'));
   assert.ok(source.includes("for(const node of record.addedNodes)"));
   assert.ok(source.includes("scanNode(item)"));
   assert.ok(source.includes("if(!name&&!handle)return"));
@@ -53,12 +55,25 @@ test("panel key isolation runs after shadow-panel controls handle their keys", a
 test("subscription filters process added cards rather than rescanning full feed", async () => {
   const filter = await read("src/modules/subscriptions-only-feed.js");
   const highlighter = await read("src/modules/subscribed-channel-highlighter.js");
-  assert.ok(filter.includes("function scanAdded(node)"));
-  assert.ok(filter.includes("scanAdded(node)"));
+  assert.ok(filter.includes("function scanAdded(node, cards = new Set(), root = pageRoot())"));
+  assert.ok(filter.includes("new MutationObserver(handleMutations)"));
+  assert.ok(filter.includes("scanAdded(node, cards, root)"));
+  assert.ok(!filter.includes("new MutationObserver(scheduleScan)"));
   assert.ok(highlighter.includes("function scanAdded(node)"));
+  assert.ok(highlighter.includes("new MutationObserver(handleMutations)"));
+  assert.ok(!highlighter.includes("new MutationObserver(scheduleScan)"));
+  assert.ok(highlighter.includes('attributeFilter: ["href"]'));
   assert.ok(highlighter.includes("processLink(link, pageRoot)"));
   new vm.Script(filter);
   new vm.Script(highlighter);
+});
+
+test("live chat keeps its collapsed-by-default contract across SPA page data", async () => {
+  const chat = await read("src/modules/hide-live-chat.js");
+  assert.ok(chat.includes("syncChatElement(true)"));
+  assert.ok(!chat.includes("preferredCollapsed = Boolean(chat.collapsed)"));
+  assert.ok(chat.includes("function syncChatElement(force = false)"));
+  new vm.Script(chat);
 });
 
 test("members-only and live-chat observers avoid unnecessary document-wide watches", async () => {
