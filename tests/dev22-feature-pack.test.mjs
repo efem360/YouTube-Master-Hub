@@ -17,17 +17,20 @@ const modules = [
 
 test("dev.22 package version is synchronized", async () => {
   assert.equal(pkg.version, "0.1.0-dev.22");
-  assert.match(entry, /BUILD_VERSION = "0\\.1\\.0-dev\\.22"/);
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.22"'));
 });
 
 for (const [id, factory, path] of modules) {
   test(id + " is registered, packaged and syntactically valid", async () => {
     assert.ok(entry.includes(factory), factory);
     const source = await read(path);
-    assert.match(source, new RegExp('id:"' + id + '"'));
-    assert.match(source, /function start\\(\\)/);
-    assert.match(source, /function stop\\(\\)/);
-    assert.doesNotMatch(source, /GM_getValue|GM_setValue|unsafeWindow|@require/);
+    assert.ok(source.includes('id:"' + id + '"'));
+    assert.ok(source.includes("function start(){"));
+    assert.ok(source.includes("function stop(){"));
+    assert.ok(!source.includes("GM_getValue"));
+    assert.ok(!source.includes("GM_setValue"));
+    assert.ok(!source.includes("unsafeWindow"));
+    assert.ok(!source.includes("@require"));
     new vm.Script(source);
     for (const manifestPath of ["manifest.chrome.json", "manifest.firefox.json"]) {
       const manifest = JSON.parse(await read(manifestPath));
@@ -41,38 +44,41 @@ test("blacklist exposes all source controls and uses event-driven scanning", asy
   for (const key of ["blacklist", "whitelist", "separator", "scanDelay", "showButtons", "includeOwner", "pauseVideo", "hideComments", "hideShorts", "paused"]) {
     assert.ok(source.includes(key), key);
   }
-  assert.match(source, /MutationObserver/);
-  assert.doesNotMatch(source, /setInterval/);
-  assert.match(panel, /setting\\.type === "blacklist-manager"/);
-  assert.match(panel, /Karaliste ayarlarını kaydet/);
+  assert.ok(source.includes("MutationObserver"));
+  assert.ok(!source.includes("setInterval"));
+  assert.ok(panel.includes('setting.type === "blacklist-manager"'));
+  assert.ok(panel.includes("Karaliste ayarlarını kaydet"));
 });
 
 test("tabbed layout restores moved DOM nodes and is mutually exclusive with comments-side", async () => {
   const source = await read("src/modules/tabbed-watch-layout.js");
   const comments = await read("src/modules/comments-side.js");
-  assert.match(source, /restoreAll\\(\\)/);
-  assert.match(source, /ytmh-comments-side-active/);
-  assert.match(comments, /ytmh-tabbed-watch-layout-active/);
-  assert.match(panel, /setting\\.type === "tabbed-layout"/);
-  assert.match(panel, /tabbed-preview/);
+  assert.ok(source.includes("restoreAll()"));
+  assert.ok(source.includes("ytmh-comments-side-active"));
+  assert.ok(comments.includes("ytmh-tabbed-watch-layout-active"));
+  assert.ok(panel.includes('setting.type === "tabbed-layout"'));
+  assert.ok(panel.includes("tabbed-preview"));
 });
 
 test("wallpaper upload is local-only and requires an image before activation", async () => {
   const source = await read("src/modules/custom-wallpaper.js");
-  assert.match(source, /wallpaper\\.imageDataUrl/);
-  assert.match(source, /canEnable: \\(\\) => Boolean\\(image\\)/);
-  assert.match(source, /data:image/);
-  assert.equal(source.includes("https://") || source.includes("http://"), false);
-  assert.match(panel, /setting\\.type === "wallpaper-upload"/);
-  assert.match(panel, /createImageBitmap\\(file\\)/);
-  assert.match(panel, /Duvarkağıdı yerel depolamaya kaydedildi/);
+  assert.ok(source.includes("wallpaper.imageDataUrl"));
+  assert.ok(source.includes("canEnable:()=>Boolean(image)"));
+  assert.ok(source.includes("data:image"));
+  assert.ok(!source.includes("https://"));
+  assert.ok(!source.includes("http://"));
+  assert.ok(panel.includes('setting.type === "wallpaper-upload"'));
+  assert.ok(panel.includes("createImageBitmap(file)"));
+  assert.ok(panel.includes("Duvarkağıdı yerel depolamaya kaydedildi"));
 });
 
 test("Return YouTube Dislike feature only reads public vote counts and has host permission", async () => {
   const source = await read("src/modules/return-dislike-display.js");
   assert.ok(source.includes("/votes?videoId="));
-  assert.match(source, /credentials:"omit"/);
-  assert.doesNotMatch(source, /submitVote|POST|voteClient/);
+  assert.ok(source.includes('credentials:"omit"'));
+  assert.ok(!source.includes("submitVote"));
+  assert.ok(!source.includes("POST"));
+  assert.ok(!source.includes("voteClient"));
   for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
     const manifest = JSON.parse(await read(path));
     assert.ok(manifest.host_permissions.includes("https://returnyoutubedislikeapi.com/*"));
@@ -80,12 +86,6 @@ test("Return YouTube Dislike feature only reads public vote counts and has host 
 });
 
 test("new security and view categories are ordered in the panel", async () => {
-  assert.match(panel, /"Güvenlik ve Gizlilik"/);
-  assert.match(panel, /"Görünüm ve kişiselleştirme"/);
+  assert.ok(panel.includes('"Güvenlik ve Gizlilik"'));
+  assert.ok(panel.includes('"Görünüm ve kişiselleştirme"'));
 });
-
-// Trigger the repository CI for the dev.22 feature pack.
-
-// Re-run CI after updating stale version assertions.
-
-// CI rerun after fixing the panel version and API matcher.
