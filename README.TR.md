@@ -2,7 +2,16 @@
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve henüz birleştirilmedi. [47596982810 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) `npm run check`, 101/101 test ve Chrome/Firefox derlemelerini geçti. Chrome artifact [15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867), Firefox artifact [15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408). Bu sonuç canlı YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Son kullanıcı bildirimindeki performans, Karaliste ve klavye sorunları için artımlı DOM taraması, depolama senkronizasyonu ve panel klavye izolasyonu düzeltmeleri eklendi. Yaş Sınırı Atlama kaynağı üçüncü taraf proxy'ye Google oturum/yetkilendirme başlıkları aktardığı için kapsam dışında.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.24`, `fix/dev24-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve henüz birleştirilmedi. [47596982810 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) `npm run check`, 101/101 test ve Chrome/Firefox derlemelerini geçti. Chrome artifact [15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867), Firefox artifact [15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408). Bu sonuç canlı YouTube kabul testi veya ölçülmüş CPU kazanımı değildir. Son kullanıcı bildirimindeki performans, Karaliste ve klavye sorunları için artımlı DOM taraması, depolama senkronizasyonu ve panel klavye izolasyonu düzeltmeleri eklendi. Yaş Sınırı Atlama kaynağı üçüncü taraf proxy'ye Google oturum/yetkilendirme başlıkları aktardığı için kapsam dışında.
+
+## dev.24 kararlılık turu
+
+- Kullanıcı kabul testinde görülen Karaliste CSS hatası düzeltildi.
+- Abonelik filtreleri ve vurgulayıcı, mutation callback'lerinde ilgili eklenen kart/link'leri işler; her değişiklikte tam sayfa taraması yapmaz.
+- Premium logo ve canlı sohbetin sayfa yenilemesi/SPA yaşam döngüsü davranışı düzeltildi.
+- Klavye izolasyonu YouTube sayfa dinleyicilerinden önce çalışan yakalama katmanına taşındı; manifestler `document_start` kullanıyor.
+- Harici proje araştırması ve sonraki mimari işler [araştırma belgesine](docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md) kaydedildi.
+- CI ve gerçek Chrome/Firefox kabul testleri henüz tamamlanmadı.
 
 ## Projenin amacı ve kapsamı
 
