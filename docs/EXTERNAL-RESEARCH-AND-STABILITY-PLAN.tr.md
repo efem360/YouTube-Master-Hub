@@ -170,6 +170,12 @@ Logo uygulaması `#avatar-btn` varlığına ve Google hesap bağlantısı yoklu�
 ### 4.5 Klavye izolasyonu
 Panel kapalı Shadow DOM kullanıyor. Dış dünyada keyboard event hedefi panel host olarak retarget ediliyor; YouTube gerçek INPUT/textarea hedefini göremeyip player kısayolu çalıştırabiliyor. Önceki bubble aşaması dinleyicisi geç kalıyordu. Yeni sürümde manifest `document_start` kullanıyor, erken window-capture dinleyicisi orijinal panel olayını YouTube'a ulaşmadan durduruyor ve panelin kendi kontrol davranışı için odaklı öğeye sentetik keydown iletiyor. Bu yaklaşımın gerçek tarayıcıda doğrulanması şarttır; test ve kullanıcı kabulü olmadan kesin çözüldü denmeyecek.
 
+### 4.6 Beğenmeme sayacı
+Native dislike butonu YouTube tarafından yeniden oluşturulursa eski modülde sayım etiketi detached butonda kalabiliyor; 15 saniyelik keşif penceresi sonrasında yeniden bağlanma garantisi yoktu. Yeni sürüm yalnızca watch metadata veya Shorts renderer kökünde childList gözlemcisi kullanır; buton değiştiğinde etiketi yeniden bağlar. Keşif polling'i 100ms/150 denemeden 200ms/100 denemeye çekildi ve önbellek 200 video ile sınırlandı. Gözlemci tüm belgeyi izlemez.
+
+### 4.7 Duvar kâğıdı SPA kalıcılığı
+Duvarkağıdı modülünde CSS yalnızca `body` üzerine uygulanıyor ve YouTube SPA gezinmesinde yeniden uygulama olayı bulunmuyordu. Yeni sürüm arka planı `html` köküne taşır, body ve uygulama yüzeylerini şeffaflaştırır; `yt-navigate-finish`, `yt-page-data-updated` ve `popstate` sonrasında tek bir requestAnimationFrame ile tekrar uygular. Depolama kalıcılığı hâlâ ayrı bir gerçek tarayıcı yenileme testi gerektirir.
+
 ## 5. Kaynak arşivi statik güvenlik ve performans taraması
 
 Çalışma dalındaki `sources/` kökünde 30 JavaScript dosyası, `sources/incoming/` altında sekiz yeni kaynak olmak üzere toplam 38 JS dosyası statik desen taramasından geçirildi. Arama kapsamı: `fetch`, XHR, GM request API'leri, `MutationObserver`, interval/timeout, eval/Function, `unsafeWindow`, localStorage ve uzak URL'ler. Bu işlem kod çalıştırma veya tarayıcı testi değildir.
