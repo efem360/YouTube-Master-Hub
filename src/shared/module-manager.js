@@ -169,18 +169,24 @@
           catch (error) { console.warn("[YTMH] module storage sync failed:", module.id, error); }
         }
         if (typeof module.loadSettings !== "function") continue;
-        const snapshot = () => JSON.stringify((module.settings ?? []).map(setting => {
+        const snapshot = () => (module.settings ?? []).map(setting => {
           const value = setting?.value;
           if (value && typeof value === "object" && Object.prototype.hasOwnProperty.call(value, "imageDataUrl")) {
-            return { key: setting.key, value: { hasImage: value.hasImage === true } };
+            return { key: setting.key, imageDataUrl: value.imageDataUrl, hasImage: value.hasImage === true };
           }
-          return { key: setting?.key, value };
-        }));
+          return { key: setting?.key, value: JSON.stringify(value) };
+        });
         const before = snapshot();
         try {
           await module.loadSettings();
           const after = snapshot();
-          if (before !== after && this.isEnabled(module.id) && !this.suspended) {
+          const changed = before.length !== after.length || before.some((item, index) =>
+            item.key !== after[index]?.key ||
+            item.imageDataUrl !== after[index]?.imageDataUrl ||
+            item.hasImage !== after[index]?.hasImage ||
+            item.value !== after[index]?.value
+          );
+          if (changed && this.isEnabled(module.id) && !this.suspended) {
             await module.stop();
             await module.start();
           }
