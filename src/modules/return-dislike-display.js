@@ -1,46 +1,219 @@
 (() => {
   "use strict";
-  const STYLE_ID="ytmh-return-dislike-style", API="https://returnyoutubedislikeapi.com", VIDEO_ID=/^[A-Za-z0-9_-]{11}$/;
-  function createReturnDislikeDisplayModule(){
-    let style=null,enabled=false,timer=null,anchorTimer=null,anchorAttempts=0,current="",badge=null,lastCount="…",requestController=null;
-    const cache=new Map();
-    function videoId(){const u=new URL(location.href),id=u.searchParams.get("v")||(u.pathname.startsWith("/shorts/")?u.pathname.split("/")[2]:"");return VIDEO_ID.test(id||"")?id:"";}
-    function dislikeButton(){
-      const button=document.querySelector("dislike-button-view-model button")||document.querySelector("ytd-segmented-like-dislike-button-renderer button[aria-label]");
-      const label=(button?.getAttribute("aria-label")||button?.title||"").toLocaleLowerCase();
-      return label.includes("beğenme")||label.includes("dislike")?button:null;
+  const STYLE_ID = "ytmh-return-dislike-style";
+  const API = "https://returnyoutubedislikeapi.com";
+  const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+
+  function createReturnDislikeDisplayModule() {
+    let enabled = false;
+    let style = null;
+    let currentId = "";
+    let badge = null;
+    let lastCount = "…";
+    let scheduleTimer = null;
+    let anchorTimer = null;
+    let anchorAttempts = 0;
+    let requestController = null;
+    const cache = new Map();
+
+    function getVideoId() {
+      const url = new URL(location.href);
+      const id = url.searchParams.get("v") ||
+        (url.pathname.startsWith("/shorts/") ? url.pathname.split("/")[2] : "");
+      return VIDEO_ID.test(id || "") ? id : "";
     }
-    function ensure(){
-      const button=dislikeButton();if(!button)return false;
-      if(!badge||!badge.isConnected){badge=document.createElement("span");badge.className="ytmh-dislike-count";badge.id="ytmh-return-dislike-count";badge.setAttribute("aria-hidden","true");button.append(badge);}
-      else if(badge.parentElement!==button)button.append(badge);
-      badge.textContent=lastCount;return true;
+
+    function findDislikeButton() {
+      const button =
+        document.querySelector("dislike-button-view-model button") ||
+        document.querySelector("ytd-segmented-like-dislike-button-renderer button[aria-label]");
+      const label = (button?.getAttribute("aria-label") || button?.title || "").toLocaleLowerCase();
+      return label.includes("beğenme") || label.includes("dislike") ? button : null;
     }
-    function show(value){lastCount=value;ensure();if(badge)badge.textContent=value;}
-    function format(n){const v=Number(n);if(!Number.isFinite(v)||v<0)return "—";try{return new Intl.NumberFormat(undefined,{notation:v>=10000?"compact":"standard",maximumFractionDigits:1}).format(v);}catch{return String(Math.round(v));}}
-    function watchAnchor(){if(!enabled||anchorTimer!==null||ensure())return;anchorTimer=setTimeout(()=>{anchorTimer=null;if(!enabled)return;if(ensure()){anchorAttempts=0;return;}if(++anchorAttempts<150)watchAnchor();},100);}
-    async function load(id){
-      const cached=cache.get(id);if(cached&&Date.now()-cached.time<900000){show(format(cached.dislikes));return;}
-      try{const response=await fetch(API+"/votes?videoId="+encodeURIComponent(id),{method:"GET",credentials:"omit",cache:"default",headers:{Accept:"application/json"}});
-        if(!response.ok)throw new Error("API HTTP "+response.status);
-        const data=await response.json();if(!enabled||videoId()!==id||!Number.isFinite(Number(data?.dislikes)))return;
-        cache.set(id,{dislikes:Number(data.dislikes),time:Date.now()});show(format(data.dislikes));
-      }catch(error){if(enabled&&videoId()===id){show("—");if(badge)badge.title="Beğenmeme sayısı alınamadı: "+(error?.message||"API hatası");}}
+
+    function ensureBadge() {
+      const button = findDislikeButton();
+      if (!button) return false;
+      if (!badge || !badge.isConnected) {
+        badge = document.createElement("span");
+        badge.id = "ytmh-return-dislike-count";
+        badge.className = "ytmh-dislike-count";
+        badge.setAttribute("aria-hidden", "true");
+      }
+      if (badge.parentElement !== button) button.append(badge);
+      badge.textContent = lastCount;
+      return true;
     }
-    function sync(){if(!enabled)return;const id=videoId();if(!id){badge?.remove();badge=null;current="";return;}
-      if(id!==current){current=id;lastCount="…";show("…");void load(id);}
-      retryCount=0;if(retryTimer!==null)clearTimeout(retryTimer);retryTimer=null;retryAnchor();
+
+    function show(value) {
+      lastCount = value;
+      if (ensureBadge() && badge) badge.textContent = value;
     }
-    function schedule(){if(!enabled||timer!==null)return;timer=setTimeout(()=>{timer=null;sync();},0);}
-    function start(){if(enabled)return;enabled=true;style=document.createElement("style");style.id=STYLE_ID;
-      style.textContent='#ytmh-return-dislike-count{display:inline-block;margin-inline-start:5px;font:600 11px/1 Roboto,Arial,sans-serif;white-space:nowrap;vertical-align:middle;color:inherit}dislike-button-view-model button:has(#ytmh-return-dislike-count){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:auto!important;min-width:44px!important;padding-inline:10px!important}';
-      (document.head||document.documentElement).append(style);
-      window.addEventListener("yt-navigate-finish",schedule,true);window.addEventListener("yt-page-data-updated",schedule,true);window.addEventListener("yt-page-data-fetched",schedule,true);window.addEventListener("popstate",schedule,true);sync();
+
+    function formatCount(value) {
+      if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return "—";
+      try {
+        return new Intl.NumberFormat(undefined, {
+          notation: value >= 10000 ? "compact" : "standard",
+          maximumFractionDigits: 1
+        }).format(value);
+      } catch {
+        return String(Math.round(value));
+      }
     }
-    function stop(){enabled=false;window.removeEventListener("yt-navigate-finish",schedule,true);window.removeEventListener("yt-page-data-updated",schedule,true);window.removeEventListener("popstate",schedule,true);
-      if(timer!==null)clearTimeout(timer);if(retryTimer!==null)clearTimeout(retryTimer);timer=retryTimer=null;badge?.remove();badge=null;style?.remove();style=null;current="";lastCount="…";retryCount=0;
+
+    function watchForButton() {
+      if (!enabled || anchorTimer !== null || ensureBadge()) return;
+      if (anchorAttempts >= 150) return;
+      anchorTimer = setTimeout(() => {
+        anchorTimer = null;
+        if (!enabled) return;
+        if (ensureBadge()) {
+          anchorAttempts = 0;
+          return;
+        }
+        anchorAttempts++;
+        watchForButton();
+      }, 100);
     }
-    return {id:"return-dislike-display",label:"Beğenmeme Sayılarını Göster",category:"Oynatıcı",introducedInVersion:"0.1.0-dev.22",description:"Video ve Shorts içeriklerinde tahmini beğenmeme sayısını gerçek YouTube beğenmeme butonunun içinde gösterir.",details:"Sayılar Return YouTube Dislike API üzerinden alınır; YouTube'un doğrulanmış verisi değildir. Mevcut YouTube beğenmeme butonu korunur; ayrı bir buton oluşturulmaz. API yanıtları 15 dakika önbellekte tutulur.",defaultEnabled:false,settings:[],start,stop};
+
+    async function loadCount(id) {
+      const cached = cache.get(id);
+      if (cached && Date.now() - cached.time < 900000) {
+        show(formatCount(cached.dislikes));
+        return;
+      }
+
+      requestController?.abort();
+      const controller = new AbortController();
+      requestController = controller;
+      const timeout = setTimeout(() => controller.abort(), 7000);
+
+      try {
+        const response = await fetch(
+          API + "/votes?videoId=" + encodeURIComponent(id),
+          {
+            method: "GET",
+            credentials: "omit",
+            cache: "default",
+            headers: { Accept: "application/json" },
+            signal: controller.signal
+          }
+        );
+        if (!response.ok) throw new Error("API HTTP " + response.status);
+        const data = await response.json();
+        if (!enabled || getVideoId() !== id ||
+            typeof data?.dislikes !== "number" ||
+            !Number.isFinite(data.dislikes) || data.dislikes < 0) return;
+
+        cache.set(id, { dislikes: data.dislikes, time: Date.now() });
+        show(formatCount(data.dislikes));
+      } catch (error) {
+        if (enabled && getVideoId() === id) {
+          show("—");
+          if (badge) badge.title = error?.name === "AbortError"
+            ? "Beğenmeme sayısı isteği zaman aşımına uğradı."
+            : "Beğenmeme sayısı alınamadı: " + (error?.message || "API hatası");
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (requestController === controller) requestController = null;
+      }
+    }
+
+    function sync() {
+      if (!enabled) return;
+      const id = getVideoId();
+      if (!id) {
+        requestController?.abort();
+        requestController = null;
+        if (anchorTimer !== null) clearTimeout(anchorTimer);
+        anchorTimer = null;
+        anchorAttempts = 0;
+        badge?.remove();
+        badge = null;
+        currentId = "";
+        return;
+      }
+
+      if (id !== currentId) {
+        currentId = id;
+        requestController?.abort();
+        lastCount = "…";
+        show("…");
+        anchorAttempts = 0;
+        if (anchorTimer !== null) clearTimeout(anchorTimer);
+        anchorTimer = null;
+        void loadCount(id);
+      }
+
+      if (!ensureBadge()) watchForButton();
+      else {
+        if (anchorTimer !== null) clearTimeout(anchorTimer);
+        anchorTimer = null;
+        anchorAttempts = 0;
+      }
+    }
+
+    function schedule() {
+      if (!enabled || scheduleTimer !== null) return;
+      scheduleTimer = setTimeout(() => {
+        scheduleTimer = null;
+        sync();
+      }, 0);
+    }
+
+    function start() {
+      if (enabled) return;
+      enabled = true;
+      style = document.createElement("style");
+      style.id = STYLE_ID;
+      style.textContent =
+        "#ytmh-return-dislike-count{display:inline-block;margin-inline-start:5px;font:600 11px/1 Roboto,Arial,sans-serif;white-space:nowrap;vertical-align:middle;color:inherit}" +
+        "dislike-button-view-model button:has(#ytmh-return-dislike-count){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:auto!important;min-width:44px!important;padding-inline:10px!important}";
+      (document.head || document.documentElement).append(style);
+
+      document.addEventListener("yt-navigate-finish", schedule, true);
+      document.addEventListener("yt-page-data-updated", schedule, true);
+      document.addEventListener("yt-page-data-fetched", schedule, true);
+      window.addEventListener("popstate", schedule, true);
+      sync();
+    }
+
+    function stop() {
+      if (!enabled) return;
+      enabled = false;
+      document.removeEventListener("yt-navigate-finish", schedule, true);
+      document.removeEventListener("yt-page-data-updated", schedule, true);
+      document.removeEventListener("yt-page-data-fetched", schedule, true);
+      window.removeEventListener("popstate", schedule, true);
+      if (scheduleTimer !== null) clearTimeout(scheduleTimer);
+      if (anchorTimer !== null) clearTimeout(anchorTimer);
+      scheduleTimer = anchorTimer = null;
+      requestController?.abort();
+      requestController = null;
+      badge?.remove();
+      badge = null;
+      style?.remove();
+      style = null;
+      currentId = "";
+      lastCount = "…";
+      anchorAttempts = 0;
+    }
+
+    return {
+      id: "return-dislike-display",
+      label: "Beğenmeme Sayılarını Göster",
+      category: "Oynatıcı",
+      introducedInVersion: "0.1.0-dev.22",
+      description: "Video ve Shorts içeriklerinde tahmini beğenmeme sayısını gerçek YouTube beğenmeme butonunun içinde gösterir.",
+      details: "Sayılar Return YouTube Dislike API üzerinden alınır; YouTube'un doğrulanmış verisi değildir. Mevcut YouTube beğenmeme butonu korunur; ayrı bir buton oluşturulmaz. API yanıtları 15 dakika önbellekte tutulur.",
+      defaultEnabled: false,
+      settings: [],
+      start,
+      stop
+    };
   }
-  globalThis.YTMH.createReturnDislikeDisplayModule=createReturnDislikeDisplayModule;
+
+  globalThis.YTMH.createReturnDislikeDisplayModule = createReturnDislikeDisplayModule;
 })();
