@@ -89,3 +89,5 @@ test("new security and view categories are ordered in the panel", async () => {
   assert.ok(panel.includes('"Güvenlik ve Gizlilik"'));
   assert.ok(panel.includes('"Görünüm ve kişiselleştirme"'));
 });
+
+// CI rerun after simplifying source assertions.
