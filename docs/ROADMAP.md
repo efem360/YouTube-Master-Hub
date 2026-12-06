@@ -6,8 +6,8 @@
 
 - Version: `0.1.0-dev.24`
 - Working branch: `fix/dev24-stability`
-- CI: [47601168199](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) passed 102/102 tests and both Chrome/Firefox builds.
-- Packages: [Chrome 15966927813](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967117786](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
+- CI: [47601885623](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199) passed 103/103 tests and both Chrome/Firefox builds.
+- Packages: [Chrome 15967243831](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15966927813), [Firefox 15967378412](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47601168199/artifacts/15967117786).
 - PR: [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5), open and not merged into `main`.
 - CI: [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed; 101/101 tests and both browser builds passed.
 - Artifacts: [Chrome artifact 15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797) and [Firefox artifact 15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592).
@@ -31,9 +31,9 @@ The first source-level fixes are committed; CI passed 102/102 tests and both bro
 
 1. Build a shared DOM Mutation Bus inspired by YouTube Enhancer: shallow matching by default, explicit deep opt-in, attributeFilter and mandatory unsubscribe.
 2. Build a shared route/video lifecycle manager; separate video ID changes, player DOM replacement and navigation.
-3. Move blacklist identity to UC channel ID + handle + aliases; keep channel-name matching as a weaker fallback.
+3. Exact UC ID + handle + visible-name matching is implemented; alias merging and Shorts videoId-to-channelId learning remain.
 4. Add exact videoId-to-channelId learned mapping for Shorts and fail-open behavior when identity is uncertain.
-5. Add API request budget, cache/deduplication and native-button replacement observation to dislike display.
+5. Add API request budget and route deduplication to dislike display; scoped native-button replacement observation landed in dev.24.
 6. Test wallpaper storage quota, payload size, image decode, CSS persistence and SPA reapplication separately.
 
 See [External Project Research and Stability Plan](EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md) for the repository comparison.
