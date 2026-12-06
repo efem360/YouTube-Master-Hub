@@ -7,7 +7,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ## 0.1.0-dev.24 — Kararlılık ve DOM işleme düzeltmeleri
 
 ### Düzeltildi
-- Karaliste işaretleyicisinin CSS seçicisi, JavaScript'in oluşturduğu boş değerli attribute ile eşleştirildi.
+- Karaliste işaretleyicisinin CSS seçicisi, JavaScript'in oluşturduğu boş değerli attribute ile eşleştirildi. Kanal ID'si (`UC...`) eşleşmesi eklendi; geç yüklenen href/kanal kimliği değişiklikleri hedefli olarak yeniden taranır ve hızlı ekleme kararlı kanal ID'sini tercih eder.
 - Yalnızca Abonelikler ve Abone Kanal Vurgulayıcı modüllerinin MutationObserver callback'leri artık tam sayfa taraması yerine eklenen kart/link alt ağaçlarını işler; gerekli `href` ve kanal kimliği değişiklikleri de ilgili öğeyi yeniden değerlendirir.
 - Premium tarzı logo, sayfa yenilemesinde geçici avatar/hesap DOM koşulu yüzünden uygulanmaktan vazgeçmez.
 - Canlı sohbet modülü YouTube'un ilk açık sohbet durumunu kendi varsayılan tercihi sanmaz; yeni veya yeniden kullanılan sohbet öğesine kapalı varsayılanı uygular.
