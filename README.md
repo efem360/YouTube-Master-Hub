@@ -2,7 +2,7 @@
 
 A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3).
 
-> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI run [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) passed `npm run check`, 90/90 tests, Chrome build and Firefox build; both ZIP artifacts were uploaded. Live YouTube acceptance is still pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party account proxy. See [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](docs/MODULES.md) and [Roadmap](docs/ROADMAP.md).
+> **Current development state (2026-12-06):** `0.1.0-dev.23` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47596433078](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078) passed `npm run check`, 101/101 tests, Chrome and Firefox builds. Artifacts: [Chrome 15965092444](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15965092444) and [Firefox 15964823485](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596433078/artifacts/15964823485). This is automated verification only; live YouTube acceptance and CPU profiling remain outstanding. The supplied Age Restriction Bypass source remains excluded because it forwards Google authorization/session headers to a third-party account proxy.
 
 ## Project purpose and scope
 
@@ -27,6 +27,16 @@ This repository maintains **two independent deliverables** for each accepted fea
 - Cross-tab synchronization for module state, module settings and selected shared panel preferences.
 
 See [Feature Inventory](docs/MODULES.md) for exact implementation and acceptance status. A feature being listed in the interface does not, by itself, prove that all source behavior or all YouTube page variants are complete.
+
+## dev.23 performance hotfix
+
+- Blacklist, subscription filtering and subscription highlighting use incremental DOM processing for newly inserted renderer/link subtrees.
+- Premium-style logo and members-only filtering avoid redundant document-wide work; the live-chat observer is scoped to the watch layout.
+- Storage synchronization is limited to modules affected by changed storage keys.
+- Panel keyboard events no longer bubble into YouTube document shortcuts after panel controls process them.
+- Dislike count requests have a timeout and bounded native-button discovery.
+- CI passed 101/101 tests and produced Chrome/Firefox packages.
+- Live browser acceptance and CPU profiling have not been performed. Complete resolution of the reported performance issue is not claimed.
 
 ## dev.21 owner test and dev.22 follow-up
 
