@@ -15,7 +15,7 @@ CI and package creation are not live acceptance. PR #5 remains open until the de
 
 ## Priority 0 — dev.24 fix acceptance
 
-The first source-level fixes are committed; CI and live YouTube acceptance are pending.
+The first source-level fixes are committed; CI and live YouTube acceptance are pending. PR #5 head now tracks dev.24.
 
 1. Verify blacklist hiding on Home, Search, comments and Shorts renderer types.
 2. Use CPU profiling to confirm subscription filtering/highlighting process only affected inserted cards in mutation callbacks.
