@@ -1,6 +1,6 @@
 # Source Ownership and License Metadata
 
-> **Current development state (2026-12-06):** Build `0.1.0-dev.22` is being prepared on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. The branch includes the latest `main` source uploads and the dev.22 feature pack. CI is still being corrected; no dev.22 Chrome/Firefox build or live browser acceptance has been confirmed. The supplied age-bypass source is excluded because it forwards captured Google authorization headers to a third-party account proxy. See [Advanced Panel Audit](../docs/ADVANCED-PANEL-AUDIT.md), [Feature Inventory](../docs/MODULES.md) and [Roadmap](../docs/ROADMAP.md).
+> **Current development state (2026-12-06):** `0.1.0-dev.22` is committed on `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) remains open and unmerged. CI [47590982719](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) passed 90/90 tests and both Chrome/Firefox builds. Live YouTube acceptance remains pending. The supplied Age Restriction Bypass source is excluded because it forwards Google authorization/session headers to a third-party proxy.
 
 
 ## Project-owner statement

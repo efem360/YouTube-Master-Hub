@@ -1,6 +1,6 @@
 # Mimari ve Proje Yapısı
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22` sürümü `fix/dev20-stability` dalında hazırlanıyor; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve henüz birleştirilmedi. Dal, `main` kaynak yüklemelerini ve dev.22 özellik paketini içeriyor. CI düzeltmeleri sürüyor; dev.22 Chrome/Firefox derlemesi ve canlı tarayıcı kabulü henüz doğrulanmadı. Yaş Sınırı Atlama kaynağı, Google yetkilendirme başlıklarını üçüncü taraf hesap proxy'sine ilettiği için kapsam dışında. [Gelişmiş Panel Denetimi](ADVANCED-PANEL-AUDIT.tr.md), [Özellik Envanteri](MODULES.tr.md) ve [Yol Haritası](ROADMAP.tr.md) belgelerine bakın.
+> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.22`, `fix/dev20-stability` dalına commit edildi; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) açık ve birleştirilmedi. [47590982719 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47590982719) 90/90 test ile Chrome/Firefox derlemelerini geçti. YouTube canlı kabulü bekliyor. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
 
 
 ## Amaç
