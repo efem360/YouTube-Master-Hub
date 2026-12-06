@@ -619,7 +619,7 @@
           const options = [
             ["showButtons","Hızlı × düğmeleri"],["includeOwner","Video sahibini denetle"],
             ["pauseVideo","Engellenen videoyu durdur"],["hideComments","Yorumları da gizle"],
-            ["hideShorts","Tüm Shorts'ları gizle"],["paused","Engellemeyi duraklat"]
+            ["hideShorts","Karalistedeki kanalların Shorts'larını gizle"],["paused","Engellemeyi duraklat"]
           ];
           const inputs = {};
           for (const [key,labelText] of options) {
