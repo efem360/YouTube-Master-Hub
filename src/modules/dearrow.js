@@ -117,8 +117,11 @@
         record.originalShown = !record.originalShown;
         if (titleElement && record.originalTitle !== null) titleElement.textContent =
           record.originalShown ? record.originalTitle : record.customTitle;
-        if (imageElement && record.originalImage) imageElement.src =
-          record.originalShown ? record.originalImage : record.customImage;
+        if (imageElement && record.originalImage) {
+          imageElement.src = record.originalShown ? record.originalImage : record.customImage;
+          if (record.originalShown && record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
+          else imageElement.removeAttribute("srcset");
+        }
         button.title = record.originalShown
           ? "DeArrow: topluluk başlığı ve küçük resmini göster"
           : "DeArrow: orijinal başlık ve küçük resmi göster";
@@ -141,7 +144,7 @@
 
       const titleElement = card.querySelector(TITLE_SELECTOR);
       const imageElement = card.querySelector(IMAGE_SELECTOR);
-      const record = { originalTitle: null, customTitle: null, originalImage: "", customImage: "", button: null, originalShown: false };
+      const record = { originalTitle: null, customTitle: null, originalImage: "", originalSrcset: "", customImage: "", button: null, originalShown: false };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
@@ -156,6 +159,7 @@
       const timestamp = replaceThumbnails ? getTimestamp(branding) : null;
       if (timestamp !== null && imageElement) {
         record.originalImage = imageElement.currentSrc || imageElement.src || "";
+        record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.customImage = makeThumbnailUrl(id, timestamp);
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
@@ -224,7 +228,11 @@
       for (const item of tracked) {
         const { card, titleElement, imageElement, record } = item;
         if (titleElement?.isConnected && record.originalTitle !== null) titleElement.textContent = record.originalTitle;
-        if (imageElement?.isConnected && record.originalImage) imageElement.src = record.originalImage;
+        if (imageElement?.isConnected && record.originalImage) {
+          imageElement.src = record.originalImage;
+          if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
+          else imageElement.removeAttribute("srcset");
+        }
         record.button?.remove();
         if (card?.isConnected) {
           delete card.dataset.ytmhDeArrowId;
