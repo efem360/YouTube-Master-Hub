@@ -275,7 +275,7 @@
         !Number.isFinite(duration) || duration <= 0 ||
         (title !== null && (!title || typeof title.title !== "string" || !title.title.trim() || title.title.length > 200 || typeof title.original !== "boolean")) ||
         (thumbnail !== null && (!thumbnail || typeof thumbnail.original !== "boolean" ||
-          (!thumbnail.original && (!Number.isFinite(thumbnail.timestamp) || thumbnail.timestamp < 0 || thumbnail.timestamp >= duration)))) {
+          (!thumbnail.original && (!Number.isFinite(thumbnail.timestamp) || thumbnail.timestamp < 0 || thumbnail.timestamp >= duration))))) {
       return { ok: false, error: "Invalid DeArrow submission." };
     }
     if (title === null && thumbnail === null) return { ok: false, error: "A title or thumbnail submission is required." };
