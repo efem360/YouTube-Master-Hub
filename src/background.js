@@ -22,6 +22,61 @@
   let hubActive = true;
   const tabVisibility = new Map();
 
+  // Cross-origin API requests must originate in the extension context, not
+  // from a YouTube content script. Content-script fetch is subject to page
+  // origin CORS rules even when the extension has host_permissions.
+  const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+  const RYD_API_BASE = "https://returnyoutubedislikeapi.com";
+
+  async function handleReturnDislikeRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId)) {
+      return { ok: false, error: "Invalid YouTube video ID." };
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(
+        RYD_API_BASE + "/votes?videoId=" + encodeURIComponent(videoId),
+        {
+          method: "GET",
+          credentials: "omit",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        }
+      );
+      if (!response.ok) {
+        return { ok: false, error: "Return YouTube Dislike API HTTP " + response.status };
+      }
+      const data = await response.json();
+      if (!data || typeof data.dislikes !== "number" ||
+          !Number.isFinite(data.dislikes) || data.dislikes < 0) {
+        return { ok: false, error: "Invalid API response." };
+      }
+      return {
+        ok: true,
+        videoId,
+        dislikes: data.dislikes,
+        likes: Number.isFinite(data.likes) && data.likes >= 0 ? data.likes : null
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error?.name === "AbortError"
+          ? "Return YouTube Dislike API request timed out."
+          : (error?.message || "Return YouTube Dislike API request failed.")
+      };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function refreshActiveState() {
     try {
       const stored = await extensionApi.storage.local.get("panel.active");
@@ -66,7 +121,6 @@
         tabVisibility.set(tabId, panelState.visible);
       }
     } catch {
-      // The tab may not be a YouTube page or its content script may not be ready.
       tabVisibility.set(tabId, false);
     }
     await applyTabState(tabId);
@@ -88,7 +142,11 @@
     await syncAllTabs();
   });
 
-  extensionApi.runtime.onMessage?.addListener((message, sender) => {
+  extensionApi.runtime.onMessage?.addListener((message, sender, sendResponse) => {
+    if (message?.type === "YTMH_RETURN_DISLIKE_FETCH") {
+      handleReturnDislikeRequest(message, sender).then(sendResponse);
+      return true;
+    }
     if (message?.type !== "YTMH_PANEL_STATE") return;
     const tabId = sender?.tab?.id;
     if (tabId == null) return;
