@@ -10,7 +10,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Integrate DeArrow community-approved titles and thumbnails on common YouTube video cards and watch metadata. A per-card ↺ control restores the original title and thumbnail.
 - Title and thumbnail replacement are independent settings. When no submitted thumbnail exists, users can choose a random-time fallback or keep the original thumbnail.
 - Add SponsorBlock manual skip and a five-second undo notice after automatic skips; include the hook and music_offtopic skip categories.
-- Add separate SponsorBlock and DeArrow identity management to the Other tab. Each service's Public User ID can be viewed/copied; its private local ID can be imported or regenerated. Both services use the upstream 36-character local ID and 5,000-round SHA-256 public hash model.
+- Add separate SponsorBlock and DeArrow identity management to the Other tab. Each service's Public User ID can be viewed/copied; its private local ID can be imported or regenerated. Each service uses the upstream 36-character local ID and 5,000-round SHA-256 public hash model. Hashing runs in the extension background only when the identity accordion is opened, and is cached rather than running on the YouTube page thread.
 
 ### Fixed and optimized
 - Move SponsorBlock lookups from raw video-ID query parameters to the upstream single-round SHA-256 prefix endpoint.
