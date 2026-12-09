@@ -79,13 +79,13 @@ test("settings backup exports all local settings and imports older versions with
   new vm.Script(storage);
 });
 
-test("dev.26 build version is synchronized and Other tab label is updated", async () => {
+test("dev.29 build version is synchronized and Other tab label is updated", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.28");
-  assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.28"'));
-  assert.ok(panel.includes('version = "0.1.0-dev.28"'));
+  assert.equal(pkg.version, "0.1.0-dev.29");
+  assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.29"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.29"'));
   assert.match(panel, /aboutTab\.textContent = "Diğer"/);
 });
 
@@ -101,14 +101,14 @@ test("toolbar icons are packaged in both browser builds", async () => {
 });
 
 
-test("Other tab has three independent collapsible sections", async () => {
+test("Other tab has four independent collapsible sections", async () => {
   const panel = await read("src/content/panel.js");
   assert.match(panel, /makeOtherAccordion/);
   assert.ok(panel.indexOf("const makeOtherAccordion") < panel.indexOf('makeOtherAccordion("Ortak API Anahtarı"'), "accordion factory must be initialized before use");
-  for (const title of ["Hızlı Erişim", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
+  for (const title of ["Hızlı Erişim", "SponsorBlock / DeArrow Kimliği", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
   assert.match(panel, /content\.hidden = !content\.hidden/);
   assert.match(panel, /aria-expanded/);
-  assert.match(panel, /about\.append\(shortcuts, apiSection, backupSection\)/);
+  assert.match(panel, /about\.append\(shortcuts, identitySection, apiSection, backupSection\)/);
   assert.match(panel, /layout-preview-column/);
   assert.doesNotMatch(panel, /layout-order-chip/);
 });
