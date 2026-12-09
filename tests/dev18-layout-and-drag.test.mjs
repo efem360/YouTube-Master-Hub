@@ -174,3 +174,14 @@ test("module toggles and settings synchronize across open YouTube tabs", async (
   new vm.Script(entry);
   new vm.Script(speed);
 });
+
+test("comments/video/recommendations use explicit named grid areas in selected order", async () => {
+  const source = await read("src/modules/comments-side.js");
+  assert.match(source, /--ytmh-grid-template-areas/);
+  assert.match(source, /grid-template-areas: var\(--ytmh-grid-template-areas/);
+  assert.match(source, /grid-area: video !important/);
+  assert.match(source, /grid-area: comments !important/);
+  assert.match(source, /grid-area: recommendations !important/);
+  assert.doesNotMatch(source, /--ytmh-(?:comments|video|recommendations)-order/);
+  new vm.Script(source);
+});
