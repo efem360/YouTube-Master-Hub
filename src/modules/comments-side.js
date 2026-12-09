@@ -43,9 +43,7 @@
         placeholder.remove();
       }
       wrapper?.remove();
-      current?.columns?.style.removeProperty("--ytmh-comments-order");
-      current?.columns?.style.removeProperty("--ytmh-video-order");
-      current?.columns?.style.removeProperty("--ytmh-recommendations-order");
+      current?.columns?.style.removeProperty("--ytmh-grid-template-areas");
       current?.columns?.style.removeProperty("--ytmh-grid-template-columns");
       current = null;
     }
