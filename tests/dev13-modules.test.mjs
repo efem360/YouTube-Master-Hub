@@ -52,7 +52,7 @@ test("masthead visibility follows hover and keyboard focus", async () => {
 
 test("Shorts auto skip is event-driven, configurable and limited to Shorts pages", async () => {
   const source = await read("src/modules/shorts-auto-skip.js");
-  assert.match(source, /\/shorts\//);
+  assert.match(source, /isShortsPage/);
   assert.match(source, /timeupdate/);
   assert.match(source, /ended/);
   assert.match(source, /progress >= 98/);
