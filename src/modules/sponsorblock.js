@@ -490,6 +490,9 @@
         categoryMode = CATEGORIES.all.every(item => enabledCategories[item])
           ? "all"
           : CATEGORIES.all.filter(item => enabledCategories[item]).join(",") === "sponsor" ? "sponsor" : "custom";
+        for (const item of CATEGORIES.all) {
+          await storage.set("sponsorBlock.category." + item, enabledCategories[item]);
+        }
         settings[0].value = categoryMode;
         const setting = settings.find(item => item.key === key);
         if (setting) setting.value = value;
