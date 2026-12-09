@@ -66,7 +66,9 @@ test("DeArrow contribution is opt-in and thumbnail errors restore the original i
  assert.match(source,/function createSubmissionControls\(container\)/);
  assert.match(source,/container.append\(launcher,panel\)/);
  assert.match(source,/imageElement.addEventListener\("error"/);
- assert.match(source,/card.dataset.ytmhDeArrowId = id;\s*tracked.add/);
+ assert.match(source,/titleElement.dataset.ytmhDeArrowApplied = id/);
+ assert.match(source,/imageElement.dataset.ytmhDeArrowApplied = id/);
+ assert.match(source,/const previous = \\[...tracked\\]\\.find/);
  assert.match(source,/width:17px;height:17px;min-width:17px/);
  assert.match(panel,/setting.mountSubmission\(slot\)/);
  new vm.Script(source);new vm.Script(panel);
