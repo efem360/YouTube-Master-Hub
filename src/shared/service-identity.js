@@ -68,6 +68,15 @@
     return await setLocal(storage, value);
   }
 
+  const extensionApi = globalThis.browser || globalThis.chrome;
+  extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName !== "local") return;
+    if (changes[LOCAL_KEY] || changes[PUBLIC_KEY]) {
+      localPromise = null;
+      publicPromise = null;
+    }
+  });
+
   globalThis.YTMH.serviceIdentity = Object.freeze({
     getLocal,
     getPublic,
