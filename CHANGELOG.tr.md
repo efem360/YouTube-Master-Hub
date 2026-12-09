@@ -509,3 +509,15 @@ Git geçmişinde 0.1.0-dev.3 için ayrı bir sürüm numarası/artış kaydı bu
 ### Canlı kabul geri bildirimi — 2026-12-06
 
 Kullanıcı dev.21 paketini CI sonrasında test etti. Sekmeler arası modül/ayar senkronizasyonu (değişken yayılım gecikmesiyle), Diğer sekmesindeki üç bağımsız bölüm ve altı görsel izleme yerleşimi önizlemesi başarılı oldu. Araç çubuğu ikonları canlı kullanımda başarısız; içe aktarma farkı kırmızı işaretleri görünmedi; Hızlı Erişim / Ortak API Anahtarı / Ayarları İçe Aktar kontrolleri yalnızca Diğer sekmesinde olmaları gerekirken Özellikler alanında da göründü. Bunlar açık hatalardır, kabul edilmiş düzeltmeler değildir. PR #5, düzeltilip Chrome ve Firefox'ta yeniden test edilmeden birleştirilmemelidir.
+
+
+## [0.1.0-dev.25] — Ortak DOM Mutation Bus altyapısı
+
+### Eklendi
+- Aynı DOM kökü için tek MutationObserver paylaşan `YTMH.DOMMutationBus` eklendi.
+- CSS seçici abonelikleri, attribute filtrelerinin birleşimi, varsayılan sığ eşleme, isteğe bağlı `deep: true`, callback hata izolasyonu ve unsubscribe/cleanup desteği eklendi.
+- Chrome ve Firefox manifestlerine ortak altyapı dosyası eklendi.
+- Paylaşılan observer, attribute filtreleme, sığ/derin eşleme ve abonelik temizliği için testler eklendi.
+
+### Kapsam notu
+- Bu aşamada mevcut modüller henüz DOM Mutation Bus'a geçirilmedi. Bu sürüm altyapı ve test temelidir; modül migrasyonları sonraki adımlarda yapılacaktır.
