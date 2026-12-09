@@ -324,7 +324,11 @@
           const card = root.closest?.(CARD_SELECTOR);
           if (card) cards.add(card);
         }
-        for (const card of cards) void applyToCard(card);
+        for (const card of cards) {
+          void applyToCard(card).catch(error => {
+            if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow queued card processing failed:", error);
+          });
+        }
       });
     }
 
