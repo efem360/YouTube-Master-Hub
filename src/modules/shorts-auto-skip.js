@@ -111,14 +111,38 @@
       }, wait);
     }
 
+    function findRemixStroke() {
+      const strokes = document.querySelectorAll(".ytSpecTouchFeedbackShapeStroke");
+      for (const stroke of strokes) {
+        const control = stroke.closest("button, [role='button'], yt-button-shape, ytd-button-renderer");
+        if (!control) continue;
+        const label = [
+          control.getAttribute("aria-label"),
+          control.getAttribute("title"),
+          control.textContent
+        ].filter(Boolean).join(" ").toLocaleLowerCase();
+        if (/\\b(remix|remiks)\\b/.test(label)) return stroke;
+      }
+      return null;
+    }
+
     function ensureHud() {
-      if (hud?.isConnected) return;
-      hud = document.createElement("div");
-      hud.id = "ytmh-shorts-progress";
-      hud.setAttribute("aria-live", "off");
-      hud.style.cssText = "position:fixed;right:20px;bottom:82px;z-index:2147483000;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(0,0,0,.78);color:#fff;font:600 13px/1.2 Roboto,Arial,sans-serif;pointer-events:none;";
-      hud.textContent = "🎬 0.0%";
-      (document.body || document.documentElement).append(hud);
+      const target = findRemixStroke();
+      if (!target) {
+        hud?.remove();
+        hud = null;
+        return false;
+      }
+      if (hud?.parentElement !== target) {
+        hud?.remove();
+        hud = document.createElement("span");
+        hud.id = "ytmh-shorts-progress";
+        hud.setAttribute("aria-live", "off");
+        hud.setAttribute("aria-label", "Shorts video ilerlemesi");
+        hud.style.cssText = "position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding:0 0 3px;box-sizing:border-box;color:#fff;font:700 9px/1 Roboto,Arial,sans-serif;letter-spacing:-.2px;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap;pointer-events:none;";
+        target.append(hud);
+      }
+      return true;
     }
 
     function updateHud(progress, force = false) {
@@ -129,7 +153,7 @@
         lastHudColor = "";
         return;
       }
-      ensureHud();
+      if (!ensureHud()) return;
       const tenth = Math.max(0, Math.min(1000, Math.floor(progress * 10)));
       const value = "🎬 " + (tenth / 10).toFixed(1) + "%";
       const color = progress >= 98 ? "#f44336" : progress >= 95 ? "#ff9800" : "#4caf50";
@@ -326,7 +350,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Shorts videosu sona yaklaşınca otomatik olarak sonraki videoya geçer.",
-      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. Yüzen gösterge yalnızca değişen yüzde değerlerinde güncellenir; geçiş gecikmesi ayarlanabilir.",
+      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. İlerleme yüzdesi Remix düğmesinin dokunma alanında gösterilir; geçiş gecikmesi ayarlanabilir.",
       defaultEnabled: false,
       settings,
       loadSettings,
