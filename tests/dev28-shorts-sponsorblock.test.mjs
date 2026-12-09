@@ -190,3 +190,14 @@ test("SponsorBlock exposes independent category color and opacity settings", asy
   assert.match(source, /CATEGORY_OPACITY\[segment\.category\]/);
   new vm.Script(source);
 });
+
+
+test("SponsorBlock supports individual category selection while preserving sponsor/all presets", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.match(source, /getEnabledCategories/);
+  assert.match(source, /key: "category\." \+ category/);
+  assert.match(source, /sponsorBlock\.category\./);
+  assert.match(source, /categoryMode = "custom"/);
+  assert.match(source, /selectedCategories/);
+  new vm.Script(source);
+});

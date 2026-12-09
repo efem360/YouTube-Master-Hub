@@ -12,6 +12,7 @@
   function createSponsorBlockModule(storage) {
     let enabled = false;
     let categoryMode = "sponsor";
+    const enabledCategories = Object.fromEntries(CATEGORIES.all.map(category => [category, category === "sponsor"]));
     let skipMode = "auto";
     let showNotices = true;
     let previewbarEnabled = true;
@@ -46,7 +47,8 @@
         value: "sponsor",
         options: [
           { value: "sponsor", label: "Yalnızca sponsor" },
-          { value: "all", label: "Tüm atlanabilir kategoriler" }
+          { value: "all", label: "Tüm atlanabilir kategoriler" },
+          { value: "custom", label: "Özel kategori seçimi" }
         ]
       },
       {
@@ -71,6 +73,19 @@
       { key: "previewbarOpacity", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] },
       { key: "muteSegments", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
     ];
+    const CATEGORY_LABELS = {
+      sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", interaction: "Etkileşim",
+      intro: "Giriş", outro: "Çıkış", preview: "Önizleme",
+      hook: "Kanca", filler: "Dolgu", music_offtopic: "Müzik dışı"
+    };
+    for (const category of CATEGORIES.all) {
+      settings.push({
+        key: "category." + category,
+        label: "Atla: " + CATEGORY_LABELS[category],
+        value: category === "sponsor" ? "on" : "off",
+        options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }]
+      });
+    }
 
     function getVideoId() {
       const match = location.pathname.match(/^\/shorts\/([A-Za-z0-9_-]{11})/);
@@ -245,8 +260,14 @@
       video = null;
     }
 
+    function getEnabledCategories() {
+      return CATEGORIES.all.filter(category => enabledCategories[category]);
+    }
+
     async function fetchSegments(id) {
-      const key = id + ":" + categoryMode;
+      const selectedCategories = getEnabledCategories();
+      if (!selectedCategories.length) return [];
+      const key = id + ":" + selectedCategories.join(",") + ":" + (muteSegmentsEnabled ? "mute" : "skip");
       const cached = cache.get(key);
       if (cached && Date.now() - cached.time < 600000) return cached.items;
       if (pending.has(key)) return await pending.get(key);
@@ -255,7 +276,7 @@
       const request = runtime.sendMessage({
         type: MESSAGE,
         videoId: id,
-        categories: CATEGORIES[categoryMode],
+        categories: selectedCategories,
         actionTypes: muteSegmentsEnabled ? ["skip", "mute"] : ["skip"]
       }).then(response => {
         if (!response?.ok || response.videoId !== id || !Array.isArray(response.segments)) {
@@ -425,9 +446,18 @@
         if (setting.key.startsWith("color.")) setting.value = CATEGORY_COLORS[setting.key.slice(6)];
         else if (setting.key.startsWith("opacity.")) setting.value = String(Math.round(CATEGORY_OPACITY[setting.key.slice(8)] * 100));
       }
-      if (!Object.hasOwn(CATEGORIES, categoryMode)) categoryMode = "sponsor";
+      if (!["sponsor", "all", "custom"].includes(categoryMode)) categoryMode = "sponsor";
+      for (const category of CATEGORIES.all) {
+        enabledCategories[category] = await storage.get(
+          "sponsorBlock.category." + category,
+          categoryMode === "all" || (categoryMode !== "custom" && category === "sponsor")
+        ) === true;
+      }
       if (!["auto", "manual"].includes(skipMode)) skipMode = "auto";
       settings[0].value = categoryMode;
+      for (const setting of settings) {
+        if (setting.key.startsWith("category.")) setting.value = enabledCategories[setting.key.slice(9)] ? "on" : "off";
+      }
       settings[1].value = skipMode;
       settings[2].value = showNotices ? "on" : "off";
       settings[3].value = previewbarEnabled ? "on" : "off";
@@ -436,15 +466,36 @@
     }
 
     async function setSetting(key, value) {
-      if (key === "categories" && Object.hasOwn(CATEGORIES, value)) {
+      if (key === "categories" && ["sponsor", "all", "custom"].includes(value)) {
         categoryMode = value;
+        if (value !== "custom") {
+          for (const category of CATEGORIES.all) {
+            enabledCategories[category] = value === "all" || category === "sponsor";
+            await storage.set("sponsorBlock.category." + category, enabledCategories[category]);
+            const setting = settings.find(item => item.key === "category." + category);
+            if (setting) setting.value = enabledCategories[category] ? "on" : "off";
+          }
+        }
         settings[0].value = value;
         await storage.set("sponsorBlock.categories", value);
         cache.clear();
-        if (enabled) {
-          videoId = "";
-          await syncVideo();
-        }
+        if (enabled) { videoId = ""; await syncVideo(); }
+        return;
+      }
+      if (key.startsWith("category.")) {
+        const category = key.slice(9);
+        if (!CATEGORIES.all.includes(category) || !["on", "off"].includes(value)) throw new Error("Geçersiz SponsorBlock kategorisi.");
+        enabledCategories[category] = value === "on";
+        await storage.set("sponsorBlock.category." + category, enabledCategories[category]);
+        categoryMode = CATEGORIES.all.every(item => enabledCategories[item])
+          ? "all"
+          : CATEGORIES.all.filter(item => enabledCategories[item]).join(",") === "sponsor" ? "sponsor" : "custom";
+        settings[0].value = categoryMode;
+        const setting = settings.find(item => item.key === key);
+        if (setting) setting.value = value;
+        await storage.set("sponsorBlock.categories", categoryMode);
+        cache.clear();
+        if (enabled) { videoId = ""; await syncVideo(); }
         return;
       }
       if (key === "skipMode" && ["auto", "manual"].includes(value)) {
@@ -564,7 +615,8 @@
       storageKeys: [
         "sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices",
         "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments",
-        ...Object.keys(CATEGORY_COLORS).flatMap(category => ["sponsorBlock.color." + category, "sponsorBlock.opacity." + category])
+        ...Object.keys(CATEGORY_COLORS).flatMap(category => ["sponsorBlock.color." + category, "sponsorBlock.opacity." + category]),
+        ...CATEGORIES.all.map(category => "sponsorBlock.category." + category)
       ],
       label: "Sponsor ve Segment Atlayıcı",
       category: "Oynatıcı",
