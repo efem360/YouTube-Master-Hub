@@ -105,8 +105,8 @@ test("DOM mutation bus shares one observer per root and filters attributes", () 
 
   assert.equal(FakeMutationObserver.instances.length, 1);
   const observer = FakeMutationObserver.instances[0];
-  assert.deepEqual(observer.options.attributeFilter, ["href"]);
-  assert.deepEqual(bus.getStats(), { roots: 1, subscriptions: 2 });
+  assert.equal(JSON.stringify(observer.options.attributeFilter), JSON.stringify(["href"]));
+  assert.equal(JSON.stringify(bus.getStats()), JSON.stringify({ roots: 1, subscriptions: 2 }));
 
   const card = root.append(new FakeElement(["card"]));
   const wrapper = card.append(new FakeElement(["wrapper"]));
@@ -133,7 +133,7 @@ test("DOM mutation bus shares one observer per root and filters attributes", () 
   assert.equal(itemEvents.length, 1, "subscriptions without the changed attribute must ignore it");
 
   stopCards();
-  assert.deepEqual(observer.options, { childList: true, subtree: true });
+  assert.equal(JSON.stringify(observer.options), JSON.stringify({ childList: true, subtree: true }));
   observer.emit([{
     type: "attributes",
     target: item,
@@ -143,7 +143,7 @@ test("DOM mutation bus shares one observer per root and filters attributes", () 
 
   stopItems();
   assert.equal(observer.disconnected, true);
-  assert.deepEqual(bus.getStats(), { roots: 0, subscriptions: 0 });
+  assert.equal(JSON.stringify(bus.getStats()), JSON.stringify({ roots: 0, subscriptions: 0 }));
 });
 
 test("DOM mutation bus is shallow by default and deep matching is opt-in", () => {
