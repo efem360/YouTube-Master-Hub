@@ -121,7 +121,7 @@
           control.getAttribute("title"),
           control.textContent
         ].filter(Boolean).join(" ").toLocaleLowerCase();
-        if (/\\b(remix|remiks)\\b/.test(label)) return stroke;
+        if (/\b(remix|remiks)\b/.test(label)) return stroke;
       }
       return null;
     }
