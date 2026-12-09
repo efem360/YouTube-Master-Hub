@@ -128,6 +128,34 @@
     }
   }
 
+  const publicIdentityCache = new Map();
+
+  async function handlePublicIdentityHash(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const localUserId = message?.localUserId;
+    if (typeof localUserId !== "string" || !/^[A-Za-z0-9]{36,128}$/.test(localUserId)) {
+      return { ok: false, error: "Invalid local identity." };
+    }
+    const cached = publicIdentityCache.get(localUserId);
+    if (cached) return { ok: true, publicUserId: cached };
+    try {
+      let value = localUserId;
+      const encoder = new TextEncoder();
+      for (let i = 0; i < 5000; i++) {
+        const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+        value = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      }
+      publicIdentityCache.set(localUserId, value);
+      if (publicIdentityCache.size > 100) publicIdentityCache.delete(publicIdentityCache.keys().next().value);
+      return { ok: true, publicUserId: value };
+    } catch (error) {
+      return { ok: false, error: error?.message || "Public identity hashing failed." };
+    }
+  }
+
   const deArrowCache = new Map();
   const deArrowPending = new Map();
 
@@ -263,6 +291,10 @@
     }
     if (message?.type === "YTMH_SPONSORBLOCK_FETCH") {
       handleSponsorBlockRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SERVICE_IDENTITY_HASH") {
+      handlePublicIdentityHash(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type === "YTMH_DEARROW_BRANDING_FETCH") {
