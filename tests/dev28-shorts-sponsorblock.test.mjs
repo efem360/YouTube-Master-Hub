@@ -16,9 +16,9 @@ test("Shorts auto-skip rebinds reused/replaced video elements and resets progres
   assert.match(source, /bindRetryCount >= 6/);
   assert.match(source, /now - lastHudUpdate < 180/);
   assert.match(source, /\.ytSpecTouchFeedbackShapeStroke/);
-  assert.match(source, /findRemixStroke/);
+  assert.match(source, /findRemixControl/);
   assert.match(source, /target\.append\(hud\)/);
-  assert.doesNotMatch(source, /position:fixed/);
+  assert.doesNotMatch(source, /position:fixed/);\n  assert.doesNotMatch(source, /findRemixStroke/);
   assert.doesNotMatch(source, /setInterval/);
   assert.doesNotMatch(source, /new MutationObserver\([^)]*\)\s*;\s*\w+\.observe\(document\.documentElement/);
   new vm.Script(source);
