@@ -1099,7 +1099,8 @@
     });
     aboutTab.addEventListener("click", () => {
       state.activeTab = "about"; aboutTab.classList.add("active"); modulesTab.classList.remove("active");
-      moduleView.hidden = true; about.hidden = false; search.disabled = true;\n      refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
+      moduleView.hidden = true; about.hidden = false; search.disabled = true;
+      refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
     });
     apiReveal.addEventListener("click", () => {
       const reveal = apiInput.type === "password";
@@ -1251,7 +1252,8 @@
         }
         if (changes["settings.apiKey"] && shadow.activeElement !== apiInput) {
           apiInput.value = changes["settings.apiKey"].newValue || "";
-        }\n        if ((changes["serviceIdentity.localUserId"] || changes["serviceIdentity.publicUserId"]) && !about.hidden) {
+        }
+        if ((changes["serviceIdentity.localUserId"] || changes["serviceIdentity.publicUserId"]) && !about.hidden) {
           refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yenilenemedi: " + errorText(error, "Bilinmeyen hata")));
         }
       },
