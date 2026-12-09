@@ -117,6 +117,58 @@
     }
   }
 
+  async function handleSponsorBlockSubmit(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const localUserId = message?.localUserId;
+    const duration = Number(message?.videoDuration);
+    const segments = message?.segments;
+    const categories = new Set(["sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic"]);
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId) ||
+        !Number.isFinite(duration) || duration <= 0 || !Array.isArray(segments) ||
+        segments.length < 1 || segments.length > 20) {
+      return { ok: false, error: "Invalid SponsorBlock submission." };
+    }
+    const valid = segments.every(item =>
+      item && typeof item.UUID === "string" && /^[A-Za-z0-9]{36}$/.test(item.UUID) &&
+      Array.isArray(item.segment) && item.segment.length === 2 &&
+      Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) &&
+      item.segment[0] >= 0 && item.segment[1] > item.segment[0] &&
+      item.segment[1] <= duration + 0.25 &&
+      categories.has(item.category) && ["skip", "mute"].includes(item.actionType)
+    );
+    if (!valid) return { ok: false, error: "Invalid SponsorBlock segment data." };
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/skipSegments", {
+        method: "POST",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          videoID: videoId, userID: localUserId,
+          segments, videoDuration: duration,
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.30"
+        }),
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      let data = null;
+      try { data = responseText ? JSON.parse(responseText) : null; } catch {}
+      return { ok: true, status: response.status, segments: Array.isArray(data) ? data : [] };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "SponsorBlock submission timed out." : (error?.message || "SponsorBlock submission failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function handleSponsorBlockRequest(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
@@ -338,6 +390,10 @@
     }
     if (message?.type === "YTMH_SPONSORBLOCK_VOTE") {
       handleSponsorBlockVote(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SPONSORBLOCK_SUBMIT") {
+      handleSponsorBlockSubmit(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type === "YTMH_SERVICE_IDENTITY_HASH") {

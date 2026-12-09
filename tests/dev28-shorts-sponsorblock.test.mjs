@@ -201,3 +201,19 @@ test("SponsorBlock supports individual category selection while preserving spons
   assert.match(source, /selectedCategories/);
   new vm.Script(source);
 });
+
+
+test("SponsorBlock segment submission validates user identity and sends bounded JSON payloads", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  const background = await read("src/background.js");
+  assert.match(source, /YTMH_SPONSORBLOCK_SUBMIT/);
+  assert.match(source, /Başlangıcı işaretle/);
+  assert.match(source, /Bitişi işaretle/);
+  assert.match(source, /segments: draftSegments/);
+  assert.match(background, /handleSponsorBlockSubmit/);
+  assert.match(background, /api\/skipSegments/);
+  assert.match(background, /videoID: videoId, userID: localUserId/);
+  assert.match(background, /segments\.length > 20/);
+  new vm.Script(source);
+  new vm.Script(background);
+});

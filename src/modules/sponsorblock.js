@@ -3,6 +3,7 @@
 
   const MESSAGE = "YTMH_SPONSORBLOCK_FETCH";
   const VOTE_MESSAGE = "YTMH_SPONSORBLOCK_VOTE";
+  const SUBMIT_MESSAGE = "YTMH_SPONSORBLOCK_SUBMIT";
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const CATEGORIES = {
     sponsor: ["sponsor"],
@@ -21,6 +22,13 @@
     let muteSegmentsEnabled = true;
     let muteRestoreState = null;
     let activeMuteSegmentId = "";
+    let submissionLauncher = null;
+    let submissionPanel = null;
+    let submissionStatus = null;
+    let submissionStart = null;
+    let submissionCategory = null;
+    let submissionAction = null;
+    let draftSegments = [];
     let video = null;
     let videoId = "";
     let requestToken = 0;
@@ -244,6 +252,132 @@
       }
     }
 
+    function removeSubmissionControls() {
+      submissionLauncher?.remove();
+      submissionPanel?.remove();
+      submissionLauncher = null;
+      submissionPanel = null;
+      submissionStatus = null;
+      submissionStart = null;
+      submissionCategory = null;
+      submissionAction = null;
+      draftSegments = [];
+    }
+
+    function setSubmissionStatus(message) {
+      if (submissionStatus) submissionStatus.textContent = message;
+    }
+
+    function createSubmissionControls() {
+      if (!enabled || submissionLauncher?.isConnected) return;
+      const launcher = document.createElement("button");
+      launcher.type = "button";
+      launcher.textContent = "SB +";
+      launcher.title = "SponsorBlock segmenti oluştur";
+      launcher.style.cssText = "position:fixed;right:18px;bottom:118px;z-index:2147483000;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(18,25,38,.92);color:#fff;font:600 12px Roboto,Arial,sans-serif;cursor:pointer;";
+      const panel = document.createElement("div");
+      panel.className = "ytmh-sponsorblock-submit-panel";
+      panel.hidden = true;
+      panel.style.cssText = "position:fixed;right:18px;bottom:158px;z-index:2147483000;display:none;min-width:230px;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(18,25,38,.97);color:#fff;box-shadow:0 5px 24px rgba(0,0,0,.4);font:12px Roboto,Arial,sans-serif;";
+      const title = document.createElement("strong");
+      title.textContent = "SponsorBlock segment gönder";
+      title.style.cssText = "display:block;margin-bottom:8px;";
+      const makeSelect = (options) => {
+        const select = document.createElement("select");
+        select.style.cssText = "display:block;width:100%;margin:6px 0;padding:6px;border-radius:6px;background:#202a3b;color:#fff;border:1px solid #59677c;";
+        for (const [value,label] of options) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          select.append(option);
+        }
+        return select;
+      };
+      const category = makeSelect([
+        ["sponsor","Sponsor"],["selfpromo","Kendi tanıtımı"],["interaction","Etkileşim"],
+        ["intro","Giriş"],["outro","Çıkış"],["preview","Önizleme"],["hook","Kanca"],
+        ["filler","Dolgu"],["music_offtopic","Müzik dışı"]
+      ]);
+      const actionType = makeSelect([["skip","Atla"],["mute","Sesi kapat"]]);
+      const status = document.createElement("div");
+      status.style.cssText = "min-height:16px;margin:7px 0;color:#cbd5e1;";
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+      const record = document.createElement("button");
+      record.type = "button";
+      record.textContent = "Başlangıcı işaretle";
+      const submit = document.createElement("button");
+      submit.type = "button";
+      submit.textContent = "Gönder";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "Kapat";
+      for (const control of [record,submit,close]) control.style.cssText = "padding:6px 8px;border:1px solid #60718a;border-radius:6px;background:#293d68;color:#fff;font:600 11px Roboto,Arial,sans-serif;cursor:pointer;";
+      record.addEventListener("click", () => {
+        if (!video || !Number.isFinite(video.currentTime)) return setSubmissionStatus("Video zamanı okunamadı.");
+        if (submissionStart === null) {
+          submissionStart = video.currentTime;
+          record.textContent = "Bitişi işaretle";
+          setSubmissionStatus("Başlangıç: " + submissionStart.toFixed(2) + " sn");
+          return;
+        }
+        const end = video.currentTime;
+        const start = submissionStart;
+        submissionStart = null;
+        record.textContent = "Başlangıcı işaretle";
+        if (end <= start) return setSubmissionStatus("Bitiş, başlangıçtan sonra olmalı.");
+        const identity = globalThis.YTMH?.serviceIdentity;
+        const uuid = identity?.generateLocalId?.();
+        if (!uuid) return setSubmissionStatus("Segment kimliği oluşturulamadı.");
+        draftSegments.push({ UUID: uuid, segment: [start, end], category: category.value, actionType: actionType.value });
+        setSubmissionStatus(draftSegments.length + " segment hazır · " + start.toFixed(1) + "–" + end.toFixed(1) + " sn");
+      });
+      submit.addEventListener("click", async () => {
+        if (!draftSegments.length || !video || !Number.isFinite(video.duration) || video.duration <= 0) {
+          setSubmissionStatus("Önce geçerli bir segment oluştur.");
+          return;
+        }
+        try {
+          const identity = globalThis.YTMH?.serviceIdentity;
+          const localUserId = await identity.getLocal(storage, "sponsorBlock");
+          const runtime = getRuntime();
+          if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
+          submit.disabled = true;
+          const response = await runtime.sendMessage({
+            type: SUBMIT_MESSAGE, videoId, localUserId,
+            videoDuration: video.duration,
+            segments: draftSegments.map(item => ({ ...item, videoDuration: video.duration }))
+          });
+          if (!response?.ok) throw new Error(response?.error || "Segment gönderilemedi.");
+          setSubmissionStatus("Segment(ler) gönderildi.");
+          draftSegments = [];
+          record.textContent = "Başlangıcı işaretle";
+          submissionStart = null;
+          cache.delete(videoId + ":" + getEnabledCategories().join(",") + ":" + (muteSegmentsEnabled ? "mute" : "skip"));
+          videoId = "";
+          await syncVideo();
+        } catch (error) {
+          setSubmissionStatus(error?.message || "Segment gönderilemedi.");
+        } finally {
+          submit.disabled = false;
+        }
+      });
+      close.addEventListener("click", () => { panel.hidden = true; panel.style.display = "none"; });
+      row.append(record,submit,close);
+      panel.append(title,category,actionType,status,row);
+      launcher.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+        panel.style.display = panel.hidden ? "none" : "block";
+      });
+      document.body.append(launcher,panel);
+      submissionLauncher = launcher;
+      submissionPanel = panel;
+      submissionStatus = status;
+      submissionStart = null;
+      submissionCategory = category;
+      submissionAction = actionType;
+    }
+
     function stopWatchingVideo() {
       if (!video) return;
       if (activeMuteSegmentId && muteRestoreState === false) video.muted = false;
@@ -331,6 +465,7 @@
       }
       bindVideo();
       renderPreviewbar();
+      createSubmissionControls();
     }
 
     function onTimeUpdate() {
@@ -603,6 +738,7 @@
       skipped.clear();
       removeNotice();
       removePreviewbar();
+      removeSubmissionControls();
       if (activeMuteSegmentId && muteRestoreState === false && video) video.muted = false;
       activeMuteSegmentId = "";
       muteRestoreState = null;
