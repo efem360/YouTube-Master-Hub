@@ -33,19 +33,88 @@
       return api?.runtime && typeof api.runtime.sendMessage === "function" ? api.runtime : null;
     }
 
+    function isRendered(element) {
+      if (!element?.isConnected) return false;
+      const rect = element.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 &&
+        rect.bottom > 0 && rect.right > 0 &&
+        rect.top < (window.innerHeight || document.documentElement.clientHeight) &&
+        rect.left < (window.innerWidth || document.documentElement.clientWidth);
+    }
+
     function findDislikeButton() {
-      const candidates = document.querySelectorAll(
-        "dislike-button-view-model button, ytd-segmented-like-dislike-button-renderer #segmented-dislike-button, ytd-segmented-like-dislike-button-renderer button[aria-label]"
+      if (location.pathname.startsWith("/shorts/")) return null;
+
+      const roots = Array.from(new Set(document.querySelectorAll(
+        "#menu-container #top-level-buttons-computed, " +
+        "ytd-menu-renderer.ytd-watch-metadata > div, " +
+        "ytd-menu-renderer.ytd-video-primary-info-renderer > div, " +
+        ".slim-video-action-bar-actions .segmented-buttons, " +
+        ".slim-video-action-bar-actions"
+      ))).filter(root => root.querySelector(
+        "segmented-like-dislike-button-view-model, ytd-segmented-like-dislike-button-renderer, " +
+        "like-button-view-model, ytm-like-button-renderer, #segmented-like-button, #dislike-button"
+      ));
+
+      const ranked = roots.map((root, index) => ({
+        root, index, visible: isRendered(root),
+        rect: root.getBoundingClientRect()
+      })).sort((a, b) =>
+        Number(b.visible) - Number(a.visible) ||
+        (b.rect.width * b.rect.height) - (a.rect.width * a.rect.height) ||
+        a.index - b.index
       );
-      for (const button of candidates) {
+
+      for (const { root, visible } of ranked) {
+        if (!visible) continue;
+        const view = root.querySelector("dislike-button-view-model");
+        const legacy = root.querySelector("#segmented-dislike-button, #dislike-button");
+        const candidate = view?.querySelector("button") ||
+          (view?.matches("button") ? view : null) ||
+          legacy?.querySelector("button") ||
+          (legacy?.matches("button") ? legacy : null) ||
+          root.querySelector("ytd-segmented-like-dislike-button-renderer button:nth-of-type(2), .segmented-buttons > :nth-child(2) button");
+
+        if (!candidate || !isRendered(candidate)) continue;
         const label = [
-          button.getAttribute("aria-label"),
-          button.getAttribute("title"),
-          button.closest("dislike-button-view-model")?.getAttribute("aria-label"),
-          button.closest("ytd-segmented-like-dislike-button-renderer")?.getAttribute("aria-label")
+          candidate.getAttribute("aria-label"),
+          candidate.getAttribute("title"),
+          candidate.closest("dislike-button-view-model")?.getAttribute("aria-label"),
+          candidate.closest("ytd-segmented-like-dislike-button-renderer")?.getAttribute("aria-label")
         ].filter(Boolean).join(" ").toLocaleLowerCase();
-        if (/dislike|beğenm|beğenme/.test(label)) return button;
+
+        // Prefer the structurally identified second segmented control even when
+        // YouTube omits a localized aria-label on its internal button.
+        if (!label || /dislike|beğenm|beğenme/.test(label) ||
+            candidate.closest("dislike-button-view-model, #segmented-dislike-button, #dislike-button")) {
+          return candidate;
+        }
       }
+      return null;
+    }
+
+    function getActiveDesktopShortsActionBar() {
+      const currentId = getVideoId();
+      const candidates = Array.from(document.querySelectorAll("ytd-reel-video-renderer"))
+        .filter(renderer => isRendered(renderer))
+        .map(renderer => {
+          const actionBar = renderer.querySelector("reel-action-bar-view-model");
+          const ids = new Set();
+          const attrId = renderer.getAttribute("video-id") || renderer.getAttribute("data-video-id");
+          if (attrId) ids.add(attrId);
+          for (const link of renderer.querySelectorAll("a[href*='/shorts/']")) {
+            try {
+              const id = new URL(link.href, location.href).pathname.match(/^\\/shorts\\/([^/]+)\\/?$/)?.[1];
+              if (id) ids.add(id);
+            } catch {}
+          }
+          return { renderer, actionBar, ids };
+        })
+        .filter(item => item.actionBar);
+
+      const matching = candidates.filter(item => item.ids.has(currentId));
+      if (matching.length === 1) return matching[0].actionBar;
+      if (candidates.length === 1 && candidates[0].ids.size === 0) return candidates[0].actionBar;
       return null;
     }
 
@@ -88,7 +157,7 @@
 
     function ensureShortsDisplay() {
       if (!location.pathname.startsWith("/shorts/")) return false;
-      const actionBar = document.querySelector("reel-action-bar-view-model");
+      const actionBar = getActiveDesktopShortsActionBar();
       const likeView = actionBar?.querySelector("like-button-view-model");
       const nativeLikeButton = likeView?.querySelector("button");
       if (!actionBar || !likeView || !nativeLikeButton) return false;
