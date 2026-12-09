@@ -264,7 +264,7 @@
       if (!enabled || !card?.isConnected) return;
       const link = card.matches?.("a[href]") ? card : card.querySelector("a[href*='watch?v='],a[href*='/shorts/'],a[href*='/live/']");
       const id = forcedId || getVideoIdFromHref(link?.href || "");
-      if (!id || card.dataset.ytmhDeArrowId === id || card.dataset.ytmhDeArrowPending === id) return;
+      if (!id || card.dataset.ytmhDeArrowPending === id) return;
       card.dataset.ytmhDeArrowPending = id;
       const branding = await fetchBranding(id);
       if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
@@ -272,25 +272,27 @@
       if (!branding) return;
       const titleElement = card.querySelector(TITLE_SELECTOR);
       const imageElement = card.querySelector(IMAGE_SELECTOR);
-      const record = { originalTitle: null, customTitle: null, originalImage: "", originalSrcset: "", customImage: "", button: null, originalShown: false };
+      let record = { originalTitle: null, customTitle: null, originalImage: "", originalSrcset: "", customImage: "", button: null, originalShown: false };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
-      if (title && !title.original && typeof title.title === "string" && title.title.trim() && titleElement) {
+      if (title && !title.original && typeof title.title === "string" && title.title.trim() && titleElement && titleElement.dataset.ytmhDeArrowApplied !== id) {
         record.originalTitle = titleElement.textContent || "";
         record.customTitle = title.title.replace(/‹/gu, "<");
         titleElement.textContent = record.customTitle;
         titleElement.dataset.ytmhDeArrowOriginal = record.originalTitle;
+        titleElement.dataset.ytmhDeArrowApplied = id;
         changed = true;
       }
 
       const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
-      if (timestamp !== null && imageElement) {
+      if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
         record.originalImage = imageElement.currentSrc || imageElement.src || "";
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.customImage = makeThumbnailUrl(id, timestamp);
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
+          imageElement.dataset.ytmhDeArrowApplied = id;
           imageElement.addEventListener("error",()=>{if(imageElement.src===record.customImage){imageElement.src=record.originalImage;if(record.originalSrcset)imageElement.setAttribute("srcset",record.originalSrcset);}}, {once:true});
           imageElement.src = record.customImage;
           imageElement.removeAttribute("srcset");
@@ -299,8 +301,20 @@
       }
 
       if (changed) {
-        card.dataset.ytmhDeArrowId = id;
-        tracked.add({ card, titleElement, imageElement, record });
+        const previous = [...tracked].find(item => item.card === card && item.titleElement === titleElement);
+        if (previous) {
+          if (record.originalImage) {
+            previous.record.originalImage = record.originalImage;
+            previous.record.originalSrcset = record.originalSrcset;
+            previous.record.customImage = record.customImage;
+            previous.imageElement = imageElement;
+          }
+          if (record.originalTitle !== null && previous.record.originalTitle === null) {
+            previous.record.originalTitle = record.originalTitle;
+            previous.record.customTitle = record.customTitle;
+          }
+          record = previous.record;
+        } else tracked.add({ card, titleElement, imageElement, record });
         const parent = titleElement?.parentElement;
         addOriginalToggle(parent, titleElement, imageElement, record);
       }
@@ -549,11 +563,13 @@
     function restoreAll() {
       for (const item of tracked) {
         const { card, titleElement, imageElement, record } = item;
-        if (titleElement?.isConnected && record.originalTitle !== null) titleElement.textContent = record.originalTitle;
+        if (titleElement?.isConnected && record.originalTitle !== null) { titleElement.textContent = record.originalTitle; delete titleElement.dataset.ytmhDeArrowApplied; delete titleElement.dataset.ytmhDeArrowOriginal; }
         if (imageElement?.isConnected && record.originalImage) {
           imageElement.src = record.originalImage;
           if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
           else imageElement.removeAttribute("srcset");
+          delete imageElement.dataset.ytmhDeArrowApplied;
+          delete imageElement.dataset.ytmhDeArrowOriginal;
         }
         record.button?.remove();
         if (card?.isConnected) {
