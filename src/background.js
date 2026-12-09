@@ -310,6 +310,48 @@
     }
   }
 
+  async function handleDeArrowCasualVote(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const localUserId = message?.localUserId;
+    const categories = message?.categories;
+    const downvote = message?.downvote === true;
+    const title = typeof message?.title === "string" ? message.title.trim() : "";
+    const allowed = new Set(["funny", "creative", "clever", "descriptive", "other"]);
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId) ||
+        !Array.isArray(categories) || categories.length < 1 || categories.length > 5 ||
+        categories.some(category => !allowed.has(category)) ||
+        new Set(categories).size !== categories.length || !title || title.length > 200) {
+      return { ok: false, error: "Invalid DeArrow casual vote." };
+    }
+    const publicUserId = await getPublicUserId(localUserId);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/casual", {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userID: publicUserId, videoID: videoId, categories, downvote, title,
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.30"
+        }),
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      deArrowCache.delete(videoId);
+      return { ok: true, status: response.status };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "DeArrow casual vote timed out." : (error?.message || "DeArrow casual vote failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function handleDeArrowBrandingRequest(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
@@ -462,6 +504,10 @@
     }
     if (message?.type === "YTMH_DEARROW_BRANDING_SUBMIT") {
       handleDeArrowSubmit(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_CASUAL_VOTE") {
+      handleDeArrowCasualVote(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type !== "YTMH_PANEL_STATE") return;
