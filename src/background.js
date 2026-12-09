@@ -90,14 +90,20 @@
     const videoId = message?.videoId;
     const uuid = message?.uuid;
     const vote = message?.vote;
+    const category = message?.category;
     const localUserId = message?.localUserId;
+    const validVote = [0, 1].includes(vote);
+    const validCategoryVote = typeof category === "string" && SPONSORBLOCK_CATEGORIES.has(category);
     if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
         typeof uuid !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(uuid) ||
-        ![0, 1].includes(vote) ||
+        (!validVote && !validCategoryVote) ||
         typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
       return { ok: false, error: "Invalid SponsorBlock vote request." };
     }
-    const query = new URLSearchParams({ UUID: uuid, videoID: videoId, userID: localUserId, type: String(vote) });
+    const queryValues = { UUID: uuid, videoID: videoId, userID: localUserId };
+    if (validCategoryVote) queryValues.category = category;
+    else queryValues.type = String(vote);
+    const query = new URLSearchParams(queryValues);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
     try {

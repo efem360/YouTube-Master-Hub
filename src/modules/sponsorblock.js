@@ -160,6 +160,28 @@
           return control;
         };
         notice.append(voteButton("▲", 1), voteButton("▼", 0));
+        const categorySelect = document.createElement("select");
+        categorySelect.title = "Segmentin doğru kategorisini seç";
+        categorySelect.style.cssText = "max-width:110px;padding:4px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:#202a3b;color:#fff;font:10px Arial,sans-serif;";
+        for (const category of CATEGORIES.all) {
+          const option = document.createElement("option");
+          option.value = category;
+          option.textContent = category;
+          categorySelect.append(option);
+        }
+        const categoryVote = document.createElement("button");
+        categoryVote.type = "button";
+        categoryVote.textContent = "Düzelt";
+        categoryVote.title = "Segment kategorisini düzelt";
+        categoryVote.style.cssText = "padding:4px 6px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font:600 10px Arial,sans-serif;cursor:pointer;";
+        categoryVote.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          void voteSegmentAction(voteSegment, null, categorySelect.value);
+          categoryVote.disabled = true;
+          categoryVote.textContent = "✓";
+        });
+        notice.append(categorySelect, categoryVote);
       }
       if (getComputedStyle(root).position === "static") {
         noticeRoot = root;
@@ -237,7 +259,7 @@
       previewbar.replaceChildren(fragment);
     }
 
-    async function voteSegmentAction(segment, vote) {
+    async function voteSegmentAction(segment, vote, category = null) {
       try {
         const identity = globalThis.YTMH?.serviceIdentity;
         if (!identity?.getLocal) throw new Error("SponsorBlock kullanıcı kimliği yöneticisi kullanılamıyor.");
@@ -245,7 +267,7 @@
         const runtime = getRuntime();
         if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
         const response = await runtime.sendMessage({
-          type: VOTE_MESSAGE, videoId, uuid: segment.id, vote, localUserId
+          type: VOTE_MESSAGE, videoId, uuid: segment.id, vote, category, localUserId
         });
         if (!response?.ok) throw new Error(response?.error || "SponsorBlock oyu gönderilemedi.");
         showActionNotice("vote:" + segment.id, "SponsorBlock oyun kaydedildi.", "Tamam", () => {}, 1800, true);
