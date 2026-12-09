@@ -4,6 +4,26 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## 0.1.0-dev.28 — Shorts lifecycle, SponsorBlock and native typography
+
+### Fixed
+- Rebind the Shorts module on YouTube SPA lifecycle events and video changes inside the Shorts player subtree.
+- Reset media state on `loadedmetadata`, `durationchange`, `emptied`, and `loadstart` when YouTube reuses the same video element for a new Short.
+- Prevent the previous video's 98%+ progress state from repeatedly triggering skips; each media identity is advanced at most once.
+- Throttle the Shorts HUD so it avoids redundant DOM writes on every `timeupdate` event and remove its continuous visual effects.
+- Apply YouTube's `ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent` classes to the dislike count and inherit native button typography.
+
+### New feature
+- Add a SponsorBlock module that skips community-submitted segments. Users can select sponsor-only or all supported categories; responses are cached for 10 minutes per video/category.
+- Fetch SponsorBlock data through the extension background after validating the YouTube sender, video ID and category list. Omit credentials and enforce a six-second timeout.
+- The integration only skips segments; it does not vote or submit reports.
+
+### Verification
+- Add regression coverage for Shorts media lifecycle, SponsorBlock registration/background transport and native dislike typography.
+- CI has not yet been verified. No live YouTube Chrome/Firefox acceptance test or CPU profile has been performed.
+- PR #5 remains open and must not be merged into main.
+
+
 ## 0.1.0-dev.27 — Startup initialization optimization
 
 - Load independent module settings concurrently during restore, then start modules in their existing registration order so module dependencies remain deterministic.
