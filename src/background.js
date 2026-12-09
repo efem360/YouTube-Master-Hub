@@ -124,6 +124,69 @@
     }
   }
 
+  const deArrowCache = new Map();
+  const deArrowPending = new Map();
+
+  async function handleDeArrowBrandingRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId)) {
+      return { ok: false, error: "Invalid DeArrow video ID." };
+    }
+    const cached = deArrowCache.get(videoId);
+    if (cached && Date.now() - cached.time < 1800000) {
+      return { ok: true, videoId, branding: cached.branding };
+    }
+    if (deArrowPending.has(videoId)) return await deArrowPending.get(videoId);
+
+    const request = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6500);
+      try {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(videoId));
+        const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        const url = "https://sponsor.ajay.app/api/branding/" + hash.slice(0, 4) + "?fetchAll=true";
+        const response = await fetch(url, {
+          method: "GET",
+          credentials: "omit",
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        });
+        if (response.status === 404) {
+          const empty = { titles: [], thumbnails: [], randomTime: null, videoDuration: null, casualVotes: [] };
+          deArrowCache.set(videoId, { time: Date.now(), branding: empty });
+          return { ok: true, videoId, branding: empty };
+        }
+        if (!response.ok) return { ok: false, error: "DeArrow API HTTP " + response.status };
+        const data = await response.json();
+        const branding = data && typeof data === "object" ? data[videoId] : null;
+        const normalized = branding && typeof branding === "object" ? {
+          titles: Array.isArray(branding.titles) ? branding.titles : [],
+          thumbnails: Array.isArray(branding.thumbnails) ? branding.thumbnails : [],
+          randomTime: Number.isFinite(branding.randomTime) ? branding.randomTime : null,
+          videoDuration: Number.isFinite(branding.videoDuration) ? branding.videoDuration : null,
+          casualVotes: Array.isArray(branding.casualVotes) ? branding.casualVotes : []
+        } : { titles: [], thumbnails: [], randomTime: null, videoDuration: null, casualVotes: [] };
+        deArrowCache.set(videoId, { time: Date.now(), branding: normalized });
+        if (deArrowCache.size > 600) deArrowCache.delete(deArrowCache.keys().next().value);
+        return { ok: true, videoId, branding: normalized };
+      } catch (error) {
+        return {
+          ok: false,
+          error: error?.name === "AbortError" ? "DeArrow request timed out." : (error?.message || "DeArrow request failed.")
+        };
+      } finally {
+        clearTimeout(timeout);
+        deArrowPending.delete(videoId);
+      }
+    })();
+    deArrowPending.set(videoId, request);
+    return await request;
+  }
+
   async function refreshActiveState() {
     try {
       const stored = await extensionApi.storage.local.get("panel.active");
@@ -196,6 +259,10 @@
     }
     if (message?.type === "YTMH_SPONSORBLOCK_FETCH") {
       handleSponsorBlockRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_BRANDING_FETCH") {
+      handleDeArrowBrandingRequest(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type !== "YTMH_PANEL_STATE") return;
