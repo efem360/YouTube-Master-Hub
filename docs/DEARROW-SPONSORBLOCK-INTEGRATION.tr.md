@@ -64,7 +64,7 @@ Upstream title renderer ve thumbnail renderer; farklı YouTube yüzeyleri için 
 
 Upstream maze-utils generateUserID() ile 36 karakterlik yerel rastgele kimlik oluşturur. getHash() varsayılan olarak 5000 SHA-256 turu uygular; bu sonuç Public User ID'dir. Yerel kimlik özel veridir, Public User ID ise servislerde kullanıcıyı tanımlayan herkese açık hash'tir.
 
-Master-Hub bu modeli src/shared/service-identity.js içinde ortaklaştırır. SponsorBlock ve DeArrow için aynı yerel kimlikten türetilen Public User ID gösterilir. Diğer sekmesinde:
+Master-Hub bu modeli src/shared/service-identity.js içinde servis bazında ayrı tutar. SponsorBlock ve DeArrow için her servisin kendi yerel kimliğinden türetilen Public User ID gösterilir. Diğer sekmesinde:
 - İki servisin Public User ID'si görüntülenir ve kopyalanır.
 - Yerel kimlik gizli alan üzerinden içe aktarılabilir/değiştirilebilir.
 - Yeni yerel kimlik üretilebilir.
