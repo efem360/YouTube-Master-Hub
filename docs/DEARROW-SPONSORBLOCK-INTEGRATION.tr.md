@@ -1,6 +1,6 @@
 # SponsorBlock ve DeArrow Kaynak İncelemesi / Master-Hub Eşleme
 
-**Hedef sürüm:** 0.1.0-dev.29  
+**Hedef sürüm:** 0.1.0-dev.30  
 **Çalışma dalı:** fix/dev20-stability  
 **Kaynaklar:** https://github.com/ajayyy/SponsorBlock, https://github.com/ajayyy/DeArrow, https://github.com/ajayyy/maze-utils
 
@@ -24,16 +24,16 @@ Upstream segmentData.ts, video kimliğinin tek SHA-256 turundan ilk beş hex kar
 
 Upstream veri modeli yalnızca skip değildir. skip, mute, chapter, full ve poi action type'ları vardır. Kategori desteği de kategoriye göre değişir. Örneğin sponsor/self-promo skip, mute ve full-video davranışlarını; interaction/intro/outro/preview/hook/filler skip ve mute davranışlarını; POI ve chapter ise kendi action type'larını kullanır.
 
-Master-Hub dev.29 şu anda skip action type'ını uygular. Sponsor-only veya skip destekli kategoriler seçilebilir: sponsor, self-promo, interaction, intro, outro, preview, hook, filler ve music_offtopic. Mute, full-video, POI ve chapter davranışları bu sürümde uygulanmış değildir.
+Master-Hub dev.30 skip ve mute action type'larını uygular; kategori seçimi tek tek açılıp kapatılabilir. Sponsor-only veya skip destekli kategoriler seçilebilir: sponsor, self-promo, interaction, intro, outro, preview, hook, filler ve music_offtopic. Mute, full-video, POI ve chapter davranışları bu sürümde uygulanmış değildir.
 
 ### Bildirim, geri alma ve manuel atlama
 
-Upstream SkipNotice bileşenleri atlama bildirimi, segmenti geri alma/yeniden atlama ve oy verme eylemlerini birlikte ele alır. Master-Hub dev.29 otomatik atlama ve manuel Atla düğmesini destekler. Otomatik atlamadan sonra 5 saniyelik Geri al eylemi sunulur. Bu bildirimler uzantı tarafından oluşturulur; SponsorBlock'un React bileşenleri kopyalanmamıştır.
+Upstream SkipNotice bileşenleri atlama bildirimi, segmenti geri alma/yeniden atlama ve oy verme eylemlerini birlikte ele alır. Master-Hub dev.30 otomatik atlama ve manuel Atla düğmesini destekler. Otomatik atlamadan sonra 5 saniyelik Geri al eylemi sunulur. Segment bildiriminde olumlu/olumsuz oy düğmeleri vardır; oy isteği SponsorBlock API'sine uzantı arka planından, yerel servis kimliğiyle gönderilir. Bu bildirimler uzantı tarafından oluşturulur; SponsorBlock'un React bileşenleri kopyalanmamıştır.
 
 ### Henüz taşınmayan SponsorBlock işlevleri
 
-- Segment olumlu/olumsuz oylama ve vote notice.
-- Kullanıcının segment oluşturup POST /api/skipSegments ile göndermesi; zaman aralığı düzenleyicisi, kategori/action type seçimi ve gönderim izni akışı.
+- Kategori değiştirme oyu ve oy sonrası upstream bildirim/istatistik akışının tam eşleştirilmesi.
+- Var olan segmentin zaman aralığını düzenleme/geri çekme, gelişmiş zaman düzenleyici ve tam upstream gönderim izin akışı. Basit başlangıç/bitiş işaretleme ve POST /api/skipSegments gönderimi dev.30'a eklendi.
 - Mute, full-video, POI ve chapter action type'ları.
 - Yerel segmentler, downvote listesi ve UUID tamlığına bağlı segment yönetimi.
 - Kategori başına ayrı davranış profilleri, kanal bazlı skip profiles ve gelişmiş skip rules.
@@ -49,7 +49,7 @@ Upstream DeArrow, video kimliğini bir SHA-256 turuyla hash'leyip hash öneki ü
 
 ### Başlık/küçük resim ve orijinale dönme
 
-Upstream title renderer ve thumbnail renderer; farklı YouTube yüzeyleri için ayrı selector, lifecycle, cache, render kuyruğu ve orijinale dönme kontrolü uygular. Master-Hub dev.29, yaygın video kartlarında ve watch metadata alanında kabul edilmiş topluluk başlığını/küçük resmini uygular; her değişen kartta ↺ düğmesiyle orijinal değerleri geri getirir. Küçük resim sunucusu /api/v1/getThumbnail?videoID=...&time=... uç noktası kullanılır. Başlık ve küçük resim bağımsız ayarlardır; küçük resim gönderisi yoksa rastgele zaman damgası fallback'i açılıp kapatılabilir.
+Upstream title renderer ve thumbnail renderer; farklı YouTube yüzeyleri için ayrı selector, lifecycle, cache, render kuyruğu ve orijinale dönme kontrolü uygular. Master-Hub dev.30, yaygın video kartlarında ve watch metadata alanında kabul edilmiş topluluk başlığını/küçük resmini uygular; her değişen kartta başlığın hemen yanındaki ↺ düğmesiyle orijinal değerleri geri getirir. Rastgele zaman damgası fallback'i, SponsorBlock skip segment verisi alınabildiğinde bu aralıkların dışından seçim yapar. Küçük resim sunucusu /api/v1/getThumbnail?videoID=...&time=... uç noktası kullanılır. Başlık ve küçük resim bağımsız ayarlardır; küçük resim gönderisi yoksa rastgele zaman damgası fallback'i açılıp kapatılabilir.
 
 ### Henüz taşınmayan DeArrow işlevleri
 
@@ -93,3 +93,8 @@ Canlı YouTube ekranında bu DOM değişiminin Chrome ve Firefox üzerinde görs
 ## Lisans notu
 
 SponsorBlock ve DeArrow upstream depoları GPL-3.0 lisansını kullanır. dev.29 uygulaması upstream kaynak dosyalarını birebir kopyalamaz; API sözleşmeleri, veri modeli ve gözlemlenen davranışlar WebExtension mimarisine özgün biçimde uyarlanmıştır. İleride upstream kaynak kodundan doğrudan modül taşınırsa GPL-3.0 yükümlülükleri ve Master-Hub deposunun dağıtım lisansı ayrıca değerlendirilmelidir.
+
+
+## dev.30 güncelleme notu
+
+Dev.30'da SponsorBlock zaman çizelgesi önizlemesi, kategori başına renk/opaklık ve atlama ayarları, mute, olumlu/olumsuz segment oyu ve temel segment gönderme eklendi. DeArrow random thumbnail fallback'i SponsorBlock skip segmentlerini dikkate alır. Bu eklemeler tam upstream özellik eşitliği anlamına gelmez; yukarıdaki açık maddeler hâlâ tamamlanmamıştır.

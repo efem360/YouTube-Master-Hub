@@ -4,6 +4,18 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## 0.1.0-dev.30 — SponsorBlock / DeArrow parity work
+
+- Add category-colored SponsorBlock timeline markers, hover time details, per-category colors/opacities and individual category skip toggles.
+- Add SponsorBlock mute segments and restore the previous audio state when the module stops.
+- Add positive/negative segment voting and player controls to mark a segment's start/end and submit it to the SponsorBlock API.
+- DeArrow random-thumbnail fallback avoids timestamps covered by SponsorBlock skip segments when segment data is available.
+- Place the DeArrow original-restore control immediately after the title.
+- Shorts progress uses black percentage text with an "İlerleme" caption.
+- Move Blacklist to Content Control and remove the empty Security & Privacy category.
+- This is not complete upstream parity: segment editing/withdrawal, category voting, advanced profiles/rules, POI/chapter/full-video actions, DeArrow contribution/voting and local thumbnail capture remain outstanding.
+
+
 ## 0.1.0-dev.30 — SponsorBlock timeline preview foundation
 
 - Add category-colored SponsorBlock markers to the native YouTube player timeline.

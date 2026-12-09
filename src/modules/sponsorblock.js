@@ -757,7 +757,7 @@
       introducedInVersion: "0.1.0-dev.30",
       isNew: true,
       description: "SponsorBlock topluluk segmentlerini otomatik veya elle atlar.",
-      details: "SponsorBlock topluluk veritabanından segmentleri alır; otomatik/manuel atlama, 5 saniyelik geri alma ve kategori renkleriyle zaman çizelgesi önizlemesi sunar. Segment çizgileri kategori rengini ve zaman aralığını araç ipucunda gösterir. Segment gönderme, oylama, mute/full/POI/chapter ve gelişmiş profiller henüz tamamlanmamıştır.",
+      details: "SponsorBlock topluluk segmentlerini otomatik veya elle atlar; 5 saniyelik geri alma, kategori bazlı zaman çizelgesi renk/opaklık ayarları, ayrı kategori atlama anahtarları, mute segmentleri, olumlu/olumsuz oy ve oynatıcıdan segment gönderme sunar. Segment düzenleme/geri çekme, kategori oyu, full-video, POI, chapter ve gelişmiş profiller henüz tamamlanmamıştır.",
       defaultEnabled: false,
       settings,
       loadSettings,
