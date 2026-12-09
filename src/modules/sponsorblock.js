@@ -48,6 +48,8 @@
     const cache = new Map();
     const pending = new Map();
     const skipped = new Set();
+    let lastSkipped = null;
+    let keyboardShortcutsEnabled = true;
     const settings = [
       {
         key: "categories",
@@ -79,7 +81,8 @@
       },
       { key: "previewbar", label: "Zaman çizelgesinde segmentleri göster", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
       { key: "previewbarOpacity", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] },
-      { key: "muteSegments", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
+      { key: "muteSegments", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "keyboardShortcuts", label: "Klavye kısayolları (Alt+Shift+S / Alt+Shift+Z)", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
     ];
     const CATEGORY_LABELS = {
       sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", exclusive_access: "Özel erişim",
@@ -541,6 +544,7 @@
           "Atla",
           () => {
             skipped.add(segment.id);
+            lastSkipped = { id: segment.id, start: segment.start, end: segment.end, videoId, time: Date.now() };
             if (Number.isFinite(video.duration) && video.duration > 0) {
               video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05));
             }
@@ -556,6 +560,7 @@
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
       const start = segment.start;
       const end = segment.end;
+      lastSkipped = { id: segment.id, start, end, videoId, time: Date.now() };
       video.currentTime = Math.min(end + 0.05, Math.max(0, video.duration - 0.05));
       showActionNotice(
         "undo:" + segment.id,
@@ -564,6 +569,7 @@
         () => {
           if (video && videoId === getVideoId()) {
             video.currentTime = Math.min(start + 0.05, Math.max(0, video.duration - 0.05));
+            if (lastSkipped?.id === segment.id) lastSkipped = null;
           }
         },
         5000,
@@ -612,6 +618,7 @@
       previewbarEnabled = await storage.get("sponsorBlock.previewbar", true) !== false;
       previewbarOpacity = Math.max(0.2, Math.min(1, Number(await storage.get("sponsorBlock.previewbarOpacity", 80)) / 100 || 0.8));
       muteSegmentsEnabled = await storage.get("sponsorBlock.muteSegments", true) !== false;
+      keyboardShortcutsEnabled = await storage.get("sponsorBlock.keyboardShortcuts", true) !== false;
       for (const category of Object.keys(CATEGORY_COLORS)) {
         const color = await storage.get("sponsorBlock.color." + category, CATEGORY_COLORS[category]);
         if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) CATEGORY_COLORS[category] = color;
@@ -639,6 +646,7 @@
       settings[3].value = previewbarEnabled ? "on" : "off";
       settings[4].value = String(Math.round(previewbarOpacity * 100));
       settings[5].value = muteSegmentsEnabled ? "on" : "off";
+      settings[6].value = keyboardShortcutsEnabled ? "on" : "off";
     }
 
     async function setSetting(key, value) {
@@ -741,11 +749,46 @@
         if (enabled) { videoId = ""; await syncVideo(); }
         return;
       }
+      if (key === "keyboardShortcuts" && ["on", "off"].includes(value)) {
+        keyboardShortcutsEnabled = value === "on";
+        settings[6].value = value;
+        await storage.set("sponsorBlock.keyboardShortcuts", keyboardShortcutsEnabled);
+        return;
+      }
       throw new Error("Geçersiz SponsorBlock ayarı.");
+    }
+
+    function handleKeyboardShortcut(event) {
+      if (!enabled || !keyboardShortcutsEnabled || !event.altKey || !event.shiftKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target instanceof Element && (target.closest("input, textarea, select, [contenteditable=\"true\"], [role=\"textbox\"]"))) return;
+      if (event.code !== "KeyS" && event.code !== "KeyZ") return;
+      if (!video || !videoId || getVideoId() !== videoId) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.code === "KeyS") {
+        const current = video.currentTime;
+        const segment = segments.find(item => ["skip", "full"].includes(item.actionType) && current >= item.start && current < item.end);
+        if (!segment || !Number.isFinite(video.duration) || video.duration <= 0) return;
+        skipped.add(segment.id);
+        lastSkipped = { id: segment.id, start: segment.start, end: segment.end, videoId, time: Date.now() };
+        video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05));
+        showActionNotice("shortcut:" + segment.id, "SponsorBlock segmenti atlandı", "Geri al", () => {
+          if (video && videoId === getVideoId()) {
+            video.currentTime = Math.min(segment.start + 0.05, Math.max(0, video.duration - 0.05));
+            if (lastSkipped?.id === segment.id) lastSkipped = null;
+          }
+        }, 5000, false, segment);
+      } else if (lastSkipped && lastSkipped.videoId === videoId && Number.isFinite(video.duration) && video.duration > 0) {
+        video.currentTime = Math.min(lastSkipped.start + 0.05, Math.max(0, video.duration - 0.05));
+        lastSkipped = null;
+        removeNotice();
+      }
     }
 
     function onNavigation() {
       if (!enabled) return;
+      lastSkipped = null;
       videoId = "";
       segments = [];
       skipped.clear();
@@ -762,6 +805,7 @@
       document.addEventListener("yt-navigate-finish", onNavigation);
       document.addEventListener("yt-page-data-updated", onNavigation);
       document.addEventListener("yt-player-updated", onNavigation);
+      document.addEventListener("keydown", handleKeyboardShortcut, true);
       onNavigation();
     }
 
@@ -771,6 +815,7 @@
       document.removeEventListener("yt-navigate-finish", onNavigation);
       document.removeEventListener("yt-page-data-updated", onNavigation);
       document.removeEventListener("yt-player-updated", onNavigation);
+      document.removeEventListener("keydown", handleKeyboardShortcut, true);
       requestToken++;
       stopWatchingVideo();
       observer?.disconnect();
@@ -782,6 +827,7 @@
       videoId = "";
       segments = [];
       skipped.clear();
+      lastSkipped = null;
       removeNotice();
       removePreviewbar();
       removeSubmissionControls();
@@ -794,7 +840,7 @@
       id: "sponsorblock",
       storageKeys: [
         "sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices",
-        "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments",
+        "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments", "sponsorBlock.keyboardShortcuts",
         ...Object.keys(CATEGORY_COLORS).flatMap(category => ["sponsorBlock.color." + category, "sponsorBlock.opacity." + category]),
         ...CATEGORIES.all.map(category => "sponsorBlock.category." + category)
       ],
