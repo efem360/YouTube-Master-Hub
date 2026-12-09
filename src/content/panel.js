@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.28", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.29", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -457,7 +457,116 @@
     backupActions.append(exportSettingsButton, importSettingsButton);
     backupContent.append(backupDescription, backupActions, importFileInput);
     const backupSection = makeOtherAccordion("Ayarları İçe-Dışa Aktar", backupContent);
-    about.append(shortcuts, apiSection, backupSection);
+    const identityContent = document.createElement("div");
+    const identityDescription = document.createElement("p");
+    identityDescription.className = "api-description";
+    identityDescription.textContent = "SponsorBlock ve DeArrow aynı yerel kimlikten türetilen Public User ID değerini kullanır. Public ID doğrudan düzenlenemez; yerel kimliği içe aktararak veya yenileyerek değiştirebilirsin. Kimlik değişimi eski katkı geçmişini yeni kimliğe taşımaz.";
+    const makePublicIdentityRow = labelText => {
+      const group = document.createElement("div");
+      group.className = "identity-row";
+      const label = document.createElement("label");
+      label.className = "api-description";
+      label.textContent = labelText;
+      const controls = document.createElement("div");
+      controls.className = "api-actions";
+      const value = document.createElement("input");
+      value.className = "api-input";
+      value.type = "text";
+      value.readOnly = true;
+      value.autocomplete = "off";
+      value.spellcheck = false;
+      value.placeholder = "Diğer bölümü açıldığında hesaplanır";
+      value.setAttribute("aria-label", labelText);
+      const copy = document.createElement("button");
+      copy.type = "button";
+      copy.className = "api-action";
+      copy.textContent = "Kopyala";
+      copy.addEventListener("click", async () => {
+        try {
+          if (!value.value) await refreshIdentityUI();
+          if (!value.value) throw new Error("Public User ID henüz hesaplanmadı.");
+          await navigator.clipboard.writeText(value.value);
+          setStatus(labelText + " panoya kopyalandı.");
+        } catch (error) { setStatus("Kimlik kopyalanamadı: " + errorText(error, "Panoya erişilemedi.")); }
+      });
+      controls.append(value, copy);
+      group.append(label, controls);
+      return { group, value };
+    };
+    const sponsorIdentity = makePublicIdentityRow("SponsorBlock Public User ID");
+    const deArrowIdentity = makePublicIdentityRow("DeArrow Public User ID");
+    const localIdentityLabel = document.createElement("label");
+    localIdentityLabel.className = "api-description";
+    localIdentityLabel.textContent = "Yerel kimlik (özel — paylaşma)";
+    const localIdentityControls = document.createElement("div");
+    localIdentityControls.className = "api-actions";
+    const localIdentityInput = document.createElement("input");
+    localIdentityInput.className = "api-input";
+    localIdentityInput.type = "password";
+    localIdentityInput.autocomplete = "off";
+    localIdentityInput.spellcheck = false;
+    localIdentityInput.placeholder = "Mevcut yerel kimliği gir veya içe aktar";
+    localIdentityInput.setAttribute("aria-label", "Özel yerel kullanıcı kimliği");
+    const localIdentityReveal = document.createElement("button");
+    localIdentityReveal.type = "button";
+    localIdentityReveal.className = "api-action";
+    localIdentityReveal.textContent = "Göster";
+    localIdentityReveal.addEventListener("click", () => {
+      const reveal = localIdentityInput.type === "password";
+      localIdentityInput.type = reveal ? "text" : "password";
+      localIdentityReveal.textContent = reveal ? "Gizle" : "Göster";
+    });
+    localIdentityControls.append(localIdentityInput, localIdentityReveal);
+    const identityActions = document.createElement("div");
+    identityActions.className = "api-actions";
+    const identitySave = document.createElement("button");
+    identitySave.type = "button";
+    identitySave.className = "api-action primary";
+    identitySave.textContent = "Yerel kimliği kaydet";
+    const identityRegenerate = document.createElement("button");
+    identityRegenerate.type = "button";
+    identityRegenerate.className = "api-action";
+    identityRegenerate.textContent = "Yeni kimlik oluştur";
+    identityActions.append(identitySave, identityRegenerate);
+    async function refreshIdentityUI() {
+      const identity = globalThis.YTMH?.serviceIdentity;
+      if (!identity) throw new Error("Ortak kullanıcı kimliği servisi yüklenemedi.");
+      const local = await identity.getLocal(storage);
+      localIdentityInput.value = local;
+      const publicId = await identity.getPublic(storage);
+      sponsorIdentity.value.value = publicId;
+      deArrowIdentity.value.value = publicId;
+    }
+    identitySave.addEventListener("click", async () => {
+      identitySave.disabled = identityRegenerate.disabled = true;
+      try {
+        const identity = globalThis.YTMH?.serviceIdentity;
+        if (!identity) throw new Error("Ortak kullanıcı kimliği servisi yüklenemedi.");
+        const publicId = await identity.setLocal(storage, localIdentityInput.value);
+        sponsorIdentity.value.value = publicId;
+        deArrowIdentity.value.value = publicId;
+        setStatus("Kullanıcı kimliği değiştirildi. Önceki katkılar eski kimlikte kalır.");
+      } catch (error) { setStatus("Kimlik kaydedilemedi: " + errorText(error, "Geçersiz kimlik.")); }
+      finally { identitySave.disabled = identityRegenerate.disabled = false; }
+    });
+    identityRegenerate.addEventListener("click", async () => {
+      if (!window.confirm("Yeni bir kimlik oluşturulacak. SponsorBlock ve DeArrow'daki eski katkı geçmişin yeni kimliğe aktarılmaz. Devam edilsin mi?")) return;
+      identitySave.disabled = identityRegenerate.disabled = true;
+      try {
+        const identity = globalThis.YTMH?.serviceIdentity;
+        if (!identity) throw new Error("Ortak kullanıcı kimliği servisi yüklenemedi.");
+        const publicId = await identity.regenerate(storage);
+        localIdentityInput.value = await identity.getLocal(storage);
+        sponsorIdentity.value.value = publicId;
+        deArrowIdentity.value.value = publicId;
+        setStatus("Yeni SponsorBlock / DeArrow kimliği oluşturuldu.");
+      } catch (error) { setStatus("Yeni kimlik oluşturulamadı: " + errorText(error, "Bilinmeyen hata")); }
+      finally { identitySave.disabled = identityRegenerate.disabled = false; }
+    });
+    identityContent.append(identityDescription, sponsorIdentity.group, deArrowIdentity.group,
+      localIdentityLabel, localIdentityControls, identityActions);
+    const identitySection = makeOtherAccordion("SponsorBlock / DeArrow Kimliği", identityContent);
+    about.append(shortcuts, identitySection, apiSection, backupSection);
 
     const controls = new Map();
     const cards = new Map();
@@ -990,7 +1099,7 @@
     });
     aboutTab.addEventListener("click", () => {
       state.activeTab = "about"; aboutTab.classList.add("active"); modulesTab.classList.remove("active");
-      moduleView.hidden = true; about.hidden = false; search.disabled = true;
+      moduleView.hidden = true; about.hidden = false; search.disabled = true;\n      refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
     });
     apiReveal.addEventListener("click", () => {
       const reveal = apiInput.type === "password";
@@ -1142,6 +1251,8 @@
         }
         if (changes["settings.apiKey"] && shadow.activeElement !== apiInput) {
           apiInput.value = changes["settings.apiKey"].newValue || "";
+        }\n        if ((changes["serviceIdentity.localUserId"] || changes["serviceIdentity.publicUserId"]) && !about.hidden) {
+          refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yenilenemedi: " + errorText(error, "Bilinmeyen hata")));
         }
       },
       updateModules: nextModules => {
