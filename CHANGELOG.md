@@ -11,6 +11,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Reset media state on `loadedmetadata`, `durationchange`, `emptied`, and `loadstart` when YouTube reuses the same video element for a new Short.
 - Prevent the previous video's 98%+ progress state from repeatedly triggering skips; each media identity is advanced at most once.
 - Throttle the Shorts HUD so it avoids redundant DOM writes on every `timeupdate` event and remove its continuous visual effects.
+- Bound Return YouTube Dislike fallback button polling from 100×200 ms to 20×250 ms while retaining the scoped watch/Shorts MutationObserver.
 - Apply YouTube's `ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent` classes to the dislike count and inherit native button typography.
 
 ### New feature
