@@ -104,7 +104,7 @@
           if (attrId) ids.add(attrId);
           for (const link of renderer.querySelectorAll("a[href*='/shorts/']")) {
             try {
-              const id = new URL(link.href, location.href).pathname.match(/^\\/shorts\\/([^/]+)\\/?$/)?.[1];
+              const id = new URL(link.href, location.href).pathname.match(/^\/shorts\/([^/]+)\/?$/)?.[1];
               if (id) ids.add(id);
             } catch {}
           }
