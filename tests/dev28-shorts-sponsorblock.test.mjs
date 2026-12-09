@@ -75,8 +75,10 @@ test("DeArrow module and identity helper are registered in both browsers", async
   assert.match(source, /ytmh-dearrow-original/);
   assert.match(background, /handleDeArrowBrandingRequest/);
   assert.match(background, /api\/branding\//);
-  assert.match(identity, /for \(let i = 0; i < 5000; i\+\+\)/);
+  assert.match(identity, /YTMH_SERVICE_IDENTITY_HASH/);
   assert.match(identity, /serviceIdentity/);
+  assert.match(background, /YTMH_SERVICE_IDENTITY_HASH/);
+  assert.match(background, /for \(let i = 0; i < 5000; i\+\+\)/);
   const panel = await read("src/content/panel.js");
   assert.match(panel, /SponsorBlock Public User ID/);
   assert.match(panel, /DeArrow Public User ID/);
