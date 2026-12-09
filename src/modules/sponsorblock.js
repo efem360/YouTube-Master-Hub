@@ -174,6 +174,9 @@
 
     function stopWatchingVideo() {
       if (!video) return;
+      if (activeMuteSegmentId && muteRestoreState === false) video.muted = false;
+      activeMuteSegmentId = "";
+      muteRestoreState = null;
       video.removeEventListener("timeupdate", timeUpdateHandler);
       video.removeEventListener("loadedmetadata", metadataHandler);
       video.removeEventListener("emptied", metadataHandler);
