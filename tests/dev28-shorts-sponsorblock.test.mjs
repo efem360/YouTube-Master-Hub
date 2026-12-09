@@ -15,6 +15,10 @@ test("Shorts auto-skip rebinds reused/replaced video elements and resets progres
   assert.match(source, /playerObserver\.observe\(root/);
   assert.match(source, /bindRetryCount >= 6/);
   assert.match(source, /now - lastHudUpdate < 180/);
+  assert.match(source, /\.ytSpecTouchFeedbackShapeStroke/);
+  assert.match(source, /findRemixStroke/);
+  assert.match(source, /target\.append\(hud\)/);
+  assert.doesNotMatch(source, /position:fixed/);
   assert.doesNotMatch(source, /setInterval/);
   assert.doesNotMatch(source, /new MutationObserver\([^)]*\)\s*;\s*\w+\.observe\(document\.documentElement/);
   new vm.Script(source);
@@ -46,6 +50,8 @@ test("Return YouTube Dislike count inherits native YouTube button typography", a
   const source = await read("src/modules/return-dislike-display.js");
   assert.match(source, /ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent/);
   assert.match(source, /font:inherit!important/);
+  assert.match(source, /location\.pathname\.startsWith\("\/shorts\/"\)\) return ""/);
+  assert.doesNotMatch(source, /shortsDisplay|ensureShortsDisplay|SHORTS_PATH/);
   assert.doesNotMatch(source, /font:600 11px\/1 Roboto/);
   new vm.Script(source);
 });
