@@ -13,7 +13,7 @@ Yeni modül geliştirmeden önce iki kalite kapısı zorunlu olmalı:
 1. **Performans:** Hub kapalıyken YouTube'un ilk render'ına müdahale edilmemeli. Modül kapalıyken o modüle ait observer, timer, listener, fetch ve DOM değişikliği bulunmamalı.
 2. **Kaynak eşitliği:** Aynı işi yapan, güncel ve kapsamlı testleri olan açık kaynak uygulama varsa selector/lifecycle sıfırdan tahmin edilmemeli. Önce upstream kod incelenmeli; yalnızca WebExtension adaptasyonu gerekiyorsa o yapılmalı.
 
-**İlk teknik öncelik Return YouTube Dislike.** Kullanıcının Tampermonkey betiği çalışırken Master-Hub sayıyı gösteremiyor. Upstream RYD 4.0.5 sürüm notlarında Shorts kontrol keşfi, SPA yaşam döngüsü, gecikmeli DOM ve kapsamlı Playwright senaryoları bulunuyor. Ana dalda 2026-12-09 tarihinde de güncel geliştirme var. Bizim modülde buton bulunana kadar 200 ms aralıkla en çok 100 deneme, ayrıca MutationObserver ve tekrarlı selector taramaları bulunuyor. Upstream'in güncel kontrol keşfi/lifecycle mimarisi temel alınmalı; yalnızca sayı gösterimi aktarılmalı, istenmeyen oy gönderimi eklenmemeli.
+**İlk teknik öncelik Return YouTube Dislike.** Kullanıcının Tampermonkey betiği çalışırken Master-Hub sayıyı gösteremiyor. Upstream RYD 4.0.5 sürüm notlarında Shorts kontrol keşfi, SPA yaşam döngüsü, gecikmeli DOM ve kapsamlı Playwright senaryoları bulunuyor. Ana dalda 2026-12-09 tarihinde de güncel geliştirme var. Bizim modülde buton bulunana kadar 250 ms aralıkla en çok 20 deneme, ayrıca MutationObserver ve tekrarlı selector taramaları bulunuyor. Upstream'in güncel kontrol keşfi/lifecycle mimarisi temel alınmalı; yalnızca sayı gösterimi aktarılmalı, istenmeyen oy gönderimi eklenmemeli.
 
 Kaynaklar:
 - https://github.com/Anarios/return-youtube-dislike
@@ -221,7 +221,7 @@ Mağaza benimsenme sinyalleri için güncel genel taramada SponsorBlock yaklaş�
 ### dev.28'de uygulanan kapsam
 
 1. Shorts yaşam döngüsü: aynı video öğesi yeni Shorts için yeniden kullanıldığında medya kimliği, yüzde ve geçiş durumu sıfırlanır; yeni video öğesi oluştuğunda oynatıcı köküne bağlı observer yeniden bağlanır. Aynı medya kimliği için otomatik geçiş tekrarlanmaz.
-2. Shorts HUD: her `timeupdate` olayında gereksiz DOM yazımı ve sürekli blur/shadow efekti kaldırıldı; metin/değer güncellemesi sınırlandırıldı.
+2. Shorts HUD: her `timeupdate` olayında gereksiz DOM yazımı ve sürekli blur/shadow efekti kaldırıldı; metin/değer güncellemesi sınırlandırıldı. RYD fallback düğme araması 20×250 ms ile sınırlandı.
 3. Return YouTube Dislike: kullanıcının sağladığı `ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent` sınıfları kullanılır; sayaç fontu native butondan devralır.
 4. SponsorBlock: sponsor-only ve tüm desteklenen kategoriler seçeneği; video/kategori bazında 10 dakika cache; background transport, sender/video/category doğrulaması ve 6 saniye timeout.
 
