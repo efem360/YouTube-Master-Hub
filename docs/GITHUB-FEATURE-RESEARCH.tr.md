@@ -33,12 +33,12 @@ Kaynaklar:
 | P1 | [Unhook](https://unhook.app/) / [Unhook NG](https://github.com/TheArchons/unhookng) | Unhook mağazada 1M kullanıcı / ~4.7K değerlendirme | Ana sayfa, öneriler, Shorts, yorum, canlı sohbet, bitiş kartları, otomatik oynatma ve abonelik yönlendirme kontrolleri | Mevcut gizleme modüllerinin kapsam denetimi; eksikler bağımsız modül olarak eklenmeli. |
 | P2 | [PocketTube](https://github.com/NabokD/pockettube) | ~361 yıldız; GitHub deposu tam uygulama kaynağı değil | Abonelik klasörleri/koleksiyonları, konu etiketleri, grup akışı, toplu abonelik yönetimi, CSV | Yeni modül: Abonelik Koleksiyonları. Önce mevcut abonelik senkronizasyonu tamamlanmalı. |
 | P2 | [YouTube Music Companion](https://github.com/benesmartin/youtube-music-companion) | ~11 yıldız | Mini player, arama, albüm, playlist, queue, history, lyrics, uyku zamanlayıcısı, tema, kısayollar | Music modülü için işlev ve UX referansı; yıldız sayısı tek başına popülerlik kanıtı değil. |
-| P2 | [YTM Enhanced Player](https://github.com/LeakFlood/youtube-music-enhanced-player) | Yıldız sayısı bu araştırmada doğrulanmadı | Floating player, Chrome Side Panel, lyrics, queue, seek/repeat/shuffle/like | Mevcut Music kaynak betiğiyle fark analizi; eksik ve güvenli davranışları aktar. |
+| P2 | [YTM Enhanced Player](https://github.com/LeakFlood/youtube-music-enhanced-player) | 0 yıldız (küçük/yeni proje) | Floating player, Chrome Side Panel, lyrics, queue, seek/repeat/shuffle/like | Mevcut Music kaynak betiğiyle fark analizi; eksik ve güvenli davranışları aktar. |
 | P2 | [CommentBlock](https://github.com/xenova/commentblock) | ~36 yıldız | Spam/scam yorumlarını otomatik tespit ve gizleme | Yeni modül adayı: Spam Yorum Filtresi. Yerel ve mahremiyet odaklı. |
 | P2 | [YouTube Comment Filter](https://github.com/099popovB2c/YouTube-Comment-Filter) | Popülerlik verisi doğrulanmadı | Kelime, kullanıcı, link, emoji yoğunluğu, tekrar ve kopya yorum filtreleme; sayaç | CommentBlock ile tek gelişmiş yorum filtresinde birleştirilecek işlev referansı. |
 | P2 | [AI Slop Blocker](https://github.com/mrlancelot/ai-slop-blocker) | 0 yıldız; küçük/yeni proje | YouTube'un kendi AI açıklama rozetini kullanarak video/Shorts/kart maskesi | Mevcut Slopout kaynağıyla karşılaştır; yalnızca kaynakta olmayan davranış ekle. |
 | P3 | [Stop the Slop](https://github.com/Deaeath/stop-the-slop) | Popülerlik verisi doğrulanmadı | Kanal düzeyinde AI-slop puanlama, eşik ve özel regex | Slopout'tan farklı kanal skoru/özel pattern işlevleri incelenebilir; yanlış pozitif riski yüksek. |
-| P3 | [YouTube Redux](https://github.com/YouTube-Redux/YouTube-Redux) | Mağazada 100K kullanıcı sinyali | Klasik YouTube görünümü, video sayfa düzeni, satır/kolon, fullscreen ve eski tasarım | Görünüm modüllerine referans; Compact/Tabbed/Comments-side ile çakışanlar eklenmemeli. |
+| P3 | [YouTube Redux mağaza listesi](https://chromewebstore.google.com/detail/youtube-redux/mdgdgieddpndgjlmeblhjgljejejkikf) | Mağazada 100K kullanıcı sinyali | Klasik YouTube görünümü, video sayfa düzeni, satır/kolon, fullscreen ve eski tasarım | Görünüm modüllerine referans; Compact/Tabbed/Comments-side ile çakışanlar eklenmemeli. |
 
 ### Benimsenme sinyali bağlantıları
 
@@ -189,4 +189,4 @@ Her modül ayrı sürüm notu, test raporu, Chrome/Firefox artifact ve canlı ka
 - https://github.com/TheArchons/unhookng
 - https://github.com/Frosty-09/Unhook
 - https://github.com/tekkeon/YTM-Plus
-- https://github.com/YouTube-Redux/YouTube-Redux
+- https://chromewebstore.google.com/detail/youtube-redux/mdgdgieddpndgjlmeblhjgljejejkikf
