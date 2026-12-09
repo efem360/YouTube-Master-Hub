@@ -8,6 +8,7 @@
   const VALID_PUBLIC = /^[a-f0-9]{64}$/;
   let localPromise = null;
   let publicPromise = null;
+  let cachedLocalValue = null;
 
   function generateLocalId() {
     const values = new Uint32Array(36);
@@ -25,6 +26,7 @@
         value = generateLocalId();
         await storage.set(LOCAL_KEY, value);
       }
+      cachedLocalValue = value;
       return value;
     })();
     try { return await localPromise; }
@@ -58,6 +60,7 @@
     }
     await storage.set(LOCAL_KEY, normalized);
     await storage.set(PUBLIC_KEY, null);
+    cachedLocalValue = normalized;
     localPromise = Promise.resolve(normalized);
     publicPromise = null;
     return await getPublic(storage);
@@ -71,8 +74,11 @@
   const extensionApi = globalThis.browser || globalThis.chrome;
   extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== "local") return;
-    if (changes[LOCAL_KEY] || changes[PUBLIC_KEY]) {
+    if (changes[LOCAL_KEY] && changes[LOCAL_KEY].newValue !== cachedLocalValue) {
+      cachedLocalValue = null;
       localPromise = null;
+      publicPromise = null;
+    } else if (changes[PUBLIC_KEY] && changes[PUBLIC_KEY].newValue?.local !== cachedLocalValue) {
       publicPromise = null;
     }
   });
