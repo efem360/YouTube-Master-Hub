@@ -25,11 +25,11 @@ Kaynaklar:
 
 | Öncelik | Proje | Popülerlik sinyali (09.12.2026) | İşlev farkı | Önerilen entegrasyon |
 |---|---|---:|---|---|
-| P0 | [Return YouTube Dislike](https://github.com/Anarios/return-youtube-dislike) | ~13.9K GitHub yıldızı; Chrome mağazasında 5M kullanıcı / 25K değerlendirme | Tahmini dislike/like sayıları, oran çubuğu, Shorts, güncel DOM yaşam döngüsü ve testler | Mevcut modülü upstream tabanlı yeniden ele al. Salt okunur sayım; oy gönderimi yok. |
-| P1 | [SponsorBlock](https://github.com/ajayyy/SponsorBlock) | ~14.3K yıldız | Sponsor, self-promo, interaction, intro/outro ve preview segmentlerini topluluk verisiyle atlama; geri alma ve kategori ayarı | Yeni modül: Sponsor ve Segment Atlayıcı. Video ID cache, kategori seçimi, undo ve API limit yönetimi. |
-| P1 | [ImprovedTube](https://github.com/code-charity/youtube) | ~4.7K yıldız / ~1K fork | 100'lerce ayar: kalite, codec, player, tema, görünüm, kısayol, keşif ve Shorts | Tümünü kopyalama; eksik olan varsayılan kalite/ses seviyesi, codec tercihi ve player kontrollerini seçerek aktar. |
-| P1 | [BlockTube](https://github.com/amitbl/BlockTube) | ~1.4K yıldız | Video başlığı/ID, kanal adı/ID, yorumcu ve yorum metni filtresi; regex; render öncesi filtreleme; mobil kapsam | Karaliste modülünü parity açısından tamamla: regex, video ID, yorum metni ve render öncesi davranış. |
-| P1 | [DeArrow](https://github.com/ajayyy/DeArrow) | ~2.4K yıldız; mağazada ~80K kullanıcı | Topluluk oylamalı doğru başlık ve küçük resim; orijinale dönme | Yeni modül: Başlık/Küçük Resim İyileştirici. Başlık ve thumbnail ayrı ayrı açılabilmeli. |
+| P0 | [Return YouTube Dislike](https://github.com/Anarios/return-youtube-dislike) | ~13.9K GitHub yıldızı (API: 13.887); Chrome mağazasında 5M kullanıcı / 25K değerlendirme | Tahmini dislike/like sayıları, oran çubuğu, Shorts, güncel DOM yaşam döngüsü ve testler | Mevcut modülü upstream tabanlı yeniden ele al. Salt okunur sayım; oy gönderimi yok. |
+| P1 | [SponsorBlock](https://github.com/ajayyy/SponsorBlock) | ~14.3K yıldız (API: 14.303) | Sponsor, self-promo, interaction, intro/outro ve preview segmentlerini topluluk verisiyle atlama; geri alma ve kategori ayarı | Yeni modül: Sponsor ve Segment Atlayıcı. Video ID cache, kategori seçimi, undo ve API limit yönetimi. |
+| P1 | [ImprovedTube](https://github.com/code-charity/youtube) | ~4.7K yıldız / ~1.05K fork | 100'lerce ayar: kalite, codec, player, tema, görünüm, kısayol, keşif ve Shorts | Tümünü kopyalama; eksik olan varsayılan kalite/ses seviyesi, codec tercihi ve player kontrollerini seçerek aktar. |
+| P1 | [BlockTube](https://github.com/amitbl/BlockTube) | ~1.44K yıldız | Video başlığı/ID, kanal adı/ID, yorumcu ve yorum metni filtresi; regex; render öncesi filtreleme; mobil kapsam | Karaliste modülünü parity açısından tamamla: regex, video ID, yorum metni ve render öncesi davranış. |
+| P1 | [DeArrow](https://github.com/ajayyy/DeArrow) | ~2.39K yıldız; mağazada ~80K kullanıcı | Topluluk oylamalı doğru başlık ve küçük resim; orijinale dönme | Yeni modül: Başlık/Küçük Resim İyileştirici. Başlık ve thumbnail ayrı ayrı açılabilmeli. |
 | P1 | [Unhook](https://unhook.app/) / [Unhook NG](https://github.com/TheArchons/unhookng) | Unhook mağazada 1M kullanıcı / ~4.7K değerlendirme | Ana sayfa, öneriler, Shorts, yorum, canlı sohbet, bitiş kartları, otomatik oynatma ve abonelik yönlendirme kontrolleri | Mevcut gizleme modüllerinin kapsam denetimi; eksikler bağımsız modül olarak eklenmeli. |
 | P2 | [PocketTube](https://github.com/NabokD/pockettube) | ~361 yıldız; GitHub deposu tam uygulama kaynağı değil | Abonelik klasörleri/koleksiyonları, konu etiketleri, grup akışı, toplu abonelik yönetimi, CSV | Yeni modül: Abonelik Koleksiyonları. Önce mevcut abonelik senkronizasyonu tamamlanmalı. |
 | P2 | [YouTube Music Companion](https://github.com/benesmartin/youtube-music-companion) | ~11 yıldız | Mini player, arama, albüm, playlist, queue, history, lyrics, uyku zamanlayıcısı, tema, kısayollar | Music modülü için işlev ve UX referansı; yıldız sayısı tek başına popülerlik kanıtı değil. |
@@ -190,3 +190,46 @@ Her modül ayrı sürüm notu, test raporu, Chrome/Firefox artifact ve canlı ka
 - https://github.com/Frosty-09/Unhook
 - https://github.com/tekkeon/YTM-Plus
 - https://chromewebstore.google.com/detail/youtube-redux/mdgdgieddpndgjlmeblhjgljejejkikf
+
+
+## 11. dev.28 uygulama durumu ve önceki talimatların takibi
+
+**Son araştırma kontrolü:** 2026-12-09. GitHub repository API üzerinden yıldız/fork ve son güncelleme bilgileri tekrar kontrol edildi. Bunlar anlık GitHub sayaçlarıdır; kalite veya güvenlik puanı değildir.
+
+| Proje | GitHub yıldızı | Son güncelleme (API) | Master-Hub kararı |
+|---|---:|---|---|
+| SponsorBlock | 14,303 | 2026-12-09 | dev.28'de ilk segment atlama entegrasyonu |
+| Return YouTube Dislike | 13,887 | 2026-12-09 | Mevcut salt okunur sayaç; upstream lifecycle/DOM eşitliği sürüyor |
+| ImprovedTube | 4,710 | 2026-12-09 | Player kalite/ses/codec ve kısayol fark analizi |
+| BlockTube | 1,438 | 2026-12-08 | Karaliste regex/video ID/yorum filtreleme parity |
+| DeArrow | 2,393 | 2026-12-09 | Başlık/thumbnail ayrı aç-kapat, community fallback |
+| CommentBlock | 36 | 2026-10-21 | Gelişmiş yerel spam filtresi adayı |
+| Unhook NG | 18 | 2026-12-08 | Kaynak ve işlev referansı; küçük fork tek başına popülerlik kanıtı değil |
+
+Mağaza benimsenme sinyalleri için güncel genel taramada SponsorBlock yaklaşık 2M, Return YouTube Dislike yaklaşık 5M, Unhook yaklaşık 1M, Enhancer for YouTube 1M+ kullanıcı olarak listeleniyor. Mağaza verileri yayıncı/indeks sayfalarının anlık beyanlarıdır; aktif kullanıcı veya kalite ölçümü değildir. Karşılaştırma kaynakları: https://www.chromeextensions.org/best/youtube/ ve https://browsers.to/extensions/youtube
+
+### Önceki kullanıcı talimatları — uygulama durumu
+
+- **Her sürümde 1–4 yeni kullanıcı işlevi:** dev.27 bu şartı karşılamadı. dev.28'e bir yeni işlev eklendi: Sponsor ve Segment Atlayıcı. Yeni sürümde bu sınır korunacak; bir sürümde 4'ten fazla yeni kullanıcı işlevi duyurulmayacak.
+- **PiP / arka plan davranışı:** mevcut `disable-picture-in-picture` modülü PiP penceresini engeller; arka planda oynatma izni veya YouTube Premium kısıtlarını aşma işlevi değildir. Bu ayrım kullanıcı arayüzünde açık tutulmalı.
+- **YouTube dili ve ülke seçimi:** `youtube-language` ve `youtube-region` modülleri mevcut.
+- **İzleyici Modu:** `viewer-mode` modülü mevcut; Studio/Yükle/Oluştur girişlerini gizler ve bu sayfalara doğrudan gezinmeyi ana sayfaya yönlendirir.
+- **Kaynak JS'ler:** özgün/sağlanan userscript'ler `sources/` altında saklanır; WebExtension modülleri `src/modules/` altında tutulur. Kaynak ile adaptör ayrımı korunur.
+- **Çalışmayan Canlı Sohbeti Varsayılan Gizle ve Otomatik Oynatmayı Kapat:** bunlar mevcut aktif modül listesinde kayıtlı değildir; yalnızca `sources/` arşivinde bulunan kaynakların çalışır özellik gibi sunulmaması gerekir.
+- **GitHub araştırma MD'si:** `docs/GITHUB-FEATURE-RESEARCH.tr.md` daha önce oluşturulmuştu; bu bölümle yıldız/fork snapshot'ı, uygulanmış/eksik modüller ve sürüm başına yeni işlev şartı güncellendi.
+
+### dev.28'de uygulanan kapsam
+
+1. Shorts yaşam döngüsü: aynı video öğesi yeni Shorts için yeniden kullanıldığında medya kimliği, yüzde ve geçiş durumu sıfırlanır; yeni video öğesi oluştuğunda oynatıcı köküne bağlı observer yeniden bağlanır. Aynı medya kimliği için otomatik geçiş tekrarlanmaz.
+2. Shorts HUD: her `timeupdate` olayında gereksiz DOM yazımı ve sürekli blur/shadow efekti kaldırıldı; metin/değer güncellemesi sınırlandırıldı.
+3. Return YouTube Dislike: kullanıcının sağladığı `ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent` sınıfları kullanılır; sayaç fontu native butondan devralır.
+4. SponsorBlock: sponsor-only ve tüm desteklenen kategoriler seçeneği; video/kategori bazında 10 dakika cache; background transport, sender/video/category doğrulaması ve 6 saniye timeout.
+
+### dev.28 açık doğrulama kapıları
+
+- GitHub Actions test/derleme sonucu henüz raporlanmadı.
+- YouTube'da canlı Shorts akış testi yapılmadı. Özellikle video elementi yeniden kullanımı, Next kontrolünün tıklanması ve yüzdelik göstergenin yeni videoda sıfırlanması doğrulanmalı.
+- SponsorBlock API gerçek video ID'leriyle Chrome/Firefox'ta denenmedi. Segment bulunmayan 404 yanıtı boş liste olarak ele alınır.
+- CPU/Long Task/heap profili alınmadı. HUD yazımları azaltıldı ancak fan sesinin kaynağının tamamen giderildiği iddia edilmez.
+- PR #5 açık kalır; main'e merge yok.
+
