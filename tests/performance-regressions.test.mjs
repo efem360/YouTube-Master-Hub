@@ -44,7 +44,8 @@ test("storage synchronization is restricted to modules declaring changed keys", 
 
 test("dislike count fetch is bounded and follows YouTube data lifecycle events", async () => {
   const source = await read("src/modules/return-dislike-display.js");
-  assert.ok(source.includes("setTimeout(() => controller.abort(), 8000)"));
+  const background = await read("src/background.js");
+  assert.ok(background.includes("setTimeout(() => controller.abort(), 8000)"));
   assert.ok(source.includes("yt-page-data-fetched"));
   assert.ok(source.includes("button.append(badge)"));
   assert.ok(source.includes("anchorTimer"));
