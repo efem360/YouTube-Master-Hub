@@ -41,6 +41,7 @@
       ],
       "js": [
         "src/shared/runtime.js",
+        "src/shared/dom-mutation-bus.js",
         "src/shared/storage.js",
         "src/shared/module-manager.js",
         "src/modules/playback-speed.js",
