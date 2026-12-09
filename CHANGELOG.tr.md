@@ -27,7 +27,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ### Doğrulama durumu
 - DeArrow, kimlik servisi, SponsorBlock manuel/otomatik atlama ve Remix yerine yüzde kontrolü için regresyon testleri eklendi.
-- GitHub Actions sonucu ve Chrome/Firefox derleme durumu henüz doğrulanmadı.
+- GitHub Actions Run #943 başarılı: npm run check, npm test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi tamamlandı.
 - Gerçek Chrome/Firefox YouTube ekranında Remix yerleşimi, DeArrow başlık/küçük resim ve SponsorBlock manuel/geri alma kabul testi henüz yapılmadı.
 - CPU/Long Task/heap profili kaydedilmedi; performans iyileştirmeleri kod düzeyinde ve ölçülmüş kazanım olarak sunulmuyor.
 - PR #5 açık kalacak; main dalına birleştirme yapılmayacak.
