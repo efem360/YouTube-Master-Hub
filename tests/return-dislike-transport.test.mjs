@@ -12,7 +12,8 @@ test("Return YouTube Dislike API is fetched from extension background, not the p
   const firefox = JSON.parse(await read("manifest.firefox.json"));
 
   assert.match(background, /YTMH_RETURN_DISLIKE_FETCH/);
-  assert.match(background, /returnyoutubedislikeapi\.com\/votes\?videoId=/);
+  assert.match(background, /RYD_API_BASE/);
+  assert.match(background, /\/votes\?videoId=/);
   assert.match(background, /senderUrl/);
   assert.match(background, /VIDEO_ID_PATTERN/);
   assert.match(background, /credentials:\s*"omit"/);
