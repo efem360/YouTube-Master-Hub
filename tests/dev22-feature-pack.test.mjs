@@ -16,8 +16,8 @@ const modules = [
 ];
 
 test("dev.25 package version is synchronized", async () => {
-  assert.equal(pkg.version, "0.1.0-dev.25");
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.25"'));
+  assert.equal(pkg.version, "0.1.0-dev.26");
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.26"'));
 });
 
 for (const [id, factory, path] of modules) {
@@ -74,8 +74,10 @@ test("wallpaper upload is local-only and requires an image before activation", a
 
 test("Return YouTube Dislike feature only reads public vote counts and has host permission", async () => {
   const source = await read("src/modules/return-dislike-display.js");
-  assert.ok(source.includes("/votes?videoId="));
-  assert.ok(source.includes('credentials: "omit"'));
+  const background = await read("src/background.js");
+  assert.ok(background.includes("RYD_API_BASE + \"/votes?videoId=\""));
+  assert.ok(background.includes('credentials: "omit"'));
+  assert.ok(source.includes("YTMH_RETURN_DISLIKE_FETCH"));
   assert.ok(!source.includes("submitVote"));
   assert.ok(!source.includes("POST"));
   assert.ok(!source.includes("voteClient"));
