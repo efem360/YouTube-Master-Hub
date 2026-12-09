@@ -31,27 +31,31 @@
     async restore(options = {}) {
       const startModules = options.start !== false;
       this.suspended = !startModules;
-      for (const module of this.modules.values()) {
+      const modules = [...this.modules.values()];
+      // Read independent settings concurrently; defer all starts until every
+      // module's state is known so requiresModule checks remain deterministic.
+      const restored = await Promise.all(modules.map(async module => {
         if (typeof module.loadSettings === "function") await module.loadSettings();
         const stored = await this.storage.get(
           `module.${module.id}.enabled`,
           Boolean(module.defaultEnabled)
         );
-        const enabled = stored === true;
-        if (enabled) {
-          if (module.requiresModule && !this.isEnabled(module.requiresModule)) {
+        return { module, enabled: stored === true };
+      }));
+
+      for (const { module, enabled } of restored) {
+        if (!enabled || (module.requiresModule && !this.isEnabled(module.requiresModule))) {
+          this.states.set(module.id, false);
+          continue;
+        }
+        this.states.set(module.id, true);
+        if (startModules) {
+          try { await module.start(); }
+          catch (error) {
             this.states.set(module.id, false);
-            continue;
+            console.warn("[YTMH] module restore skipped:", module.id, error);
           }
-          this.states.set(module.id, true);
-          if (startModules) {
-            try { await module.start(); }
-            catch (error) {
-              this.states.set(module.id, false);
-              console.warn("[YTMH] module restore skipped:", module.id, error);
-            }
-          }
-        } else this.states.set(module.id, false);
+        }
       }
     }
 
