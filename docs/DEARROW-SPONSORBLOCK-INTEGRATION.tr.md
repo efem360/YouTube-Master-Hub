@@ -1,0 +1,90 @@
+# SponsorBlock ve DeArrow Kaynak İncelemesi / Master-Hub Eşleme
+
+**Hedef sürüm:** 0.1.0-dev.29  
+**Çalışma dalı:** fix/dev20-stability  
+**Kaynaklar:** https://github.com/ajayyy/SponsorBlock, https://github.com/ajayyy/DeArrow, https://github.com/ajayyy/maze-utils
+
+## İnceleme kapsamı ve sınır
+
+Bu incelemede iki upstream projenin Master-Hub entegrasyonunu belirleyen veri akışları, kimlik üretimi, API çağrıları, başlık/küçük resim değiştirme, segment işleme, atlama bildirimi, geri alma ve oy/katkı uçları incelendi. İncelenen temel kaynak dosyaları:
+
+- SponsorBlock: src/types.ts, src/utils/segmentData.ts, src/utils/pageUtils.ts, src/background.ts, src/content.ts, src/config.ts, src/components/SkipNoticeComponent.tsx, src/render/SkipNotice.tsx, src/components/SponsorTimeEditComponent.tsx.
+- DeArrow: src/dataFetching.ts, src/videoBranding/videoBranding.ts, src/thumbnails/thumbnailRenderer.ts, src/titles/titleRenderer.ts, src/config/config.ts, src/options.ts, src/submission/submitButton.tsx, src/submission/SubmissionComponent.tsx.
+- Ortak kimlik altyapısı: maze-utils/src/hash.ts, maze-utils/src/setup.ts.
+
+Bu, upstream depolarındaki her arayüz bileşeninin, çeviri dosyasının, testin ve bütün platform adaptörlerinin satır satır denetimi değildir. Aşağıdaki kapsam, Master-Hub'ın YouTube Chrome/Firefox WebExtension mimarisine alınan ilgili davranışların ve henüz taşınmayan özelliklerin açık dökümüdür. Tam upstream özellik eşitliği iddia edilmemektedir.
+
+## SponsorBlock — upstream davranış haritası
+
+### Veri sorgulama ve mahremiyet
+
+Upstream segmentData.ts, video kimliğinin tek SHA-256 turundan ilk beş hex karakteri alarak /api/skipSegments/<hash-prefix> uç noktasını kullanır. İstek; kategori listesini, action type listesini ve UUID kısaltma tercihini taşır. Master-Hub dev.29 sorguyu aynı hash-prefix modeline taşıdı. İçerik betiği API'ye doğrudan erişmez; YouTube kaynaklı mesajı arka plan betiği doğrular ve kimlik bilgisi göndermeden isteği yapar.
+
+### Segment/action modeli
+
+Upstream veri modeli yalnızca skip değildir. skip, mute, chapter, full ve poi action type'ları vardır. Kategori desteği de kategoriye göre değişir. Örneğin sponsor/self-promo skip, mute ve full-video davranışlarını; interaction/intro/outro/preview/hook/filler skip ve mute davranışlarını; POI ve chapter ise kendi action type'larını kullanır.
+
+Master-Hub dev.29 şu anda skip action type'ını uygular. Sponsor-only veya skip destekli kategoriler seçilebilir: sponsor, self-promo, interaction, intro, outro, preview, hook, filler ve music_offtopic. Mute, full-video, POI ve chapter davranışları bu sürümde uygulanmış değildir.
+
+### Bildirim, geri alma ve manuel atlama
+
+Upstream SkipNotice bileşenleri atlama bildirimi, segmenti geri alma/yeniden atlama ve oy verme eylemlerini birlikte ele alır. Master-Hub dev.29 otomatik atlama ve manuel Atla düğmesini destekler. Otomatik atlamadan sonra 5 saniyelik Geri al eylemi sunulur. Bu bildirimler uzantı tarafından oluşturulur; SponsorBlock'un React bileşenleri kopyalanmamıştır.
+
+### Henüz taşınmayan SponsorBlock işlevleri
+
+- Segment olumlu/olumsuz oylama ve vote notice.
+- Kullanıcının segment oluşturup POST /api/skipSegments ile göndermesi; zaman aralığı düzenleyicisi, kategori/action type seçimi ve gönderim izni akışı.
+- Mute, full-video, POI ve chapter action type'ları.
+- Yerel segmentler, downvote listesi ve UUID tamlığına bağlı segment yönetimi.
+- Kategori başına ayrı davranış profilleri, kanal bazlı skip profiles ve gelişmiş skip rules.
+- Bildirim görünümü, klavye kısayolları, otomatik/manuel davranışın tüm upstream seçenekleri.
+
+Bu işlevler varmış gibi gösterilmez; sonraki parity çalışmasının açık listesidir.
+
+## DeArrow — upstream davranış haritası
+
+### Branding sorgusu
+
+Upstream DeArrow, video kimliğini bir SHA-256 turuyla hash'leyip hash öneki üzerinden /api/branding/<prefix>?fetchAll=true sorgusu yapar. Yanıtta başlıklar, küçük resimler, randomTime, videoDuration ve casual vote verileri bulunur. Master-Hub arka planı bu endpoint'i çağırır, yanıtı video kimliğine göre ayrıştırır ve kısa süreli cache uygular.
+
+### Başlık/küçük resim ve orijinale dönme
+
+Upstream title renderer ve thumbnail renderer; farklı YouTube yüzeyleri için ayrı selector, lifecycle, cache, render kuyruğu ve orijinale dönme kontrolü uygular. Master-Hub dev.29, yaygın video kartlarında ve watch metadata alanında kabul edilmiş topluluk başlığını/küçük resmini uygular; her değişen kartta ↺ düğmesiyle orijinal değerleri geri getirir. Küçük resim sunucusu /api/v1/getThumbnail?videoID=...&time=... uç noktası kullanılır. Başlık ve küçük resim bağımsız ayarlardır; küçük resim gönderisi yoksa rastgele zaman damgası fallback'i açılıp kapatılabilir.
+
+### Henüz taşınmayan DeArrow işlevleri
+
+- Başlık/küçük resim katkısı gönderme, düzenleme ve geri çekme.
+- Başlık/küçük resim oylama ve casual voting.
+- Tam kanal override profilleri, kanal allow/deny listeleri ve kapsamlı başlık biçimlendirme seçenekleri.
+- Thumbnail cache sunucusunun yerel render kuyruğu, thumbnail pre-render/cache yönetimi ve live-video özel davranışları.
+- DeArrow popup/options sayfalarının tamamı, katkı geçmişi ve kullanıcı uyarı/itiraz akışları.
+- Upstream'in bütün YouTube sayfa türleri (endcards, notifications, embeds, channel trailers, autoplay, miniplayer vb.) için özel selector/lifecycle davranışları.
+
+## Ortak kullanıcı kimliği
+
+Upstream maze-utils generateUserID() ile 36 karakterlik yerel rastgele kimlik oluşturur. getHash() varsayılan olarak 5000 SHA-256 turu uygular; bu sonuç Public User ID'dir. Yerel kimlik özel veridir, Public User ID ise servislerde kullanıcıyı tanımlayan herkese açık hash'tir.
+
+Master-Hub bu modeli src/shared/service-identity.js içinde ortaklaştırır. SponsorBlock ve DeArrow için aynı yerel kimlikten türetilen Public User ID gösterilir. Diğer sekmesinde:
+- İki servisin Public User ID'si görüntülenir ve kopyalanır.
+- Yerel kimlik gizli alan üzerinden içe aktarılabilir/değiştirilebilir.
+- Yeni yerel kimlik üretilebilir.
+- Kimlik yenilemenin eski katkıları yeni kimliğe taşımayacağı uyarılır.
+
+Public User ID hash olduğu için doğrudan elle düzenlenemez. Kimliği değiştirmek, kaynak yerel kimliği değiştirmek anlamına gelir. dev.29'daki salt-okunur DeArrow ve SponsorBlock segment sorguları kullanıcı kimliğini API'ye göndermez; kimlik alanları katkı/oylama parity'si için hazırdır, henüz vote/submit uçlarına bağlanmış değildir.
+
+## Performans ve güvenlik kararları
+
+- API çağrıları içerik betiğinden değil uzantı arka planından yapılır.
+- YouTube sender origin ve 11 karakterli video ID doğrulanır; kimlik bilgisi gönderilmez ve zaman aşımı uygulanır.
+- SponsorBlock video hash öneki kullanır; segment yanıtı 10 dakika önbelleğe alınır.
+- DeArrow sorguları aynı video için in-flight istekleri birleştirir, 30 dakika cache uygular ve cache boyutunu sınırlar.
+- DeArrow DOM gözlemcisi eklenen alt ağaçları işler; her mutation'da tüm sayfayı taramaz.
+- Shorts ilerleme göstergesi için sürekli interval veya sabit HUD kullanılmaz; video timeupdate olayları ve sınırlı DOM yazımı kullanılır.
+- 5000 turluk Public User ID hash'i ilk hesaplamada maliyetlidir; sonuç yerel depoda kimlik ile eşleştirilerek cache edilir.
+- Bu optimizasyonlar kod düzeyindedir. Chrome Performance trace, CPU/Long Task ve heap ölçümü henüz kaydedilmemiştir; gerçek performans kazanımı ölçülmüş gibi sunulmaz.
+
+## Shorts Remix ve yüzde kontrolü
+
+Önceki uygulama yüzde göstergesini Remix düğmesinin içindeki .ytSpecTouchFeedbackShapeStroke alanına bağlamıştı. YouTube DOM'unda Remix kontrolü bulunamayınca gösterge de kaldırılıyordu. dev.29 yaklaşımı, Remix kontrolünü label/tooltip ve yakın button wrapper'larından bulur; mevcut kontrolü aynı DOM yuvasında klonlanmış, devre dışı ve pointer-events kapalı bir yüzde kontrolüyle değiştirir. Böylece Remix işlevi kaldırılır, yüzde aynı konumda kalır ve kullanıcı tıklaması almaz. Shorts modülü kapatıldığında orijinal Remix kontrolü geri yüklenir.
+
+Canlı YouTube ekranında bu DOM değişiminin Chrome ve Firefox üzerinde görsel kabul testi henüz yapılmadı. Regresyon testleri kaynak kod yapısını ve lifecycle temizliğini denetler; YouTube'un güncel DOM'unda hedefin gerçekten bulunduğunu tek başına kanıtlamaz.
