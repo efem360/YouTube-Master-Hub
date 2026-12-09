@@ -117,13 +117,13 @@
     function getTimestamp(branding, card, id) {
       const thumb = accepted(branding?.thumbnails);
       if (thumb?.original) return null;
-      if (thumb && Number.isFinite(Number(thumb.timestamp)) && Number(thumb.timestamp) >= 0) {
+      if (thumb && thumb.timestamp != null && Number.isFinite(Number(thumb.timestamp)) && Number(thumb.timestamp) >= 0) {
         return Number(thumb.timestamp);
       }
       if (fallback !== "random") return null;
       const duration = getDuration(branding, card);
       if (!Number.isFinite(duration) || duration <= 1) return null;
-      const apiRandomTime = Number(branding?.randomTime);
+      const apiRandomTime = branding?.randomTime == null ? Number.NaN : Number(branding.randomTime);
       const randomTime = Number.isFinite(apiRandomTime) && apiRandomTime >= 0 && apiRandomTime <= 1
         ? apiRandomTime
         : deterministicRandomTime(id);
