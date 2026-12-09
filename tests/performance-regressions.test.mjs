@@ -49,7 +49,7 @@ test("dislike count fetch is bounded and follows YouTube data lifecycle events",
   assert.ok(source.includes("yt-page-data-fetched"));
   assert.ok(source.includes("button.append(badge)"));
   assert.ok(source.includes("anchorTimer"));
-  assert.ok(source.includes("anchorAttempts >= 100"));
+  assert.ok(source.includes("anchorAttempts >= 20"));
   assert.ok(source.includes("function attachButtonObserver(button = null)"));
   assert.ok(source.includes("buttonObserver.observe(root, { childList: true, subtree: true })"));
   assert.ok(!source.includes("observe(document.documentElement"));
