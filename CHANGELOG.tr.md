@@ -7,6 +7,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ## 0.1.0-dev.28 — Shorts yaşam döngüsü, SponsorBlock ve görsel uyum
 
 ### Düzeltildi
+- Shorts ilerleme yüzdesi artık ekranın sağ altına sabitlenen bağımsız HUD yerine Remix düğmesinin `.ytSpecTouchFeedbackShapeStroke` alanında gösterilir; yüzde etiketi Remix tıklamasını engellemez.
+- Return YouTube Dislike entegrasyonu Shorts'tan tamamen çıkarıldı; Shorts kimliği için API isteği yapılmaz ve Shorts arayüzüne beğenmeme sayısı eklenmez.
 - Shorts modülü artık YouTube SPA olaylarında ve Shorts oynatıcı alt ağacındaki video değişimlerinde video öğesini yeniden bağlar.
 - Aynı video öğesi yeni Shorts için tekrar kullanıldığında `loadedmetadata`, `durationchange`, `emptied` ve `loadstart` olayları medya durumunu sıfırlar; yüzde göstergesi yeni videoda 0'dan başlar.
 - Aynı Shorts videosunda bitiş tetiklemesi yalnızca bir kez yapılır; eski videonun %98+ durumunun tekrar tekrar atlama tetiklemesi engellenir.
