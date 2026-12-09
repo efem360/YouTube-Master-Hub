@@ -130,16 +130,14 @@
             ? element
             : (element.closest("button, [role='button']") || element.closest("yt-button-shape, ytd-button-renderer"));
           if (!clickable || clickable === progressButton) continue;
-          let node = element;
-          let label = "";
-          for (let depth = 0; node && depth < 7; depth++, node = node.parentElement) {
-            label += " " + [
-              node.getAttribute?.("aria-label"),
-              node.getAttribute?.("title"),
-              node.getAttribute?.("data-tooltip-text"),
-              node.textContent?.slice(0, 160)
-            ].filter(Boolean).join(" ");
-          }
+          const nodes = [clickable, clickable.parentElement, clickable.parentElement?.parentElement,
+            clickable.parentElement?.parentElement?.parentElement].filter(Boolean);
+          const label = nodes.map((node, index) => [
+            node.getAttribute?.("aria-label"),
+            node.getAttribute?.("title"),
+            node.getAttribute?.("data-tooltip-text"),
+            index === 0 || node.matches?.("yt-button-shape, ytd-button-renderer") ? node.textContent?.slice(0, 100) : ""
+          ].filter(Boolean).join(" ")).join(" ");
           if (/\b(remix|remiks)\b/i.test(label)) {
             const actualButton = clickable.matches("button")
               ? clickable
