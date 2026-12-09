@@ -32,6 +32,7 @@ test("SponsorBlock module is registered in both browsers and uses background tra
   const source = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
   const entry = await read("src/content/entry.js");
+  const panel = await read("src/content/panel.js");
   const chrome = JSON.parse(await read("manifest.chrome.json"));
   const firefox = JSON.parse(await read("manifest.firefox.json"));
   assert.match(entry, /createSponsorBlockModule\(storage\)/);
@@ -83,7 +84,6 @@ test("DeArrow module and identity helper are registered in both browsers", async
   assert.match(panel, /makeServiceIdentityEditor\("deArrow"/);
   assert.match(background, /YTMH_SERVICE_IDENTITY_HASH/);
   assert.match(background, /for \(let i = 0; i < 5000; i\+\+\)/);
-  const panel = await read("src/content/panel.js");
   assert.match(panel, /SponsorBlock Public User ID/);
   assert.match(panel, /DeArrow Public User ID/);
   assert.match(panel, /Yeni kimlik oluştur/);
