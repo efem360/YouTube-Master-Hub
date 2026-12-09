@@ -44,3 +44,18 @@ test("SponsorBlock and DeArrow check extension runtime availability before messa
     assert.match(source, /catch \{\s*return null;\s*\}/);
   }
 });
+
+
+test("SponsorBlock Studio UI is isolated, tabbed, and exposes working controls", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.match(source, /attachShadow\(\{ mode: "open" \}\)/);
+  assert.match(source, /SponsorBlock Studio/);
+  assert.match(source, /data-tab="control"/);
+  assert.match(source, /data-tab="submit"/);
+  assert.match(source, /data-tab="categories"/);
+  assert.match(source, /class="category-list"/);
+  assert.match(source, /class="preview-opacity"/);
+  assert.match(source, /class="submit"/);
+  assert.match(source, /class="draft-list"/);
+  new vm.Script(source);
+});
