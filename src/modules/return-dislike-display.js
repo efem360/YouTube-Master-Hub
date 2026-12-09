@@ -201,7 +201,8 @@
         svg.append(path);
         icon.append(svg);
         const count = document.createElement("span");
-        count.className = nativeLikeButton.querySelector(".ytSpecButtonShapeWithLabelLabel")?.className || "ytSpecButtonShapeWithLabelLabel";
+        count.className = nativeLikeButton.querySelector(".ytSpecButtonShapeNextButtonTextContent")?.className ||
+          "ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent";
         count.setAttribute("role", "text");
         count.dataset.ytmhReturnDislikeCount = "true";
         count.textContent = lastCount;
@@ -231,9 +232,9 @@
       }
       attachButtonObserver(button);
       if (!badge || !badge.isConnected) {
-        badge = document.createElement("span");
+        badge = document.createElement("div");
         badge.id = "ytmh-return-dislike-count";
-        badge.className = "ytmh-dislike-count";
+        badge.className = "ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent ytmh-dislike-count";
         badge.setAttribute("aria-hidden", "true");
       }
       if (badge.parentElement !== button) button.append(badge);
@@ -374,11 +375,11 @@
       style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent =
-        "#ytmh-return-dislike-count{display:inline-block;margin-inline-start:5px;font:600 11px/1 Roboto,Arial,sans-serif;white-space:nowrap;vertical-align:middle;color:inherit}" +
+        "#ytmh-return-dislike-count{display:inline-block!important;margin-inline-start:5px!important;white-space:nowrap!important;vertical-align:middle!important;color:inherit!important;font:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important}" +
         "dislike-button-view-model button:has(#ytmh-return-dislike-count){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:auto!important;min-width:44px!important;padding-inline:10px!important}" +
         "[data-ytmh-return-dislike='true']{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;color:inherit;font:inherit}" +
         "[data-ytmh-return-dislike='true'] button{display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:inherit;padding:0;opacity:.75;cursor:default}" +
-        "[data-ytmh-return-dislike-count]{display:block;margin-top:2px;font:500 12px/16px Roboto,Arial,sans-serif;color:inherit;white-space:nowrap}";
+        "[data-ytmh-return-dislike-count]{display:block;margin-top:2px;color:inherit;white-space:nowrap;font:inherit;font-weight:inherit;letter-spacing:inherit}";
       (document.head || document.documentElement).append(style);
 
       document.addEventListener("yt-navigate-finish", schedule, true);
