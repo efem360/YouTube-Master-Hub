@@ -42,10 +42,16 @@ test("SponsorBlock module is registered in both browsers and uses background tra
   assert.match(source, /YTMH_SPONSORBLOCK_FETCH/);
   assert.match(source, /sponsorBlock\.categories/);
   assert.match(source, /video\.currentTime =/);
+  assert.match(source, /skipMode/);
+  assert.match(source, /showActionNotice/);
+  assert.match(source, /"Geri al"/);
+  assert.match(source, /"Atla"/);
   assert.doesNotMatch(source, /fetch\s*\(/);
   assert.match(background, /handleSponsorBlockRequest/);
   assert.match(background, /SPONSORBLOCK_CATEGORIES/);
   assert.match(background, /credentials: "omit"/);
+  assert.match(background, /api\/skipSegments\//);
+  assert.match(background, /hash\.slice\(0, 5\)/);
   new vm.Script(source);
   new vm.Script(background);
 });
@@ -71,6 +77,11 @@ test("DeArrow module and identity helper are registered in both browsers", async
   assert.match(background, /api\/branding\//);
   assert.match(identity, /for \(let i = 0; i < 5000; i\+\+\)/);
   assert.match(identity, /serviceIdentity/);
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /SponsorBlock Public User ID/);
+  assert.match(panel, /DeArrow Public User ID/);
+  assert.match(panel, /Yeni kimlik oluştur/);
+  assert.match(panel, /serviceIdentity\.setLocal/);
   new vm.Script(source);
   new vm.Script(identity);
   new vm.Script(background);
