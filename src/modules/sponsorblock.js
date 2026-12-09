@@ -305,98 +305,248 @@
     }
 
     function createSubmissionControls() {
-      if (!enabled || submissionLauncher?.isConnected) return;
-      const launcher = document.createElement("button");
-      launcher.type = "button";
-      launcher.textContent = "SB +";
-      launcher.title = "SponsorBlock segmenti oluştur";
-      launcher.style.cssText = "position:fixed;right:18px;bottom:118px;z-index:2147483000;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(18,25,38,.92);color:#fff;font:600 12px Roboto,Arial,sans-serif;cursor:pointer;";
-      const panel = document.createElement("div");
-      panel.className = "ytmh-sponsorblock-submit-panel";
-      panel.hidden = true;
-      panel.style.cssText = "position:fixed;right:18px;bottom:158px;z-index:2147483000;display:none;min-width:230px;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(18,25,38,.97);color:#fff;box-shadow:0 5px 24px rgba(0,0,0,.4);font:12px Roboto,Arial,sans-serif;";
-      const title = document.createElement("strong");
-      title.textContent = "SponsorBlock segment gönder";
-      title.style.cssText = "display:block;margin-bottom:8px;";
-      const makeSelect = (options) => {
-        const select = document.createElement("select");
-        select.style.cssText = "display:block;width:100%;margin:6px 0;padding:6px;border-radius:6px;background:#202a3b;color:#fff;border:1px solid #59677c;";
-        for (const [value,label] of options) {
-          const option = document.createElement("option");
-          option.value = value;
-          option.textContent = label;
-          select.append(option);
-        }
-        return select;
+      if (!enabled || submissionPanel?.isConnected) return;
+
+      const host = document.createElement("div");
+      host.id = "ytmh-sponsorblock-studio";
+      const shadow = host.attachShadow({ mode: "open" });
+      const style = document.createElement("style");
+      style.textContent = [
+        ":host{all:initial;color:#eef4ff;font:13px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif}",
+        "*{box-sizing:border-box}",
+        ".launcher{position:fixed;right:22px;bottom:126px;z-index:2147483000;display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #5c82c9;border-radius:999px;background:linear-gradient(135deg,#172b4d,#273e70 55%,#442f78);color:#fff;box-shadow:0 8px 28px #0008,0 0 22px #527bce33;cursor:pointer;font:750 12px Inter,Segoe UI,Arial,sans-serif;letter-spacing:.2px;transition:transform .16s,border-color .16s}",
+        ".launcher:hover{transform:translateY(-2px);border-color:#a9c4ff}",
+        ".mark{display:grid;place-items:center;width:23px;height:23px;border-radius:8px;background:linear-gradient(145deg,#76e1bd,#35a8e0);color:#10233d;font-size:14px;font-weight:950}",
+        ".launcher small{display:block;color:#c4d7f6;font-size:9px;font-weight:600;letter-spacing:.35px;text-align:left}",
+        ".panel{position:fixed;right:18px;bottom:174px;z-index:2147483001;width:min(410px,calc(100vw - 28px));max-height:min(690px,calc(100vh - 210px));min-height:300px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #49618d;border-radius:18px;background:linear-gradient(155deg,#111c30 0%,#0d1525 60%,#151b32 100%);color:#eef4ff;box-shadow:0 22px 75px #000b,0 0 0 1px #8ba9df14;font:12px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif;backdrop-filter:blur(18px)}",
+        ".panel[hidden]{display:none}",
+        ".head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px 12px;border-bottom:1px solid #2b3d5b;background:linear-gradient(110deg,#1a2e50,#242b50 70%,#352650)}",
+        ".brand{display:flex;align-items:center;gap:10px;min-width:0}",
+        ".brand-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid #91b8e955;border-radius:11px;background:linear-gradient(145deg,#54d8b0,#398edb);color:#10233d;font-size:19px;font-weight:950;box-shadow:0 4px 14px #3b9dd933}",
+        ".brand-title{font-size:14px;font-weight:850;letter-spacing:.2px;color:#fff}",
+        ".brand-sub{display:block;margin-top:2px;color:#aebfdd;font-size:10px}",
+        ".head-actions{display:flex;gap:5px}",
+        ".icon{width:29px;height:29px;border:1px solid #52688e;border-radius:8px;background:#263b60;color:#fff;font-size:16px;cursor:pointer}",
+        ".statusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:#111d31;border-bottom:1px solid #263752}",
+        ".status-chip{display:inline-flex;align-items:center;gap:6px;color:#9de8c7;font-size:10px;font-weight:800;letter-spacing:.45px}",
+        ".dot{width:7px;height:7px;border-radius:50%;background:#46d6a2;box-shadow:0 0 9px #46d6a288}",
+        ".video-id{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8397b8;font:10px ui-monospace,Consolas,monospace}",
+        ".tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:8px 10px 0;background:#101a2c}",
+        ".tab{padding:8px 5px;border:1px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:#91a4c4;font-size:10px;font-weight:800;cursor:pointer}",
+        ".tab.active{border-color:#354b70;border-bottom-color:#17243a;background:#1a2a45;color:#fff}",
+        ".content{min-height:0;overflow:auto;padding:12px 13px 14px;scrollbar-width:thin;scrollbar-color:#435b82 #101a2c}",
+        ".view[hidden]{display:none}",
+        ".section-title{margin:0 0 8px;color:#eaf1ff;font-size:12px;font-weight:850}",
+        ".section-note{margin:0 0 11px;color:#92a5c4;font-size:10px;line-height:1.5}",
+        ".metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}",
+        ".metric{padding:10px;border:1px solid #2d4263;border-radius:11px;background:linear-gradient(145deg,#1a2c48,#131f34)}",
+        ".metric strong{display:block;color:#fff;font-size:16px;font-variant-numeric:tabular-nums}",
+        ".metric span{display:block;margin-top:2px;color:#91a6c9;font-size:9px}",
+        ".control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #253650}",
+        ".control-label{min-width:0;color:#dce7fb;font-size:11px;font-weight:700}",
+        ".control-hint{display:block;margin-top:2px;color:#879bbd;font-size:9px;font-weight:450}",
+        "select,input[type=number],input[type=text]{min-width:0;max-width:52%;padding:7px 8px;border:1px solid #435a7d;border-radius:8px;background:#101b2e;color:#f2f6ff;font:11px Inter,Segoe UI,Arial,sans-serif;outline:none}",
+        "select:focus,input:focus{border-color:#81a9ed;box-shadow:0 0 0 2px #6096e833}",
+        ".switch{position:relative;width:39px;height:22px;flex:0 0 39px;padding:0;border:1px solid #536987;border-radius:99px;background:#273650;cursor:pointer;transition:background .15s}",
+        ".switch:after{content:'';position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#a8b8d1;transition:transform .15s,background .15s}",
+        ".switch[aria-pressed=true]{border-color:#4fc7a0;background:#1d765f}",
+        ".switch[aria-pressed=true]:after{transform:translateX(17px);background:#fff}",
+        ".form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}",
+        ".field{display:grid;gap:5px;min-width:0}",
+        ".field.full{grid-column:1/-1}",
+        ".field label{color:#9fb2d2;font-size:10px;font-weight:700}",
+        ".field select,.field input{width:100%;max-width:none}",
+        ".button-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}",
+        ".btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 11px;border:1px solid #496187;border-radius:8px;background:#1b2c48;color:#eaf2ff;font-size:10px;font-weight:800;cursor:pointer;transition:background .14s,border-color .14s,transform .14s}",
+        ".btn:hover{border-color:#88a9dc;background:#263d61;transform:translateY(-1px)}",
+        ".btn.primary{border-color:#5e9cdb;background:linear-gradient(135deg,#2f75b9,#4858a4);color:#fff}",
+        ".btn.success{border-color:#3eaa88;background:linear-gradient(135deg,#1e806b,#276c91);color:#fff}",
+        ".btn.danger{border-color:#a65e6d;background:#512b3c;color:#ffe8ec}",
+        ".btn:disabled{opacity:.5;cursor:wait;transform:none}",
+        ".status{min-height:18px;margin-top:9px;padding:7px 9px;border:1px solid #304662;border-radius:8px;background:#14243a;color:#b9cbed;font-size:10px}",
+        ".status:empty{display:none}",
+        ".draft-list{display:grid;gap:6px;margin-top:10px}",
+        ".draft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #2c4262;border-radius:8px;background:#142239;color:#cbd9ef;font-size:10px}",
+        ".draft button{border:0;background:transparent;color:#f59aa8;font-size:15px;cursor:pointer}",
+        ".category-list{display:grid;gap:6px}",
+        ".category{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 8px;border:1px solid #2c405f;border-radius:9px;background:#142239}",
+        ".category-name{display:flex;align-items:center;gap:8px;min-width:0;color:#dce8fa;font-size:10px;font-weight:700}",
+        ".swatch{width:10px;height:10px;flex:0 0 10px;border:1px solid #ffffff55;border-radius:3px}",
+        ".category input[type=color]{width:27px;height:24px;padding:1px;border:1px solid #435a7d;border-radius:6px;background:#101b2e;cursor:pointer}",
+        ".category .switch{transform:scale(.9)}",
+        ".footer{display:flex;justify-content:space-between;gap:8px;padding:9px 13px;border-top:1px solid #293a57;background:#0d1728;color:#7f94b6;font-size:9px}",
+        ".kbd{padding:2px 5px;border:1px solid #53698d;border-radius:5px;background:#172740;color:#dbe8ff;font:9px ui-monospace,Consolas,monospace}",
+        "@media(max-width:430px){.panel{right:8px;width:calc(100vw - 16px);bottom:164px;max-height:calc(100vh - 190px)}.launcher{right:12px}.content{padding:10px}}"
+      ].join("");
+      const root = document.createElement("div");
+      root.innerHTML = '<button class="launcher" type="button"><span class="mark">S</span><span>SponsorBlock<small>SEGMENT KONTROL MERKEZİ</small></span></button>' +
+        '<section class="panel" hidden aria-label="SponsorBlock kontrol merkezi">' +
+          '<header class="head"><div class="brand"><span class="brand-icon">S</span><div><div class="brand-title">SponsorBlock Studio</div><span class="brand-sub">Topluluk segmentleri · oynatıcı kontrolü</span></div></div><div class="head-actions"><button class="icon minimize" type="button" title="Küçült">−</button><button class="icon close" type="button" title="Kapat">×</button></div></header>' +
+          '<div class="statusbar"><span class="status-chip"><i class="dot"></i> AKTİF</span><span class="video-id"></span></div>' +
+          '<nav class="tabs"><button class="tab active" data-tab="control" type="button">Kontrol</button><button class="tab" data-tab="submit" type="button">Segment gönder</button><button class="tab" data-tab="categories" type="button">Kategoriler</button></nav>' +
+          '<main class="content">' +
+            '<section class="view" data-view="control"><div class="metric-grid"><div class="metric"><strong class="segment-count">0</strong><span>Bu videodaki segment</span></div><div class="metric"><strong>5 sn</strong><span>Geri alma süresi</span></div></div><h3 class="section-title">Atlama davranışı</h3><div class="control-row"><span class="control-label">Atlama modu<span class="control-hint">Segmenti otomatik geç veya önce onay iste</span></span><select class="skip-mode"><option value="auto">Otomatik</option><option value="manual">Manuel</option></select></div><div class="control-row"><span class="control-label">Atlama bildirimi<span class="control-hint">Geri alma ve segment oylaması</span></span><button class="switch notices" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi<span class="control-hint">Segmentleri kategori renkleriyle göster</span></span><button class="switch preview" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Klavye kısayolları<span class="control-hint"><kbd class="kbd">Alt</kbd> + <kbd class="kbd">Shift</kbd> + S / Z</span></span><button class="switch shortcuts" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi opaklığı</span><select class="preview-opacity"><option value="40">%40</option><option value="60">%60</option><option value="80">%80</option><option value="100">%100</option></select></div></section>' +
+            '<section class="view" data-view="submit" hidden><h3 class="section-title">Topluluğa segment katkısı</h3><p class="section-note">İşaretleyicileri oynatıcı zamanından al. Hazır segmentleri göndermeden önce gözden geçir.</p><div class="form-grid"><div class="field"><label for="sb-category">Kategori</label><select id="sb-category" class="submit-category"></select></div><div class="field"><label for="sb-action">İşlem</label><select id="sb-action" class="submit-action"><option value="skip">Atla</option><option value="mute">Sesi kapat</option><option value="full">Tam video</option><option value="poi">Önemli an</option><option value="chapter">Bölüm</option></select></div></div><div class="button-row"><button class="btn" type="button" data-mark="start">◉ Başlangıcı işaretle</button><button class="btn" type="button" data-mark="end">Bitişi işaretle</button><button class="btn" type="button" data-mark="now">Şu anki zaman</button></div><div class="draft-list"></div><div class="button-row"><button class="btn primary submit" type="button">↑ Segmentleri gönder</button><button class="btn danger clear-drafts" type="button">Taslağı temizle</button></div><div class="status submit-status" role="status" aria-live="polite"></div></section>' +
+            '<section class="view" data-view="categories" hidden><h3 class="section-title">Kategori profili</h3><p class="section-note">Atlanacak içerikleri seç. Renkler zaman çizelgesinde ve segment göstergelerinde kullanılır.</p><div class="control-row"><span class="control-label">Hazır profil</span><select class="category-preset"><option value="sponsor">Yalnızca sponsor</option><option value="all">Tüm kategoriler</option><option value="custom">Özel seçim</option></select></div><div class="category-list"></div></section>' +
+          '</main><footer class="footer"><span>YTMH · SponsorBlock entegrasyonu</span><span><kbd class="kbd">Alt+Shift+S</kbd> Atla · <kbd class="kbd">Z</kbd> Geri al</span></footer></section>';
+      shadow.append(style, root);
+      document.body.append(host);
+
+      const q = selector => shadow.querySelector(selector);
+      const launcher = q(".launcher");
+      const panel = q(".panel");
+      const status = q(".submit-status");
+      const category = q(".submit-category");
+      const actionType = q(".submit-action");
+      const record = q('[data-mark="start"]');
+      const submit = q(".submit");
+      const draftList = q(".draft-list");
+      const setStatus = message => { if (status) status.textContent = message || ""; };
+      const setToggle = (element, value) => element?.setAttribute("aria-pressed", String(Boolean(value)));
+      const setTab = tab => {
+        shadow.querySelectorAll(".tab").forEach(item => item.classList.toggle("active", item.dataset.tab === tab));
+        shadow.querySelectorAll(".view").forEach(item => { item.hidden = item.dataset.view !== tab; });
       };
-      const category = makeSelect([
+      const updateDrafts = () => {
+        draftList.replaceChildren();
+        draftSegments.forEach((item, index) => {
+          const row = document.createElement("div");
+          row.className = "draft";
+          const label = document.createElement("span");
+          label.textContent = (CATEGORY_LABELS[item.category] || item.category) + " · " +
+            (item.actionType === "poi" ? item.segment[0].toFixed(1) + " sn" :
+              item.actionType === "full" ? "Tam video" :
+              item.segment[0].toFixed(1) + "–" + item.segment[1].toFixed(1) + " sn");
+          const remove = document.createElement("button");
+          remove.type = "button"; remove.textContent = "×"; remove.title = "Taslağı kaldır";
+          remove.addEventListener("click", () => { draftSegments.splice(index, 1); updateDrafts(); });
+          row.append(label, remove);
+          draftList.append(row);
+        });
+      };
+      const syncControls = () => {
+        q(".skip-mode").value = skipMode;
+        setToggle(q(".notices"), showNotices);
+        setToggle(q(".preview"), previewbarEnabled);
+        setToggle(q(".shortcuts"), keyboardShortcutsEnabled);
+        q(".preview-opacity").value = String(Math.round(previewbarOpacity * 100));
+        q(".category-preset").value = categoryMode === "all" || categoryMode === "sponsor" ? categoryMode : "custom";
+        q(".video-id").textContent = videoId ? "VIDEO · " + videoId : "Video bekleniyor";
+        q(".segment-count").textContent = String(segments.length);
+      };
+      const toggleSetting = (element, key, current) => {
+        element.addEventListener("click", async () => {
+          try { await setSetting(key, current() ? "off" : "on"); syncControls(); }
+          catch (error) { setStatus(error?.message || "Ayar kaydedilemedi."); }
+        });
+      };
+
+      for (const [value, label] of [
         ["sponsor","Sponsor"],["selfpromo","Kendi tanıtımı"],["exclusive_access","Özel erişim"],
         ["interaction","Etkileşim"],["intro","Giriş"],["outro","Çıkış"],["preview","Önizleme"],
         ["hook","Kanca"],["filler","Dolgu"],["music_offtopic","Müzik dışı"],
         ["poi_highlight","Önemli an"],["chapter","Bölüm"]
-      ]);
-      const actionType = makeSelect([["skip","Atla"],["mute","Sesi kapat"],["full","Tam videoyu işaretle"],["poi","Önemli an"],["chapter","Bölüm"]]);
-      const status = document.createElement("div");
-      status.style.cssText = "min-height:16px;margin:7px 0;color:#cbd5e1;";
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
-      const record = document.createElement("button");
-      record.type = "button";
-      record.textContent = "Başlangıcı işaretle";
-      const submit = document.createElement("button");
-      submit.type = "button";
-      submit.textContent = "Gönder";
-      const close = document.createElement("button");
-      close.type = "button";
-      close.textContent = "Kapat";
-      for (const control of [record,submit,close]) control.style.cssText = "padding:6px 8px;border:1px solid #60718a;border-radius:6px;background:#293d68;color:#fff;font:600 11px Roboto,Arial,sans-serif;cursor:pointer;";
+      ]) {
+        const option = document.createElement("option"); option.value = value; option.textContent = label; category.append(option);
+      }
+      for (const name of CATEGORIES.all) {
+        const row = document.createElement("div"); row.className = "category";
+        const label = document.createElement("label"); label.className = "category-name";
+        const swatch = document.createElement("i"); swatch.className = "swatch"; swatch.style.background = CATEGORY_COLORS[name];
+        const text = document.createElement("span"); text.textContent = CATEGORY_LABELS[name];
+        label.append(swatch, text);
+        const color = document.createElement("input"); color.type = "color"; color.value = CATEGORY_COLORS[name]; color.title = CATEGORY_LABELS[name] + " rengini değiştir";
+        color.addEventListener("change", async () => {
+          try { await setSetting("color." + name, color.value); swatch.style.background = color.value; }
+          catch (error) { setStatus(error?.message || "Renk kaydedilemedi."); }
+        });
+        const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "switch";
+        toggle.setAttribute("aria-label", CATEGORY_LABELS[name] + " kategorisini aç/kapat");
+        setToggle(toggle, enabledCategories[name]);
+        toggle.addEventListener("click", async () => {
+          try {
+            await setSetting("category." + name, enabledCategories[name] ? "off" : "on");
+            setToggle(toggle, enabledCategories[name]);
+            q(".category-preset").value = categoryMode === "all" || categoryMode === "sponsor" ? categoryMode : "custom";
+          } catch (error) { setStatus(error?.message || "Kategori ayarı kaydedilemedi."); }
+        });
+        row.append(label, color, toggle);
+        q(".category-list").append(row);
+      }
+
+      q(".skip-mode").addEventListener("change", async event => {
+        try { await setSetting("skipMode", event.target.value); } catch (error) { setStatus(error?.message || "Atlama modu kaydedilemedi."); }
+      });
+      q(".preview-opacity").addEventListener("change", async event => {
+        try { await setSetting("previewbarOpacity", event.target.value); } catch (error) { setStatus(error?.message || "Opaklık kaydedilemedi."); }
+      });
+      q(".category-preset").addEventListener("change", async event => {
+        try { await setSetting("categories", event.target.value); syncControls(); CATEGORIES.all.forEach((name, index) => setToggle(q(".category-list").children[index]?.querySelector(".switch"), enabledCategories[name])); }
+        catch (error) { setStatus(error?.message || "Kategori profili kaydedilemedi."); }
+      });
+      toggleSetting(q(".notices"), "showNotices", () => showNotices);
+      toggleSetting(q(".preview"), "previewbar", () => previewbarEnabled);
+      toggleSetting(q(".shortcuts"), "keyboardShortcuts", () => keyboardShortcutsEnabled);
+      shadow.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => setTab(button.dataset.tab)));
+      launcher.addEventListener("click", () => { panel.hidden = !panel.hidden; });
+      q(".close").addEventListener("click", () => { panel.hidden = true; });
+      q(".minimize").addEventListener("click", () => { panel.hidden = true; });
+
       record.addEventListener("click", () => {
-        if (!video || !Number.isFinite(video.currentTime)) return setSubmissionStatus("Video zamanı okunamadı.");
+        if (!video || !Number.isFinite(video.currentTime)) return setStatus("Video zamanı okunamadı.");
         const type = actionType.value;
-        const identity = globalThis.YTMH?.serviceIdentity;
-        const uuid = identity?.generateLocalId?.();
-        if (!uuid) return setSubmissionStatus("Segment kimliği oluşturulamadı.");
+        const uuid = globalThis.YTMH?.serviceIdentity?.generateLocalId?.();
+        if (!uuid) return setStatus("Segment kimliği oluşturulamadı.");
         if (type === "full") {
-          if (!Number.isFinite(video.duration) || video.duration <= 0) return setSubmissionStatus("Video süresi okunamadı.");
+          if (!Number.isFinite(video.duration) || video.duration <= 0) return setStatus("Video süresi okunamadı.");
           draftSegments.push({ UUID: uuid, segment: [0, video.duration], category: category.value, actionType: type });
-          setSubmissionStatus(draftSegments.length + " tam video segmenti hazır.");
+          setStatus("Tam video segmenti taslağa eklendi.");
+          updateDrafts();
           return;
         }
         if (type === "poi") {
           draftSegments.push({ UUID: uuid, segment: [video.currentTime], category: "poi_highlight", actionType: type });
-          setSubmissionStatus(draftSegments.length + " önemli an işaretlendi · " + video.currentTime.toFixed(1) + " sn");
+          setStatus("Önemli an " + video.currentTime.toFixed(1) + " sn olarak işaretlendi.");
+          updateDrafts();
           return;
         }
         if (type === "chapter" && submissionStart === null) {
           submissionStart = video.currentTime;
           record.textContent = "Bölüm bitişini işaretle";
-          setSubmissionStatus("Bölüm başlangıcı: " + submissionStart.toFixed(2) + " sn");
+          setStatus("Bölüm başlangıcı: " + submissionStart.toFixed(2) + " sn");
           return;
         }
         if (submissionStart === null) {
           submissionStart = video.currentTime;
-          record.textContent = type === "chapter" ? "Bölüm bitişini işaretle" : "Bitişi işaretle";
-          setSubmissionStatus("Başlangıç: " + submissionStart.toFixed(2) + " sn");
+          record.textContent = "Başlangıç alındı · bitişi işaretle";
+          setStatus("Başlangıç: " + submissionStart.toFixed(2) + " sn");
           return;
         }
-        const start = submissionStart;
-        const end = video.currentTime;
+        const startTime = submissionStart;
+        const endTime = video.currentTime;
         submissionStart = null;
-        record.textContent = type === "chapter" ? "Bölüm başlangıcını işaretle" : "Başlangıcı işaretle";
-        if (end <= start) return setSubmissionStatus("Bitiş, başlangıçtan sonra olmalı.");
-        draftSegments.push({ UUID: uuid, segment: [start, end], category: type === "chapter" ? "chapter" : category.value, actionType: type });
-        setSubmissionStatus(draftSegments.length + " segment hazır · " + start.toFixed(1) + "–" + end.toFixed(1) + " sn");
+        record.textContent = "◉ Başlangıcı işaretle";
+        if (endTime <= startTime) return setStatus("Bitiş, başlangıçtan sonra olmalı.");
+        draftSegments.push({ UUID: uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type });
+        setStatus("Segment taslağa eklendi · " + startTime.toFixed(1) + "–" + endTime.toFixed(1) + " sn");
+        updateDrafts();
       });
+      q('[data-mark="end"]').addEventListener("click", () => record.click());
+      q('[data-mark="now"]').addEventListener("click", () => {
+        if (!video || !Number.isFinite(video.currentTime)) return setStatus("Oynatıcı zamanı okunamadı.");
+        setStatus("Geçerli oynatma zamanı: " + video.currentTime.toFixed(2) + " sn");
+      });
+      q(".clear-drafts").addEventListener("click", () => { draftSegments = []; submissionStart = null; record.textContent = "◉ Başlangıcı işaretle"; updateDrafts(); setStatus("Taslak temizlendi."); });
       submit.addEventListener("click", async () => {
         if (!draftSegments.length || !video || !Number.isFinite(video.duration) || video.duration <= 0) {
-          setSubmissionStatus("Önce geçerli bir segment oluştur.");
-          return;
+          return setStatus("Önce geçerli bir segment taslağı oluştur.");
         }
         try {
           const identity = globalThis.YTMH?.serviceIdentity;
+          if (!identity?.getLocal) throw new Error("SponsorBlock kullanıcı kimliği yöneticisi kullanılamıyor.");
           const localUserId = await identity.getLocal(storage, "sponsorBlock");
           const runtime = getRuntime();
-          if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
+          if (!runtime) throw new Error("Uzantı bağlantısı geçersiz. Sayfayı yenileyin.");
           submit.disabled = true;
           const response = await runtime.sendMessage({
             type: SUBMIT_MESSAGE, videoId, localUserId,
@@ -404,33 +554,26 @@
             segments: draftSegments.map(item => ({ ...item, videoDuration: video.duration }))
           });
           if (!response?.ok) throw new Error(response?.error || "Segment gönderilemedi.");
-          setSubmissionStatus("Segment(ler) gönderildi.");
+          setStatus("Segment(ler) SponsorBlock'a gönderildi.");
           draftSegments = [];
-          record.textContent = "Başlangıcı işaretle";
           submissionStart = null;
+          record.textContent = "◉ Başlangıcı işaretle";
+          updateDrafts();
           cache.delete(videoId + ":" + getEnabledCategories().join(",") + ":" + (muteSegmentsEnabled ? "mute" : "skip"));
           videoId = "";
           await syncVideo();
+          syncControls();
         } catch (error) {
-          setSubmissionStatus(error?.message || "Segment gönderilemedi.");
-        } finally {
-          submit.disabled = false;
-        }
+          setStatus(error?.message || "Segment gönderilemedi.");
+        } finally { submit.disabled = false; }
       });
-      close.addEventListener("click", () => { panel.hidden = true; panel.style.display = "none"; });
-      row.append(record,submit,close);
-      panel.append(title,category,actionType,status,row);
-      launcher.addEventListener("click", () => {
-        panel.hidden = !panel.hidden;
-        panel.style.display = panel.hidden ? "none" : "block";
-      });
-      document.body.append(launcher,panel);
+
       submissionLauncher = launcher;
-      submissionPanel = panel;
+      submissionPanel = host;
       submissionStatus = status;
-      submissionStart = null;
       submissionCategory = category;
       submissionAction = actionType;
+      syncControls();
     }
 
     function stopWatchingVideo() {
