@@ -65,6 +65,7 @@
         "src/modules/custom-wallpaper.js",
         "src/modules/blacklist-manager.js",
         "src/modules/return-dislike-display.js",
+        "src/modules/sponsorblock.js",
         "src/modules/hide-community-posts.js",
         "src/modules/hide-feed-ads.js",
         "src/content/panel.js",
@@ -75,6 +76,7 @@
     }
   ],
   "host_permissions": [
-    "https://returnyoutubedislikeapi.com/*"
+    "https://returnyoutubedislikeapi.com/*",
+    "https://sponsor.ajay.app/*"
   ]
 }
