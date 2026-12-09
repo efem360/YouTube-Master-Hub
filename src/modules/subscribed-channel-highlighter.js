@@ -11,7 +11,7 @@
     let byId = new Set();
     let byHandle = new Set();
     let byName = new Set();
-    let observer = null;
+    let unsubscribeMutations = null;
     let navigationHandler = null;
     let scanTimer = null;
     let enabled = false;
@@ -180,48 +180,24 @@
       }
     }
 
-    function scanAdded(node) {
+    function processMutationNode(node) {
       if (!enabled || !(node instanceof Element)) return;
+      const rendererSelector = "ytd-channel-renderer, ytd-grid-channel-renderer";
       if (location.pathname.startsWith("/feed/channels")) {
-        const renderers = new Set();
-        const ancestor = node.closest("ytd-channel-renderer, ytd-grid-channel-renderer");
-        if (ancestor) renderers.add(ancestor);
-        if (node.matches("ytd-channel-renderer, ytd-grid-channel-renderer")) renderers.add(node);
-        for (const item of node.querySelectorAll("ytd-channel-renderer, ytd-grid-channel-renderer")) renderers.add(item);
-        let changed = false;
-        for (const renderer of renderers) {
+        const renderer = node.matches(rendererSelector) ? node : node.closest(rendererSelector);
+        if (renderer) {
           const record = recordFromRenderer(renderer);
-          if (record) changed = mergeRecord(record) || changed;
+          if (record && mergeRecord(record)) void saveRecords();
         }
-        if (changed) void saveRecords();
       }
 
       const pageRoot = document.querySelector("#page-manager") || document.body;
-      if (!pageRoot) return;
-      const links = new Set();
-      const anchor = node.matches('a[href*="/channel/"], a[href*="/@"]') ? node :
-        node.closest('a[href*="/channel/"], a[href*="/@"]');
-      if (anchor) links.add(anchor);
-      for (const link of node.querySelectorAll('a[href*="/channel/"], a[href*="/@"]')) links.add(link);
-      for (const link of links) processLink(link, pageRoot);
+      const linkSelector = 'a[href*="/channel/"], a[href*="/@"]';
+      const link = node.matches(linkSelector) ? node : node.closest(linkSelector);
+      if (link) processLink(link, pageRoot);
     }
 
-    function handleMutations(records) {
-      if (!enabled) return;
-      const nodes = new Set();
-      for (const record of records) {
-        if (record.type === "childList") {
-          for (const node of record.addedNodes) {
-            if (node.nodeType === Node.ELEMENT_NODE) nodes.add(node);
-          }
-        } else if (record.type === "attributes" && record.target instanceof Element) {
-          nodes.add(record.target);
-        }
-      }
-      for (const node of nodes) scanAdded(node);
-    }
-
-        function scheduleScan() {
+    function scheduleScan() {
       if (!enabled || scanTimer) return;
       scanTimer = setTimeout(scanPage, 180);
     }
@@ -237,11 +213,17 @@
     }
 
     function observe() {
-      observer?.disconnect();
-      root = document.querySelector("#page-manager") || document.body;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
+      const root = document.querySelector("#page-manager") || document.body;
       if (!root) return;
-      observer = new MutationObserver(handleMutations);
-      observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+      unsubscribeMutations = globalThis.YTMH.DOMMutationBus.subscribe({
+        root,
+        selector: 'ytd-channel-renderer, ytd-grid-channel-renderer, a[href*="/channel/"], a[href*="/@"]',
+        attributes: ["href", "channel-id", "data-channel-id"],
+        deep: true,
+        callback: ({ node }) => processMutationNode(node)
+      });
     }
 
     function onNavigate() {
@@ -276,8 +258,8 @@
     async function stop() {
       if (!enabled) return;
       enabled = false;
-      observer?.disconnect();
-      observer = null;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
       root = null;
       if (navigationHandler) {
         document.removeEventListener("yt-navigate-finish", navigationHandler);
