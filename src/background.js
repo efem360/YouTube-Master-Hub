@@ -77,6 +77,53 @@
     }
   }
 
+  const SPONSORBLOCK_CATEGORIES = new Set([
+    "sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "music_offtopic", "filler"
+  ]);
+
+  async function handleSponsorBlockRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const categories = message?.categories;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        !Array.isArray(categories) || !categories.length ||
+        categories.some(category => !SPONSORBLOCK_CATEGORIES.has(category))) {
+      return { ok: false, error: "Invalid SponsorBlock request." };
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const query = new URLSearchParams({
+        videoID: videoId,
+        categories: JSON.stringify([...new Set(categories)]),
+        actionTypes: JSON.stringify(["skip"])
+      });
+      const response = await fetch("https://sponsor.ajay.app/api/skipSegments?" + query, {
+        method: "GET",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      });
+      if (response.status === 404) return { ok: true, videoId, segments: [] };
+      if (!response.ok) return { ok: false, error: "SponsorBlock API HTTP " + response.status };
+      const data = await response.json();
+      if (!Array.isArray(data)) return { ok: false, error: "Invalid SponsorBlock API response." };
+      return { ok: true, videoId, segments: data };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error?.name === "AbortError" ? "SponsorBlock request timed out." : (error?.message || "SponsorBlock request failed.")
+      };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function refreshActiveState() {
     try {
       const stored = await extensionApi.storage.local.get("panel.active");
@@ -145,6 +192,10 @@
   extensionApi.runtime.onMessage?.addListener((message, sender, sendResponse) => {
     if (message?.type === "YTMH_RETURN_DISLIKE_FETCH") {
       handleReturnDislikeRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SPONSORBLOCK_FETCH") {
+      handleSponsorBlockRequest(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type !== "YTMH_PANEL_STATE") return;
