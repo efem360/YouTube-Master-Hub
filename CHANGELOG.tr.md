@@ -4,6 +4,35 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.29 — DeArrow, SponsorBlock kapsamı ve Shorts Remix değişimi
+
+### Eklendi
+- DeArrow entegrasyonu: kabul edilmiş topluluk başlıkları ve küçük resimleri yaygın YouTube video kartlarına/watch metadata alanına uygular; her değişen kartta ↺ düğmesiyle orijinal başlık ve küçük resme dönülebilir.
+- Başlık ve küçük resim değiştirme ayarları birbirinden bağımsızdır. Küçük resim için topluluk önerisi bulunmadığında rastgele zaman damgası fallback'i veya orijinal küçük resim seçilebilir.
+- SponsorBlock için manuel Atla modu ve otomatik atlama sonrası 5 saniyelik Geri al bildirimi eklendi; atlanabilir kategori listesine hook ve music_offtopic dahil edildi.
+- SponsorBlock ve DeArrow için ortak kullanıcı kimliği yönetimi Diğer sekmesine eklendi. Public User ID değerleri görüntülenip kopyalanabilir; özel yerel kimlik içe aktarılabilir veya yenilenebilir. Her iki servis upstream ile aynı 36 karakterlik yerel kimlik / 5000 tur SHA-256 public hash modelini kullanır.
+
+### Düzeltildi ve optimize edildi
+- SponsorBlock video sorgusu ham video kimliği içeren query yerine upstream'in tek turlu SHA-256 önek endpoint'ine taşındı.
+- DeArrow branding sorgusu uzantı arka planından yapılır; video başına eşzamanlı istekler birleştirilir, 30 dakika cache uygulanır ve cache boyutu sınırlandırılır.
+- DeArrow DOM gözlemcisi eklenen kart alt ağaçlarını işler; her mutation'da tam sayfa taraması yapmaz.
+- Shorts yüzde göstergesi artık Remix düğmesinin içine eklenmeye çalışılmaz. Remix kontrolü aynı DOM yuvasında devre dışı bir yüzde kontrolüyle değiştirilir; Shorts modülü kapatıldığında orijinal Remix düğmesi geri yüklenir.
+- Shorts yüzde kontrolü pointer-events kapalı ve disabled durumdadır; Remix işlevi tetiklenmez.
+
+### Kapsam dışı / açık işler
+- SponsorBlock oy verme, segment gönderme, mute/full/POI/chapter action type'ları ve gelişmiş skip profilleri henüz taşınmadı.
+- DeArrow katkı gönderme, oylama, casual voting, kanal override profilleri ve tüm upstream sayfa türleri henüz taşınmadı.
+- Public User ID yönetimi hazırdır; salt-okunur segment/branding sorguları kullanıcı kimliğini API'ye göndermez. Oy/katkı akışları bu sürümde bulunmaz.
+- Kaynak eşleme ve açık parity listesi: docs/DEARROW-SPONSORBLOCK-INTEGRATION.tr.md.
+
+### Doğrulama durumu
+- DeArrow, kimlik servisi, SponsorBlock manuel/otomatik atlama ve Remix yerine yüzde kontrolü için regresyon testleri eklendi.
+- GitHub Actions sonucu ve Chrome/Firefox derleme durumu henüz doğrulanmadı.
+- Gerçek Chrome/Firefox YouTube ekranında Remix yerleşimi, DeArrow başlık/küçük resim ve SponsorBlock manuel/geri alma kabul testi henüz yapılmadı.
+- CPU/Long Task/heap profili kaydedilmedi; performans iyileştirmeleri kod düzeyinde ve ölçülmüş kazanım olarak sunulmuyor.
+- PR #5 açık kalacak; main dalına birleştirme yapılmayacak.
+
+
 ## 0.1.0-dev.28 — Shorts yaşam döngüsü, SponsorBlock ve görsel uyum
 
 ### Düzeltildi
