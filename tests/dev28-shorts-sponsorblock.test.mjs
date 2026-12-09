@@ -252,7 +252,7 @@ test("SponsorBlock submission controls support full-video, POI and chapter actio
   assert.match(source, /\["chapter","Bölüm"\]/);
   assert.match(source, /category: "poi_highlight"/);
   assert.match(source, /category: type === "chapter" \? "chapter"/);
-  assert.match(background, /item\.actionType === "poi" \? 1 : 2/);
+  assert.match(background, /item\.segment\.length === \(item\.actionType === "poi" \? 1 : 2\)/);
   assert.match(background, /"skip", "mute", "full", "poi", "chapter"/);
   new vm.Script(source);
   new vm.Script(background);
