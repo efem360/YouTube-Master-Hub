@@ -4,6 +4,26 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.26 — Beğenmeme API taşıması ve Shorts görüntüleme
+
+### Düzeltildi
+- Return YouTube Dislike API isteği içerik betiğinden çıkarıldı; YouTube sayfasındaki CORS kısıtını aşmak için doğrulanan video kimliğiyle uzantı arka planına taşındı.
+- Arka plan isteği yalnızca YouTube sayfasından gelen, geçerli 11 karakterli video kimliğine sahip mesajları kabul eder; kimlik bilgisi göndermez ve 8 saniye zaman aşımı uygular.
+- İçerik betiği API yanıtını istenen video kimliği ve istek nesliyle eşleştirir; SPA gezinmesinden kalan eski yanıtlar yok sayılır.
+- Shorts için yerel dislike düğmesi bulunmadığında sayaç göstermek üzere ayrı, devre dışı görüntüleme kontrolü eklendi. Bu kontrol oy göndermez.
+
+### Doğrulama
+- Yeni testler arka plan API taşımasını, içerik betiğinde doğrudan fetch bulunmamasını, eski yanıtların elenmesini ve Shorts kontrolünün varlığını denetler.
+- Gerçek YouTube sayfasında Chrome/Firefox kabul testi henüz yapılmadı; Shorts yerleşimi ve API erişimi canlı testte doğrulanmalıdır.
+
+## 0.1.0-dev.25 — Ortak DOM Mutation Bus ve ilk modül migrasyonu
+
+### Eklendi
+- Aynı DOM kökü için ortak MutationObserver abonelik altyapısı.
+- Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar modüllerinin ortak bus'a taşınması.
+- Abonelik iptali, attribute filtreleri ve observer temizliği testleri.
+
+
 ## 0.1.0-dev.24 — Kararlılık ve DOM işleme düzeltmeleri
 
 ### Düzeltildi
