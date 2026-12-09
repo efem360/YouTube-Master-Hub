@@ -59,3 +59,16 @@ test("SponsorBlock Studio UI is isolated, tabbed, and exposes working controls",
   assert.match(source, /class="draft-list"/);
   new vm.Script(source);
 });
+
+
+test("DeArrow feed lookups are concurrency-limited and queued work is cleaned up", async () => {
+  const source = await read("src/modules/dearrow.js");
+  assert.match(source, /MAX_CONCURRENT_REQUESTS = 3/);
+  assert.match(source, /function enqueueRequest\(operation\)/);
+  assert.match(source, /function pumpRequestQueue\(\)/);
+  assert.match(source, /function clearQueuedRequests\(\)/);
+  assert.match(source, /clearQueuedRequests\(\);/);
+  assert.match(source, /yt-thumbnail-view-model img/);
+  assert.match(source, /yt-lockup-metadata-view-model__title-text/);
+  new vm.Script(source);
+});
