@@ -55,7 +55,7 @@ test("SponsorBlock Studio UI is isolated, tabbed, and exposes working controls",
   assert.match(source, /data-tab="categories"/);
   assert.match(source, /class="category-list"/);
   assert.match(source, /class="preview-opacity"/);
-  assert.match(source, /class="submit"/);
+  assert.match(source, /class="btn primary submit"/);
   assert.match(source, /class="draft-list"/);
   new vm.Script(source);
 });
