@@ -248,8 +248,8 @@ test("SponsorBlock submission controls support full-video, POI and chapter actio
   const source = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
   assert.match(source, /value="full">Tam video/);
-  assert.match(source, /\["poi","Önemli an"\]/);
-  assert.match(source, /\["chapter","Bölüm"\]/);
+  assert.match(source, /value="poi">Önemli an/);
+  assert.match(source, /value="chapter">Bölüm/);
   assert.match(source, /category: "poi_highlight"/);
   assert.match(source, /category: type === "chapter" \? "chapter"/);
   assert.match(background, /item\.segment\.length === \(item\.actionType === "poi" \? 1 : 2\)/);
