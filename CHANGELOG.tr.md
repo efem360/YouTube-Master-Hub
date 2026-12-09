@@ -517,7 +517,8 @@ Kullanıcı dev.21 paketini CI sonrasında test etti. Sekmeler arası modül/aya
 - Aynı DOM kökü için tek MutationObserver paylaşan `YTMH.DOMMutationBus` eklendi.
 - CSS seçici abonelikleri, attribute filtrelerinin birleşimi, varsayılan sığ eşleme, isteğe bağlı `deep: true`, callback hata izolasyonu ve unsubscribe/cleanup desteği eklendi.
 - Chrome ve Firefox manifestlerine ortak altyapı dosyası eklendi.
+- Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar ortak bus'a taşındı; bağımsız observer yerine abonelik/unsubscribe yaşam döngüsünü kullanıyor.
 - Paylaşılan observer, attribute filtreleme, sığ/derin eşleme ve abonelik temizliği için testler eklendi.
 
 ### Kapsam notu
-- Bu aşamada mevcut modüller henüz DOM Mutation Bus'a geçirilmedi. Bu sürüm altyapı ve test temelidir; modül migrasyonları sonraki adımlarda yapılacaktır.
+- Diğer feature modülleri henüz bus'a taşınmadı; migrasyonlar ayrı regresyon testleriyle kademeli yapılacak.
