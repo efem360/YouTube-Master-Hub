@@ -64,7 +64,7 @@
         videoId: id,
         categories: CATEGORIES[categoryMode]
       });
-      if (token !== requestToken || !enabled || getVideoId() !== id) return [];
+      if (token !== requestToken || !enabled || getVideoId() !== id) return null;
       if (!response?.ok || !Array.isArray(response.segments)) {
         throw new Error(response?.error || "SponsorBlock yanıtı geçersiz.");
       }
@@ -95,8 +95,17 @@
         requestToken++;
         segments = [];
         skipped.clear();
-        try { segments = await fetchSegments(id); }
-        catch (error) { console.warn("[YTMH] SponsorBlock lookup failed:", error); }
+        const lookupToken = requestToken;
+        try {
+          const result = await fetchSegments(id);
+          if (lookupToken === requestToken && enabled && getVideoId() === id && Array.isArray(result)) {
+            segments = result;
+          }
+        } catch (error) {
+          if (lookupToken === requestToken && enabled && getVideoId() === id) {
+            console.warn("[YTMH] SponsorBlock lookup failed:", error);
+          }
+        }
       }
       bindVideo();
     }
@@ -109,6 +118,7 @@
       );
       if (!segment) return;
       skipped.add(segment.id);
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
       try { video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05)); }
       catch (error) { console.debug("[YTMH] SponsorBlock seek failed:", error); }
     }
