@@ -47,20 +47,30 @@ test("SponsorBlock and DeArrow check extension runtime availability before messa
 });
 
 
-test("SponsorBlock Studio UI is isolated, tabbed, and exposes working controls", async () => {
-  const source = await read("src/modules/sponsorblock.js");
-  assert.match(source, /attachShadow\(\{ mode: "open" \}\)/);
-  assert.match(source, /SponsorBlock Studio/);
-  assert.match(source, /data-tab="control"/);
-  assert.match(source, /data-tab="submit"/);
-  assert.match(source, /data-tab="categories"/);
-  assert.match(source, /class="category-list"/);
-  assert.match(source, /class="preview-opacity"/);
-  assert.match(source, /class="btn primary submit"/);
-  assert.match(source, /class="draft-list"/);
-  new vm.Script(source);
+test("SponsorBlock submission controls are opt-in and mounted inside Master Hub",async()=>{
+ const source=await read("src/modules/sponsorblock.js"),panel=await read("src/content/panel.js");
+ assert.match(source,/key:"submissionEnabled".*?type:"submission-toggle"/s);
+ assert.match(source,/storage.get\("sponsorBlock.submissionEnabled",false\)/);
+ assert.match(source,/function createSubmissionControls\(container\)/);
+ assert.match(source,/container.append\(host\)/);
+ assert.doesNotMatch(source.slice(source.indexOf("async function syncVideo"),source.indexOf("function onTimeUpdate")),/createSubmissionControls\(\)/);
+ assert.match(panel,/renderModuleControlCenter/);assert.match(panel,/setting.mountSubmission\(slot\)/);
+ new vm.Script(source);new vm.Script(panel);
 });
 
+
+test("DeArrow contribution is opt-in and thumbnail errors restore the original image",async()=>{
+ const source=await read("src/modules/dearrow.js"),panel=await read("src/content/panel.js");
+ assert.match(source,/key:"submissionEnabled".*?type:"submission-toggle"/s);
+ assert.match(source,/storage.get\("dearrow.submissionEnabled",false\)/);
+ assert.match(source,/function createSubmissionControls\(container\)/);
+ assert.match(source,/container.append\(launcher,panel\)/);
+ assert.match(source,/imageElement.addEventListener\("error"/);
+ assert.match(source,/card.dataset.ytmhDeArrowId = id;\s*tracked.add/);
+ assert.match(source,/width:17px;height:17px;min-width:17px/);
+ assert.match(panel,/setting.mountSubmission\(slot\)/);
+ new vm.Script(source);new vm.Script(panel);
+});
 
 test("DeArrow feed lookups are concurrency-limited and queued work is cleaned up", async () => {
   const source = await read("src/modules/dearrow.js");

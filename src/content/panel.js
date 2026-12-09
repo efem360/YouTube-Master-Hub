@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.30", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.31", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -163,6 +163,20 @@
       .setting-icon-action { width:25px; height:23px; padding:0; border:1px solid #465777; border-radius:6px; background:#1c2944; color:#eaf0ff; font-size:13px; font-weight:800; cursor:pointer; }
       .setting-icon-action:disabled { opacity:.5; cursor:wait; }
       .subscription-settings { display:grid; gap:6px; padding:8px; border:1px solid #344765; border-radius:9px; background:#111c30; }
+      .module-control-center{display:grid;gap:8px;padding:8px;border:1px solid #354b70;border-radius:11px;background:#141f35}
+      .module-control-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+      .module-control-tab{padding:7px 4px;border:1px solid #354765;border-radius:7px;background:#1a2943;color:#aebfda;font-size:9px;font-weight:800;cursor:pointer}
+      .module-control-tab.active{border-color:#849cff;background:linear-gradient(135deg,#344f88,#4b4385);color:#fff}
+      .module-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .module-control-card{display:grid;gap:6px;min-width:0;min-height:58px;padding:8px;border:1px solid #2d4262;border-radius:9px;background:#182640}
+      .module-control-card.full{grid-column:1/-1}
+      .module-control-label{color:#dce7fb;font-size:9px;font-weight:800;line-height:1.35}
+      .module-control-hint{color:#899dbd;font-size:8px;line-height:1.4}
+      .module-control-card select,.module-control-card input[type=color]{width:100%;min-width:0;padding:6px;border:1px solid #465b7c;border-radius:6px;background:#101a2d;color:#edf3ff;font-size:9px}
+      .module-control-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .module-control-toggle input{accent-color:#5a8fe8;width:16px;height:16px}
+      .module-submission-slot{grid-column:1/-1;min-width:0;padding-top:5px}
+      .module-submission-slot:empty{display:none}
       .subscription-settings .setting-row { align-items:center; }
       .api-description { margin:0; color:#aebcdb; }
       .api-description[hidden] { display:none; }
@@ -607,9 +621,30 @@
       renderSettings(module);
     }
 
+    function renderModuleControlCenter(module) {
+      const groups=new Map();
+      for(const setting of module.settings||[]){const group=setting.group||"Genel";if(!groups.has(group))groups.set(group,[]);groups.get(group).push(setting);}
+      const root=document.createElement("div");root.className="module-control-center";
+      const tabs=document.createElement("nav");tabs.className="module-control-tabs";const content=document.createElement("div");
+      const renderGroup=group=>{content.replaceChildren();tabs.querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.group===group));
+        const grid=document.createElement("div");grid.className="module-control-grid";
+        for(const setting of groups.get(group)||[]){const card=document.createElement("section");card.className="module-control-card"+(setting.type==="submission-toggle"?" full":"");
+          const label=document.createElement("span");label.className="module-control-label";label.textContent=setting.label;card.append(label);
+          if(setting.hint){const hint=document.createElement("span");hint.className="module-control-hint";hint.textContent=setting.hint;card.append(hint);}
+          if(setting.type==="submission-toggle"){const toggle=document.createElement("label");toggle.className="module-control-toggle";const caption=document.createElement("span");caption.textContent="Öneri gönderme araçlarını etkinleştir";const input=document.createElement("input");input.type="checkbox";input.checked=setting.value==="on";toggle.append(caption,input);card.append(toggle);
+            const slot=document.createElement("div");slot.className="module-submission-slot";card.append(slot);const mount=()=>{slot.replaceChildren();if(input.checked&&setting.mountSubmission)setting.mountSubmission(slot);};mount();
+            input.addEventListener("change",async()=>{input.disabled=true;try{await onConfigure(module.id,setting.key,input.checked?"on":"off");setting.value=input.checked?"on":"off";mount();setStatus(input.checked?"Öneri gönderme araçları açıldı.":"Öneri gönderme araçları kapatıldı.");}catch(error){input.checked=!input.checked;mount();setStatus("Ayar kaydedilemedi: "+errorText(error,"Bilinmeyen hata"));}finally{input.disabled=false;}});
+          }else{const control=setting.key.startsWith("color.")?document.createElement("input"):document.createElement("select");if(control.tagName==="INPUT"){control.type="color";control.value=setting.value||"#ffffff";}else{for(const option of setting.options||[]){const item=document.createElement("option");item.value=option.value;item.textContent=option.label;control.append(item);}control.value=String(setting.value??"");}
+            control.addEventListener("change",async()=>{control.disabled=true;try{await onConfigure(module.id,setting.key,control.value);setting.value=control.value;setStatus(setting.label+" güncellendi.");}catch(error){control.value=String(setting.value??"");setStatus("Ayar kaydedilemedi: "+errorText(error,"Bilinmeyen hata"));}finally{control.disabled=false;}});card.append(control);}
+          grid.append(card);}content.append(grid);};
+      for(const [group] of groups){const button=document.createElement("button");button.type="button";button.className="module-control-tab";button.textContent=group;button.dataset.group=group;button.addEventListener("click",()=>renderGroup(group));tabs.append(button);}
+      root.append(tabs,content);settingsBox.append(root);renderGroup(groups.keys().next().value);
+    }
+
     function renderSettings(module) {
       settingsBox.replaceChildren();
       settingsBox.classList.toggle("auto-like-settings", module?.id === "auto-like-at-progress");
+      if(["sponsorblock","dearrow"].includes(module?.id)&&module.settings?.length){renderModuleControlCenter(module);return;}
       settingsBox.classList.toggle("subscription-settings", module?.id === "subscriptions-settings");
       if (!module?.settings?.length) return;
       for (const setting of module.settings) {

@@ -71,10 +71,11 @@
     let submissionLauncher = null;
     let submissionPanel = null;
     const settings = [
-      { key: "titles", label: "Topluluk başlıklarını uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
-      { key: "thumbnails", label: "Topluluk küçük resimlerini uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
-      { key: "fallback", label: "Gönderi yoksa küçük resim", value: "random", options: [{value:"random",label:"Rastgele zaman damgası"},{value:"original",label:"Orijinal küçük resim"}] }
+      { key: "titles", group:"Görünüm", label: "Topluluk başlıklarını uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
+      { key: "thumbnails", group:"Görünüm", label: "Topluluk küçük resimlerini uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
+      { key: "fallback", group:"Görünüm", label: "Gönderi yoksa küçük resim", value: "random", options: [{value:"random",label:"Rastgele zaman damgası"},{value:"original",label:"Orijinal küçük resim"}] }
     ];
+    settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Topluluğa başlık ve küçük resim önerisi gönder",hint:"Varsayılan kapalıdır. Açılmadıkça öneri ve oylama araçları oluşturulmaz.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
 
     function getVideoIdFromHref(href) {
       try {
@@ -238,7 +239,7 @@
       button.textContent = "↺";
       button.title = "DeArrow: orijinal başlık ve küçük resmi göster";
       button.setAttribute("aria-label", button.title);
-      button.style.cssText = "margin-inline-start:5px;padding:1px 5px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;font:600 11px/1.5 Arial,sans-serif;opacity:.72;cursor:pointer;vertical-align:middle;";
+      button.style.cssText = "display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-inline-start:4px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font:400 12px/1 Arial,sans-serif;opacity:.62;cursor:pointer;vertical-align:middle;";
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -269,8 +270,6 @@
       if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
       delete card.dataset.ytmhDeArrowPending;
       if (!branding) return;
-      card.dataset.ytmhDeArrowId = id;
-
       const titleElement = card.querySelector(TITLE_SELECTOR);
       const imageElement = card.querySelector(IMAGE_SELECTOR);
       const record = { originalTitle: null, customTitle: null, originalImage: "", originalSrcset: "", customImage: "", button: null, originalShown: false };
@@ -292,6 +291,7 @@
         record.customImage = makeThumbnailUrl(id, timestamp);
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
+          imageElement.addEventListener("error",()=>{if(imageElement.src===record.customImage){imageElement.src=record.originalImage;if(record.originalSrcset)imageElement.setAttribute("srcset",record.originalSrcset);}}, {once:true});
           imageElement.src = record.customImage;
           imageElement.removeAttribute("srcset");
           changed = true;
@@ -299,6 +299,7 @@
       }
 
       if (changed) {
+        card.dataset.ytmhDeArrowId = id;
         tracked.add({ card, titleElement, imageElement, record });
         const parent = titleElement?.parentElement;
         addOriginalToggle(parent, titleElement, imageElement, record);
@@ -339,17 +340,17 @@
       submissionPanel = null;
     }
 
-    function createSubmissionControls() {
+    function createSubmissionControls(container) {
       const videoId = getVideoIdFromHref(location.href);
-      if (!enabled || !videoId || submissionLauncher?.isConnected) return;
+      if (!enabled || !container || !videoId || submissionLauncher?.isConnected) return;
       const launcher = document.createElement("button");
       launcher.type = "button";
       launcher.textContent = "DeArrow +";
       launcher.title = "DeArrow başlık/küçük resim önerisi gönder";
-      launcher.style.cssText = "position:fixed;right:18px;bottom:76px;z-index:2147483000;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(18,25,38,.94);color:#fff;font:600 12px Roboto,Arial,sans-serif;cursor:pointer;";
+      launcher.style.cssText = "position:relative;right:auto;bottom:auto;z-index:1;margin-top:5px;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(18,25,38,.94);color:#fff;font:600 12px Roboto,Arial,sans-serif;cursor:pointer;";
       const panel = document.createElement("div");
       panel.hidden = true;
-      panel.style.cssText = "position:fixed;right:18px;bottom:116px;z-index:2147483000;display:none;width:min(300px,calc(100vw - 36px));padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(18,25,38,.97);color:#fff;box-shadow:0 5px 24px rgba(0,0,0,.4);font:12px Roboto,Arial,sans-serif;";
+      panel.style.cssText = "position:relative;right:auto;bottom:auto;z-index:1;display:none;width:100%;max-width:100%;margin-top:8px;padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(18,25,38,.97);color:#fff;box-shadow:0 5px 24px rgba(0,0,0,.4);font:12px Roboto,Arial,sans-serif;";
       const heading = document.createElement("strong");
       heading.textContent = "DeArrow önerisi gönder";
       heading.style.cssText = "display:block;margin-bottom:8px;";
@@ -507,14 +508,13 @@
         panel.hidden = !panel.hidden;
         panel.style.display = panel.hidden ? "none" : "block";
       });
-      document.body.append(launcher,panel);
+      container.append(launcher,panel);
       submissionLauncher = launcher;
       submissionPanel = panel;
     }
 
     function scanPage() {
       if (!enabled) return;
-      createSubmissionControls();
       const cards = document.querySelectorAll(CARD_SELECTOR);
       for (const card of cards) {
         void applyToCard(card).catch(error => {
@@ -565,6 +565,7 @@
     }
 
     async function loadSettings() {
+      const sub=settings.find(x=>x.key==="submissionEnabled");if(sub)sub.value=await storage.get("dearrow.submissionEnabled",false)===true?"on":"off";
       replaceTitles = await storage.get("dearrow.replaceTitles", true) !== false;
       replaceThumbnails = await storage.get("dearrow.replaceThumbnails", true) !== false;
       fallback = await storage.get("dearrow.fallback", "random");
@@ -575,6 +576,7 @@
     }
 
     async function setSetting(key, value) {
+      if(key==="submissionEnabled"&&["on","off"].includes(value)){await storage.set("dearrow.submissionEnabled",value==="on");const sub=settings.find(x=>x.key===key);if(sub)sub.value=value;if(value==="off")removeSubmissionControls();return;}
       if (key === "titles" || key === "thumbnails") {
         if (!["on", "off"].includes(value)) throw new Error("Geçersiz DeArrow seçeneği.");
         if (key === "titles") {
@@ -634,12 +636,12 @@
 
     return {
       id: "dearrow",
-      storageKeys: ["dearrow.replaceTitles", "dearrow.replaceThumbnails", "dearrow.fallback"],
+      storageKeys: ["dearrow.replaceTitles", "dearrow.replaceThumbnails", "dearrow.fallback", "dearrow.submissionEnabled"],
       label: "DeArrow — Başlık ve Küçük Resim",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.30",
       description: "Topluluk onaylı başlıkları ve zaman damgalı küçük resimleri uygular.",
-      details: "DeArrow topluluk veritabanından kabul edilmiş başlık ve küçük resimleri uygular; rastgele zaman damgası SponsorBlock atlama aralıklarından kaçınır. Başlığın yanındaki ↺ düğmesi orijinal değeri geri getirir. DeArrow + paneli başlık/küçük resim önerisi, kabul edilmiş önerilere olumlu/olumsuz oy ve casual kategori oyu gönderebilir. Kanal bazlı ayarlar, gelişmiş başlık biçimlendirme, yerel kare yakalama ve tam upstream sayfa kapsamı henüz tamamlanmamıştır.",
+      details: "DeArrow topluluk onaylı başlık ve küçük resimleri uygular. Başlık yanındaki küçük simge özgün başlık ve görsele döner. Öneri gönderme ve oylama araçları modül menüsünden ayrıca etkinleştirilir.",
       defaultEnabled: true,
       settings,
       loadSettings,

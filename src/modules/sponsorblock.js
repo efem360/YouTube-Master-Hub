@@ -52,7 +52,7 @@
     let keyboardShortcutsEnabled = true;
     const settings = [
       {
-        key: "categories",
+        key: "categories", group:"Kategoriler",
         label: "Atlanacak segmentler",
         value: "sponsor",
         options: [
@@ -62,7 +62,7 @@
         ]
       },
       {
-        key: "skipMode",
+        key: "skipMode", group:"Atlama",
         label: "Atlama davranışı",
         value: "auto",
         options: [
@@ -71,7 +71,7 @@
         ]
       },
       {
-        key: "showNotices",
+        key: "showNotices", group:"Atlama",
         label: "Otomatik atlama bildirimi ve geri alma",
         value: "on",
         options: [
@@ -79,11 +79,12 @@
           { value: "off", label: "Kapalı" }
         ]
       },
-      { key: "previewbar", label: "Zaman çizelgesinde segmentleri göster", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
-      { key: "previewbarOpacity", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] },
-      { key: "muteSegments", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
-      { key: "keyboardShortcuts", label: "Klavye kısayolları (Alt+Shift+S / Alt+Shift+Z)", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
+      { key: "previewbar", group:"Görünüm", label: "Zaman çizelgesinde segmentleri göster", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "previewbarOpacity", group:"Görünüm", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] },
+      { key: "muteSegments", group:"Atlama", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "keyboardShortcuts", group:"Atlama", label: "Klavye kısayolları (Alt+Shift+S / Alt+Shift+Z)", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
     ];
+    settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Topluluğa segment önerisi gönder",hint:"Varsayılan kapalıdır. Açılmadıkça öneri formu oluşturulmaz.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
     const CATEGORY_LABELS = {
       sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", exclusive_access: "Özel erişim",
       interaction: "Etkileşim", intro: "Giriş", outro: "Çıkış", preview: "Önizleme",
@@ -92,7 +93,7 @@
     };
     for (const category of CATEGORIES.all) {
       settings.push({
-        key: "category." + category,
+        key: "category." + category, group:"Kategoriler",
         label: "Atla: " + CATEGORY_LABELS[category],
         value: category === "sponsor" ? "on" : "off",
         options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }]
@@ -222,13 +223,13 @@
     ];
     for (const category of Object.keys(CATEGORY_COLORS)) {
       settings.push({
-        key: "color." + category,
+        key: "color." + category, group:"Görünüm",
         label: CATEGORY_LABELS[category] + " segment rengi",
         value: CATEGORY_COLORS[category],
         options: COLOR_OPTIONS
       });
       settings.push({
-        key: "opacity." + category,
+        key: "opacity." + category, group:"Görünüm",
         label: CATEGORY_LABELS[category] + " segment opaklığı",
         value: "80",
         options: [{ value: "20", label: "%20" }, { value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }]
@@ -304,8 +305,8 @@
       if (submissionStatus) submissionStatus.textContent = message;
     }
 
-    function createSubmissionControls() {
-      if (!enabled || submissionPanel?.isConnected) return;
+    function createSubmissionControls(container) {
+      if (!enabled || !container || submissionPanel?.isConnected) return;
 
       const host = document.createElement("div");
       host.id = "ytmh-sponsorblock-studio";
@@ -314,11 +315,11 @@
       style.textContent = [
         ":host{all:initial;color:#eef4ff;font:13px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif}",
         "*{box-sizing:border-box}",
-        ".launcher{position:fixed;right:22px;bottom:126px;z-index:2147483000;display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #5c82c9;border-radius:999px;background:linear-gradient(135deg,#172b4d,#273e70 55%,#442f78);color:#fff;box-shadow:0 8px 28px #0008,0 0 22px #527bce33;cursor:pointer;font:750 12px Inter,Segoe UI,Arial,sans-serif;letter-spacing:.2px;transition:transform .16s,border-color .16s}",
+        ".launcher{position:relative;right:auto;bottom:auto;z-index:1;margin-top:5px;display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #5c82c9;border-radius:999px;background:linear-gradient(135deg,#172b4d,#273e70 55%,#442f78);color:#fff;box-shadow:0 8px 28px #0008,0 0 22px #527bce33;cursor:pointer;font:750 12px Inter,Segoe UI,Arial,sans-serif;letter-spacing:.2px;transition:transform .16s,border-color .16s}",
         ".launcher:hover{transform:translateY(-2px);border-color:#a9c4ff}",
         ".mark{display:grid;place-items:center;width:23px;height:23px;border-radius:8px;background:linear-gradient(145deg,#76e1bd,#35a8e0);color:#10233d;font-size:14px;font-weight:950}",
         ".launcher small{display:block;color:#c4d7f6;font-size:9px;font-weight:600;letter-spacing:.35px;text-align:left}",
-        ".panel{position:fixed;right:18px;bottom:174px;z-index:2147483001;width:min(410px,calc(100vw - 28px));max-height:min(690px,calc(100vh - 210px));min-height:300px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #49618d;border-radius:18px;background:linear-gradient(155deg,#111c30 0%,#0d1525 60%,#151b32 100%);color:#eef4ff;box-shadow:0 22px 75px #000b,0 0 0 1px #8ba9df14;font:12px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif;backdrop-filter:blur(18px)}",
+        ".panel{position:relative;right:auto;bottom:auto;z-index:1;width:100%;max-height:480px;min-height:0;margin-top:8px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #49618d;border-radius:18px;background:linear-gradient(155deg,#111c30 0%,#0d1525 60%,#151b32 100%);color:#eef4ff;box-shadow:0 22px 75px #000b,0 0 0 1px #8ba9df14;font:12px/1.45 Inter,Segoe UI,Roboto,Arial,sans-serif;backdrop-filter:blur(18px)}",
         ".panel[hidden]{display:none}",
         ".head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px 12px;border-bottom:1px solid #2b3d5b;background:linear-gradient(110deg,#1a2e50,#242b50 70%,#352650)}",
         ".brand{display:flex;align-items:center;gap:10px;min-width:0}",
@@ -390,7 +391,7 @@
             '<section class="view" data-view="categories" hidden><h3 class="section-title">Kategori profili</h3><p class="section-note">Atlanacak içerikleri seç. Renkler zaman çizelgesinde ve segment göstergelerinde kullanılır.</p><div class="control-row"><span class="control-label">Hazır profil</span><select class="category-preset"><option value="sponsor">Yalnızca sponsor</option><option value="all">Tüm kategoriler</option><option value="custom">Özel seçim</option></select></div><div class="category-list"></div></section>' +
           '</main><footer class="footer"><span>YTMH · SponsorBlock entegrasyonu</span><span><kbd class="kbd">Alt+Shift+S</kbd> Atla · <kbd class="kbd">Z</kbd> Geri al</span></footer></section>';
       shadow.append(style, root);
-      document.body.append(host);
+      container.append(host);
 
       const q = selector => shadow.querySelector(selector);
       const launcher = q(".launcher");
@@ -666,7 +667,6 @@
       }
       bindVideo();
       renderPreviewbar();
-      createSubmissionControls();
     }
 
     function onTimeUpdate() {
@@ -783,6 +783,7 @@
     }
 
     async function loadSettings() {
+      const sub=settings.find(x=>x.key==="submissionEnabled");if(sub)sub.value=await storage.get("sponsorBlock.submissionEnabled",false)===true?"on":"off";
       categoryMode = await storage.get("sponsorBlock.categories", "sponsor");
       skipMode = await storage.get("sponsorBlock.skipMode", "auto");
       showNotices = await storage.get("sponsorBlock.showNotices", true) !== false;
@@ -821,6 +822,7 @@
     }
 
     async function setSetting(key, value) {
+      if(key==="submissionEnabled"&&["on","off"].includes(value)){await storage.set("sponsorBlock.submissionEnabled",value==="on");const sub=settings.find(x=>x.key===key);if(sub)sub.value=value;if(value==="off")removeSubmissionControls();return;}
       if (key === "categories" && ["sponsor", "all", "custom"].includes(value)) {
         categoryMode = value;
         if (value !== "custom") {
@@ -1011,7 +1013,7 @@
       id: "sponsorblock",
       storageKeys: [
         "sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices",
-        "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments", "sponsorBlock.keyboardShortcuts",
+        "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments", "sponsorBlock.keyboardShortcuts", "sponsorBlock.submissionEnabled",
         ...Object.keys(CATEGORY_COLORS).flatMap(category => ["sponsorBlock.color." + category, "sponsorBlock.opacity." + category]),
         ...CATEGORIES.all.map(category => "sponsorBlock.category." + category)
       ],
