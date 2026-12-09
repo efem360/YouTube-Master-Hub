@@ -4,6 +4,26 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## 0.1.0-dev.26 — Dislike API transport and Shorts display
+
+### Fixed
+- Move Return YouTube Dislike API requests out of the page content script and into the extension background context to avoid page-origin CORS restrictions.
+- Validate YouTube sender origin and 11-character video IDs; omit credentials and enforce an 8-second timeout.
+- Bind responses to the requested video ID and request generation so stale SPA-navigation responses are ignored.
+- Add a disabled, display-only dislike count control on desktop Shorts when YouTube exposes no native dislike control. It does not submit votes.
+
+### Verification
+- Added tests for background API transport, absence of direct content-script fetch, stale-response rejection, and Shorts display wiring.
+- Live Chrome/Firefox YouTube acceptance, API reachability, and Shorts layout still require browser verification.
+
+## 0.1.0-dev.25 — Shared DOM Mutation Bus and first module migration
+
+### Added
+- Shared MutationObserver subscription infrastructure for a common DOM root.
+- Migrated subscription highlighting and subscription-only feed modules to the shared bus.
+- Added unsubscribe, attribute-filtering, and observer-cleanup coverage.
+
+
 ## [0.1.0-dev.24] — Stability and DOM processing fixes
 
 ### Fixed
