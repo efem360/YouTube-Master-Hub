@@ -301,7 +301,7 @@
         ["hook","Kanca"],["filler","Dolgu"],["music_offtopic","Müzik dışı"],
         ["poi_highlight","Önemli an"],["chapter","Bölüm"]
       ]);
-      const actionType = makeSelect([["skip","Atla"],["mute","Sesi kapat"]]);
+      const actionType = makeSelect([["skip","Atla"],["mute","Sesi kapat"],["full","Tam videoyu işaretle"],["poi","Önemli an"],["chapter","Bölüm"]]);
       const status = document.createElement("div");
       status.style.cssText = "min-height:16px;margin:7px 0;color:#cbd5e1;";
       const row = document.createElement("div");
@@ -318,21 +318,39 @@
       for (const control of [record,submit,close]) control.style.cssText = "padding:6px 8px;border:1px solid #60718a;border-radius:6px;background:#293d68;color:#fff;font:600 11px Roboto,Arial,sans-serif;cursor:pointer;";
       record.addEventListener("click", () => {
         if (!video || !Number.isFinite(video.currentTime)) return setSubmissionStatus("Video zamanı okunamadı.");
-        if (submissionStart === null) {
-          submissionStart = video.currentTime;
-          record.textContent = "Bitişi işaretle";
-          setSubmissionStatus("Başlangıç: " + submissionStart.toFixed(2) + " sn");
-          return;
-        }
-        const end = video.currentTime;
-        const start = submissionStart;
-        submissionStart = null;
-        record.textContent = "Başlangıcı işaretle";
-        if (end <= start) return setSubmissionStatus("Bitiş, başlangıçtan sonra olmalı.");
+        const type = actionType.value;
         const identity = globalThis.YTMH?.serviceIdentity;
         const uuid = identity?.generateLocalId?.();
         if (!uuid) return setSubmissionStatus("Segment kimliği oluşturulamadı.");
-        draftSegments.push({ UUID: uuid, segment: [start, end], category: category.value, actionType: actionType.value });
+        if (type === "full") {
+          if (!Number.isFinite(video.duration) || video.duration <= 0) return setSubmissionStatus("Video süresi okunamadı.");
+          draftSegments.push({ UUID: uuid, segment: [0, video.duration], category: category.value, actionType: type });
+          setSubmissionStatus(draftSegments.length + " tam video segmenti hazır.");
+          return;
+        }
+        if (type === "poi") {
+          draftSegments.push({ UUID: uuid, segment: [video.currentTime], category: "poi_highlight", actionType: type });
+          setSubmissionStatus(draftSegments.length + " önemli an işaretlendi · " + video.currentTime.toFixed(1) + " sn");
+          return;
+        }
+        if (type === "chapter" && submissionStart === null) {
+          submissionStart = video.currentTime;
+          record.textContent = "Bölüm bitişini işaretle";
+          setSubmissionStatus("Bölüm başlangıcı: " + submissionStart.toFixed(2) + " sn");
+          return;
+        }
+        if (submissionStart === null) {
+          submissionStart = video.currentTime;
+          record.textContent = type === "chapter" ? "Bölüm bitişini işaretle" : "Bitişi işaretle";
+          setSubmissionStatus("Başlangıç: " + submissionStart.toFixed(2) + " sn");
+          return;
+        }
+        const start = submissionStart;
+        const end = video.currentTime;
+        submissionStart = null;
+        record.textContent = type === "chapter" ? "Bölüm başlangıcını işaretle" : "Başlangıcı işaretle";
+        if (end <= start) return setSubmissionStatus("Bitiş, başlangıçtan sonra olmalı.");
+        draftSegments.push({ UUID: uuid, segment: [start, end], category: type === "chapter" ? "chapter" : category.value, actionType: type });
         setSubmissionStatus(draftSegments.length + " segment hazır · " + start.toFixed(1) + "–" + end.toFixed(1) + " sn");
       });
       submit.addEventListener("click", async () => {

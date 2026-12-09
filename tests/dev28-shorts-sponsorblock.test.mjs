@@ -242,3 +242,18 @@ test("SponsorBlock recognizes full, POI and chapter action types and expanded ca
   new vm.Script(source);
   new vm.Script(background);
 });
+
+
+test("SponsorBlock submission controls support full-video, POI and chapter actions", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  const background = await read("src/background.js");
+  assert.match(source, /\["full","Tam videoyu işaretle"\]/);
+  assert.match(source, /\["poi","Önemli an"\]/);
+  assert.match(source, /\["chapter","Bölüm"\]/);
+  assert.match(source, /category: "poi_highlight"/);
+  assert.match(source, /category: type === "chapter" \? "chapter"/);
+  assert.match(background, /item\.actionType === "poi" \? 1 : 2/);
+  assert.match(background, /"skip", "mute", "full", "poi", "chapter"/);
+  new vm.Script(source);
+  new vm.Script(background);
+});

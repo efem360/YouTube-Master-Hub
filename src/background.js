@@ -136,11 +136,11 @@
     }
     const valid = segments.every(item =>
       item && typeof item.UUID === "string" && /^[A-Za-z0-9]{36}$/.test(item.UUID) &&
-      Array.isArray(item.segment) && item.segment.length === 2 &&
-      Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) &&
-      item.segment[0] >= 0 && item.segment[1] > item.segment[0] &&
-      item.segment[1] <= duration + 0.25 &&
-      categories.has(item.category) && ["skip", "mute"].includes(item.actionType)
+      Array.isArray(item.segment) && item.segment.length === (item.actionType === "poi" ? 1 : 2) &&
+      Number.isFinite(item.segment[0]) && (item.segment.length === 1 || Number.isFinite(item.segment[1])) &&
+      item.segment[0] >= 0 && (item.segment.length === 1 || item.segment[1] > item.segment[0]) &&
+      (item.segment.length === 1 || item.segment[1] <= duration + 0.25) &&
+      categories.has(item.category) && ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType)
     );
     if (!valid) return { ok: false, error: "Invalid SponsorBlock segment data." };
     const controller = new AbortController();
