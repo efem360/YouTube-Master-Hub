@@ -97,7 +97,8 @@
         cachedLocalValues.delete(service);
         localPromises.delete(service);
         publicPromises.delete(service);
-      } else if (changes[config.public] && changes[config.public].newValue?.local !== cachedLocalValues.get(service)) {
+      } else if (changes[config.public] && changes[config.public].newValue?.local &&
+          changes[config.public].newValue.local !== cachedLocalValues.get(service)) {
         publicPromises.delete(service);
       }
     }
