@@ -49,6 +49,8 @@ test("Return YouTube Dislike supports Shorts without depending on a native disli
 test("Return YouTube Dislike resolves active watch and Shorts controls without requiring aria-label text", async () => {
   const content = await read("src/modules/return-dislike-display.js");
   assert.match(content, /#menu-container #top-level-buttons-computed/);
+  assert.match(content, /#segmented-like-button.*parentElement/s);
+  assert.match(content, /ytd-segmented-like-dislike-button-renderer #top-level-buttons-computed/);
   assert.match(content, /ytd-menu-renderer\.ytd-watch-metadata/);
   assert.match(content, /dislike-button-view-model/);
   assert.match(content, /#segmented-dislike-button/);
