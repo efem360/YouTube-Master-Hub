@@ -565,9 +565,7 @@
     identityContent.append(identityDescription, sponsorIdentity.group, deArrowIdentity.group);
     const identitySection = makeOtherAccordion("SponsorBlock / DeArrow Kimlikleri", identityContent);
     identitySection.querySelector(".other-accordion-toggle")?.addEventListener("click", () => {
-      if (!identityContent.hidden) {
-        if (!identityContent.hidden) refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
-      }
+      if (!identityContent.hidden) refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
     });
     about.append(shortcuts, identitySection, apiSection, backupSection);
 
@@ -1103,7 +1101,7 @@
     aboutTab.addEventListener("click", () => {
       state.activeTab = "about"; aboutTab.classList.add("active"); modulesTab.classList.remove("active");
       moduleView.hidden = true; about.hidden = false; search.disabled = true;
-      refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
+      if (!identityContent.hidden) refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
     });
     apiReveal.addEventListener("click", () => {
       const reveal = apiInput.type === "password";
