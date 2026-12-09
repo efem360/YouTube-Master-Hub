@@ -33,8 +33,8 @@ Upstream SkipNotice bileşenleri atlama bildirimi, segmenti geri alma/yeniden at
 ### Henüz taşınmayan SponsorBlock işlevleri
 
 - Kategori değiştirme oyu ve oy sonrası upstream bildirim/istatistik akışının tam eşleştirilmesi.
-- Var olan segmentin zaman aralığını düzenleme/geri çekme, gelişmiş zaman düzenleyici ve tam upstream gönderim izin akışı. Basit başlangıç/bitiş işaretleme ve POST /api/skipSegments gönderimi dev.30'a eklendi.
-- Mute, full-video, POI ve chapter action type'ları.
+- Var olan segmentin zaman aralığını düzenleme/geri çekme, gelişmiş zaman düzenleyici ve tam upstream gönderim izin akışı. Basit başlangıç/bitiş işaretleme, full/POI/chapter segment üretimi ve POST /api/skipSegments gönderimi dev.30'a eklendi.
+- Mute, full-video, POI ve chapter action type'larının tam upstream davranışı; temel mute/skip ve full/POI/chapter segment alımı, zaman çizelgesi işaretleri ve basit gönderim dev.30'a eklendi.
 - Yerel segmentler, downvote listesi ve UUID tamlığına bağlı segment yönetimi.
 - Kategori başına ayrı davranış profilleri, kanal bazlı skip profiles ve gelişmiş skip rules.
 - Bildirim görünümü, klavye kısayolları, otomatik/manuel davranışın tüm upstream seçenekleri.
