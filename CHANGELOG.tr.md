@@ -11,6 +11,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Arka plan isteği yalnızca YouTube sayfasından gelen, geçerli 11 karakterli video kimliğine sahip mesajları kabul eder; kimlik bilgisi göndermez ve 8 saniye zaman aşımı uygular.
 - İçerik betiği API yanıtını istenen video kimliği ve istek nesliyle eşleştirir; SPA gezinmesinden kalan eski yanıtlar yok sayılır.
 - Shorts için yerel dislike düğmesi bulunmadığında sayaç göstermek üzere ayrı, devre dışı görüntüleme kontrolü eklendi. Bu kontrol oy göndermez.
+- Watch sayfasında dislike kontrolü artık yalnızca aria-label metnine bağlı değildir; YouTube'un güncel segmented button/view-model yapıları ve görünür aktif kontrol grubu üzerinden çözülür. Shorts tarafında etkin reel, video kimliği/link eşleşmesiyle seçilir; ilk DOM eşleşmesine körlemesine bağlanılmaz.
 
 ### Doğrulama
 - Yeni testler arka plan API taşımasını, içerik betiğinde doğrudan fetch bulunmamasını, eski yanıtların elenmesini ve Shorts kontrolünün varlığını denetler.
