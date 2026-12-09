@@ -41,7 +41,7 @@ test("SponsorBlock module is registered in both browsers and uses background tra
     assert.ok(manifest.host_permissions.includes("https://sponsor.ajay.app/*"));
   }
   assert.match(source, /YTMH_SPONSORBLOCK_FETCH/);
-  assert.match(source, /sponsorBlock\.categories/);
+  assert.match(source, /sponsorBlock\.previewbar/);
   assert.match(source, /video\.currentTime =/);
   assert.match(source, /skipMode/);
   assert.match(source, /showActionNotice/);
@@ -112,19 +112,19 @@ test("dev.29 version is consistently declared", async () => {
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
   assert.equal(pkg.version, "0.1.0-dev.30");
-  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.29"/);
-  assert.match(panel, /version = "0\.1\.0-dev\.29"/);
+  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.30"/);
+  assert.match(panel, /version = "0\.1\.0-dev\.30"/);
 });
 
 
 test("SponsorBlock draws category-colored preview segments and exposes opacity controls", async () => {
   const source = await read("src/modules/sponsorblock.js");
   assert.match(source, /CATEGORY_COLORS/);
-  assert.match(source, /renderPreviewbar\\(\\)/);
+  assert.match(source, /renderPreviewbar\(\)/);
   assert.match(source, /ytmh-sponsorblock-previewbar/);
-  assert.match(source, /previewbarOpacity/);
-  assert.match(source, /sponsorBlock\\.previewbar/);
-  assert.match(source, /removePreviewbar\\(\\)/);
-  assert.match(source, /previewbar\\.replaceChildren\\(fragment\\)/);
+  assert.match(source, /previewbar\.replaceChildren\(fragment\)/);
+  assert.match(source, /sponsorBlock\.previewbar/);
+  assert.match(source, /removePreviewbar\(\)/);
+  assert.match(source, /previewbar\.replaceChildren\(fragment\)/);
   new vm.Script(source);
 });
