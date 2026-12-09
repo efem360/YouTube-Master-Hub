@@ -3,6 +3,7 @@
 
   const MESSAGE = "YTMH_DEARROW_BRANDING_FETCH";
   const SUBMIT_MESSAGE = "YTMH_DEARROW_BRANDING_SUBMIT";
+  const CASUAL_VOTE_MESSAGE = "YTMH_DEARROW_CASUAL_VOTE";
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const CARD_SELECTOR = [
     "ytd-rich-item-renderer",
@@ -420,8 +421,41 @@
         makeVoteButton("Küçük resim +1", () => voteThumbnail(false)),
         makeVoteButton("Küçük resim -1", () => voteThumbnail(true))
       );
+      const casualCategories = document.createElement("select");
+      casualCategories.multiple = true;
+      casualCategories.size = 5;
+      casualCategories.title = "Bir veya daha fazla kategori seç";
+      casualCategories.style.cssText = "box-sizing:border-box;width:100%;margin-top:9px;padding:6px;border:1px solid #59677c;border-radius:6px;background:#202a3b;color:#fff;";
+      for (const [value, label] of [["funny","Komik"],["creative","Yaratıcı"],["clever","Zekice"],["descriptive","Açıklayıcı"],["other","Diğer"]]) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        casualCategories.append(option);
+      }
+      const voteCasual = async downvote => {
+        try {
+          const categories = Array.from(casualCategories.selectedOptions, option => option.value);
+          if (!categories.length) throw new Error("Casual oy için en az bir kategori seç.");
+          const localUserId = await globalThis.YTMH.serviceIdentity.getLocal(storage, "deArrow");
+          const response = await getRuntime().sendMessage({
+            type: CASUAL_VOTE_MESSAGE, videoId, localUserId, categories, downvote,
+            title: document.title.replace(/\\s+-\\s+YouTube$/i, "").trim()
+          });
+          if (!response?.ok) throw new Error(response?.error || "Casual oy gönderilemedi.");
+          status.textContent = downvote ? "Casual olumsuz oy gönderildi." : "Casual olumlu oy gönderildi.";
+          cache.delete(videoId);
+        } catch (error) {
+          status.textContent = error?.message || "Casual oy gönderilemedi.";
+        }
+      };
+      const casualVoteRow = document.createElement("div");
+      casualVoteRow.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;";
+      casualVoteRow.append(
+        makeVoteButton("Casual +1", () => voteCasual(false)),
+        makeVoteButton("Casual -1", () => voteCasual(true))
+      );
       close.addEventListener("click", () => { panel.hidden = true; panel.style.display = "none"; });
-      panel.append(heading,title,timestamp,useCurrent,status,send,voteRow,close);
+      panel.append(heading,title,timestamp,useCurrent,status,send,voteRow,casualCategories,casualVoteRow,close);
       launcher.addEventListener("click", () => {
         panel.hidden = !panel.hidden;
         panel.style.display = panel.hidden ? "none" : "block";
