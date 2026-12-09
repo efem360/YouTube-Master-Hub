@@ -114,7 +114,54 @@
       return value;
     }
 
-    function getTimestamp(branding, card, id) {
+    const sponsorSegmentCache = new Map();
+
+    async function avoidSponsorSegments(videoId, duration, candidate) {
+      const cacheKey = videoId + ":" + Math.round(duration);
+      let ranges = sponsorSegmentCache.get(cacheKey);
+      if (!ranges) {
+        const runtime = getRuntime();
+        if (!runtime) return candidate;
+        try {
+          const response = await runtime.sendMessage({
+            type: "YTMH_SPONSORBLOCK_FETCH",
+            videoId,
+            categories: ["sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic"],
+            actionTypes: ["skip"]
+          });
+          if (!response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return candidate;
+          ranges = response.segments
+            .filter(item => item?.actionType === "skip" && Array.isArray(item.segment) &&
+              Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) && item.segment[1] > item.segment[0])
+            .map(item => [Math.max(0, item.segment[0] - 1), Math.min(duration, item.segment[1] + 1)])
+            .sort((a, b) => a[0] - b[0]);
+          sponsorSegmentCache.set(cacheKey, ranges);
+          if (sponsorSegmentCache.size > 200) sponsorSegmentCache.delete(sponsorSegmentCache.keys().next().value);
+        } catch {
+          return candidate;
+        }
+      }
+      if (!ranges.some(([start, end]) => candidate >= start && candidate <= end)) return candidate;
+      const gaps = [];
+      let cursor = 2;
+      for (const [start, end] of ranges) {
+        const safeEnd = Math.min(duration - 2, start);
+        if (safeEnd - cursor >= 2) gaps.push([cursor, safeEnd]);
+        cursor = Math.max(cursor, end);
+      }
+      if (duration - 2 - cursor >= 2) gaps.push([cursor, duration - 2]);
+      const total = gaps.reduce((sum, [start, end]) => sum + end - start, 0);
+      if (total <= 0) return null;
+      let offset = deterministicRandomTime(videoId) * total;
+      for (const [start, end] of gaps) {
+        const length = end - start;
+        if (offset <= length) return start + offset;
+        offset -= length;
+      }
+      return gaps[gaps.length - 1][1];
+    }
+
+    async function getTimestamp(branding, card, id) {
       const thumb = accepted(branding?.thumbnails);
       if (thumb?.original) return null;
       if (thumb && thumb.timestamp != null && Number.isFinite(Number(thumb.timestamp)) && Number(thumb.timestamp) >= 0) {
@@ -127,7 +174,8 @@
       const randomTime = Number.isFinite(apiRandomTime) && apiRandomTime >= 0 && apiRandomTime <= 1
         ? apiRandomTime
         : deterministicRandomTime(id);
-      return Math.max(0, Math.min(duration - 0.1, duration * randomTime));
+      const candidate = Math.max(0, Math.min(duration - 0.1, duration * randomTime));
+      return await avoidSponsorSegments(id, duration, candidate);
     }
 
     function makeThumbnailUrl(id, timestamp) {
@@ -190,7 +238,7 @@
         changed = true;
       }
 
-      const timestamp = replaceThumbnails ? getTimestamp(branding, card, id) : null;
+      const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
       if (timestamp !== null && imageElement) {
         record.originalImage = imageElement.currentSrc || imageElement.src || "";
         record.originalSrcset = imageElement.getAttribute("srcset") || "";

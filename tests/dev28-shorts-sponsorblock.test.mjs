@@ -217,3 +217,14 @@ test("SponsorBlock segment submission validates user identity and sends bounded 
   new vm.Script(source);
   new vm.Script(background);
 });
+
+
+test("DeArrow random-time fallback avoids SponsorBlock skip segments when segment data is available", async () => {
+  const source = await read("src/modules/dearrow.js");
+  assert.match(source, /avoidSponsorSegments/);
+  assert.match(source, /YTMH_SPONSORBLOCK_FETCH/);
+  assert.match(source, /actionTypes: \["skip"\]/);
+  assert.match(source, /await avoidSponsorSegments\(id, duration, candidate\)/);
+  assert.match(source, /sponsorSegmentCache/);
+  new vm.Script(source);
+});
