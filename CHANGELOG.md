@@ -7,6 +7,8 @@ This file records user-visible changes and repository history. Newest entries ap
 ## 0.1.0-dev.28 — Shorts lifecycle, SponsorBlock and native typography
 
 ### Fixed
+- Move the Shorts progress percentage into the Remix control's `.ytSpecTouchFeedbackShapeStroke` area; the overlay is non-interactive and does not intercept Remix clicks.
+- Remove Return YouTube Dislike from Shorts entirely: Shorts IDs are not sent to the RYD API and no dislike count is injected into the Shorts action bar.
 - Rebind the Shorts module on YouTube SPA lifecycle events and video changes inside the Shorts player subtree.
 - Reset media state on `loadedmetadata`, `durationchange`, `emptied`, and `loadstart` when YouTube reuses the same video element for a new Short.
 - Prevent the previous video's 98%+ progress state from repeatedly triggering skips; each media identity is advanced at most once.
