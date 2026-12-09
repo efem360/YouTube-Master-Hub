@@ -33,7 +33,8 @@ test("subscription highlighter uses extension storage and has a cleanup lifecycl
   assert.match(source, /storage\.get\(STORAGE_KEY/);
   assert.match(source, /storage\.set\(STORAGE_KEY/);
   assert.match(source, /async function stop\(\)/);
-  assert.match(source, /observer\?\.disconnect\(\)/);
+  assert.match(source, /unsubscribeMutations\?\.\(\)/);
+  assert.match(source, /DOMMutationBus\.subscribe/);
   assert.doesNotMatch(source, /unsafeWindow|GM_getValue|GM_setValue|@require/);
 });
 
