@@ -113,3 +113,42 @@ test("members-only and live-chat observers avoid unnecessary document-wide watch
   new vm.Script(members);
   new vm.Script(chat);
 });
+
+
+test("module restore loads independent settings concurrently before ordered startup", async () => {
+  const source = await read("src/shared/module-manager.js");
+  const context = { globalThis: { YTMH: {} }, console };
+  vm.runInNewContext(source, context);
+  const events = [];
+  let activeLoads = 0;
+  let maxConcurrentLoads = 0;
+  const makeModule = (id, extra = {}) => ({
+    id,
+    defaultEnabled: true,
+    async loadSettings() {
+      activeLoads++;
+      maxConcurrentLoads = Math.max(maxConcurrentLoads, activeLoads);
+      await new Promise(resolve => setTimeout(resolve, 5));
+      activeLoads--;
+      events.push("loaded:" + id);
+    },
+    async start() { events.push("started:" + id); },
+    async stop() {},
+    ...extra
+  });
+  const modules = [
+    makeModule("base"),
+    makeModule("dependent", { requiresModule: "base" }),
+    makeModule("independent")
+  ];
+  const storage = { async get() { return true; } };
+  const manager = new context.globalThis.YTMH.ModuleManager(modules, storage);
+  await manager.restore();
+
+  assert.equal(maxConcurrentLoads, 3);
+  assert.deepEqual(events.filter(value => value.startsWith("started:")), [
+    "started:base", "started:dependent", "started:independent"
+  ]);
+  assert.ok(events.findIndex(value => value.startsWith("loaded:")) >
+    events.findIndex(value => value.startsWith("started:")) === false);
+});
