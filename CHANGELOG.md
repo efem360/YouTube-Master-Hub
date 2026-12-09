@@ -4,6 +4,12 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## 0.1.0-dev.27 — Startup initialization optimization
+
+- Load independent module settings concurrently during restore, then start modules in their existing registration order so module dependencies remain deterministic.
+- Add a regression test verifying concurrent settings reads and that no module starts before all settings have loaded.
+- CI validates checks, tests, and Chrome/Firefox builds. This is a startup sequencing optimization; no live browser startup-time benchmark is claimed.
+
 ## 0.1.0-dev.26 — Dislike API transport and Shorts display
 
 ### Fixed
