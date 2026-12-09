@@ -178,3 +178,15 @@ test("DeArrow original restore control is inserted directly beside the title", a
   assert.match(source, /record\.originalShown/);
   new vm.Script(source);
 });
+
+
+test("SponsorBlock exposes independent category color and opacity settings", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.match(source, /CATEGORY_OPACITY/);
+  assert.match(source, /key: "color\." \+ category/);
+  assert.match(source, /key: "opacity\." \+ category/);
+  assert.match(source, /sponsorBlock\.color\./);
+  assert.match(source, /sponsorBlock\.opacity\./);
+  assert.match(source, /CATEGORY_OPACITY\[segment\.category\]/);
+  new vm.Script(source);
+});

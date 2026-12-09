@@ -149,11 +149,37 @@
       if (duration > 0) noticeTimer = setTimeout(removeNotice, duration);
     }
 
-    const CATEGORY_COLORS = Object.freeze({
+    const CATEGORY_COLORS = {
       sponsor: "#00d400", selfpromo: "#ffff00", interaction: "#cc00ff",
       intro: "#00ffff", outro: "#0202ed", preview: "#008fd6",
       hook: "#e6b3ff", filler: "#7300ff", music_offtopic: "#ff9900"
-    });
+    };
+    const CATEGORY_OPACITY = Object.fromEntries(Object.keys(CATEGORY_COLORS).map(category => [category, 0.8]));
+    const CATEGORY_LABELS = {
+      sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", interaction: "Etkileşim",
+      intro: "Giriş", outro: "Çıkış", preview: "Önizleme",
+      hook: "Kanca", filler: "Dolgu", music_offtopic: "Müzik dışı"
+    };
+    const COLOR_OPTIONS = [
+      { value: "#00d400", label: "Yeşil" }, { value: "#ffff00", label: "Sarı" },
+      { value: "#ff9900", label: "Turuncu" }, { value: "#ff3333", label: "Kırmızı" },
+      { value: "#008fd6", label: "Mavi" }, { value: "#cc00ff", label: "Mor" },
+      { value: "#ffffff", label: "Beyaz" }
+    ];
+    for (const category of Object.keys(CATEGORY_COLORS)) {
+      settings.push({
+        key: "color." + category,
+        label: CATEGORY_LABELS[category] + " segment rengi",
+        value: CATEGORY_COLORS[category],
+        options: COLOR_OPTIONS
+      });
+      settings.push({
+        key: "opacity." + category,
+        label: CATEGORY_LABELS[category] + " segment opaklığı",
+        value: "80",
+        options: [{ value: "20", label: "%20" }, { value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }]
+      });
+    }
 
     function removePreviewbar() {
       previewbar?.remove();
@@ -185,7 +211,7 @@
         marker.className = "ytmh-sponsorblock-segment";
         marker.dataset.category = segment.category;
         marker.title = segment.category + " · " + segment.start.toFixed(1) + "s – " + segment.end.toFixed(1) + "s";
-        marker.style.cssText = "position:absolute;top:0;bottom:0;left:" + left + "%;width:" + (right - left) + "%;background:" + (CATEGORY_COLORS[segment.category] || CATEGORY_COLORS.sponsor) + ";opacity:" + previewbarOpacity + ";";
+        marker.style.cssText = "position:absolute;top:0;bottom:0;left:" + left + "%;width:" + (right - left) + "%;background:" + (CATEGORY_COLORS[segment.category] || CATEGORY_COLORS.sponsor) + ";opacity:" + (previewbarOpacity * (CATEGORY_OPACITY[segment.category] ?? 0.8)) + ";";
         fragment.append(marker);
       }
       previewbar.replaceChildren(fragment);
@@ -389,6 +415,16 @@
       previewbarEnabled = await storage.get("sponsorBlock.previewbar", true) !== false;
       previewbarOpacity = Math.max(0.2, Math.min(1, Number(await storage.get("sponsorBlock.previewbarOpacity", 80)) / 100 || 0.8));
       muteSegmentsEnabled = await storage.get("sponsorBlock.muteSegments", true) !== false;
+      for (const category of Object.keys(CATEGORY_COLORS)) {
+        const color = await storage.get("sponsorBlock.color." + category, CATEGORY_COLORS[category]);
+        if (typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color)) CATEGORY_COLORS[category] = color;
+        const opacity = Number(await storage.get("sponsorBlock.opacity." + category, 80));
+        if ([20, 40, 60, 80, 100].includes(opacity)) CATEGORY_OPACITY[category] = opacity / 100;
+      }
+      for (const setting of settings) {
+        if (setting.key.startsWith("color.")) setting.value = CATEGORY_COLORS[setting.key.slice(6)];
+        else if (setting.key.startsWith("opacity.")) setting.value = String(Math.round(CATEGORY_OPACITY[setting.key.slice(8)] * 100));
+      }
       if (!Object.hasOwn(CATEGORIES, categoryMode)) categoryMode = "sponsor";
       if (!["auto", "manual"].includes(skipMode)) skipMode = "auto";
       settings[0].value = categoryMode;
@@ -438,6 +474,27 @@
         previewbarOpacity = Number(value) / 100;
         settings[4].value = value;
         await storage.set("sponsorBlock.previewbarOpacity", Number(value));
+        renderPreviewbar();
+        return;
+      }
+      if (key.startsWith("color.")) {
+        const category = key.slice(6);
+        if (!Object.hasOwn(CATEGORY_COLORS, category) || !COLOR_OPTIONS.some(option => option.value === value)) throw new Error("Geçersiz segment rengi.");
+        CATEGORY_COLORS[category] = value;
+        const setting = settings.find(item => item.key === key);
+        if (setting) setting.value = value;
+        await storage.set("sponsorBlock.color." + category, value);
+        renderPreviewbar();
+        return;
+      }
+      if (key.startsWith("opacity.")) {
+        const category = key.slice(8);
+        const opacity = Number(value);
+        if (!Object.hasOwn(CATEGORY_OPACITY, category) || ![20, 40, 60, 80, 100].includes(opacity)) throw new Error("Geçersiz segment opaklığı.");
+        CATEGORY_OPACITY[category] = opacity / 100;
+        const setting = settings.find(item => item.key === key);
+        if (setting) setting.value = String(opacity);
+        await storage.set("sponsorBlock.opacity." + category, opacity);
         renderPreviewbar();
         return;
       }
@@ -504,7 +561,11 @@
 
     return {
       id: "sponsorblock",
-      storageKeys: ["sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices", "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments"],
+      storageKeys: [
+        "sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices",
+        "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments",
+        ...Object.keys(CATEGORY_COLORS).flatMap(category => ["sponsorBlock.color." + category, "sponsorBlock.opacity." + category])
+      ],
       label: "Sponsor ve Segment Atlayıcı",
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.30",
