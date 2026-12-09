@@ -37,13 +37,13 @@
       const local = await getLocal(storage);
       const cached = await storage.get(PUBLIC_KEY, null);
       if (cached && cached.local === local && VALID_PUBLIC.test(cached.value || "")) return cached.value;
-      if (!crypto?.subtle?.digest) throw new Error("SHA-256 WebCrypto kullanılamıyor.");
-      let value = local;
-      const encoder = new TextEncoder();
-      for (let i = 0; i < 5000; i++) {
-        const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
-        value = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-      }
+      const api = globalThis.browser || globalThis.chrome;
+      const response = await api?.runtime?.sendMessage?.({
+        type: "YTMH_SERVICE_IDENTITY_HASH",
+        localUserId: local
+      });
+      const value = response?.ok === true ? response.publicUserId : "";
+      if (!VALID_PUBLIC.test(value)) throw new Error(response?.error || "Public User ID hesaplanamadı.");
       await storage.set(PUBLIC_KEY, { local, value });
       return value;
     })();
