@@ -33,7 +33,7 @@
       for (const name of subscription.attributes) attributes.add(name);
     }
     const nextFilter = [...attributes].sort();
-    if (nextFilter.join("\u0000") === state.attributeFilter.join("\u0000")) return;
+    if (state.configured && nextFilter.join("\u0000") === state.attributeFilter.join("\u0000")) return;
     state.attributeFilter = nextFilter;
     const options = { childList: true, subtree: true };
     if (nextFilter.length) {
