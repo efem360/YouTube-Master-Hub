@@ -164,3 +164,12 @@ test("tabbed layout has no order-selection setting", async () => {
   assert.ok(source.includes("const settings=[]"));
   assert.ok(!source.includes('type:"tabbed-layout"'));
 });
+
+test("tabbed watch layout only moves the page's primary description/comments and secondary recommendations", async () => {
+  const source = await read("src/modules/tabbed-watch-layout.js");
+  assert.match(source, /#primary ytd-watch-metadata #description-inner/);
+  assert.match(source, /#primary ytd-comments#comments/);
+  assert.match(source, /#secondary-inner #related/);
+  assert.doesNotMatch(source, /flexy\.querySelector\(selector\)\|\|document\.querySelector\(selector\)/);
+  new vm.Script(source);
+});
