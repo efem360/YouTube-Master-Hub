@@ -23,12 +23,10 @@
     const applyOrder = () => {
       if (!current?.columns) return;
       const parts = order.split("-");
-      const rank = Object.fromEntries(parts.map((name, index) => [name, index + 1]));
-      current.columns.style.setProperty("--ytmh-comments-order", String(rank.comments || 1));
-      current.columns.style.setProperty("--ytmh-video-order", String(rank.video || 2));
-      current.columns.style.setProperty("--ytmh-recommendations-order", String(rank.recommendations || 3));
-
       const visibleParts = parts.filter(name => !isRemoved(name));
+      // Explicit grid areas are deterministic even when YouTube changes the
+      // DOM order or adds extra wrappers around the primary/secondary columns.
+      current.columns.style.setProperty("--ytmh-grid-template-areas", '"' + (visibleParts.length ? visibleParts.join(" ") : ".") + '"');
       const hasVideo = visibleParts.includes("video");
       const tracks = visibleParts.map(name => {
         if (name === "video") return "minmax(420px, 1fr)";
@@ -109,6 +107,7 @@
           ytd-watch-flexy #columns {
             display: grid !important;
             grid-template-columns: var(--ytmh-grid-template-columns, var(--comment-column-width) minmax(420px, 1fr) var(--right-column-width)) !important;
+            grid-template-areas: var(--ytmh-grid-template-areas, "comments video recommendations") !important;
             grid-auto-flow: row !important;
             align-items: start !important;
             gap: var(--column-spacing) !important;
@@ -117,7 +116,7 @@
           }
           ytd-watch-flexy #columns #primary {
             position: relative !important;
-            order: var(--ytmh-video-order, 2) !important;
+            grid-area: video !important;
             z-index: 3 !important;
             isolation: isolate !important;
             min-width: 0 !important;
@@ -149,7 +148,7 @@
             max-width: 100% !important;
           }
           ytd-watch-flexy #columns #secondary {
-            order: var(--ytmh-recommendations-order, 3) !important;
+            grid-area: recommendations !important;
             width: auto !important;
             min-width: 0 !important;
             max-width: none !important;
@@ -165,7 +164,7 @@
             z-index: 1 !important;
           }
           ytd-watch-flexy #columns #ytmh-comments-column {
-            order: var(--ytmh-comments-order, 1) !important;
+            grid-area: comments !important;
             width: auto !important;
             min-width: 0 !important;
             max-width: none !important;
