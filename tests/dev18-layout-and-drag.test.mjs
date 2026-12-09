@@ -105,7 +105,7 @@ test("Other tab has four independent collapsible sections", async () => {
   const panel = await read("src/content/panel.js");
   assert.match(panel, /makeOtherAccordion/);
   assert.ok(panel.indexOf("const makeOtherAccordion") < panel.indexOf('makeOtherAccordion("Ortak API Anahtarı"'), "accordion factory must be initialized before use");
-  for (const title of ["Hızlı Erişim", "SponsorBlock / DeArrow Kimliği", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
+  for (const title of ["Hızlı Erişim", "SponsorBlock / DeArrow Kimlikleri", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
   assert.match(panel, /content\.hidden = !content\.hidden/);
   assert.match(panel, /aria-expanded/);
   assert.match(panel, /about\.append\(shortcuts, identitySection, apiSection, backupSection\)/);
