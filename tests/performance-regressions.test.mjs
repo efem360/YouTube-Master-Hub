@@ -149,6 +149,7 @@ test("module restore loads independent settings concurrently before ordered star
   assert.deepEqual(events.filter(value => value.startsWith("started:")), [
     "started:base", "started:dependent", "started:independent"
   ]);
-  assert.ok(events.findIndex(value => value.startsWith("loaded:")) >
-    events.findIndex(value => value.startsWith("started:")) === false);
+  const loadedIndexes = events.map((value, index) => value.startsWith("loaded:") ? index : -1).filter(index => index >= 0);
+  const startedIndexes = events.map((value, index) => value.startsWith("started:") ? index : -1).filter(index => index >= 0);
+  assert.ok(Math.max(...loadedIndexes) < Math.min(...startedIndexes));
 });
