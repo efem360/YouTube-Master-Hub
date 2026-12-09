@@ -169,3 +169,12 @@ test("SponsorBlock segment votes use the local service identity and validated ba
   new vm.Script(source);
   new vm.Script(background);
 });
+
+
+test("DeArrow original restore control is inserted directly beside the title", async () => {
+  const source = await read("src/modules/dearrow.js");
+  assert.match(source, /titleElement\.insertAdjacentElement\("afterend", button\)/);
+  assert.match(source, /ytmh-dearrow-original/);
+  assert.match(source, /record\.originalShown/);
+  new vm.Script(source);
+});

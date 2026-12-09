@@ -159,7 +159,8 @@
           ? "DeArrow: topluluk başlığı ve küçük resmini göster"
           : "DeArrow: orijinal başlık ve küçük resmi göster";
       });
-      parent.append(button);
+      if (titleElement?.isConnected && typeof titleElement.insertAdjacentElement === "function") titleElement.insertAdjacentElement("afterend", button);
+      else parent.append(button);
       record.button = button;
     }
 
