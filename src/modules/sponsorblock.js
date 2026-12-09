@@ -5,12 +5,14 @@
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const CATEGORIES = {
     sponsor: ["sponsor"],
-    all: ["sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "music_offtopic", "filler"]
+    all: ["sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic"]
   };
 
   function createSponsorBlockModule(storage) {
     let enabled = false;
     let categoryMode = "sponsor";
+    let skipMode = "auto";
+    let showNotices = true;
     let video = null;
     let videoId = "";
     let requestToken = 0;
@@ -19,19 +21,43 @@
     let playerRoot = null;
     let retryTimer = null;
     let retryCount = 0;
+    let noticeTimer = null;
+    let noticeElement = null;
+    let noticeKey = "";
     let timeUpdateHandler = null;
     let metadataHandler = null;
     const cache = new Map();
+    const pending = new Map();
     const skipped = new Set();
-    const settings = [{
-      key: "categories",
-      label: "Atlanacak segmentler",
-      value: "sponsor",
-      options: [
-        { value: "sponsor", label: "Yalnızca sponsor" },
-        { value: "all", label: "Tüm segment kategorileri" }
-      ]
-    }];
+    const settings = [
+      {
+        key: "categories",
+        label: "Atlanacak segmentler",
+        value: "sponsor",
+        options: [
+          { value: "sponsor", label: "Yalnızca sponsor" },
+          { value: "all", label: "Tüm atlanabilir kategoriler" }
+        ]
+      },
+      {
+        key: "skipMode",
+        label: "Atlama davranışı",
+        value: "auto",
+        options: [
+          { value: "auto", label: "Otomatik atla" },
+          { value: "manual", label: "Atla düğmesi göster" }
+        ]
+      },
+      {
+        key: "showNotices",
+        label: "Atlama bildirimi ve geri alma",
+        value: "on",
+        options: [
+          { value: "on", label: "Açık" },
+          { value: "off", label: "Kapalı" }
+        ]
+      }
+    ];
 
     function getVideoId() {
       const match = location.pathname.match(/^\/shorts\/([A-Za-z0-9_-]{11})/);
@@ -42,6 +68,42 @@
     function getRuntime() {
       const api = globalThis.browser || globalThis.chrome;
       return api?.runtime && typeof api.runtime.sendMessage === "function" ? api.runtime : null;
+    }
+
+    function removeNotice() {
+      clearTimeout(noticeTimer);
+      noticeTimer = null;
+      noticeElement?.remove();
+      noticeElement = null;
+      noticeKey = "";
+    }
+
+    function showActionNotice(key, message, buttonLabel, action, duration = 0) {
+      if (!showNotices) return;
+      if (noticeKey === key && noticeElement?.isConnected) return;
+      removeNotice();
+      const root = document.querySelector("#movie_player, #shorts-player, ytd-reel-video-renderer");
+      if (!root) return;
+      const notice = document.createElement("div");
+      notice.className = "ytmh-sponsorblock-notice";
+      notice.style.cssText = "position:absolute;z-index:2147483000;left:50%;bottom:74px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(90%,420px);padding:9px 11px;border:1px solid rgba(255,255,255,.24);border-radius:10px;background:rgba(16,22,38,.94);box-shadow:0 4px 18px rgba(0,0,0,.45);color:#fff;font:500 12px/1.35 Roboto,Arial,sans-serif;pointer-events:auto;";
+      const text = document.createElement("span");
+      text.textContent = message;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = buttonLabel;
+      button.style.cssText = "flex:0 0 auto;padding:5px 9px;border:1px solid #8298d7;border-radius:7px;background:#293d68;color:#fff;font:700 11px/1.2 Roboto,Arial,sans-serif;cursor:pointer;";
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        try { action(); } finally { removeNotice(); }
+      });
+      notice.append(text, button);
+      if (getComputedStyle(root).position === "static") root.style.position = "relative";
+      root.append(notice);
+      noticeElement = notice;
+      noticeKey = key;
+      if (duration > 0) noticeTimer = setTimeout(removeNotice, duration);
     }
 
     function stopWatchingVideo() {
@@ -56,27 +118,34 @@
       const key = id + ":" + categoryMode;
       const cached = cache.get(key);
       if (cached && Date.now() - cached.time < 600000) return cached.items;
+      if (pending.has(key)) return await pending.get(key);
       const runtime = getRuntime();
       if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
-      const token = ++requestToken;
-      const response = await runtime.sendMessage({
+      const request = runtime.sendMessage({
         type: MESSAGE,
         videoId: id,
         categories: CATEGORIES[categoryMode]
-      });
-      if (token !== requestToken || !enabled || getVideoId() !== id) return null;
-      if (!response?.ok || !Array.isArray(response.segments)) {
-        throw new Error(response?.error || "SponsorBlock yanıtı geçersiz.");
-      }
-      const valid = response.segments.filter(item =>
-        item && Array.isArray(item.segment) &&
-        Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) &&
-        item.segment[0] >= 0 && item.segment[1] > item.segment[0] &&
-        typeof item.UUID === "string"
-      ).map(item => ({ id: item.UUID, start: item.segment[0], end: item.segment[1] }));
-      cache.set(key, { time: Date.now(), items: valid });
-      if (cache.size > 80) cache.delete(cache.keys().next().value);
-      return valid;
+      }).then(response => {
+        if (!response?.ok || response.videoId !== id || !Array.isArray(response.segments)) {
+          throw new Error(response?.error || "SponsorBlock yanıtı geçersiz.");
+        }
+        const valid = response.segments.filter(item =>
+          item && Array.isArray(item.segment) &&
+          Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) &&
+          item.segment[0] >= 0 && item.segment[1] > item.segment[0] &&
+          typeof item.UUID === "string"
+        ).map(item => ({
+          id: item.UUID,
+          start: item.segment[0],
+          end: item.segment[1],
+          category: typeof item.category === "string" ? item.category : "sponsor"
+        })).sort((a, b) => a.start - b.start);
+        cache.set(key, { time: Date.now(), items: valid });
+        if (cache.size > 80) cache.delete(cache.keys().next().value);
+        return valid;
+      }).finally(() => pending.delete(key));
+      pending.set(key, request);
+      return await request;
     }
 
     async function syncVideo() {
@@ -87,6 +156,7 @@
         videoId = "";
         segments = [];
         skipped.clear();
+        removeNotice();
         stopWatchingVideo();
         return;
       }
@@ -95,9 +165,11 @@
         requestToken++;
         segments = [];
         skipped.clear();
+        removeNotice();
+        const token = requestToken;
         try {
           const result = await fetchSegments(id);
-          if (enabled && videoId === id && getVideoId() === id && Array.isArray(result)) {
+          if (enabled && token === requestToken && videoId === id && getVideoId() === id && Array.isArray(result)) {
             segments = result;
           }
         } catch (error) {
@@ -112,18 +184,46 @@
     function onTimeUpdate() {
       if (!enabled || !video || !segments.length || !videoId || getVideoId() !== videoId) return;
       const current = video.currentTime;
-      const segment = segments.find(item =>
-        !skipped.has(item.id) && current >= item.start && current < item.end
-      );
-      if (!segment) return;
+      const segment = segments.find(item => current >= item.start && current < item.end);
+      if (!segment) {
+        if (skipMode === "manual") removeNotice();
+        return;
+      }
+      if (skipMode === "manual") {
+        showActionNotice(
+          "manual:" + segment.id,
+          "SponsorBlock segmenti: " + segment.category,
+          "Atla",
+          () => {
+            skipped.add(segment.id);
+            if (Number.isFinite(video.duration) && video.duration > 0) {
+              video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05));
+            }
+          }
+        );
+        return;
+      }
+      if (skipped.has(segment.id)) return;
       skipped.add(segment.id);
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-      try { video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05)); }
-      catch (error) { console.debug("[YTMH] SponsorBlock seek failed:", error); }
+      const start = segment.start;
+      const end = segment.end;
+      video.currentTime = Math.min(end + 0.05, Math.max(0, video.duration - 0.05));
+      showActionNotice(
+        "undo:" + segment.id,
+        "SponsorBlock segmenti atlandı",
+        "Geri al",
+        () => {
+          if (video && videoId === getVideoId()) {
+            video.currentTime = Math.min(start + 0.05, Math.max(0, video.duration - 0.05));
+          }
+        },
+        5000
+      );
     }
 
     function bindVideo() {
-      const candidate = document.querySelector("#movie_player video.html5-main-video, #shorts-player video, ytd-shorts video, video");
+      const candidate = document.querySelector("#movie_player video.html5-main-video, #shorts-player video, ytd-shorts video, ytd-reel-video-renderer video, video");
       if (!candidate) {
         if (retryTimer === null && retryCount < 6) {
           retryCount++;
@@ -157,22 +257,44 @@
 
     async function loadSettings() {
       categoryMode = await storage.get("sponsorBlock.categories", "sponsor");
+      skipMode = await storage.get("sponsorBlock.skipMode", "auto");
+      showNotices = await storage.get("sponsorBlock.showNotices", true) !== false;
       if (!Object.hasOwn(CATEGORIES, categoryMode)) categoryMode = "sponsor";
+      if (!["auto", "manual"].includes(skipMode)) skipMode = "auto";
       settings[0].value = categoryMode;
+      settings[1].value = skipMode;
+      settings[2].value = showNotices ? "on" : "off";
     }
 
     async function setSetting(key, value) {
-      if (key !== "categories" || !Object.hasOwn(CATEGORIES, value)) {
-        throw new Error("Geçersiz SponsorBlock kategori seçimi.");
+      if (key === "categories" && Object.hasOwn(CATEGORIES, value)) {
+        categoryMode = value;
+        settings[0].value = value;
+        await storage.set("sponsorBlock.categories", value);
+        cache.clear();
+        if (enabled) {
+          videoId = "";
+          await syncVideo();
+        }
+        return;
       }
-      categoryMode = value;
-      settings[0].value = value;
-      await storage.set("sponsorBlock.categories", value);
-      cache.clear();
-      if (enabled) {
-        videoId = "";
-        await syncVideo();
+      if (key === "skipMode" && ["auto", "manual"].includes(value)) {
+        skipMode = value;
+        settings[1].value = value;
+        await storage.set("sponsorBlock.skipMode", value);
+        removeNotice();
+        onTimeUpdate();
+        return;
       }
+      if (key === "showNotices" && ["on", "off"].includes(value)) {
+        showNotices = value === "on";
+        settings[2].value = value;
+        await storage.set("sponsorBlock.showNotices", showNotices);
+        if (!showNotices) removeNotice();
+        else onTimeUpdate();
+        return;
+      }
+      throw new Error("Geçersiz SponsorBlock ayarı.");
     }
 
     function onNavigation() {
@@ -181,6 +303,7 @@
       segments = [];
       skipped.clear();
       requestToken++;
+      removeNotice();
       syncVideo();
       attachPlayerObserver();
     }
@@ -211,16 +334,18 @@
       videoId = "";
       segments = [];
       skipped.clear();
+      removeNotice();
     }
 
     return {
       id: "sponsorblock",
+      storageKeys: ["sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices"],
       label: "Sponsor ve Segment Atlayıcı",
       category: "Oynatıcı",
-      introducedInVersion: "0.1.0-dev.28",
+      introducedInVersion: "0.1.0-dev.29",
       isNew: true,
-      description: "SponsorBlock topluluk segmentlerini otomatik atlar.",
-      details: "SponsorBlock topluluk veritabanındaki sponsor segmentlerini veya seçilen tüm segment kategorilerini otomatik atlar. Video kimliği ve kategoriye göre sonuçları 10 dakika önbelleğe alır. Yalnızca video zaman çizelgesini ileri alır; oy göndermez veya video verisini başka bir servise yüklemez.",
+      description: "SponsorBlock topluluk segmentlerini otomatik veya elle atlar.",
+      details: "SponsorBlock topluluk veritabanından sponsor ve diğer atlanabilir segmentleri alır. Otomatik atlama veya ekrandaki Atla düğmesi seçilebilir; otomatik atlamada 5 saniyelik Geri al bildirimi sunulur. Video kimliği uzantı arka planında tek turlu SHA-256 ile önek olarak sorgulanır ve sonuçlar 10 dakika önbelleğe alınır. Oy verme ve segment gönderme bu sürümde henüz yoktur.",
       defaultEnabled: false,
       settings,
       loadSettings,
