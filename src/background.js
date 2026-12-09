@@ -100,7 +100,8 @@
         typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
       return { ok: false, error: "Invalid SponsorBlock vote request." };
     }
-    const queryValues = { UUID: uuid, videoID: videoId, userID: localUserId };
+    const publicUserId = await getPublicUserId(localUserId);
+    const queryValues = { UUID: uuid, videoID: videoId, userID: publicUserId };
     if (validCategoryVote) queryValues.category = category;
     else queryValues.type = String(vote);
     const query = new URLSearchParams(queryValues);
@@ -149,6 +150,7 @@
       categories.has(item.category) && ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType)
     );
     if (!valid) return { ok: false, error: "Invalid SponsorBlock segment data." };
+    const publicUserId = await getPublicUserId(localUserId);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
@@ -158,7 +160,7 @@
         cache: "no-store",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
-          videoID: videoId, userID: localUserId,
+          videoID: videoId, userID: publicUserId,
           segments, videoDuration: duration,
           userAgent: "YouTube-Master-Hub/0.1.0-dev.30"
         }),
@@ -232,6 +234,20 @@
 
   const publicIdentityCache = new Map();
 
+  async function getPublicUserId(localUserId) {
+    const cached = publicIdentityCache.get(localUserId);
+    if (cached) return cached;
+    let value = localUserId;
+    const encoder = new TextEncoder();
+    for (let i = 0; i < 5000; i++) {
+      const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+      value = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+    publicIdentityCache.set(localUserId, value);
+    if (publicIdentityCache.size > 100) publicIdentityCache.delete(publicIdentityCache.keys().next().value);
+    return value;
+  }
+
   async function handlePublicIdentityHash(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
@@ -241,18 +257,9 @@
     if (typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
       return { ok: false, error: "Invalid local identity." };
     }
-    const cached = publicIdentityCache.get(localUserId);
-    if (cached) return { ok: true, publicUserId: cached };
     try {
-      let value = localUserId;
-      const encoder = new TextEncoder();
-      for (let i = 0; i < 5000; i++) {
-        const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
-        value = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-      }
-      publicIdentityCache.set(localUserId, value);
-      if (publicIdentityCache.size > 100) publicIdentityCache.delete(publicIdentityCache.keys().next().value);
-      return { ok: true, publicUserId: value };
+      const publicUserId = await getPublicUserId(localUserId);
+      return { ok: true, publicUserId };
     } catch (error) {
       return { ok: false, error: error?.message || "Public identity hashing failed." };
     }
@@ -279,6 +286,7 @@
       return { ok: false, error: "Invalid DeArrow submission." };
     }
     if (title === null && thumbnail === null) return { ok: false, error: "A title or thumbnail submission is required." };
+    const publicUserId = await getPublicUserId(localUserId);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
@@ -286,7 +294,7 @@
         method: "POST", credentials: "omit", cache: "no-store",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
-          userID: localUserId, videoID: videoId, title, thumbnail, downvote,
+          userID: publicUserId, videoID: videoId, title, thumbnail, downvote,
           autoLock: false, videoDuration: duration, wasWarned: false, casualMode: false,
           userAgent: "YouTube-Master-Hub/0.1.0-dev.30"
         }),
