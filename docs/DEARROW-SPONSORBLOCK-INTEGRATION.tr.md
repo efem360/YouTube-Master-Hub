@@ -88,3 +88,8 @@ Public User ID hash olduğu için doğrudan elle düzenlenemez. Kimliği değiş
 Önceki uygulama yüzde göstergesini Remix düğmesinin içindeki .ytSpecTouchFeedbackShapeStroke alanına bağlamıştı. YouTube DOM'unda Remix kontrolü bulunamayınca gösterge de kaldırılıyordu. dev.29 yaklaşımı, Remix kontrolünü label/tooltip ve yakın button wrapper'larından bulur; mevcut kontrolü aynı DOM yuvasında klonlanmış, devre dışı ve pointer-events kapalı bir yüzde kontrolüyle değiştirir. Böylece Remix işlevi kaldırılır, yüzde aynı konumda kalır ve kullanıcı tıklaması almaz. Shorts modülü kapatıldığında orijinal Remix kontrolü geri yüklenir.
 
 Canlı YouTube ekranında bu DOM değişiminin Chrome ve Firefox üzerinde görsel kabul testi henüz yapılmadı. Regresyon testleri kaynak kod yapısını ve lifecycle temizliğini denetler; YouTube'un güncel DOM'unda hedefin gerçekten bulunduğunu tek başına kanıtlamaz.
+
+
+## Lisans notu
+
+SponsorBlock ve DeArrow upstream depoları GPL-3.0 lisansını kullanır. dev.29 uygulaması upstream kaynak dosyalarını birebir kopyalamaz; API sözleşmeleri, veri modeli ve gözlemlenen davranışlar WebExtension mimarisine özgün biçimde uyarlanmıştır. İleride upstream kaynak kodundan doğrudan modül taşınırsa GPL-3.0 yükümlülükleri ve Master-Hub deposunun dağıtım lisansı ayrıca değerlendirilmelidir.
