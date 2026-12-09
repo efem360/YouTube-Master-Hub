@@ -1,14 +1,28 @@
 (() => {
   "use strict";
 
-  const LOCAL_KEY = "serviceIdentity.localUserId";
-  const PUBLIC_KEY = "serviceIdentity.publicUserId";
   const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   const VALID_LOCAL = /^[A-Za-z0-9]{36,128}$/;
   const VALID_PUBLIC = /^[a-f0-9]{64}$/;
-  let localPromise = null;
-  let publicPromise = null;
-  let cachedLocalValue = null;
+  const SERVICES = Object.freeze({
+    sponsorBlock: Object.freeze({
+      local: "identity.sponsorBlock.localUserId",
+      public: "identity.sponsorBlock.publicUserId"
+    }),
+    deArrow: Object.freeze({
+      local: "identity.deArrow.localUserId",
+      public: "identity.deArrow.publicUserId"
+    })
+  });
+  const localPromises = new Map();
+  const publicPromises = new Map();
+  const cachedLocalValues = new Map();
+
+  function getService(service) {
+    const config = SERVICES[service];
+    if (!config) throw new Error("Bilinmeyen kimlik servisi.");
+    return config;
+  }
 
   function generateLocalId() {
     const values = new Uint32Array(36);
@@ -18,26 +32,29 @@
     return result;
   }
 
-  async function getLocal(storage) {
-    if (localPromise) return localPromise;
-    localPromise = (async () => {
-      let value = await storage.get(LOCAL_KEY, "");
+  async function getLocal(storage, service) {
+    const config = getService(service);
+    if (localPromises.has(service)) return localPromises.get(service);
+    const promise = (async () => {
+      let value = await storage.get(config.local, "");
       if (typeof value !== "string" || !VALID_LOCAL.test(value)) {
         value = generateLocalId();
-        await storage.set(LOCAL_KEY, value);
+        await storage.set(config.local, value);
       }
-      cachedLocalValue = value;
+      cachedLocalValues.set(service, value);
       return value;
     })();
-    try { return await localPromise; }
-    catch (error) { localPromise = null; throw error; }
+    localPromises.set(service, promise);
+    try { return await promise; }
+    catch (error) { localPromises.delete(service); throw error; }
   }
 
-  async function getPublic(storage) {
-    if (publicPromise) return publicPromise;
-    publicPromise = (async () => {
-      const local = await getLocal(storage);
-      const cached = await storage.get(PUBLIC_KEY, null);
+  async function getPublic(storage, service) {
+    const config = getService(service);
+    if (publicPromises.has(service)) return publicPromises.get(service);
+    const promise = (async () => {
+      const local = await getLocal(storage, service);
+      const cached = await storage.get(config.public, null);
       if (cached && cached.local === local && VALID_PUBLIC.test(cached.value || "")) return cached.value;
       const api = globalThis.browser || globalThis.chrome;
       const response = await api?.runtime?.sendMessage?.({
@@ -46,40 +63,43 @@
       });
       const value = response?.ok === true ? response.publicUserId : "";
       if (!VALID_PUBLIC.test(value)) throw new Error(response?.error || "Public User ID hesaplanamadı.");
-      await storage.set(PUBLIC_KEY, { local, value });
+      await storage.set(config.public, { local, value });
       return value;
     })();
-    try { return await publicPromise; }
-    catch (error) { publicPromise = null; throw error; }
+    publicPromises.set(service, promise);
+    try { return await promise; }
+    catch (error) { publicPromises.delete(service); throw error; }
   }
 
-  async function setLocal(storage, value) {
+  async function setLocal(storage, service, value) {
+    const config = getService(service);
     const normalized = String(value || "").trim();
     if (!VALID_LOCAL.test(normalized)) {
       throw new Error("Yerel kimlik 36-128 karakter uzunluğunda, yalnızca harf ve rakamlardan oluşmalıdır.");
     }
-    await storage.set(LOCAL_KEY, normalized);
-    await storage.set(PUBLIC_KEY, null);
-    cachedLocalValue = normalized;
-    localPromise = Promise.resolve(normalized);
-    publicPromise = null;
-    return await getPublic(storage);
+    await storage.set(config.local, normalized);
+    await storage.set(config.public, null);
+    cachedLocalValues.set(service, normalized);
+    localPromises.set(service, Promise.resolve(normalized));
+    publicPromises.delete(service);
+    return await getPublic(storage, service);
   }
 
-  async function regenerate(storage) {
-    const value = generateLocalId();
-    return await setLocal(storage, value);
+  async function regenerate(storage, service) {
+    return await setLocal(storage, service, generateLocalId());
   }
 
   const extensionApi = globalThis.browser || globalThis.chrome;
   extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== "local") return;
-    if (changes[LOCAL_KEY] && changes[LOCAL_KEY].newValue !== cachedLocalValue) {
-      cachedLocalValue = null;
-      localPromise = null;
-      publicPromise = null;
-    } else if (changes[PUBLIC_KEY] && changes[PUBLIC_KEY].newValue?.local !== cachedLocalValue) {
-      publicPromise = null;
+    for (const [service, config] of Object.entries(SERVICES)) {
+      if (changes[config.local] && changes[config.local].newValue !== cachedLocalValues.get(service)) {
+        cachedLocalValues.delete(service);
+        localPromises.delete(service);
+        publicPromises.delete(service);
+      } else if (changes[config.public] && changes[config.public].newValue?.local !== cachedLocalValues.get(service)) {
+        publicPromises.delete(service);
+      }
     }
   });
 
@@ -88,6 +108,6 @@
     getPublic,
     setLocal,
     regenerate,
-    keys: Object.freeze({ local: LOCAL_KEY, public: PUBLIC_KEY })
+    services: Object.freeze(Object.keys(SERVICES))
   });
 })();
