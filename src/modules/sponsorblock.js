@@ -95,14 +95,13 @@
         requestToken++;
         segments = [];
         skipped.clear();
-        const lookupToken = requestToken;
         try {
           const result = await fetchSegments(id);
-          if (lookupToken === requestToken && enabled && getVideoId() === id && Array.isArray(result)) {
+          if (enabled && videoId === id && getVideoId() === id && Array.isArray(result)) {
             segments = result;
           }
         } catch (error) {
-          if (lookupToken === requestToken && enabled && getVideoId() === id) {
+          if (enabled && videoId === id && getVideoId() === id) {
             console.warn("[YTMH] SponsorBlock lookup failed:", error);
           }
         }
