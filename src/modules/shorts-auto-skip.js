@@ -191,7 +191,15 @@
       hud = document.createElement("span");
       hud.id = "ytmh-shorts-progress";
       hud.setAttribute("aria-live", "off");
-      hud.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 2px;box-sizing:border-box;color:inherit;font:700 10px/1 Roboto,Arial,sans-serif;letter-spacing:-.2px;text-shadow:0 1px 2px rgba(0,0,0,.75);white-space:nowrap;pointer-events:none;";
+      hud.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:42px;padding:2px 3px;box-sizing:border-box;color:#000;font:700 10px/1 Roboto,Arial,sans-serif;letter-spacing:-.2px;text-shadow:none;white-space:nowrap;pointer-events:none;";
+      const percentage = document.createElement("span");
+      percentage.className = "ytmh-shorts-progress-value";
+      percentage.style.cssText = "color:#000;font:700 10px/1 Roboto,Arial,sans-serif;text-shadow:none;";
+      const label = document.createElement("span");
+      label.className = "ytmh-shorts-progress-label";
+      label.textContent = "İlerleme";
+      label.style.cssText = "color:#000;font:500 8px/1 Roboto,Arial,sans-serif;text-shadow:none;";
+      hud.append(percentage, label);
       progressButton.append(hud);
       return true;
     }
@@ -206,12 +214,12 @@
       if (!ensureHud()) return;
       const tenth = Math.max(0, Math.min(1000, Math.floor(progress * 10)));
       const value = "◷ " + (tenth / 10).toFixed(1) + "%";
-      const color = progress >= 98 ? "#f44336" : progress >= 95 ? "#ff9800" : "#4caf50";
+      const color = "#000000";
       const now = Date.now();
       if (!force && value === lastHudValue && color === lastHudColor) return;
       if (!force && now - lastHudUpdate < 180 && color === lastHudColor) return;
       if (value !== lastHudValue) {
-        hud.textContent = value;
+        hud.querySelector(".ytmh-shorts-progress-value").textContent = value;
         lastHudValue = value;
       }
       if (color !== lastHudColor) {

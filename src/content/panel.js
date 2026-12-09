@@ -572,7 +572,7 @@
     const controls = new Map();
     const cards = new Map();
     const categories = new Map();
-    const categoryOrder = ["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Müzik", "Diğer", "Güvenlik ve Gizlilik"];
+    const categoryOrder = ["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Müzik", "Diğer"];
 
     function refreshModuleControls() {
       const prerequisitesReady = globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true;

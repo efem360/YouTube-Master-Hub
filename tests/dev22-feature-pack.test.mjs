@@ -174,3 +174,11 @@ test("tabbed watch layout only moves the page's primary description/comments and
   assert.doesNotMatch(source, /flexy\.querySelector\(selector\)\|\|document\.querySelector\(selector\)/);
   new vm.Script(source);
 });
+
+
+test("Blacklist module is grouped under content control and the empty privacy category is removed", async () => {
+  const blacklist = await read("src/modules/blacklist-manager.js");
+  const panel = await read("src/content/panel.js");
+  assert.match(blacklist, /category:"İçerik kontrolü"/);
+  assert.doesNotMatch(panel, /"Güvenlik ve Gizlilik"/);
+});

@@ -128,3 +128,13 @@ test("SponsorBlock draws category-colored preview segments and exposes opacity c
   assert.match(source, /previewbar\.replaceChildren\(fragment\)/);
   new vm.Script(source);
 });
+
+
+test("Shorts progress replacement uses a black percentage and the İlerleme caption", async () => {
+  const source = await read("src/modules/shorts-auto-skip.js");
+  assert.match(source, /ytmh-shorts-progress-value/);
+  assert.match(source, /ytmh-shorts-progress-label/);
+  assert.match(source, /label\.textContent = "İlerleme"/);
+  assert.match(source, /color:#000/);
+  new vm.Script(source);
+});
