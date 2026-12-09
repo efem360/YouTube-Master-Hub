@@ -99,9 +99,16 @@
     try {
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(videoId));
       const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      const allowedActionTypes = new Set(["skip", "mute"]);
+      const actionTypes = Array.isArray(message?.actionTypes) && message.actionTypes.length
+        ? [...new Set(message.actionTypes)]
+        : ["skip"];
+      if (actionTypes.some(type => !allowedActionTypes.has(type))) {
+        return { ok: false, error: "Invalid SponsorBlock action type." };
+      }
       const query = new URLSearchParams({
         categories: JSON.stringify([...new Set(categories)]),
-        actionTypes: JSON.stringify(["skip"]),
+        actionTypes: JSON.stringify(actionTypes),
         trimUUIDs: "5"
       });
       const response = await fetch("https://sponsor.ajay.app/api/skipSegments/" + hash.slice(0, 5) + "?" + query, {

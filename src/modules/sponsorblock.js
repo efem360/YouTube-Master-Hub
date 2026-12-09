@@ -16,6 +16,9 @@
     let previewbarEnabled = true;
     let previewbarOpacity = 0.8;
     let previewbar = null;
+    let muteSegmentsEnabled = true;
+    let muteRestoreState = null;
+    let activeMuteSegmentId = "";
     let video = null;
     let videoId = "";
     let requestToken = 0;
@@ -64,7 +67,8 @@
         ]
       },
       { key: "previewbar", label: "Zaman çizelgesinde segmentleri göster", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
-      { key: "previewbarOpacity", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] }
+      { key: "previewbarOpacity", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] },
+      { key: "muteSegments", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
     ];
 
     function getVideoId() {
@@ -186,7 +190,8 @@
       const request = runtime.sendMessage({
         type: MESSAGE,
         videoId: id,
-        categories: CATEGORIES[categoryMode]
+        categories: CATEGORIES[categoryMode],
+        actionTypes: muteSegmentsEnabled ? ["skip", "mute"] : ["skip"]
       }).then(response => {
         if (!response?.ok || response.videoId !== id || !Array.isArray(response.segments)) {
           throw new Error(response?.error || "SponsorBlock yanıtı geçersiz.");
@@ -200,7 +205,8 @@
           id: item.UUID,
           start: item.segment[0],
           end: item.segment[1],
-          category: typeof item.category === "string" ? item.category : "sponsor"
+          category: typeof item.category === "string" ? item.category : "sponsor",
+          actionType: item.actionType === "mute" ? "mute" : "skip"
         })).sort((a, b) => a.start - b.start);
         cache.set(key, { time: Date.now(), items: valid });
         if (cache.size > 80) cache.delete(cache.keys().next().value);
@@ -249,7 +255,19 @@
     function onTimeUpdate() {
       if (!enabled || !video || !segments.length || !videoId || getVideoId() !== videoId) return;
       const current = video.currentTime;
-      const segment = segments.find(item => current >= item.start && current < item.end);
+      const muteSegment = muteSegmentsEnabled
+        ? segments.find(item => item.actionType === "mute" && current >= item.start && current < item.end)
+        : null;
+      if (muteSegment && activeMuteSegmentId !== muteSegment.id) {
+        if (muteRestoreState === null) muteRestoreState = video.muted;
+        activeMuteSegmentId = muteSegment.id;
+        video.muted = true;
+      } else if (!muteSegment && activeMuteSegmentId) {
+        if (muteRestoreState === false && video) video.muted = false;
+        activeMuteSegmentId = "";
+        muteRestoreState = null;
+      }
+      const segment = segments.find(item => item.actionType === "skip" && current >= item.start && current < item.end);
       if (!segment) {
         if (skipMode === "manual") removeNotice();
         return;
@@ -328,6 +346,7 @@
       showNotices = await storage.get("sponsorBlock.showNotices", true) !== false;
       previewbarEnabled = await storage.get("sponsorBlock.previewbar", true) !== false;
       previewbarOpacity = Math.max(0.2, Math.min(1, Number(await storage.get("sponsorBlock.previewbarOpacity", 80)) / 100 || 0.8));
+      muteSegmentsEnabled = await storage.get("sponsorBlock.muteSegments", true) !== false;
       if (!Object.hasOwn(CATEGORIES, categoryMode)) categoryMode = "sponsor";
       if (!["auto", "manual"].includes(skipMode)) skipMode = "auto";
       settings[0].value = categoryMode;
@@ -335,6 +354,7 @@
       settings[2].value = showNotices ? "on" : "off";
       settings[3].value = previewbarEnabled ? "on" : "off";
       settings[4].value = String(Math.round(previewbarOpacity * 100));
+      settings[5].value = muteSegmentsEnabled ? "on" : "off";
     }
 
     async function setSetting(key, value) {
@@ -377,6 +397,19 @@
         settings[4].value = value;
         await storage.set("sponsorBlock.previewbarOpacity", Number(value));
         renderPreviewbar();
+        return;
+      }
+      if (key === "muteSegments" && ["on", "off"].includes(value)) {
+        muteSegmentsEnabled = value === "on";
+        settings[5].value = value;
+        await storage.set("sponsorBlock.muteSegments", muteSegmentsEnabled);
+        cache.clear();
+        if (!muteSegmentsEnabled && activeMuteSegmentId && video) {
+          if (muteRestoreState === false) video.muted = false;
+          activeMuteSegmentId = "";
+          muteRestoreState = null;
+        }
+        if (enabled) { videoId = ""; await syncVideo(); }
         return;
       }
       throw new Error("Geçersiz SponsorBlock ayarı.");
@@ -422,11 +455,14 @@
       skipped.clear();
       removeNotice();
       removePreviewbar();
+      if (activeMuteSegmentId && muteRestoreState === false && video) video.muted = false;
+      activeMuteSegmentId = "";
+      muteRestoreState = null;
     }
 
     return {
       id: "sponsorblock",
-      storageKeys: ["sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices", "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity"],
+      storageKeys: ["sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices", "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity", "sponsorBlock.muteSegments"],
       label: "Sponsor ve Segment Atlayıcı",
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.30",

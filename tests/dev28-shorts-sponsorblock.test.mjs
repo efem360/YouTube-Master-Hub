@@ -138,3 +138,18 @@ test("Shorts progress replacement uses a black percentage and the İlerleme capt
   assert.match(source, /color:#000/);
   new vm.Script(source);
 });
+
+
+test("SponsorBlock mute action segments are fetched and restore the previous audio state", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  const background = await read("src/background.js");
+  assert.match(source, /actionTypes: muteSegmentsEnabled \? \["skip", "mute"\]/);
+  assert.match(source, /actionType: item\.actionType === "mute" \? "mute" : "skip"/);
+  assert.match(source, /video\.muted = true/);
+  assert.match(source, /muteRestoreState === false/);
+  assert.match(source, /sponsorBlock\.muteSegments/);
+  assert.match(background, /allowedActionTypes = new Set\(\["skip", "mute"\]\)/);
+  assert.match(background, /actionTypes: JSON\.stringify\(actionTypes\)/);
+  new vm.Script(source);
+  new vm.Script(background);
+});
