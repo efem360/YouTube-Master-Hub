@@ -144,7 +144,7 @@ test("SponsorBlock mute action segments are fetched and restore the previous aud
   const source = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
   assert.match(source, /actionTypes: muteSegmentsEnabled \? \["skip", "mute"\]/);
-  assert.match(source, /actionType: item\.actionType === "mute" \? "mute" : "skip"/);
+  assert.match(source, /const actionType = \["skip", "mute", "full", "poi", "chapter"\]/);
   assert.match(source, /video\.muted = true/);
   assert.match(source, /if \(activeMuteSegmentId && muteRestoreState === false\) video\.muted = false/);
   assert.match(source, /sponsorBlock\.muteSegments/);
