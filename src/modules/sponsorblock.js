@@ -106,8 +106,17 @@
     }
 
     function getRuntime() {
-      const api = globalThis.browser || globalThis.chrome;
-      return api?.runtime && typeof api.runtime.sendMessage === "function" ? api.runtime : null;
+      try {
+        const api = globalThis.browser || globalThis.chrome;
+        const runtime = api?.runtime;
+        return runtime?.id && typeof runtime.sendMessage === "function" ? runtime : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function isInvalidExtensionContext(error) {
+      return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
     }
 
     function removeNotice() {
@@ -507,7 +516,7 @@
             renderPreviewbar();
           }
         } catch (error) {
-          if (enabled && videoId === id && getVideoId() === id) {
+          if (enabled && videoId === id && getVideoId() === id && !isInvalidExtensionContext(error)) {
             console.warn("[YTMH] SponsorBlock lookup failed:", error);
           }
         }
@@ -595,7 +604,10 @@
       stopWatchingVideo();
       video = candidate;
       timeUpdateHandler = onTimeUpdate;
-      metadataHandler = onTimeUpdate;
+      metadataHandler = () => {
+        onTimeUpdate();
+        renderPreviewbar();
+      };
       video.addEventListener("timeupdate", timeUpdateHandler);
       video.addEventListener("loadedmetadata", metadataHandler);
       video.addEventListener("emptied", metadataHandler);
@@ -607,7 +619,23 @@
       if (!root || root === playerRoot) return;
       observer?.disconnect();
       playerRoot = root;
-      observer = new MutationObserver(() => { bindVideo(); renderPreviewbar(); });
+      const containsVideo = node => {
+        if (!node || node.nodeType !== 1) return false;
+        if (node.matches?.("video")) return true;
+        return Boolean(node.querySelector?.("video"));
+      };
+      observer = new MutationObserver(records => {
+        // The previewbar and notices are children of the player. Observing every
+        // player mutation and re-rendering the previewbar here creates a
+        // self-triggering MutationObserver loop (and can freeze YouTube).
+        for (const record of records) {
+          if (record.type !== "childList") continue;
+          if ([...(record.addedNodes || []), ...(record.removedNodes || [])].some(containsVideo)) {
+            bindVideo();
+            break;
+          }
+        }
+      });
       observer.observe(root, { childList: true, subtree: true });
     }
 
