@@ -73,17 +73,18 @@ test("panel keyboard isolation is installed before YouTube page listeners", asyn
   new vm.Script(entry);
 });
 
-test("subscription filters process added cards rather than rescanning full feed", async () => {
+test("subscription modules share the DOM mutation bus and process added renderer subtrees", async () => {
   const filter = await read("src/modules/subscriptions-only-feed.js");
   const highlighter = await read("src/modules/subscribed-channel-highlighter.js");
-  assert.ok(filter.includes("function scanAdded(node, cards = new Set(), root = pageRoot())"));
-  assert.ok(filter.includes("new MutationObserver(handleMutations)"));
-  assert.ok(filter.includes("scanAdded(node, cards, root)"));
-  assert.ok(!filter.includes("new MutationObserver(scheduleScan)"));
-  assert.ok(highlighter.includes("function scanAdded(node)"));
-  assert.ok(highlighter.includes("new MutationObserver(handleMutations)"));
-  assert.ok(!highlighter.includes("new MutationObserver(scheduleScan)"));
-  assert.ok(highlighter.includes('attributeFilter: ["href"]'));
+  for (const source of [filter, highlighter]) {
+    assert.ok(source.includes("globalThis.YTMH.DOMMutationBus.subscribe"));
+    assert.ok(source.includes('attributes: ["href", "channel-id", "data-channel-id"]'));
+    assert.ok(source.includes("deep: true"));
+    assert.ok(source.includes("unsubscribeMutations?.()"));
+    assert.ok(!source.includes("new MutationObserver"));
+  }
+  assert.ok(filter.includes("callback: ({ node }) => updateCard(node)"));
+  assert.ok(highlighter.includes("function processMutationNode(node)"));
   assert.ok(highlighter.includes("processLink(link, pageRoot)"));
   new vm.Script(filter);
   new vm.Script(highlighter);
