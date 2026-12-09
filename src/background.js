@@ -78,7 +78,7 @@
   }
 
   const SPONSORBLOCK_CATEGORIES = new Set([
-    "sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "music_offtopic", "filler"
+    "sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "music_offtopic", "filler"
   ]);
 
   async function handleSponsorBlockRequest(message, sender) {
@@ -97,12 +97,14 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
     try {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(videoId));
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
       const query = new URLSearchParams({
-        videoID: videoId,
         categories: JSON.stringify([...new Set(categories)]),
-        actionTypes: JSON.stringify(["skip"])
+        actionTypes: JSON.stringify(["skip"]),
+        trimUUIDs: "5"
       });
-      const response = await fetch("https://sponsor.ajay.app/api/skipSegments?" + query, {
+      const response = await fetch("https://sponsor.ajay.app/api/skipSegments/" + hash.slice(0, 5) + "?" + query, {
         method: "GET",
         credentials: "omit",
         cache: "no-store",
@@ -113,7 +115,9 @@
       if (!response.ok) return { ok: false, error: "SponsorBlock API HTTP " + response.status };
       const data = await response.json();
       if (!Array.isArray(data)) return { ok: false, error: "Invalid SponsorBlock API response." };
-      return { ok: true, videoId, segments: data };
+      const record = data.find(item => item && item.videoID === videoId);
+      const segments = Array.isArray(record?.segments) ? record.segments : [];
+      return { ok: true, videoId, segments };
     } catch (error) {
       return {
         ok: false,
