@@ -111,37 +111,87 @@
       }, wait);
     }
 
-    function findRemixStroke() {
-      const strokes = document.querySelectorAll(".ytSpecTouchFeedbackShapeStroke");
-      for (const stroke of strokes) {
-        const control = stroke.closest("button, [role='button'], yt-button-shape, ytd-button-renderer");
-        if (!control) continue;
-        const label = [
-          control.getAttribute("aria-label"),
-          control.getAttribute("title"),
-          control.textContent
-        ].filter(Boolean).join(" ").toLocaleLowerCase();
-        if (/\b(remix|remiks)\b/.test(label)) return stroke;
+    function findRemixControl() {
+      const matches = [];
+      for (const selector of [
+        ".ytSpecTouchFeedbackShapeStroke",
+        "button[aria-label*='Remix' i]",
+        "button[aria-label*='Remiks' i]",
+        "[role='button'][aria-label*='Remix' i]",
+        "[role='button'][aria-label*='Remiks' i]",
+        "[data-tooltip-text*='Remix' i]",
+        "[data-tooltip-text*='Remiks' i]"
+      ]) {
+        for (const element of document.querySelectorAll(selector)) {
+          const clickable = element.matches("button, [role='button']")
+            ? element
+            : (element.closest("button, [role='button']") || element.closest("yt-button-shape, ytd-button-renderer"));
+          if (!clickable || clickable === progressButton) continue;
+          let node = element;
+          let label = "";
+          for (let depth = 0; node && depth < 7; depth++, node = node.parentElement) {
+            label += " " + [
+              node.getAttribute?.("aria-label"),
+              node.getAttribute?.("title"),
+              node.getAttribute?.("data-tooltip-text"),
+              node.textContent?.slice(0, 160)
+            ].filter(Boolean).join(" ");
+          }
+          if (/\b(remix|remiks)\b/i.test(label)) {
+            const actualButton = clickable.matches("button")
+              ? clickable
+              : (clickable.querySelector("button") || clickable);
+            matches.push(actualButton);
+          }
+        }
       }
-      return null;
+      return matches.find(element => element?.isConnected) || null;
+    }
+
+    function restoreRemixControl() {
+      if (progressButton?.isConnected && remixControl) {
+        progressButton.replaceWith(remixControl);
+      } else if (progressButton?.isConnected) {
+        progressButton.remove();
+      }
+      hud?.remove();
+      hud = null;
+      remixControl = null;
+      progressButton = null;
     }
 
     function ensureHud() {
-      const target = findRemixStroke();
+      const target = findRemixControl();
       if (!target) {
-        hud?.remove();
-        hud = null;
+        restoreRemixControl();
         return false;
       }
-      if (hud?.parentElement !== target) {
-        hud?.remove();
-        hud = document.createElement("span");
-        hud.id = "ytmh-shorts-progress";
-        hud.setAttribute("aria-live", "off");
-        hud.setAttribute("aria-label", "Shorts video ilerlemesi");
-        hud.style.cssText = "position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding:0 0 3px;box-sizing:border-box;color:#fff;font:700 9px/1 Roboto,Arial,sans-serif;letter-spacing:-.2px;text-shadow:0 1px 3px rgba(0,0,0,.95);white-space:nowrap;pointer-events:none;";
-        target.append(hud);
+      if (target === progressButton && target.isConnected && hud?.parentElement === target) return true;
+      restoreRemixControl();
+      if (!target.isConnected) return false;
+
+      const replacement = target.cloneNode(false);
+      if (replacement instanceof HTMLButtonElement) {
+        replacement.type = "button";
+        replacement.disabled = true;
       }
+      replacement.removeAttribute("aria-label");
+      replacement.removeAttribute("title");
+      replacement.removeAttribute("data-tooltip-text");
+      replacement.setAttribute("aria-label", "Shorts video ilerlemesi");
+      replacement.setAttribute("aria-disabled", "true");
+      replacement.tabIndex = -1;
+      replacement.style.pointerEvents = "none";
+      replacement.style.cursor = "default";
+      target.replaceWith(replacement);
+      remixControl = target;
+      progressButton = replacement;
+
+      hud = document.createElement("span");
+      hud.id = "ytmh-shorts-progress";
+      hud.setAttribute("aria-live", "off");
+      hud.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:0 2px;box-sizing:border-box;color:inherit;font:700 10px/1 Roboto,Arial,sans-serif;letter-spacing:-.2px;text-shadow:0 1px 2px rgba(0,0,0,.75);white-space:nowrap;pointer-events:none;";
+      progressButton.append(hud);
       return true;
     }
 
@@ -155,7 +205,7 @@
       }
       if (!ensureHud()) return;
       const tenth = Math.max(0, Math.min(1000, Math.floor(progress * 10)));
-      const value = "🎬 " + (tenth / 10).toFixed(1) + "%";
+      const value = "◷ " + (tenth / 10).toFixed(1) + "%";
       const color = progress >= 98 ? "#f44336" : progress >= 95 ? "#ff9800" : "#4caf50";
       const now = Date.now();
       if (!force && value === lastHudValue && color === lastHudColor) return;
@@ -165,7 +215,7 @@
         lastHudValue = value;
       }
       if (color !== lastHudColor) {
-        hud.style.borderColor = color;
+        hud.style.color = color;
         lastHudColor = color;
       }
       lastHudUpdate = now;
