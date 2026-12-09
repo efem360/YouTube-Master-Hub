@@ -369,8 +369,59 @@
           send.disabled = false;
         }
       });
+      const voteTitle = async downvote => {
+        try {
+          const branding = await fetchBranding(videoId);
+          const item = accepted(branding?.titles);
+          if (!item) throw new Error("Oy verilecek kabul edilmiş başlık bulunamadı.");
+          const activeVideo = document.querySelector("#movie_player video");
+          const localUserId = await globalThis.YTMH.serviceIdentity.getLocal(storage, "deArrow");
+          const response = await getRuntime().sendMessage({
+            type: SUBMIT_MESSAGE, videoId, localUserId,
+            title: { title: item.title, original: !!item.original }, thumbnail: null,
+            videoDuration: Number(activeVideo?.duration), downvote
+          });
+          if (!response?.ok) throw new Error(response?.error || "Başlık oyu gönderilemedi.");
+          status.textContent = downvote ? "Başlık olumsuz oylandı." : "Başlık olumlu oylandı.";
+          cache.delete(videoId);
+        } catch (error) { status.textContent = error?.message || "Başlık oyu gönderilemedi."; }
+      };
+      const voteThumbnail = async downvote => {
+        try {
+          const branding = await fetchBranding(videoId);
+          const item = accepted(branding?.thumbnails);
+          if (!item) throw new Error("Oy verilecek kabul edilmiş küçük resim bulunamadı.");
+          const activeVideo = document.querySelector("#movie_player video");
+          const localUserId = await globalThis.YTMH.serviceIdentity.getLocal(storage, "deArrow");
+          const response = await getRuntime().sendMessage({
+            type: SUBMIT_MESSAGE, videoId, localUserId,
+            title: null,
+            thumbnail: item.original ? { original: true } : { timestamp: Number(item.timestamp), original: false },
+            videoDuration: Number(activeVideo?.duration), downvote
+          });
+          if (!response?.ok) throw new Error(response?.error || "Küçük resim oyu gönderilemedi.");
+          status.textContent = downvote ? "Küçük resim olumsuz oylandı." : "Küçük resim olumlu oylandı.";
+          cache.delete(videoId);
+        } catch (error) { status.textContent = error?.message || "Küçük resim oyu gönderilemedi."; }
+      };
+      const voteRow = document.createElement("div");
+      voteRow.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;";
+      const makeVoteButton = (label, handler) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.style.cssText = useCurrent.style.cssText;
+        button.addEventListener("click", () => void handler());
+        return button;
+      };
+      voteRow.append(
+        makeVoteButton("Başlık +1", () => voteTitle(false)),
+        makeVoteButton("Başlık -1", () => voteTitle(true)),
+        makeVoteButton("Küçük resim +1", () => voteThumbnail(false)),
+        makeVoteButton("Küçük resim -1", () => voteThumbnail(true))
+      );
       close.addEventListener("click", () => { panel.hidden = true; panel.style.display = "none"; });
-      panel.append(heading,title,timestamp,useCurrent,status,send,close);
+      panel.append(heading,title,timestamp,useCurrent,status,send,voteRow,close);
       launcher.addEventListener("click", () => {
         panel.hidden = !panel.hidden;
         panel.style.display = panel.hidden ? "none" : "block";

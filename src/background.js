@@ -269,11 +269,13 @@
     const title = message?.title;
     const thumbnail = message?.thumbnail;
     const duration = Number(message?.videoDuration);
+    const downvote = message?.downvote === true;
     if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
         typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId) ||
         !Number.isFinite(duration) || duration <= 0 ||
-        (title !== null && (!title || typeof title.title !== "string" || !title.title.trim() || title.title.length > 200 || title.original !== false)) ||
-        (thumbnail !== null && (!thumbnail || thumbnail.original !== false || !Number.isFinite(thumbnail.timestamp) || thumbnail.timestamp < 0 || thumbnail.timestamp >= duration))) {
+        (title !== null && (!title || typeof title.title !== "string" || !title.title.trim() || title.title.length > 200 || typeof title.original !== "boolean")) ||
+        (thumbnail !== null && (!thumbnail || typeof thumbnail.original !== "boolean" ||
+          (!thumbnail.original && (!Number.isFinite(thumbnail.timestamp) || thumbnail.timestamp < 0 || thumbnail.timestamp >= duration)))) {
       return { ok: false, error: "Invalid DeArrow submission." };
     }
     if (title === null && thumbnail === null) return { ok: false, error: "A title or thumbnail submission is required." };
@@ -284,7 +286,7 @@
         method: "POST", credentials: "omit", cache: "no-store",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
-          userID: localUserId, videoID: videoId, title, thumbnail, downvote: false,
+          userID: localUserId, videoID: videoId, title, thumbnail, downvote,
           autoLock: false, videoDuration: duration, wasWarned: false, casualMode: false,
           userAgent: "YouTube-Master-Hub/0.1.0-dev.30"
         }),
