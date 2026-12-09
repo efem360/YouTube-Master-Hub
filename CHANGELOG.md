@@ -326,7 +326,8 @@ The repository history did not contain a separate dev.3 version increment. No de
 - Added `YTMH.DOMMutationBus`, sharing one MutationObserver per DOM root.
 - Added selector subscriptions, unioned attribute filters, shallow-by-default matching, opt-in `deep: true`, callback error isolation, and unsubscribe/cleanup.
 - Registered the shared bus in Chrome and Firefox content-script manifests.
+- Migrated Subscribed Channel Highlighter and Subscriptions-only Feed to the shared bus, replacing their independent observers with subscription/unsubscribe lifecycle management.
 - Added tests for observer sharing, attribute filtering, shallow/deep matching, and subscription cleanup.
 
 ### Scope note
-- Existing feature modules have not yet migrated to the bus. This release is the tested foundation; module migrations follow incrementally.
+- Other feature modules have not yet migrated; further migrations will be incremental and separately regression-tested.
