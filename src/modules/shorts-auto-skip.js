@@ -30,6 +30,8 @@
     let mediaKey = "";
     let advancedMediaKey = "";
     let hud = null;
+    let remixControl = null;
+    let progressButton = null;
     let lastHudValue = "";
     let lastHudColor = "";
     let lastHudUpdate = 0;
@@ -197,8 +199,7 @@
 
     function updateHud(progress, force = false) {
       if (!isShortsPage()) {
-        hud?.remove();
-        hud = null;
+        restoreRemixControl();
         lastHudValue = "";
         lastHudColor = "";
         return;
@@ -255,8 +256,7 @@
     function bindVideo() {
       if (!enabled || !isShortsPage()) {
         unbindVideo();
-        hud?.remove();
-        hud = null;
+        restoreRemixControl();
         return;
       }
       ensureHud();
@@ -347,8 +347,7 @@
         playerObserver = null;
         playerRoot = null;
         bindRetryCount = 0;
-        hud?.remove();
-        hud = null;
+        restoreRemixControl();
         return;
       }
       clearTimeout(bindRetryTimer);
@@ -387,8 +386,7 @@
       bindRetryTimer = null;
       bindRetryCount = 0;
       resetAdvance();
-      hud?.remove();
-      hud = null;
+      restoreRemixControl();
       lastHudValue = "";
       lastHudColor = "";
     }
