@@ -1,6 +1,6 @@
 # Mimari ve Proje Yapısı
 
-> **Güncel geliştirme durumu (2026-12-06):** `0.1.0-dev.23`, `fix/dev20-stability` dalında. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. [47596982810 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) 101/101 test ile Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ve CPU profili henüz yapılmadı. Yaş Sınırı Atlama kaynağı Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için kapsam dışında.
+> **Güncel geliştirme durumu (2026-12-09):** `0.1.0-dev.24` üzerinde `0.1.0-dev.25` ortak DOM Mutation Bus altyapısı geliştiriliyor. [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açık ve birleştirilmedi. Yeni bus henüz mevcut modüllere entegre edilmedi; otomatik test ve CI doğrulaması bekleniyor.
 
 
 ## Amaç
@@ -118,3 +118,16 @@ Atlanamayan oynatıcı reklamları bu CSS/DOM yaklaşımıyla engellenmez. Ağ k
 - `tabbed-watch-layout.js`: açıklama, yorum ve öneri düğümlerini placeholder ile taşıyıp geri yükler; `comments-side` ile karşılıklı dışlama kullanır.
 - `custom-wallpaper.js`: sıkıştırılmış JPEG data URL'sini `storage.local` içinde tutar; ağ isteği yapmaz.
 - `return-dislike-display.js`: Return YouTube Dislike uç noktasından salt-okunur sayı alır; manifestte yalnız bu API için host izni bulunur.
+
+
+## Ortak DOM Mutation Bus — dev.25 başlangıcı
+
+`src/shared/dom-mutation-bus.js`, aynı DOM kökü için tek bir `MutationObserver` paylaşan abonelik katmanıdır. Aboneler CSS seçicisi, callback ve isteğe bağlı attribute listesi verir. Child-list gözlemi varsayılandır; attribute gözlemi yalnızca en az bir abone talep ettiğinde açılır ve etkin abonelerin attribute adlarının birleşimiyle filtrelenir.
+
+- Varsayılan davranış sığ eşlemedir: eklenen düğümün kendisi ve isteğe bağlı eşleşen üst kart değerlendirilir.
+- Alt ağaç taraması yalnızca `deep: true` ile açılır.
+- Aynı callback teslimatında aynı eşleşen öğe yinelenmez.
+- Abonelik kapatıldığında observer seçenekleri yeniden yapılandırılır; son abone ayrıldığında observer disconnect edilir ve kök kaydı silinir.
+- Hata veren abone diğer abonelerin işlenmesini durdurmaz.
+
+Kullanım sözleşmesi: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeAncestors, callback })` bir `unsubscribe` fonksiyonu döndürür. Bu ilk sürüm altyapıyı ekler; mevcut modüller henüz bus'a taşınmadı. Modül geçişleri ayrı testlerle, kademeli yapılacaktır.
