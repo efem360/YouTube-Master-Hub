@@ -170,11 +170,6 @@
       hook: "#e6b3ff", filler: "#7300ff", music_offtopic: "#ff9900"
     };
     const CATEGORY_OPACITY = Object.fromEntries(Object.keys(CATEGORY_COLORS).map(category => [category, 0.8]));
-    const CATEGORY_LABELS = {
-      sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", interaction: "Etkileşim",
-      intro: "Giriş", outro: "Çıkış", preview: "Önizleme",
-      hook: "Kanca", filler: "Dolgu", music_offtopic: "Müzik dışı"
-    };
     const COLOR_OPTIONS = [
       { value: "#00d400", label: "Yeşil" }, { value: "#ffff00", label: "Sarı" },
       { value: "#ff9900", label: "Turuncu" }, { value: "#ff3333", label: "Kırmızı" },

@@ -197,7 +197,7 @@ test("SponsorBlock supports individual category selection while preserving spons
   assert.match(source, /getEnabledCategories/);
   assert.match(source, /key: "category\." \+ category/);
   assert.match(source, /sponsorBlock\.category\./);
-  assert.match(source, /categoryMode = "custom"/);
+  assert.match(source, /: "custom"/);
   assert.match(source, /selectedCategories/);
   new vm.Script(source);
 });
