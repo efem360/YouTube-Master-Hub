@@ -99,4 +99,4 @@ Unskippable player ads are not blocked by this CSS/DOM approach. Network-layer b
 - Unsubscribing recomputes observer options; the observer is disconnected and its root entry removed when the last subscriber leaves.
 - A failing subscriber does not prevent delivery to other subscribers.
 
-API: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeAncestors, callback })` returns an `unsubscribe` function. This change adds the shared foundation only; existing feature modules have not yet been migrated. Migrations will be incremental and separately tested.
+API: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeAncestors, callback })` returns an `unsubscribe` function. The first dev.25 migration moves Subscribed Channel Highlighter and Subscriptions-only Feed onto the bus. Other modules will be migrated incrementally with separate regression coverage.
