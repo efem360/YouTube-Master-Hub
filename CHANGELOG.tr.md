@@ -15,6 +15,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 ### Doğrulama
 - Yeni testler arka plan API taşımasını, içerik betiğinde doğrudan fetch bulunmamasını, eski yanıtların elenmesini ve Shorts kontrolünün varlığını denetler.
 - Gerçek YouTube sayfasında Chrome/Firefox kabul testi henüz yapılmadı; Shorts yerleşimi ve API erişimi canlı testte doğrulanmalıdır.
+- İlk CI denemesinde eski sürüm sabitleri ve API taşımasıyla değişen test beklentileri düzeltildi; son test/derleme sonucu ayrı CI çalışmasında doğrulanacaktır.
 
 ## 0.1.0-dev.25 — Ortak DOM Mutation Bus ve ilk modül migrasyonu
 
