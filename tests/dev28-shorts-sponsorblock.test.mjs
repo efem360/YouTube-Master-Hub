@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("Shorts auto-skip rebinds reused/replaced video elements and resets progress per media", async () => {
+test("Shorts auto-skip replaces Remix with a non-interactive progress control and restores it", async () => {
   const source = await read("src/modules/shorts-auto-skip.js");
   assert.match(source, /getMediaKey\(\)/);
   assert.match(source, /loadedmetadata/);
@@ -17,8 +17,12 @@ test("Shorts auto-skip rebinds reused/replaced video elements and resets progres
   assert.match(source, /now - lastHudUpdate < 180/);
   assert.match(source, /\.ytSpecTouchFeedbackShapeStroke/);
   assert.match(source, /findRemixControl/);
-  assert.match(source, /target\.append\(hud\)/);
-  assert.doesNotMatch(source, /position:fixed/);\n  assert.doesNotMatch(source, /findRemixStroke/);
+  assert.match(source, /target\.replaceWith\(replacement\)/);
+  assert.match(source, /progressButton\.append\(hud\)/);
+  assert.match(source, /replacement\.disabled = true/);
+  assert.match(source, /restoreRemixControl/);
+  assert.doesNotMatch(source, /findRemixStroke/);
+  assert.doesNotMatch(source, /position:fixed/);
   assert.doesNotMatch(source, /setInterval/);
   assert.doesNotMatch(source, /new MutationObserver\([^)]*\)\s*;\s*\w+\.observe\(document\.documentElement/);
   new vm.Script(source);
@@ -46,6 +50,32 @@ test("SponsorBlock module is registered in both browsers and uses background tra
   new vm.Script(background);
 });
 
+test("DeArrow module and identity helper are registered in both browsers", async () => {
+  const source = await read("src/modules/dearrow.js");
+  const identity = await read("src/shared/service-identity.js");
+  const background = await read("src/background.js");
+  const entry = await read("src/content/entry.js");
+  const chrome = JSON.parse(await read("manifest.chrome.json"));
+  const firefox = JSON.parse(await read("manifest.firefox.json"));
+  assert.match(entry, /createDeArrowModule\(storage\)/);
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/shared/service-identity.js"));
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/dearrow.js"));
+    assert.ok(manifest.host_permissions.includes("https://sponsor.ajay.app/*"));
+    assert.ok(manifest.host_permissions.includes("https://dearrow-thumb.ajay.app/*"));
+  }
+  assert.match(source, /YTMH_DEARROW_BRANDING_FETCH/);
+  assert.match(source, /api\/v1\/getThumbnail/);
+  assert.match(source, /ytmh-dearrow-original/);
+  assert.match(background, /handleDeArrowBrandingRequest/);
+  assert.match(background, /api\/branding\//);
+  assert.match(identity, /for \(let i = 0; i < 5000; i\+\+\)/);
+  assert.match(identity, /serviceIdentity/);
+  new vm.Script(source);
+  new vm.Script(identity);
+  new vm.Script(background);
+});
+
 test("Return YouTube Dislike count inherits native YouTube button typography", async () => {
   const source = await read("src/modules/return-dislike-display.js");
   assert.match(source, /ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent/);
@@ -56,11 +86,11 @@ test("Return YouTube Dislike count inherits native YouTube button typography", a
   new vm.Script(source);
 });
 
-test("dev.28 version and new module are consistently declared", async () => {
+test("dev.29 version is consistently declared", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.28");
-  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.28"/);
-  assert.match(panel, /version = "0\.1\.0-dev\.28"/);
+  assert.equal(pkg.version, "0.1.0-dev.29");
+  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.29"/);
+  assert.match(panel, /version = "0\.1\.0-dev\.29"/);
 });
