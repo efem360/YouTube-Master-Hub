@@ -235,8 +235,11 @@
       playerObserver?.disconnect();
       playerRoot = root;
       playerObserver = new MutationObserver(() => {
+        const currentRoot = document.querySelector("#shorts-player, ytd-shorts, ytd-reel-video-renderer");
+        if (currentRoot && currentRoot !== playerRoot) attachPlayerObserver();
         const candidate = findVideo();
         if (candidate !== video) bindVideo();
+        else checkProgress();
       });
       playerObserver.observe(root, {
         childList: true,
@@ -274,6 +277,8 @@
         hud = null;
         return;
       }
+      clearTimeout(bindRetryTimer);
+      bindRetryTimer = null;
       unbindVideo();
       playerObserver?.disconnect();
       playerObserver = null;
