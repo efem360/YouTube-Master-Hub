@@ -15,17 +15,31 @@
     let enabled = false;
     let delay = DEFAULT_DELAY;
     let video = null;
+    let playerRoot = null;
     let advanceTimer = null;
+    let bindRetryTimer = null;
+    let bindRetryCount = 0;
     let settings = [{ key: "delay", label: "Sonraki Shorts'a geçiş gecikmesi", value: DEFAULT_DELAY, options: DELAY_OPTIONS }];
     let navigationHandler = null;
     let timeUpdateHandler = null;
     let endedHandler = null;
     let metadataHandler = null;
+    let mediaResetHandler = null;
+    let playerObserver = null;
     let advancing = false;
+    let mediaKey = "";
+    let advancedMediaKey = "";
     let hud = null;
+    let lastHudValue = "";
+    let lastHudColor = "";
+    let lastHudUpdate = 0;
 
     function isShortsPage() {
-      return location.pathname.startsWith("/shorts/");
+      return /^\/shorts\/[A-Za-z0-9_-]+/.test(location.pathname);
+    }
+
+    function getMediaKey() {
+      return (location.pathname || "") + "|" + (video?.currentSrc || video?.src || "");
     }
 
     function resetAdvance() {
@@ -34,26 +48,62 @@
       advancing = false;
     }
 
+    function resetMediaState() {
+      resetAdvance();
+      advancedMediaKey = "";
+      lastHudValue = "";
+      lastHudColor = "";
+      lastHudUpdate = 0;
+      updateHud(0, true);
+    }
+
+    function findNextControl() {
+      const selectors = [
+        "#navigation-button-down button",
+        "#navigation-button-down",
+        "ytd-reel-player-overlay-renderer #navigation-button-down",
+        "button[aria-label='Next video']",
+        "button[aria-label='Sonraki video']",
+        "[aria-label='Next video']",
+        "[aria-label='Sonraki video']"
+      ];
+      for (const selector of selectors) {
+        const control = document.querySelector(selector);
+        if (control && !control.disabled && control.getAttribute("aria-disabled") !== "true") {
+          return control;
+        }
+      }
+      return null;
+    }
+
     function advance() {
-      if (!enabled || !isShortsPage() || advancing) return;
+      if (!enabled || !isShortsPage() || advancing || !video) return;
+      const key = getMediaKey();
+      if (advancedMediaKey === key) return;
+      advancedMediaKey = key;
       advancing = true;
-      const next = document.querySelector(
-        "#navigation-button-down button, ytd-reel-player-overlay-renderer #navigation-button-down, button[aria-label*='Next'], button[aria-label*='Sonraki']"
-      );
-      if (next && !next.disabled) {
+
+      const next = findNextControl();
+      if (next) {
         next.click();
       } else {
-        const container = document.querySelector("ytd-shorts, ytd-reel-video-renderer");
-        if (container) container.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+        const container = document.querySelector(
+          "#shorts-container, ytd-shorts #shorts-inner-container, ytd-shorts, ytd-reel-video-renderer"
+        );
+        if (container && typeof container.scrollBy === "function") {
+          container.scrollBy({ top: Math.max(1, window.innerHeight || 700), behavior: "smooth" });
+        }
       }
+
       advanceTimer = setTimeout(() => {
         advancing = false;
         advanceTimer = null;
-      }, 650);
+      }, 1200);
     }
 
     function scheduleAdvance() {
-      if (!enabled || !isShortsPage() || advancing || advanceTimer) return;
+      if (!enabled || !isShortsPage() || advancing || advanceTimer ||
+          !video || advancedMediaKey === getMediaKey()) return;
       const wait = Math.max(0, Math.min(1000, Number(delay) || 0));
       advanceTimer = setTimeout(() => {
         advanceTimer = null;
@@ -66,56 +116,134 @@
       hud = document.createElement("div");
       hud.id = "ytmh-shorts-progress";
       hud.setAttribute("aria-live", "off");
-      hud.style.cssText = "position:fixed;right:20px;bottom:82px;z-index:2147483000;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);color:#fff;font:700 13px/1.2 monospace;pointer-events:none;box-shadow:0 2px 8px #0006;";
+      hud.style.cssText = "position:fixed;right:20px;bottom:82px;z-index:2147483000;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(0,0,0,.78);color:#fff;font:600 13px/1.2 Roboto,Arial,sans-serif;pointer-events:none;";
       hud.textContent = "🎬 0.0%";
       (document.body || document.documentElement).append(hud);
     }
 
-    function updateHud(progress) {
-      if (!isShortsPage()) { hud?.remove(); hud = null; return; }
+    function updateHud(progress, force = false) {
+      if (!isShortsPage()) {
+        hud?.remove();
+        hud = null;
+        lastHudValue = "";
+        lastHudColor = "";
+        return;
+      }
       ensureHud();
+      const tenth = Math.max(0, Math.min(1000, Math.floor(progress * 10)));
+      const value = "🎬 " + (tenth / 10).toFixed(1) + "%";
       const color = progress >= 98 ? "#f44336" : progress >= 95 ? "#ff9800" : "#4caf50";
-      hud.style.borderColor = color;
-      hud.textContent = "🎬 " + progress.toFixed(1) + "%";
+      const now = Date.now();
+      if (!force && value === lastHudValue && color === lastHudColor) return;
+      if (!force && now - lastHudUpdate < 180 && color === lastHudColor) return;
+      if (value !== lastHudValue) {
+        hud.textContent = value;
+        lastHudValue = value;
+      }
+      if (color !== lastHudColor) {
+        hud.style.borderColor = color;
+        lastHudColor = color;
+      }
+      lastHudUpdate = now;
     }
 
     function checkProgress() {
       if (!enabled || !isShortsPage() || !video || !video.isConnected) return;
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        const progress = Math.min(100, Math.max(0, video.currentTime / video.duration * 100));
-        updateHud(progress);
-        if (video.ended || progress >= 98) scheduleAdvance();
+      const nextKey = getMediaKey();
+      if (nextKey !== mediaKey) {
+        mediaKey = nextKey;
+        resetMediaState();
       }
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      const progress = Math.min(100, Math.max(0, video.currentTime / video.duration * 100));
+      updateHud(progress);
+      if (video.ended || progress >= 98) scheduleAdvance();
     }
 
     function unbindVideo() {
-      if (!video) return;
-      video.removeEventListener("timeupdate", timeUpdateHandler);
-      video.removeEventListener("ended", endedHandler);
-      video.removeEventListener("loadedmetadata", metadataHandler);
+      if (video) {
+        video.removeEventListener("timeupdate", timeUpdateHandler);
+        video.removeEventListener("ended", endedHandler);
+        video.removeEventListener("loadedmetadata", metadataHandler);
+        video.removeEventListener("durationchange", metadataHandler);
+        video.removeEventListener("emptied", mediaResetHandler);
+        video.removeEventListener("loadstart", mediaResetHandler);
+      }
       video = null;
+      mediaKey = "";
       resetAdvance();
-      if (!isShortsPage()) { hud?.remove(); hud = null; }
+    }
+
+    function findVideo() {
+      return document.querySelector("#shorts-player video, ytd-shorts video, ytd-reel-video-renderer video");
     }
 
     function bindVideo() {
       if (!enabled || !isShortsPage()) {
         unbindVideo();
-        hud?.remove(); hud = null;
+        hud?.remove();
+        hud = null;
         return;
       }
       ensureHud();
-      const candidate = document.querySelector("#shorts-player video, ytd-shorts video, video");
-      if (!candidate || candidate === video) return;
+      const candidate = findVideo();
+      if (!candidate) {
+        scheduleBindRetry();
+        return;
+      }
+      if (candidate === video) {
+        checkProgress();
+        return;
+      }
       unbindVideo();
       video = candidate;
       timeUpdateHandler = checkProgress;
       endedHandler = scheduleAdvance;
-      metadataHandler = resetAdvance;
+      metadataHandler = () => {
+        mediaKey = getMediaKey();
+        resetMediaState();
+        checkProgress();
+      };
+      mediaResetHandler = () => {
+        mediaKey = "";
+        resetMediaState();
+      };
       video.addEventListener("timeupdate", timeUpdateHandler);
       video.addEventListener("ended", endedHandler);
       video.addEventListener("loadedmetadata", metadataHandler);
+      video.addEventListener("durationchange", metadataHandler);
+      video.addEventListener("emptied", mediaResetHandler);
+      video.addEventListener("loadstart", mediaResetHandler);
+      mediaKey = getMediaKey();
+      resetMediaState();
       checkProgress();
+    }
+
+    function scheduleBindRetry() {
+      if (!enabled || !isShortsPage() || bindRetryTimer !== null || bindRetryCount >= 6) return;
+      bindRetryCount++;
+      bindRetryTimer = setTimeout(() => {
+        bindRetryTimer = null;
+        bindVideo();
+        if (video) bindRetryCount = 0;
+      }, 150);
+    }
+
+    function attachPlayerObserver() {
+      const root = document.querySelector("#shorts-player, ytd-shorts, ytd-reel-video-renderer");
+      if (!root || root === playerRoot) return;
+      playerObserver?.disconnect();
+      playerRoot = root;
+      playerObserver = new MutationObserver(() => {
+        const candidate = findVideo();
+        if (candidate !== video) bindVideo();
+      });
+      playerObserver.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["src"]
+      });
     }
 
     async function loadSettings() {
@@ -134,30 +262,56 @@
       resetAdvance();
     }
 
+    function handleNavigation() {
+      if (!enabled) return;
+      if (!isShortsPage()) {
+        unbindVideo();
+        playerObserver?.disconnect();
+        playerObserver = null;
+        playerRoot = null;
+        bindRetryCount = 0;
+        hud?.remove();
+        hud = null;
+        return;
+      }
+      unbindVideo();
+      playerObserver?.disconnect();
+      playerObserver = null;
+      playerRoot = null;
+      bindRetryCount = 0;
+      bindVideo();
+      attachPlayerObserver();
+    }
+
     function start() {
       if (enabled) return;
       enabled = true;
-      bindVideo();
-      navigationHandler = () => {
-        unbindVideo();
-        bindVideo();
-      };
+      navigationHandler = handleNavigation;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       document.addEventListener("yt-page-data-updated", navigationHandler);
+      document.addEventListener("yt-player-updated", navigationHandler);
+      handleNavigation();
     }
 
     function stop() {
       if (!enabled) return;
       enabled = false;
-      if (navigationHandler) {
-        document.removeEventListener("yt-navigate-finish", navigationHandler);
-        document.removeEventListener("yt-page-data-updated", navigationHandler);
-      }
+      document.removeEventListener("yt-navigate-finish", navigationHandler);
+      document.removeEventListener("yt-page-data-updated", navigationHandler);
+      document.removeEventListener("yt-player-updated", navigationHandler);
       navigationHandler = null;
       unbindVideo();
+      playerObserver?.disconnect();
+      playerObserver = null;
+      playerRoot = null;
+      clearTimeout(bindRetryTimer);
+      bindRetryTimer = null;
+      bindRetryCount = 0;
       resetAdvance();
       hud?.remove();
       hud = null;
+      lastHudValue = "";
+      lastHudColor = "";
     }
 
     return {
@@ -167,7 +321,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Shorts videosu sona yaklaşınca otomatik olarak sonraki videoya geçer.",
-      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. Yüzen gösterge anlık izlenme yüzdesini gösterir; %95 seviyesinde turuncuya, %98 seviyesinde kırmızıya döner. Geçiş gecikmesini ayarlayabilirsin. Gösterge yalnızca Shorts sayfasında görünür ve özellik kapatıldığında kaldırılır.",
+      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. Yüzen gösterge yalnızca değişen yüzde değerlerinde güncellenir; geçiş gecikmesi ayarlanabilir.",
       defaultEnabled: false,
       settings,
       loadSettings,
