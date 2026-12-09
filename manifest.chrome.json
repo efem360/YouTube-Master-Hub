@@ -79,6 +79,7 @@
   ],
   "host_permissions": [
     "https://returnyoutubedislikeapi.com/*",
-    "https://sponsor.ajay.app/*"
+    "https://sponsor.ajay.app/*",
+    "https://dearrow-thumb.ajay.app/*"
   ]
 }
