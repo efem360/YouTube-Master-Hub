@@ -1254,7 +1254,7 @@
         if (changes["settings.apiKey"] && shadow.activeElement !== apiInput) {
           apiInput.value = changes["settings.apiKey"].newValue || "";
         }
-        if ((changes["identity.sponsorBlock.localUserId"] || changes["identity.sponsorBlock.publicUserId"] || changes["identity.deArrow.localUserId"] || changes["identity.deArrow.publicUserId"]) && !about.hidden) {
+        if ((changes["identity.sponsorBlock.localUserId"] || changes["identity.sponsorBlock.publicUserId"] || changes["identity.deArrow.localUserId"] || changes["identity.deArrow.publicUserId"]) && !about.hidden && !identityContent.hidden) {
           refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yenilenemedi: " + errorText(error, "Bilinmeyen hata")));
         }
       },
