@@ -227,7 +227,7 @@ Mağaza benimsenme sinyalleri için güncel genel taramada SponsorBlock yaklaş�
 
 ### dev.28 açık doğrulama kapıları
 
-- GitHub Actions test/derleme sonucu henüz raporlanmadı.
+- GitHub Actions [Run #892](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492) başarılı: check, 119 test, Chrome/Firefox derlemeleri ve artifact yüklemeleri. Chrome [16329559142](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329559142), SHA-256 `6e2f74d7bae672dfcb5f3fd2ec6ab136151dc7764f8b28aa0d1619e1ab55a1b8`; Firefox [16329324137](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329324137), SHA-256 `33c9cd9fdd4a6ad06b3b6be429a30970b1f43990c1347d804ee7b54303ed31e0`.
 - YouTube'da canlı Shorts akış testi yapılmadı. Özellikle video elementi yeniden kullanımı, Next kontrolünün tıklanması ve yüzdelik göstergenin yeni videoda sıfırlanması doğrulanmalı.
 - SponsorBlock API gerçek video ID'leriyle Chrome/Firefox'ta denenmedi. Segment bulunmayan 404 yanıtı boş liste olarak ele alınır.
 - CPU/Long Task/heap profili alınmadı. HUD yazımları azaltıldı ancak fan sesinin kaynağının tamamen giderildiği iddia edilmez.
