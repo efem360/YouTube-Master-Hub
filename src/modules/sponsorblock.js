@@ -53,7 +53,7 @@
       },
       {
         key: "showNotices",
-        label: "Atlama bildirimi ve geri alma",
+        label: "Otomatik atlama bildirimi ve geri alma",
         value: "on",
         options: [
           { value: "on", label: "Açık" },
@@ -88,8 +88,8 @@
       noticeRootPositionPriority = "";
     }
 
-    function showActionNotice(key, message, buttonLabel, action, duration = 0) {
-      if (!showNotices) return;
+    function showActionNotice(key, message, buttonLabel, action, duration = 0, force = false) {
+      if (!showNotices && !force) return;
       if (noticeKey === key && noticeElement?.isConnected) return;
       removeNotice();
       const root = document.querySelector("#movie_player, #shorts-player, ytd-reel-video-renderer");
@@ -214,7 +214,9 @@
             if (Number.isFinite(video.duration) && video.duration > 0) {
               video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05));
             }
-          }
+          },
+          0,
+          true
         );
         return;
       }
@@ -306,7 +308,7 @@
         settings[2].value = value;
         await storage.set("sponsorBlock.showNotices", showNotices);
         if (!showNotices) removeNotice();
-        else onTimeUpdate();
+        onTimeUpdate();
         return;
       }
       throw new Error("Geçersiz SponsorBlock ayarı.");
