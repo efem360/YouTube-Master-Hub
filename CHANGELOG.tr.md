@@ -21,7 +21,8 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ### Doğrulama
 - Shorts yaşam döngüsü, yeni modül kaydı, background API taşıması ve dislike tipografisi için regresyon testleri eklendi.
-- CI sonucu henüz doğrulanmadı. Gerçek YouTube Chrome/Firefox kabul testi ve CPU profili yapılmış değildir.
+- GitHub Actions [Run #892](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492) başarılı: `npm run check`, `npm test`, Chrome/Firefox derlemeleri ve iki artifact yüklemesi tamamlandı. Chrome artifact [16329559142](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329559142), SHA-256 `6e2f74d7bae672dfcb5f3fd2ec6ab136151dc7764f8b28aa0d1619e1ab55a1b8`; Firefox artifact [16329324137](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329324137), SHA-256 `33c9cd9fdd4a6ad06b3b6be429a30970b1f43990c1347d804ee7b54303ed31e0`.
+- Gerçek YouTube Chrome/Firefox kabul testi ve CPU profili yapılmış değildir.
 - PR #5 açık kalacak; main dalına birleştirme yapılmayacak.
 
 
