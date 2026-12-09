@@ -212,7 +212,7 @@ test("SponsorBlock segment submission validates user identity and sends bounded 
   assert.match(source, /segments: draftSegments/);
   assert.match(background, /handleSponsorBlockSubmit/);
   assert.match(background, /api\/skipSegments/);
-  assert.match(background, /videoID: videoId, userID: localUserId/);
+  assert.match(background, /videoID: videoId, userID: publicUserId/);
   assert.match(background, /segments\.length > 20/);
   new vm.Script(source);
   new vm.Script(background);
@@ -278,8 +278,9 @@ test("DeArrow accepts title and timestamped thumbnail submissions through the ba
   assert.match(source, /DeArrow önerisi gönder/);
   assert.match(source, /title: titleValue \? \{ title: titleValue, original: false \}/);
   assert.match(background, /handleDeArrowSubmit/);
+  assert.match(background, /getPublicUserId\(localUserId\)/);
   assert.match(background, /api\/branding/);
-  assert.match(background, /userID: localUserId, videoID: videoId/);
+  assert.match(background, /userID: publicUserId, videoID: videoId/);
   assert.match(background, /thumbnail\.timestamp >= duration/);
   new vm.Script(source);
   new vm.Script(background);
@@ -297,5 +298,30 @@ test("DeArrow supports positive and negative votes for accepted titles and thumb
   assert.match(background, /thumbnail\.original/);
   assert.match(background, /downvote,/);
   new vm.Script(source);
+  new vm.Script(background);
+});
+
+
+test("DeArrow casual votes use the upstream casual endpoint and hashed public identity", async () => {
+  const source = await read("src/modules/dearrow.js");
+  const background = await read("src/background.js");
+  assert.match(source, /YTMH_DEARROW_CASUAL_VOTE/);
+  assert.match(source, /casualCategories\.selectedOptions/);
+  assert.match(source, /Casual \+1/);
+  assert.match(source, /Casual -1/);
+  assert.match(background, /handleDeArrowCasualVote/);
+  assert.match(background, /api\/casual/);
+  assert.match(background, /userID: publicUserId, videoID: videoId, categories, downvote, title/);
+  assert.match(background, /new Set\(\["funny", "creative", "clever", "descriptive", "other"\]\)/);
+  new vm.Script(source);
+  new vm.Script(background);
+});
+
+test("SponsorBlock and DeArrow writes derive public IDs from local IDs before API submission", async () => {
+  const background = await read("src/background.js");
+  assert.match(background, /async function getPublicUserId\(localUserId\)/);
+  assert.match(background, /for \(let i = 0; i < 5000; i\+\+\)/);
+  assert.match(background, /const publicUserId = await getPublicUserId\(localUserId\)/);
+  assert.match(background, /userID: publicUserId/);
   new vm.Script(background);
 });
