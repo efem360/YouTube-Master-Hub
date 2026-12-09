@@ -124,8 +124,9 @@ test("wallpaper upload refreshes the module prerequisite in this and other tabs"
   assert.ok(entry.includes("manager.syncExternalChanges(changes).then"));
 });
 
-test("new security and view categories are ordered in the panel", async () => {
-  assert.ok(panel.includes('"Güvenlik ve Gizlilik"'));
+test("content-control and view categories are ordered in the panel", async () => {
+  assert.ok(panel.includes('"İçerik kontrolü"'));
+  assert.doesNotMatch(panel, /"Güvenlik ve Gizlilik"/);
   assert.ok(panel.includes('"Görünüm ve kişiselleştirme"'));
 });
 
