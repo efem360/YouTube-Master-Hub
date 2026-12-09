@@ -4,6 +4,14 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ## [Unreleased]
 
+## 0.1.0-dev.30 — SponsorBlock timeline preview foundation
+
+- Add category-colored SponsorBlock markers to the native YouTube player timeline.
+- Show segment category and exact time range on hover; add timeline visibility and opacity controls.
+- Preserve the existing automatic/manual skip, five-second undo, request validation and hash-prefix transport.
+- First dev.30 parity tranche only; full SponsorBlock and DeArrow feature parity is not complete.
+
+
 ## 0.1.0-dev.29 — DeArrow, SponsorBlock expansion and Shorts Remix replacement
 
 ### Added

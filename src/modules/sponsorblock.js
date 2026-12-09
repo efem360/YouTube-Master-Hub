@@ -389,6 +389,7 @@
       skipped.clear();
       requestToken++;
       removeNotice();
+      removePreviewbar();
       syncVideo();
       attachPlayerObserver();
     }
