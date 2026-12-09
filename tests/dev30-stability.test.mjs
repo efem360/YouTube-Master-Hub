@@ -28,7 +28,7 @@ test("SponsorBlock re-renders the previewbar only on video metadata changes, not
 
 test("DeArrow runtime invalidation cannot escape as an unhandled card-processing rejection", async () => {
   const source = await read("src/modules/dearrow.js");
-  assert.match(source, /Promise\.resolve\(\)\s*\.then\(\(\) => runtime\.sendMessage/);
+  assert.match(source, /enqueueRequest\\(\\(\\) => \\{/);
   assert.match(source, /isInvalidExtensionContext/);
   assert.match(source, /applyToCard\(card\)\.catch/);
   assert.match(source, /applyToCard\(watchRoot, watchId\)\.catch/);
