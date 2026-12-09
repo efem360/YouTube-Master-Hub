@@ -13,6 +13,9 @@
     let categoryMode = "sponsor";
     let skipMode = "auto";
     let showNotices = true;
+    let previewbarEnabled = true;
+    let previewbarOpacity = 0.8;
+    let previewbar = null;
     let video = null;
     let videoId = "";
     let requestToken = 0;
@@ -59,7 +62,9 @@
           { value: "on", label: "Açık" },
           { value: "off", label: "Kapalı" }
         ]
-      }
+      },
+      { key: "previewbar", label: "Zaman çizelgesinde segmentleri göster", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "previewbarOpacity", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] }
     ];
 
     function getVideoId() {
@@ -121,6 +126,48 @@
       if (duration > 0) noticeTimer = setTimeout(removeNotice, duration);
     }
 
+    const CATEGORY_COLORS = Object.freeze({
+      sponsor: "#00d400", selfpromo: "#ffff00", interaction: "#cc00ff",
+      intro: "#00ffff", outro: "#0202ed", preview: "#008fd6",
+      hook: "#e6b3ff", filler: "#7300ff", music_offtopic: "#ff9900"
+    });
+
+    function removePreviewbar() {
+      previewbar?.remove();
+      previewbar = null;
+    }
+
+    function renderPreviewbar() {
+      if (!enabled || !previewbarEnabled || !videoId || !Number.isFinite(video?.duration) || video.duration <= 0) {
+        removePreviewbar();
+        return;
+      }
+      const progress = document.querySelector("#movie_player .ytp-progress-bar");
+      if (!progress) { removePreviewbar(); return; }
+      if (!previewbar || previewbar.parentElement !== progress) {
+        removePreviewbar();
+        previewbar = document.createElement("div");
+        previewbar.className = "ytmh-sponsorblock-previewbar";
+        previewbar.setAttribute("aria-label", "SponsorBlock segmentleri");
+        previewbar.style.cssText = "position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;";
+        progress.append(previewbar);
+      }
+      const duration = video.duration;
+      const fragment = document.createDocumentFragment();
+      for (const segment of segments) {
+        const left = Math.max(0, Math.min(100, segment.start / duration * 100));
+        const right = Math.max(left, Math.min(100, segment.end / duration * 100));
+        if (right <= left) continue;
+        const marker = document.createElement("span");
+        marker.className = "ytmh-sponsorblock-segment";
+        marker.dataset.category = segment.category;
+        marker.title = segment.category + " · " + segment.start.toFixed(1) + "s – " + segment.end.toFixed(1) + "s";
+        marker.style.cssText = "position:absolute;top:0;bottom:0;left:" + left + "%;width:" + (right - left) + "%;background:" + (CATEGORY_COLORS[segment.category] || CATEGORY_COLORS.sponsor) + ";opacity:" + previewbarOpacity + ";";
+        fragment.append(marker);
+      }
+      previewbar.replaceChildren(fragment);
+    }
+
     function stopWatchingVideo() {
       if (!video) return;
       video.removeEventListener("timeupdate", timeUpdateHandler);
@@ -172,6 +219,7 @@
         segments = [];
         skipped.clear();
         removeNotice();
+        removePreviewbar();
         stopWatchingVideo();
         return;
       }
@@ -186,6 +234,7 @@
           const result = await fetchSegments(id);
           if (enabled && token === requestToken && videoId === id && getVideoId() === id && Array.isArray(result)) {
             segments = result;
+            renderPreviewbar();
           }
         } catch (error) {
           if (enabled && videoId === id && getVideoId() === id) {
@@ -194,6 +243,7 @@
         }
       }
       bindVideo();
+      renderPreviewbar();
     }
 
     function onTimeUpdate() {
@@ -268,7 +318,7 @@
       if (!root || root === playerRoot) return;
       observer?.disconnect();
       playerRoot = root;
-      observer = new MutationObserver(() => bindVideo());
+      observer = new MutationObserver(() => { bindVideo(); renderPreviewbar(); });
       observer.observe(root, { childList: true, subtree: true });
     }
 
@@ -276,11 +326,15 @@
       categoryMode = await storage.get("sponsorBlock.categories", "sponsor");
       skipMode = await storage.get("sponsorBlock.skipMode", "auto");
       showNotices = await storage.get("sponsorBlock.showNotices", true) !== false;
+      previewbarEnabled = await storage.get("sponsorBlock.previewbar", true) !== false;
+      previewbarOpacity = Math.max(0.2, Math.min(1, Number(await storage.get("sponsorBlock.previewbarOpacity", 80)) / 100 || 0.8));
       if (!Object.hasOwn(CATEGORIES, categoryMode)) categoryMode = "sponsor";
       if (!["auto", "manual"].includes(skipMode)) skipMode = "auto";
       settings[0].value = categoryMode;
       settings[1].value = skipMode;
       settings[2].value = showNotices ? "on" : "off";
+      settings[3].value = previewbarEnabled ? "on" : "off";
+      settings[4].value = String(Math.round(previewbarOpacity * 100));
     }
 
     async function setSetting(key, value) {
@@ -309,6 +363,20 @@
         await storage.set("sponsorBlock.showNotices", showNotices);
         if (!showNotices) removeNotice();
         onTimeUpdate();
+        return;
+      }
+      if (key === "previewbar" && ["on", "off"].includes(value)) {
+        previewbarEnabled = value === "on";
+        settings[3].value = value;
+        await storage.set("sponsorBlock.previewbar", previewbarEnabled);
+        renderPreviewbar();
+        return;
+      }
+      if (key === "previewbarOpacity" && ["40", "60", "80", "100"].includes(value)) {
+        previewbarOpacity = Number(value) / 100;
+        settings[4].value = value;
+        await storage.set("sponsorBlock.previewbarOpacity", Number(value));
+        renderPreviewbar();
         return;
       }
       throw new Error("Geçersiz SponsorBlock ayarı.");
@@ -352,17 +420,18 @@
       segments = [];
       skipped.clear();
       removeNotice();
+      removePreviewbar();
     }
 
     return {
       id: "sponsorblock",
-      storageKeys: ["sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices"],
+      storageKeys: ["sponsorBlock.categories", "sponsorBlock.skipMode", "sponsorBlock.showNotices", "sponsorBlock.previewbar", "sponsorBlock.previewbarOpacity"],
       label: "Sponsor ve Segment Atlayıcı",
       category: "Oynatıcı",
-      introducedInVersion: "0.1.0-dev.29",
+      introducedInVersion: "0.1.0-dev.30",
       isNew: true,
       description: "SponsorBlock topluluk segmentlerini otomatik veya elle atlar.",
-      details: "SponsorBlock topluluk veritabanından sponsor ve diğer atlanabilir segmentleri alır. Otomatik atlama veya ekrandaki Atla düğmesi seçilebilir; otomatik atlamada 5 saniyelik Geri al bildirimi sunulur. Video kimliği uzantı arka planında tek turlu SHA-256 ile önek olarak sorgulanır ve sonuçlar 10 dakika önbelleğe alınır. Oy verme ve segment gönderme bu sürümde henüz yoktur.",
+      details: "SponsorBlock topluluk veritabanından segmentleri alır; otomatik/manuel atlama, 5 saniyelik geri alma ve kategori renkleriyle zaman çizelgesi önizlemesi sunar. Segment çizgileri kategori rengini ve zaman aralığını araç ipucunda gösterir. Segment gönderme, oylama, mute/full/POI/chapter ve gelişmiş profiller henüz tamamlanmamıştır.",
       defaultEnabled: false,
       settings,
       loadSettings,

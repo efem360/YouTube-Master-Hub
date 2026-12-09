@@ -115,3 +115,16 @@ test("dev.29 version is consistently declared", async () => {
   assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.29"/);
   assert.match(panel, /version = "0\.1\.0-dev\.29"/);
 });
+
+
+test("SponsorBlock draws category-colored preview segments and exposes opacity controls", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.match(source, /CATEGORY_COLORS/);
+  assert.match(source, /renderPreviewbar\\(\\)/);
+  assert.match(source, /ytmh-sponsorblock-previewbar/);
+  assert.match(source, /previewbarOpacity/);
+  assert.match(source, /sponsorBlock\\.previewbar/);
+  assert.match(source, /removePreviewbar\\(\\)/);
+  assert.match(source, /previewbar\\.replaceChildren\\(fragment\\)/);
+  new vm.Script(source);
+});
