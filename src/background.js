@@ -136,7 +136,7 @@
       return { ok: false, error: "Unauthorized request origin." };
     }
     const localUserId = message?.localUserId;
-    if (typeof localUserId !== "string" || !/^[A-Za-z0-9]{36,128}$/.test(localUserId)) {
+    if (typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
       return { ok: false, error: "Invalid local identity." };
     }
     const cached = publicIdentityCache.get(localUserId);
