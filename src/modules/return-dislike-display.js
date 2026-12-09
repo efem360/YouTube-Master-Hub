@@ -45,6 +45,15 @@
     function findDislikeButton() {
       if (location.pathname.startsWith("/shorts/")) return null;
 
+      // Preserve the exact anchor discovery used by the working efem360 userscript.
+      // The previous extension-only discovery skipped the current top-level container
+      // when YouTube rendered it outside the legacy #menu-container hierarchy.
+      const userscriptAnchor =
+        document.querySelector("#segmented-like-button")?.parentElement ||
+        document.querySelector("ytd-segmented-like-dislike-button-renderer #top-level-buttons-computed") ||
+        document.querySelector("#top-level-buttons-computed");
+      if (userscriptAnchor && isRendered(userscriptAnchor)) return userscriptAnchor;
+
       const roots = Array.from(new Set(document.querySelectorAll(
         "#menu-container #top-level-buttons-computed, " +
         "ytd-menu-renderer.ytd-watch-metadata > div, " +
