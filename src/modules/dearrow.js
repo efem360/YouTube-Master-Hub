@@ -95,7 +95,7 @@
     function getDuration(branding, card) {
       const apiDuration = Number(branding?.videoDuration);
       if (Number.isFinite(apiDuration) && apiDuration > 0) return apiDuration;
-      const activeVideo = document.querySelector("video");
+      const activeVideo = card?.querySelector?.("video") || document.querySelector("#movie_player video");
       if (Number.isFinite(activeVideo?.duration) && activeVideo.duration > 0) return activeVideo.duration;
       const durationElement = card?.querySelector?.(
         "ytd-thumbnail-overlay-time-status-renderer #text, .badge-shape-wiz__text, .yt-badge-shape__text, .ytd-thumbnail-overlay-time-status-renderer"
