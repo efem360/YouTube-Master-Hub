@@ -83,7 +83,7 @@ test("DeArrow module and identity helper are registered in both browsers", async
   assert.match(identity, /serviceIdentity/);
   assert.match(identity, /sponsorBlock: Object\.freeze/);
   assert.match(identity, /deArrow: Object\.freeze/);
-  assert.match(identity, /VALID_LOCAL = \/\^\[A-Za-z0-9\]\{36\}\//);
+  assert.match(identity, /VALID_LOCAL = \/\^\[A-Za-z0-9\]\{36\}\$\//);
   assert.match(panel, /makeServiceIdentityEditor\("sponsorBlock"/);
   assert.match(panel, /makeServiceIdentityEditor\("deArrow"/);
   assert.match(background, /YTMH_SERVICE_IDENTITY_HASH/);
