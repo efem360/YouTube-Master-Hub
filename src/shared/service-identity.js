@@ -2,7 +2,7 @@
   "use strict";
 
   const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  const VALID_LOCAL = /^[A-Za-z0-9]{36,128}$/;
+  const VALID_LOCAL = /^[A-Za-z0-9]{36}$/;
   const VALID_PUBLIC = /^[a-f0-9]{64}$/;
   const SERVICES = Object.freeze({
     sponsorBlock: Object.freeze({
@@ -75,7 +75,7 @@
     const config = getService(service);
     const normalized = String(value || "").trim();
     if (!VALID_LOCAL.test(normalized)) {
-      throw new Error("Yerel kimlik 36-128 karakter uzunluğunda, yalnızca harf ve rakamlardan oluşmalıdır.");
+      throw new Error("Yerel kimlik tam 36 karakter olmalı ve yalnızca harf/rakam içermelidir.");
     }
     await storage.set(config.local, normalized);
     await storage.set(config.public, null);
