@@ -20,7 +20,8 @@
       root,
       subscriptions: new Set(),
       observer: new MutationObserver(records => dispatch(state, records)),
-      attributeFilter: []
+      attributeFilter: [],
+      configured: false
     };
     roots.set(root, state);
     return state;
