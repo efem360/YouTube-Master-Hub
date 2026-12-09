@@ -114,6 +114,7 @@
     }
 
     function findRemixControl() {
+      if (progressButton?.isConnected) return progressButton;
       const matches = [];
       for (const selector of [
         ".ytSpecTouchFeedbackShapeStroke",
