@@ -24,6 +24,9 @@
     let noticeTimer = null;
     let noticeElement = null;
     let noticeKey = "";
+    let noticeRoot = null;
+    let noticeRootPosition = "";
+    let noticeRootPositionPriority = "";
     let timeUpdateHandler = null;
     let metadataHandler = null;
     const cache = new Map();
@@ -76,6 +79,13 @@
       noticeElement?.remove();
       noticeElement = null;
       noticeKey = "";
+      if (noticeRoot) {
+        noticeRoot.style.removeProperty("position");
+        if (noticeRootPosition) noticeRoot.style.setProperty("position", noticeRootPosition, noticeRootPositionPriority);
+      }
+      noticeRoot = null;
+      noticeRootPosition = "";
+      noticeRootPositionPriority = "";
     }
 
     function showActionNotice(key, message, buttonLabel, action, duration = 0) {
@@ -99,7 +109,12 @@
         try { action(); } finally { removeNotice(); }
       });
       notice.append(text, button);
-      if (getComputedStyle(root).position === "static") root.style.position = "relative";
+      if (getComputedStyle(root).position === "static") {
+        noticeRoot = root;
+        noticeRootPosition = root.style.getPropertyValue("position");
+        noticeRootPositionPriority = root.style.getPropertyPriority("position");
+        root.style.setProperty("position", "relative");
+      }
       root.append(notice);
       noticeElement = notice;
       noticeKey = key;
