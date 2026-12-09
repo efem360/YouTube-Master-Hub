@@ -583,7 +583,7 @@
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.30",
       description: "Topluluk onaylı başlıkları ve zaman damgalı küçük resimleri uygular.",
-      details: "DeArrow topluluk veritabanından kabul edilmiş başlık ve küçük resim önerilerini alır. Rastgele zaman damgası SponsorBlock skip segmentlerinden kaçınır. Başlığın yanındaki ↺ düğmesi orijinal değerleri geri getirir. İzleme sayfasındaki DeArrow + paneli başlık ve zaman damgalı küçük resim önerisi gönderebilir; oylama ve yerel kare yakalama henüz tamamlanmamıştır.",
+      details: "DeArrow topluluk veritabanından kabul edilmiş başlık ve küçük resimleri uygular; rastgele zaman damgası SponsorBlock atlama aralıklarından kaçınır. Başlığın yanındaki ↺ düğmesi orijinal değeri geri getirir. DeArrow + paneli başlık/küçük resim önerisi, kabul edilmiş önerilere olumlu/olumsuz oy ve casual kategori oyu gönderebilir. Kanal bazlı ayarlar, gelişmiş başlık biçimlendirme, yerel kare yakalama ve tam upstream sayfa kapsamı henüz tamamlanmamıştır.",
       defaultEnabled: false,
       settings,
       loadSettings,
