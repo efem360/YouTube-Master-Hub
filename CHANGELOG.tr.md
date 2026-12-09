@@ -11,6 +11,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - Aynı video öğesi yeni Shorts için tekrar kullanıldığında `loadedmetadata`, `durationchange`, `emptied` ve `loadstart` olayları medya durumunu sıfırlar; yüzde göstergesi yeni videoda 0'dan başlar.
 - Aynı Shorts videosunda bitiş tetiklemesi yalnızca bir kez yapılır; eski videonun %98+ durumunun tekrar tekrar atlama tetiklemesi engellenir.
 - Yüzde HUD'u her `timeupdate` olayında DOM yazmak yerine değişen değerlerde ve sınırlı sıklıkta güncellenir; sürekli görsel efekt maliyeti kaldırıldı.
+- Return YouTube Dislike düğme keşfi için yedek polling 100×200 ms yerine 20×250 ms ile sınırlandı; ilgili watch/Shorts kökünde MutationObserver yedek mekanizma olarak kalır.
 - Beğenmeme sayacı, YouTube'un `ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent` metin sınıflarını kullanır ve font ölçülerini native düğmeden devralır.
 
 ### Yeni işlev
