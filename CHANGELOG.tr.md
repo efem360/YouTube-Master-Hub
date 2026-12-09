@@ -4,6 +4,26 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.28 — Shorts yaşam döngüsü, SponsorBlock ve görsel uyum
+
+### Düzeltildi
+- Shorts modülü artık YouTube SPA olaylarında ve Shorts oynatıcı alt ağacındaki video değişimlerinde video öğesini yeniden bağlar.
+- Aynı video öğesi yeni Shorts için tekrar kullanıldığında `loadedmetadata`, `durationchange`, `emptied` ve `loadstart` olayları medya durumunu sıfırlar; yüzde göstergesi yeni videoda 0'dan başlar.
+- Aynı Shorts videosunda bitiş tetiklemesi yalnızca bir kez yapılır; eski videonun %98+ durumunun tekrar tekrar atlama tetiklemesi engellenir.
+- Yüzde HUD'u her `timeupdate` olayında DOM yazmak yerine değişen değerlerde ve sınırlı sıklıkta güncellenir; sürekli görsel efekt maliyeti kaldırıldı.
+- Beğenmeme sayacı, YouTube'un `ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent` metin sınıflarını kullanır ve font ölçülerini native düğmeden devralır.
+
+### Yeni işlev
+- SponsorBlock topluluk segmentlerini atlayan yeni modül eklendi. Sponsor-only veya desteklenen tüm kategoriler seçilebilir; sonuçlar video/kategori bazında 10 dakika önbelleğe alınır.
+- SponsorBlock isteği içerik betiğinden değil, YouTube kaynağı doğrulanan uzantı arka planından yapılır. Video ID ve kategori listesi doğrulanır; kimlik bilgisi gönderilmez, 6 saniye zaman aşımı uygulanır.
+- Bu entegrasyon yalnızca segment atlama işlevini içerir; SponsorBlock oy verme/raporlama işlemi yapmaz.
+
+### Doğrulama
+- Shorts yaşam döngüsü, yeni modül kaydı, background API taşıması ve dislike tipografisi için regresyon testleri eklendi.
+- CI sonucu henüz doğrulanmadı. Gerçek YouTube Chrome/Firefox kabul testi ve CPU profili yapılmış değildir.
+- PR #5 açık kalacak; main dalına birleştirme yapılmayacak.
+
+
 ## 0.1.0-dev.27 — Başlangıç yükleme optimizasyonu
 
 - Birbirinden bağımsız modül ayarları restore aşamasında eşzamanlı okunur; ardından modüller mevcut kayıt sırasıyla başlatılır. Böylece modül bağımlılıklarının sırası korunur.
