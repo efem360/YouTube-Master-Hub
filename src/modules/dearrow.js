@@ -84,16 +84,49 @@
       return items.find(item => item && (item.locked || Number(item.votes) >= 0)) || null;
     }
 
-    function getTimestamp(branding) {
+    function parseDuration(value) {
+      const parts = String(value || "").match(/\d+/g)?.map(Number) || [];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 1) return parts[0];
+      return 0;
+    }
+
+    function getDuration(branding, card) {
+      const apiDuration = Number(branding?.videoDuration);
+      if (Number.isFinite(apiDuration) && apiDuration > 0) return apiDuration;
+      const activeVideo = document.querySelector("video");
+      if (Number.isFinite(activeVideo?.duration) && activeVideo.duration > 0) return activeVideo.duration;
+      const durationElement = card?.querySelector?.(
+        "ytd-thumbnail-overlay-time-status-renderer #text, .badge-shape-wiz__text, .yt-badge-shape__text, .ytd-thumbnail-overlay-time-status-renderer"
+      );
+      return parseDuration(durationElement?.textContent || "");
+    }
+
+    function deterministicRandomTime(id) {
+      let hash = 2166136261;
+      for (let i = 0; i < id.length; i++) {
+        hash ^= id.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      let value = (hash >>> 0) / 4294967296;
+      if (value > 0.9) value -= 0.9;
+      return value;
+    }
+
+    function getTimestamp(branding, card, id) {
       const thumb = accepted(branding?.thumbnails);
       if (thumb?.original) return null;
       if (thumb && Number.isFinite(Number(thumb.timestamp)) && Number(thumb.timestamp) >= 0) {
         return Number(thumb.timestamp);
       }
-      const duration = Number(branding?.videoDuration);
-      const randomTime = Number(branding?.randomTime);
-      if (fallback !== "random" || !Number.isFinite(duration) || duration <= 0 ||
-          !Number.isFinite(randomTime) || randomTime < 0 || randomTime > 1) return null;
+      if (fallback !== "random") return null;
+      const duration = getDuration(branding, card);
+      if (!Number.isFinite(duration) || duration <= 1) return null;
+      const apiRandomTime = Number(branding?.randomTime);
+      const randomTime = Number.isFinite(apiRandomTime) && apiRandomTime >= 0 && apiRandomTime <= 1
+        ? apiRandomTime
+        : deterministicRandomTime(id);
       return Math.max(0, Math.min(duration - 0.1, duration * randomTime));
     }
 
@@ -156,7 +189,7 @@
         changed = true;
       }
 
-      const timestamp = replaceThumbnails ? getTimestamp(branding) : null;
+      const timestamp = replaceThumbnails ? getTimestamp(branding, card, id) : null;
       if (timestamp !== null && imageElement) {
         record.originalImage = imageElement.currentSrc || imageElement.src || "";
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
