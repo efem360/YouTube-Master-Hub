@@ -7,7 +7,7 @@
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const CATEGORIES = {
     sponsor: ["sponsor"],
-    all: ["sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic"]
+    all: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"]
   };
 
   function createSponsorBlockModule(storage) {
@@ -82,9 +82,10 @@
       { key: "muteSegments", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
     ];
     const CATEGORY_LABELS = {
-      sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", interaction: "Etkileşim",
-      intro: "Giriş", outro: "Çıkış", preview: "Önizleme",
-      hook: "Kanca", filler: "Dolgu", music_offtopic: "Müzik dışı"
+      sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", exclusive_access: "Özel erişim",
+      interaction: "Etkileşim", intro: "Giriş", outro: "Çıkış", preview: "Önizleme",
+      hook: "Kanca", filler: "Dolgu", music_offtopic: "Müzik dışı",
+      poi_highlight: "Önemli an", chapter: "Bölüm"
     };
     for (const category of CATEGORIES.all) {
       settings.push({
@@ -173,9 +174,10 @@
     }
 
     const CATEGORY_COLORS = {
-      sponsor: "#00d400", selfpromo: "#ffff00", interaction: "#cc00ff",
-      intro: "#00ffff", outro: "#0202ed", preview: "#008fd6",
-      hook: "#e6b3ff", filler: "#7300ff", music_offtopic: "#ff9900"
+      sponsor: "#00d400", selfpromo: "#ffff00", exclusive_access: "#ff00ff",
+      interaction: "#cc00ff", intro: "#00ffff", outro: "#0202ed", preview: "#008fd6",
+      hook: "#e6b3ff", filler: "#7300ff", music_offtopic: "#ff9900",
+      poi_highlight: "#ff1493", chapter: "#a0a0a0"
     };
     const CATEGORY_OPACITY = Object.fromEntries(Object.keys(CATEGORY_COLORS).map(category => [category, 0.8]));
     const COLOR_OPTIONS = [
@@ -228,7 +230,7 @@
         const marker = document.createElement("span");
         marker.className = "ytmh-sponsorblock-segment";
         marker.dataset.category = segment.category;
-        marker.title = segment.category + " · " + segment.start.toFixed(1) + "s – " + segment.end.toFixed(1) + "s";
+        marker.title = (segment.actionType === "chapter" ? "Bölüm" : segment.actionType === "poi" ? "Önemli an" : segment.actionType === "full" ? "Tam video" : segment.category) + " · " + segment.start.toFixed(1) + "s – " + (Number.isFinite(segment.end) ? segment.end.toFixed(1) : "son") + "s";
         marker.style.cssText = "position:absolute;top:0;bottom:0;left:" + left + "%;width:" + (right - left) + "%;background:" + (CATEGORY_COLORS[segment.category] || CATEGORY_COLORS.sponsor) + ";opacity:" + (previewbarOpacity * (CATEGORY_OPACITY[segment.category] ?? 0.8)) + ";";
         fragment.append(marker);
       }
@@ -294,9 +296,10 @@
         return select;
       };
       const category = makeSelect([
-        ["sponsor","Sponsor"],["selfpromo","Kendi tanıtımı"],["interaction","Etkileşim"],
-        ["intro","Giriş"],["outro","Çıkış"],["preview","Önizleme"],["hook","Kanca"],
-        ["filler","Dolgu"],["music_offtopic","Müzik dışı"]
+        ["sponsor","Sponsor"],["selfpromo","Kendi tanıtımı"],["exclusive_access","Özel erişim"],
+        ["interaction","Etkileşim"],["intro","Giriş"],["outro","Çıkış"],["preview","Önizleme"],
+        ["hook","Kanca"],["filler","Dolgu"],["music_offtopic","Müzik dışı"],
+        ["poi_highlight","Önemli an"],["chapter","Bölüm"]
       ]);
       const actionType = makeSelect([["skip","Atla"],["mute","Sesi kapat"]]);
       const status = document.createElement("div");
@@ -413,16 +416,19 @@
         }
         const valid = response.segments.filter(item =>
           item && Array.isArray(item.segment) &&
-          Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) &&
-          item.segment[0] >= 0 && item.segment[1] > item.segment[0] &&
+          Number.isFinite(item.segment[0]) &&
+          (Number.isFinite(item.segment[1]) || ["full", "poi", "chapter"].includes(item.actionType)) &&
+          item.segment[0] >= 0 &&
+          (Number.isFinite(item.segment[1]) ? item.segment[1] > item.segment[0] : true) &&
           typeof item.UUID === "string"
-        ).map(item => ({
-          id: item.UUID,
-          start: item.segment[0],
-          end: item.segment[1],
-          category: typeof item.category === "string" ? item.category : "sponsor",
-          actionType: item.actionType === "mute" ? "mute" : "skip"
-        })).sort((a, b) => a.start - b.start);
+        ).map(item => {
+          const actionType = ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType) ? item.actionType : "skip";
+          const start = item.segment[0];
+          const end = Number.isFinite(item.segment[1])
+            ? item.segment[1]
+            : actionType === "full" ? Number.MAX_SAFE_INTEGER : start + 0.2;
+          return { id: item.UUID, start, end, category: typeof item.category === "string" ? item.category : "sponsor", actionType };
+        }).sort((a, b) => a.start - b.start);
         cache.set(key, { time: Date.now(), items: valid });
         if (cache.size > 80) cache.delete(cache.keys().next().value);
         return valid;
@@ -483,7 +489,7 @@
         activeMuteSegmentId = "";
         muteRestoreState = null;
       }
-      const segment = segments.find(item => item.actionType === "skip" && current >= item.start && current < item.end);
+      const segment = segments.find(item => ["skip", "full"].includes(item.actionType) && current >= item.start && current < item.end);
       if (!segment) {
         if (skipMode === "manual") removeNotice();
         return;

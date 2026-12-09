@@ -228,3 +228,17 @@ test("DeArrow random-time fallback avoids SponsorBlock skip segments when segmen
   assert.match(source, /sponsorSegmentCache/);
   new vm.Script(source);
 });
+
+
+test("SponsorBlock recognizes full, POI and chapter action types and expanded categories", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  const background = await read("src/background.js");
+  assert.match(source, /"exclusive_access"/);
+  assert.match(source, /"poi_highlight"/);
+  assert.match(source, /"chapter"/);
+  assert.match(source, /\["skip", "mute", "full", "poi", "chapter"\]/);
+  assert.match(source, /actionType === "chapter"/);
+  assert.match(background, /"full", "poi", "chapter"/);
+  new vm.Script(source);
+  new vm.Script(background);
+});

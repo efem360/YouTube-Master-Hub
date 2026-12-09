@@ -78,7 +78,8 @@
   }
 
   const SPONSORBLOCK_CATEGORIES = new Set([
-    "sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "music_offtopic", "filler"
+    "sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro",
+    "preview", "hook", "music_offtopic", "filler", "poi_highlight", "chapter"
   ]);
 
   async function handleSponsorBlockVote(message, sender) {
@@ -187,7 +188,7 @@
     try {
       const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(videoId));
       const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-      const allowedActionTypes = new Set(["skip", "mute"]);
+      const allowedActionTypes = new Set(["skip", "mute", "full", "poi", "chapter"]);
       const actionTypes = Array.isArray(message?.actionTypes) && message.actionTypes.length
         ? [...new Set(message.actionTypes)]
         : ["skip"];
