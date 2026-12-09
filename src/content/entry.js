@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.28";
+  const BUILD_VERSION = "0.1.0-dev.29";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
@@ -107,6 +107,7 @@
       globalThis.YTMH.createBlacklistManagerModule(storage),
       globalThis.YTMH.createReturnDislikeDisplayModule(),
       globalThis.YTMH.createSponsorBlockModule(storage),
+      globalThis.YTMH.createDeArrowModule(storage),
       globalThis.YTMH.createHideCommunityPostsModule(),
       globalThis.YTMH.createHideFeedAdsModule()
     ];
