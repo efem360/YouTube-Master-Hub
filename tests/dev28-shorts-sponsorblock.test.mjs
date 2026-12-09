@@ -13,7 +13,7 @@ test("Shorts auto-skip rebinds reused/replaced video elements and resets progres
   assert.match(source, /emptied/);
   assert.match(source, /advancedMediaKey/);
   assert.match(source, /playerObserver\.observe\(root/);
-  assert.match(source, /bindRetryCount < 6/);
+  assert.match(source, /bindRetryCount >= 6/);
   assert.match(source, /now - lastHudUpdate < 180/);
   assert.doesNotMatch(source, /setInterval/);
   assert.doesNotMatch(source, /new MutationObserver\([^)]*\)\s*;\s*\w+\.observe\(document\.documentElement/);
