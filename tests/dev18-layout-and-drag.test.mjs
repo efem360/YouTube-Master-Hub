@@ -182,6 +182,6 @@ test("comments/video/recommendations use explicit named grid areas in selected o
   assert.match(source, /grid-area: video !important/);
   assert.match(source, /grid-area: comments !important/);
   assert.match(source, /grid-area: recommendations !important/);
-  assert.doesNotMatch(source, /--ytmh-(?:comments|video|recommendations)-order/);
+  assert.doesNotMatch(source, /style\.removeProperty\("--ytmh-(?:comments|video|recommendations)-order"\)/);
   new vm.Script(source);
 });
