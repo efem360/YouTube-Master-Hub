@@ -12,7 +12,8 @@ const modules = [
   ["blacklist-manager", "createBlacklistManagerModule", "src/modules/blacklist-manager.js"],
   ["tabbed-watch-layout", "createTabbedWatchLayoutModule", "src/modules/tabbed-watch-layout.js"],
   ["custom-wallpaper", "createCustomWallpaperModule", "src/modules/custom-wallpaper.js"],
-  ["return-dislike-display", "createReturnDislikeDisplayModule", "src/modules/return-dislike-display.js"]
+  ["return-dislike-display", "createReturnDislikeDisplayModule", "src/modules/return-dislike-display.js"],
+  ["sponsorblock", "createSponsorBlockModule", "src/modules/sponsorblock.js"]
 ];
 
 test("dev.28 package version is synchronized", async () => {
