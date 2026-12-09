@@ -254,12 +254,12 @@
     }
 
     function attachPlayerObserver() {
-      const root = document.querySelector("#shorts-player, ytd-shorts, ytd-reel-video-renderer");
+      const root = document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
       if (!root || root === playerRoot) return;
       playerObserver?.disconnect();
       playerRoot = root;
       playerObserver = new MutationObserver(() => {
-        const currentRoot = document.querySelector("#shorts-player, ytd-shorts, ytd-reel-video-renderer");
+        const currentRoot = document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
         if (currentRoot && currentRoot !== playerRoot) attachPlayerObserver();
         const candidate = findVideo();
         if (candidate !== video) bindVideo();
