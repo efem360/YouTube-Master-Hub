@@ -85,10 +85,10 @@ test("DeArrow module and identity helper are registered in both browsers", async
   assert.match(panel, /makeServiceIdentityEditor\("deArrow"/);
   assert.match(background, /YTMH_SERVICE_IDENTITY_HASH/);
   assert.match(background, /for \(let i = 0; i < 5000; i\+\+\)/);
-  assert.match(panel, /SponsorBlock Public User ID/);
-  assert.match(panel, /DeArrow Public User ID/);
+  assert.match(panel, /makeServiceIdentityEditor\("sponsorBlock", "SponsorBlock"\)/);
+  assert.match(panel, /makeServiceIdentityEditor\("deArrow", "DeArrow"\)/);
   assert.match(panel, /Yeni kimlik oluştur/);
-  assert.match(panel, /serviceIdentity\.setLocal/);
+  assert.match(panel, /identity\.setLocal\(storage, service,/);
   new vm.Script(source);
   new vm.Script(identity);
   new vm.Script(background);
