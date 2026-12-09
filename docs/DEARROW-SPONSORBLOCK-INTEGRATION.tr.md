@@ -80,7 +80,7 @@ Public User ID hash olduğu için doğrudan elle düzenlenemez. Kimliği değiş
 - DeArrow sorguları aynı video için in-flight istekleri birleştirir, 30 dakika cache uygular ve cache boyutunu sınırlar.
 - DeArrow DOM gözlemcisi eklenen alt ağaçları işler; her mutation'da tüm sayfayı taramaz.
 - Shorts ilerleme göstergesi için sürekli interval veya sabit HUD kullanılmaz; video timeupdate olayları ve sınırlı DOM yazımı kullanılır.
-- 5000 turluk Public User ID hash'i ilk hesaplamada maliyetlidir; sonuç yerel depoda kimlik ile eşleştirilerek cache edilir.
+- 5000 turluk Public User ID hash'i içerik betiğinin ana iş parçacığını meşgul etmemesi için uzantı arka planında hesaplanır; sonuç yerel depoda kimlik ile eşleştirilerek cache edilir. Arka plan tarafında da sınırlı bellek cache'i bulunur.
 - Bu optimizasyonlar kod düzeyindedir. Chrome Performance trace, CPU/Long Task ve heap ölçümü henüz kaydedilmemiştir; gerçek performans kazanımı ölçülmüş gibi sunulmaz.
 
 ## Shorts Remix ve yüzde kontrolü
