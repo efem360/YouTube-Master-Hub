@@ -27,7 +27,7 @@ This file records user-visible changes and repository history. Newest entries ap
 
 ### Verification
 - Add regression coverage for DeArrow, the separate service identity manager, SponsorBlock manual/automatic skip, and the Shorts progress replacement.
-- GitHub Actions and Chrome/Firefox build status have not yet been verified.
+- GitHub Actions Run #943 passed: npm run check, npm test, Chrome/Firefox builds and both artifact uploads completed successfully.
 - Live Chrome/Firefox acceptance for Remix placement, DeArrow title/thumbnail replacement, and SponsorBlock manual/undo behavior has not been performed.
 - No CPU/Long Task/heap profile has been recorded; code-level performance measures are not presented as measured gains.
 - PR #5 remains open and must not be merged into main.
