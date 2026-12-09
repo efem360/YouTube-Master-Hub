@@ -3,14 +3,12 @@
   const STYLE_ID = "ytmh-return-dislike-style";
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const RUNTIME_MESSAGE = "YTMH_RETURN_DISLIKE_FETCH";
-  const SHORTS_PATH = /^\/shorts\/[A-Za-z0-9_-]{11}/;
 
   function createReturnDislikeDisplayModule() {
     let enabled = false;
     let style = null;
     let currentId = "";
     let badge = null;
-    let shortsDisplay = null;
     let lastCount = "…";
     let scheduleTimer = null;
     let anchorTimer = null;
@@ -22,10 +20,9 @@
     const cache = new Map();
 
     function getVideoId() {
-      const url = new URL(location.href);
-      const shortId = SHORTS_PATH.test(url.pathname) ? url.pathname.split("/")[2] : "";
-      const id = url.searchParams.get("v") || shortId;
-      return VIDEO_ID.test(id || "") ? id : "";
+      if (location.pathname.startsWith("/shorts/")) return "";
+      const id = new URL(location.href).searchParams.get("v") || "";
+      return VIDEO_ID.test(id) ? id : "";
     }
 
     function getExtensionRuntime() {
@@ -106,36 +103,7 @@
       return null;
     }
 
-    function getActiveDesktopShortsActionBar() {
-      const currentId = getVideoId();
-      const candidates = Array.from(document.querySelectorAll("ytd-reel-video-renderer"))
-        .filter(renderer => isRendered(renderer))
-        .map(renderer => {
-          const actionBar = renderer.querySelector("reel-action-bar-view-model");
-          const ids = new Set();
-          const attrId = renderer.getAttribute("video-id") || renderer.getAttribute("data-video-id");
-          if (attrId) ids.add(attrId);
-          for (const link of renderer.querySelectorAll("a[href*='/shorts/']")) {
-            try {
-              const id = new URL(link.href, location.href).pathname.match(/^\/shorts\/([^/]+)\/?$/)?.[1];
-              if (id) ids.add(id);
-            } catch {}
-          }
-          return { renderer, actionBar, ids };
-        })
-        .filter(item => item.actionBar);
-
-      const matching = candidates.filter(item => item.ids.has(currentId));
-      if (matching.length === 1) return matching[0].actionBar;
-      if (candidates.length === 1 && candidates[0].ids.size === 0) return candidates[0].actionBar;
-      return null;
-    }
-
     function getButtonRoot(button = null) {
-      if (location.pathname.startsWith("/shorts/")) {
-        return button?.closest("reel-action-bar-view-model, ytd-reel-video-renderer, ytd-shorts") ||
-          document.querySelector("reel-action-bar-view-model, ytd-reel-video-renderer, ytd-shorts");
-      }
       return button?.closest("ytd-watch-metadata, ytd-watch-flexy") ||
         document.querySelector("ytd-watch-metadata, ytd-watch-flexy #columns");
     }
@@ -157,7 +125,7 @@
       buttonObserver = new MutationObserver(records => {
         for (const record of records) {
           const changed = [...record.addedNodes, ...record.removedNodes];
-          if (changed.some(node => node !== badge && node !== shortsDisplay &&
+          if (changed.some(node => node !== badge &&
               node.nodeType === Node.ELEMENT_NODE &&
               (node.id !== "ytmh-return-dislike-count" || node.querySelector?.("#ytmh-return-dislike-count")))) {
             scheduleEnsureBadge();
@@ -168,68 +136,10 @@
       buttonObserver.observe(root, { childList: true, subtree: true });
     }
 
-    function ensureShortsDisplay() {
-      if (!location.pathname.startsWith("/shorts/")) return false;
-      const actionBar = getActiveDesktopShortsActionBar();
-      const likeView = actionBar?.querySelector("like-button-view-model");
-      const nativeLikeButton = likeView?.querySelector("button");
-      if (!actionBar || !likeView || !nativeLikeButton) return false;
-
-      if (!shortsDisplay || !shortsDisplay.isConnected) {
-        const host = document.createElement("div");
-        host.className = likeView.className || "";
-        host.dataset.ytmhReturnDislike = "true";
-        host.setAttribute("aria-label", "Tahmini beğenmeme sayısı");
-        const button = document.createElement("button");
-        button.type = "button";
-        button.disabled = true;
-        button.setAttribute("aria-disabled", "true");
-        button.setAttribute("aria-label", "Dislike count (display only)");
-        button.className = nativeLikeButton.className;
-        const iconClass = nativeLikeButton.querySelector(".ytSpecButtonShapeNextIcon")?.className || "ytSpecButtonShapeNextIcon";
-        const icon = document.createElement("div");
-        icon.className = iconClass;
-        icon.setAttribute("aria-hidden", "true");
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("width", "24");
-        svg.setAttribute("height", "24");
-        svg.setAttribute("aria-hidden", "true");
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", "M15.5 3H6.8c-.8 0-1.5.5-1.8 1.2L2.1 11c-.1.3-.1.7-.1 1 0 1.1.9 2 2 2h6.3l-1 4.8c-.1.3 0 .7.2 1 .3.4.7.7 1.2.7.4 0 .8-.2 1.1-.5l5.5-6.1c.4-.4.7-1 .7-1.6V5c0-1.1-.9-2-2-2Zm4 0v12h2V3h-2Z");
-        path.setAttribute("fill", "currentColor");
-        svg.append(path);
-        icon.append(svg);
-        const count = document.createElement("span");
-        count.className = nativeLikeButton.querySelector(".ytSpecButtonShapeNextButtonTextContent")?.className ||
-          "ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent";
-        count.setAttribute("role", "text");
-        count.dataset.ytmhReturnDislikeCount = "true";
-        count.textContent = lastCount;
-        button.append(icon);
-        host.append(button, count);
-        shortsDisplay = host;
-      }
-      const current = actionBar.querySelector("[data-ytmh-return-dislike='true']");
-      if (current !== shortsDisplay) current?.remove();
-      if (shortsDisplay.parentElement !== actionBar) likeView.insertAdjacentElement("afterend", shortsDisplay);
-      const count = shortsDisplay.querySelector("[data-ytmh-return-dislike-count]");
-      if (count) count.textContent = lastCount;
-      return true;
-    }
-
     function ensureBadge() {
-      if (location.pathname.startsWith("/shorts/")) {
-        if (ensureShortsDisplay()) {
-          attachButtonObserver();
-          return true;
-        }
-      }
+      if (location.pathname.startsWith("/shorts/")) return false;
       const button = findDislikeButton();
-      if (!button) {
-        attachButtonObserver();
-        return false;
-      }
+      if (!button) { attachButtonObserver(); return false; }
       attachButtonObserver(button);
       if (!badge || !badge.isConnected) {
         badge = document.createElement("div");
@@ -244,11 +154,7 @@
 
     function show(value) {
       lastCount = value;
-      if (ensureBadge()) {
-        if (badge) badge.textContent = value;
-        const count = shortsDisplay?.querySelector("[data-ytmh-return-dislike-count]");
-        if (count) count.textContent = value;
-      }
+      if (ensureBadge() && badge) badge.textContent = value;
     }
 
     function formatCount(value) {
@@ -312,7 +218,6 @@
           show("—");
           const title = "Beğenmeme sayısı alınamadı: " + (error?.message || "API hatası");
           if (badge) badge.title = title;
-          if (shortsDisplay) shortsDisplay.title = title;
         }
       }
     }
@@ -331,9 +236,7 @@
         anchorTimer = null;
         anchorAttempts = 0;
         badge?.remove();
-        shortsDisplay?.remove();
         badge = null;
-        shortsDisplay = null;
         currentId = "";
         return;
       }
@@ -343,10 +246,6 @@
         requestToken++;
         lastCount = "…";
         if (badge) badge.textContent = lastCount;
-        if (shortsDisplay) {
-          const count = shortsDisplay.querySelector("[data-ytmh-return-dislike-count]");
-          if (count) count.textContent = lastCount;
-        }
         anchorAttempts = 0;
         if (anchorTimer !== null) clearTimeout(anchorTimer);
         anchorTimer = null;
@@ -377,9 +276,7 @@
       style.textContent =
         "#ytmh-return-dislike-count{display:inline-block!important;margin-inline-start:5px!important;white-space:nowrap!important;vertical-align:middle!important;color:inherit!important;font:inherit!important;font-weight:inherit!important;letter-spacing:inherit!important}" +
         "dislike-button-view-model button:has(#ytmh-return-dislike-count){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:auto!important;min-width:44px!important;padding-inline:10px!important}" +
-        "[data-ytmh-return-dislike='true']{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;color:inherit;font:inherit}" +
-        "[data-ytmh-return-dislike='true'] button{display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:inherit;padding:0;opacity:.75;cursor:default}" +
-        "[data-ytmh-return-dislike-count]{display:block;margin-top:2px;color:inherit;white-space:nowrap;font:inherit;font-weight:inherit;letter-spacing:inherit}";
+        "";
       (document.head || document.documentElement).append(style);
 
       document.addEventListener("yt-navigate-finish", schedule, true);
@@ -406,9 +303,7 @@
       scheduleTimer = anchorTimer = null;
       requestToken++;
       badge?.remove();
-      shortsDisplay?.remove();
       badge = null;
-      shortsDisplay = null;
       style?.remove();
       style = null;
       currentId = "";
@@ -421,8 +316,8 @@
       label: "Beğenmeme Sayılarını Göster",
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.26",
-      description: "Video ve Shorts içeriklerinde tahmini beğenmeme sayısını YouTube beğenmeme kontrolünün yanında gösterir.",
-      details: "Sayılar Return YouTube Dislike API üzerinden uzantı arka planı aracılığıyla alınır. Watch sayfasında yerel dislike düğmesine eklenir; Shorts'ta ayrı ve devre dışı bir görüntüleme kontrolü kullanılır. Sayılar 15 dakika önbellekte tutulur.",
+      description: "Normal video sayfalarında tahmini beğenmeme sayısını YouTube beğenmeme kontrolünün yanında gösterir.",
+      details: "Sayılar Return YouTube Dislike API üzerinden uzantı arka planı aracılığıyla alınır ve yalnızca normal video sayfalarında yerel dislike düğmesine eklenir. Shorts içerikleri bu modül tarafından tamamen yok sayılır. Sayılar 15 dakika önbellekte tutulur.",
       defaultEnabled: false,
       settings: [],
       start,
