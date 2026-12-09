@@ -247,7 +247,7 @@ test("SponsorBlock recognizes full, POI and chapter action types and expanded ca
 test("SponsorBlock submission controls support full-video, POI and chapter actions", async () => {
   const source = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
-  assert.match(source, /\["full","Tam videoyu işaretle"\]/);
+  assert.match(source, /value="full">Tam video/);
   assert.match(source, /\["poi","Önemli an"\]/);
   assert.match(source, /\["chapter","Bölüm"\]/);
   assert.match(source, /category: "poi_highlight"/);
