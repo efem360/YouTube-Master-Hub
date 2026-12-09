@@ -318,3 +318,15 @@ The owner tested the dev.21 package after the CI run. Cross-tab module/setting s
 ## Version history note
 
 The repository history did not contain a separate dev.3 version increment. No dev.3 changes are invented or listed.
+
+
+## [0.1.0-dev.25] — Shared DOM Mutation Bus foundation
+
+### Added
+- Added `YTMH.DOMMutationBus`, sharing one MutationObserver per DOM root.
+- Added selector subscriptions, unioned attribute filters, shallow-by-default matching, opt-in `deep: true`, callback error isolation, and unsubscribe/cleanup.
+- Registered the shared bus in Chrome and Firefox content-script manifests.
+- Added tests for observer sharing, attribute filtering, shallow/deep matching, and subscription cleanup.
+
+### Scope note
+- Existing feature modules have not yet migrated to the bus. This release is the tested foundation; module migrations follow incrementally.
