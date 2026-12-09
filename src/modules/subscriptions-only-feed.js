@@ -19,7 +19,7 @@
     let ids = new Set();
     let handles = new Set();
     let names = new Set();
-    let observer = null;
+    let unsubscribeMutations = null;
     let navigationHandler = null;
     let subscriptionsUpdatedHandler = null;
     let pageNavigationHandler = null;
@@ -115,33 +115,7 @@
       for (const card of root.querySelectorAll(CARD_SELECTOR)) updateCard(card);
     }
 
-    function scanAdded(node, cards = new Set(), root = pageRoot()) {
-      if (!enabled || !(node instanceof Element) || !root) return cards;
-      const ancestor = node.closest(CARD_SELECTOR);
-      if (ancestor && root.contains(ancestor)) cards.add(ancestor);
-      if (node.matches(CARD_SELECTOR) && root.contains(node)) cards.add(node);
-      for (const card of node.querySelectorAll(CARD_SELECTOR)) cards.add(card);
-      return cards;
-    }
-
-    function handleMutations(records) {
-      if (!enabled) return;
-      const root = pageRoot();
-      if (!root) return;
-      const cards = new Set();
-      for (const record of records) {
-        if (record.type === "childList") {
-          for (const node of record.addedNodes) {
-            if (node.nodeType === Node.ELEMENT_NODE) scanAdded(node, cards, root);
-          }
-        } else if (record.type === "attributes" && record.target instanceof Element) {
-          scanAdded(record.target, cards, root);
-        }
-      }
-      for (const card of cards) updateCard(card);
-    }
-
-        function scheduleScan() {
+    function scheduleScan() {
       if (!enabled || scanTimer) return;
       scanTimer = setTimeout(scan, 220);
     }
@@ -155,11 +129,17 @@
     }
 
     function observe() {
-      observer?.disconnect();
-      const root = document.querySelector("#page-manager") || document.body;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
+      const root = pageRoot();
       if (!root) return;
-      observer = new MutationObserver(handleMutations);
-      observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["href", "channel-id", "data-channel-id"] });
+      unsubscribeMutations = globalThis.YTMH.DOMMutationBus.subscribe({
+        root,
+        selector: CARD_SELECTOR,
+        attributes: ["href", "channel-id", "data-channel-id"],
+        deep: true,
+        callback: ({ node }) => updateCard(node)
+      });
     }
 
     async function start() {
@@ -194,8 +174,8 @@
     async function stop() {
       if (!enabled) return;
       enabled = false;
-      observer?.disconnect();
-      observer = null;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
       if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
       if (pageNavigationHandler) {
         document.removeEventListener("yt-navigate-finish", pageNavigationHandler);
