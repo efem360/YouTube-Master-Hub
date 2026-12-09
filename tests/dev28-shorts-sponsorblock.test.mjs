@@ -148,7 +148,7 @@ test("SponsorBlock mute action segments are fetched and restore the previous aud
   assert.match(source, /video\.muted = true/);
   assert.match(source, /if \(activeMuteSegmentId && muteRestoreState === false\) video\.muted = false/);
   assert.match(source, /sponsorBlock\.muteSegments/);
-  assert.match(background, /allowedActionTypes = new Set\(\["skip", "mute"\]\)/);
+  assert.match(background, /allowedActionTypes = new Set\(\["skip", "mute", "full", "poi", "chapter"\]\)/);
   assert.match(background, /actionTypes: JSON\.stringify\(actionTypes\)/);
   new vm.Script(source);
   new vm.Script(background);
