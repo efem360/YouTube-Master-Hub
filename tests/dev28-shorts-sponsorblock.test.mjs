@@ -62,6 +62,7 @@ test("DeArrow module and identity helper are registered in both browsers", async
   const identity = await read("src/shared/service-identity.js");
   const background = await read("src/background.js");
   const entry = await read("src/content/entry.js");
+  const panel = await read("src/content/panel.js");
   const chrome = JSON.parse(await read("manifest.chrome.json"));
   const firefox = JSON.parse(await read("manifest.firefox.json"));
   assert.match(entry, /createDeArrowModule\(storage\)/);
