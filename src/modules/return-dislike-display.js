@@ -45,14 +45,27 @@
     function findDislikeButton() {
       if (location.pathname.startsWith("/shorts/")) return null;
 
-      // Preserve the exact anchor discovery used by the working efem360 userscript.
-      // The previous extension-only discovery skipped the current top-level container
-      // when YouTube rendered it outside the legacy #menu-container hierarchy.
-      const userscriptAnchor =
-        document.querySelector("#segmented-like-button")?.parentElement ||
-        document.querySelector("ytd-segmented-like-dislike-button-renderer #top-level-buttons-computed") ||
-        document.querySelector("#top-level-buttons-computed");
-      if (userscriptAnchor && isRendered(userscriptAnchor)) return userscriptAnchor;
+      // The userscript's selectors identify the action-bar container, not the
+      // dislike control itself. Always resolve and return the native dislike
+      // button so the count cannot become a sibling of Share/other actions.
+      const preferredContainers = [
+        document.querySelector("#segmented-like-button")?.parentElement,
+        document.querySelector("ytd-segmented-like-dislike-button-renderer #top-level-buttons-computed"),
+        document.querySelector("#top-level-buttons-computed")
+      ].filter(Boolean);
+
+      const dislikeSelectors = [
+        "dislike-button-view-model button",
+        "#segmented-dislike-button button",
+        "#dislike-button button",
+        "ytd-segmented-like-dislike-button-renderer button:nth-of-type(2)",
+        ".segmented-buttons > :nth-child(2) button"
+      ].join(", ");
+
+      for (const container of preferredContainers) {
+        const candidate = container.matches?.("button") ? container : container.querySelector(dislikeSelectors);
+        if (candidate && isRendered(candidate)) return candidate;
+      }
 
       const roots = Array.from(new Set(document.querySelectorAll(
         "#menu-container #top-level-buttons-computed, " +
@@ -61,7 +74,7 @@
         ".slim-video-action-bar-actions .segmented-buttons, " +
         ".slim-video-action-bar-actions"
       ))).filter(root => root.querySelector(
-        "segmented-like-dislike-button-view-model, ytd-segmented-like-dislike-button-renderer, " +
+        "dislike-button-view-model, ytd-segmented-like-dislike-button-renderer, " +
         "like-button-view-model, ytm-like-button-renderer, #segmented-like-button, #dislike-button"
       ));
 
@@ -76,14 +89,7 @@
 
       for (const { root, visible } of ranked) {
         if (!visible) continue;
-        const view = root.querySelector("dislike-button-view-model");
-        const legacy = root.querySelector("#segmented-dislike-button, #dislike-button");
-        const candidate = view?.querySelector("button") ||
-          (view?.matches("button") ? view : null) ||
-          legacy?.querySelector("button") ||
-          (legacy?.matches("button") ? legacy : null) ||
-          root.querySelector("ytd-segmented-like-dislike-button-renderer button:nth-of-type(2), .segmented-buttons > :nth-child(2) button");
-
+        const candidate = root.querySelector(dislikeSelectors);
         if (!candidate || !isRendered(candidate)) continue;
         const label = [
           candidate.getAttribute("aria-label"),
@@ -92,8 +98,6 @@
           candidate.closest("ytd-segmented-like-dislike-button-renderer")?.getAttribute("aria-label")
         ].filter(Boolean).join(" ").toLocaleLowerCase();
 
-        // Prefer the structurally identified second segmented control even when
-        // YouTube omits a localized aria-label on its internal button.
         if (!label || /dislike|beğenm|beğenme/.test(label) ||
             candidate.closest("dislike-button-view-model, #segmented-dislike-button, #dislike-button")) {
           return candidate;
