@@ -10,7 +10,7 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 - DeArrow entegrasyonu: kabul edilmiş topluluk başlıkları ve küçük resimleri yaygın YouTube video kartlarına/watch metadata alanına uygular; her değişen kartta ↺ düğmesiyle orijinal başlık ve küçük resme dönülebilir.
 - Başlık ve küçük resim değiştirme ayarları birbirinden bağımsızdır. Küçük resim için topluluk önerisi bulunmadığında rastgele zaman damgası fallback'i veya orijinal küçük resim seçilebilir.
 - SponsorBlock için manuel Atla modu ve otomatik atlama sonrası 5 saniyelik Geri al bildirimi eklendi; atlanabilir kategori listesine hook ve music_offtopic dahil edildi.
-- SponsorBlock ve DeArrow için ayrı SponsorBlock ve DeArrow kullanıcı kimliği yönetimi Diğer sekmesine eklendi. Public User ID değerleri görüntülenip kopyalanabilir; özel yerel kimlik içe aktarılabilir veya yenilenebilir. Her iki servis upstream ile aynı 36 karakterlik yerel kimlik / 5000 tur SHA-256 public hash modelini kullanır.
+- SponsorBlock ve DeArrow için birbirinden bağımsız kullanıcı kimliği yönetimi Diğer sekmesine eklendi. Her servisin Public User ID değeri görüntülenip kopyalanabilir; ilgili özel yerel kimlik içe aktarılabilir veya yenilenebilir. Her iki servis de upstream ile aynı 36 karakterlik yerel kimlik / 5000 tur SHA-256 public hash modelini kullanır.
 
 ### Düzeltildi ve optimize edildi
 - SponsorBlock video sorgusu ham video kimliği içeren query yerine upstream'in tek turlu SHA-256 önek endpoint'ine taşındı.
