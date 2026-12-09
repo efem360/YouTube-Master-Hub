@@ -15,9 +15,9 @@ const modules = [
   ["return-dislike-display", "createReturnDislikeDisplayModule", "src/modules/return-dislike-display.js"]
 ];
 
-test("dev.24 package version is synchronized", async () => {
-  assert.equal(pkg.version, "0.1.0-dev.24");
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.24"'));
+test("dev.25 package version is synchronized", async () => {
+  assert.equal(pkg.version, "0.1.0-dev.25");
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.25"'));
 });
 
 for (const [id, factory, path] of modules) {
