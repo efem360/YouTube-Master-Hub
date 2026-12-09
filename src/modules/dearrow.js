@@ -126,7 +126,7 @@
           const response = await runtime.sendMessage({
             type: "YTMH_SPONSORBLOCK_FETCH",
             videoId,
-            categories: ["sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic"],
+            categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
             actionTypes: ["skip"]
           });
           if (!response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return candidate;

@@ -409,7 +409,7 @@
         type: MESSAGE,
         videoId: id,
         categories: selectedCategories,
-        actionTypes: muteSegmentsEnabled ? ["skip", "mute"] : ["skip"]
+        actionTypes: muteSegmentsEnabled ? ["skip", "mute", "full", "poi", "chapter"] : ["skip", "full", "poi", "chapter"]
       }).then(response => {
         if (!response?.ok || response.videoId !== id || !Array.isArray(response.segments)) {
           throw new Error(response?.error || "SponsorBlock yanıtı geçersiz.");
