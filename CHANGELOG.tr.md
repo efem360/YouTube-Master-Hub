@@ -4,6 +4,12 @@ Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan de
 
 ## [Yayınlanmamış]
 
+## 0.1.0-dev.27 — Başlangıç yükleme optimizasyonu
+
+- Birbirinden bağımsız modül ayarları restore aşamasında eşzamanlı okunur; ardından modüller mevcut kayıt sırasıyla başlatılır. Böylece modül bağımlılıklarının sırası korunur.
+- Ayar okumalarının paralel yürütüldüğünü ve tüm ayarlar yüklenmeden hiçbir modülün başlatılmadığını doğrulayan regresyon testi eklendi.
+- CI; kontrol, test ve Chrome/Firefox derlemelerini doğrular. Bu değişiklik başlangıç sıralamasını optimize eder; canlı tarayıcı açılış süresi ölçülmüş değildir.
+
 ## 0.1.0-dev.26 — Beğenmeme API taşıması ve Shorts görüntüleme
 
 ### Düzeltildi
