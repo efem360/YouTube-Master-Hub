@@ -130,4 +130,4 @@ Atlanamayan oynatıcı reklamları bu CSS/DOM yaklaşımıyla engellenmez. Ağ k
 - Abonelik kapatıldığında observer seçenekleri yeniden yapılandırılır; son abone ayrıldığında observer disconnect edilir ve kök kaydı silinir.
 - Hata veren abone diğer abonelerin işlenmesini durdurmaz.
 
-Kullanım sözleşmesi: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeAncestors, callback })` bir `unsubscribe` fonksiyonu döndürür. Bu ilk sürüm altyapıyı ekler; mevcut modüller henüz bus'a taşınmadı. Modül geçişleri ayrı testlerle, kademeli yapılacaktır.
+Kullanım sözleşmesi: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeAncestors, callback })` bir `unsubscribe` fonksiyonu döndürür. dev.25'in ilk migrasyonunda Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar bu bus'ı kullanır. Diğer modüller ayrı testlerle kademeli taşınacaktır.
