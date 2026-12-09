@@ -87,3 +87,16 @@ Unskippable player ads are not blocked by this CSS/DOM approach. Network-layer b
 - `tabbed-watch-layout.js`: moves and restores description, comments and related nodes using placeholders; it is mutually exclusive with `comments-side`.
 - `custom-wallpaper.js`: stores a compressed JPEG data URL in `storage.local`; it performs no image upload.
 - `return-dislike-display.js`: reads estimated counts from Return YouTube Dislike; the manifest grants host access only to that API.
+
+
+## Shared DOM Mutation Bus — dev.25 foundation
+
+`src/shared/dom-mutation-bus.js` provides one shared `MutationObserver` per observed DOM root. Subscribers provide a CSS selector, callback, and optional attribute-name list. Child-list observation is the default; attribute observation is enabled only when requested and uses the union of active subscribers' attribute filters.
+
+- Matching is shallow by default: the added node itself and, optionally, its matching ancestor card are considered.
+- Descendant scanning is opt-in via `deep: true`.
+- A matching element is delivered at most once per subscriber for each observer callback.
+- Unsubscribing recomputes observer options; the observer is disconnected and its root entry removed when the last subscriber leaves.
+- A failing subscriber does not prevent delivery to other subscribers.
+
+API: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeAncestors, callback })` returns an `unsubscribe` function. This change adds the shared foundation only; existing feature modules have not yet been migrated. Migrations will be incremental and separately tested.
