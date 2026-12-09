@@ -75,6 +75,8 @@ test("DeArrow module and identity helper are registered in both browsers", async
   assert.match(source, /YTMH_DEARROW_BRANDING_FETCH/);
   assert.match(source, /api\/v1\/getThumbnail/);
   assert.match(source, /ytmh-dearrow-original/);
+  assert.match(source, /parseDuration/);
+  assert.match(source, /deterministicRandomTime/);
   assert.match(background, /handleDeArrowBrandingRequest/);
   assert.match(background, /api\/branding\//);
   assert.match(identity, /YTMH_SERVICE_IDENTITY_HASH/);
