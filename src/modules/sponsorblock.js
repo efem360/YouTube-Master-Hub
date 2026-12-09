@@ -2,6 +2,7 @@
   "use strict";
 
   const MESSAGE = "YTMH_SPONSORBLOCK_FETCH";
+  const VOTE_MESSAGE = "YTMH_SPONSORBLOCK_VOTE";
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const CATEGORIES = {
     sponsor: ["sponsor"],
@@ -97,7 +98,7 @@
       noticeRootPositionPriority = "";
     }
 
-    function showActionNotice(key, message, buttonLabel, action, duration = 0, force = false) {
+    function showActionNotice(key, message, buttonLabel, action, duration = 0, force = false, voteSegment = null) {
       if (!showNotices && !force) return;
       if (noticeKey === key && noticeElement?.isConnected) return;
       removeNotice();
@@ -118,6 +119,24 @@
         try { action(); } finally { removeNotice(); }
       });
       notice.append(text, button);
+      if (voteSegment?.id) {
+        const voteButton = (label, vote) => {
+          const control = document.createElement("button");
+          control.type = "button";
+          control.textContent = label;
+          control.title = vote === 1 ? "Segmenti doğru bul" : "Segmenti yanlış bul";
+          control.style.cssText = "flex:0 0 auto;padding:4px 7px;border:1px solid rgba(255,255,255,.3);border-radius:7px;background:rgba(255,255,255,.1);color:#fff;font:700 12px/1 Arial,sans-serif;cursor:pointer;";
+          control.addEventListener("click", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            void voteSegmentAction(voteSegment, vote);
+            control.disabled = true;
+            control.textContent = "✓";
+          });
+          return control;
+        };
+        notice.append(voteButton("▲", 1), voteButton("▼", 0));
+      }
       if (getComputedStyle(root).position === "static") {
         noticeRoot = root;
         noticeRootPosition = root.style.getPropertyValue("position");
@@ -170,6 +189,23 @@
         fragment.append(marker);
       }
       previewbar.replaceChildren(fragment);
+    }
+
+    async function voteSegmentAction(segment, vote) {
+      try {
+        const identity = globalThis.YTMH?.serviceIdentity;
+        if (!identity?.getLocal) throw new Error("SponsorBlock kullanıcı kimliği yöneticisi kullanılamıyor.");
+        const localUserId = await identity.getLocal(storage, "sponsorBlock");
+        const runtime = getRuntime();
+        if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
+        const response = await runtime.sendMessage({
+          type: VOTE_MESSAGE, videoId, uuid: segment.id, vote, localUserId
+        });
+        if (!response?.ok) throw new Error(response?.error || "SponsorBlock oyu gönderilemedi.");
+        showActionNotice("vote:" + segment.id, "SponsorBlock oyun kaydedildi.", "Tamam", () => {}, 1800, true);
+      } catch (error) {
+        console.warn("[YTMH] SponsorBlock vote failed:", error);
+      }
     }
 
     function stopWatchingVideo() {
@@ -287,7 +323,8 @@
             }
           },
           0,
-          true
+          true,
+          segment
         );
         return;
       }
@@ -306,7 +343,9 @@
             video.currentTime = Math.min(start + 0.05, Math.max(0, video.duration - 0.05));
           }
         },
-        5000
+        5000,
+        false,
+        segment
       );
     }
 

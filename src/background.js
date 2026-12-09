@@ -81,6 +81,42 @@
     "sponsor", "selfpromo", "interaction", "intro", "outro", "preview", "hook", "music_offtopic", "filler"
   ]);
 
+  async function handleSponsorBlockVote(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const uuid = message?.uuid;
+    const vote = message?.vote;
+    const localUserId = message?.localUserId;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof uuid !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(uuid) ||
+        ![0, 1].includes(vote) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
+      return { ok: false, error: "Invalid SponsorBlock vote request." };
+    }
+    const query = new URLSearchParams({ UUID: uuid, videoID: videoId, userID: localUserId, type: String(vote) });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/voteOnSponsorTime?" + query, {
+        method: "POST",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      return { ok: true, status: response.status };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "SponsorBlock vote timed out." : (error?.message || "SponsorBlock vote failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function handleSponsorBlockRequest(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
@@ -298,6 +334,10 @@
     }
     if (message?.type === "YTMH_SPONSORBLOCK_FETCH") {
       handleSponsorBlockRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SPONSORBLOCK_VOTE") {
+      handleSponsorBlockVote(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type === "YTMH_SERVICE_IDENTITY_HASH") {

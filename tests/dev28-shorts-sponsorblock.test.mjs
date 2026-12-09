@@ -153,3 +153,19 @@ test("SponsorBlock mute action segments are fetched and restore the previous aud
   new vm.Script(source);
   new vm.Script(background);
 });
+
+
+test("SponsorBlock segment votes use the local service identity and validated background POST", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  const background = await read("src/background.js");
+  assert.match(source, /YTMH_SPONSORBLOCK_VOTE/);
+  assert.match(source, /serviceIdentity/);
+  assert.match(source, /voteSegmentAction/);
+  assert.match(source, /voteButton\("▲", 1\)/);
+  assert.match(background, /handleSponsorBlockVote/);
+  assert.match(background, /api\/voteOnSponsorTime/);
+  assert.match(background, /localUserId/);
+  assert.match(background, /method: "POST"/);
+  new vm.Script(source);
+  new vm.Script(background);
+});
