@@ -16,12 +16,16 @@
   const TITLE_SELECTOR = [
     "#video-title",
     "a#video-title",
+    ".yt-lockup-metadata-view-model__title",
     ".yt-lockup-metadata-view-model__title a",
     ".ytLockupMetadataViewModelTitle a",
-    "h3 a"
+    ".yt-lockup-metadata-view-model__title-text",
+    "h3 a",
+    "h3"
   ].join(",");
   const IMAGE_SELECTOR = [
     "ytd-thumbnail img",
+    "yt-thumbnail-view-model img",
     "#thumbnail img",
     ".ytCoreImageHost img",
     "yt-image img"
@@ -39,6 +43,31 @@
     const cache = new Map();
     const pending = new Map();
     const tracked = new Set();
+    const requestQueue = [];
+    let activeRequests = 0;
+    const MAX_CONCURRENT_REQUESTS = 3;
+
+    function enqueueRequest(operation) {
+      return new Promise((resolve, reject) => {
+        requestQueue.push({ operation, resolve, reject });
+        pumpRequestQueue();
+      });
+    }
+
+    function pumpRequestQueue() {
+      while (activeRequests < MAX_CONCURRENT_REQUESTS && requestQueue.length) {
+        const job = requestQueue.shift();
+        activeRequests++;
+        Promise.resolve().then(job.operation).then(job.resolve, job.reject).finally(() => {
+          activeRequests--;
+          pumpRequestQueue();
+        });
+      }
+    }
+
+    function clearQueuedRequests() {
+      for (const job of requestQueue.splice(0)) job.resolve(null);
+    }
     let submissionLauncher = null;
     let submissionPanel = null;
     const settings = [
@@ -76,9 +105,10 @@
       if (pending.has(id)) return pending.get(id);
       const runtime = getRuntime();
       if (!runtime) return Promise.resolve(null);
-      const request = Promise.resolve()
-        .then(() => runtime.sendMessage({ type: MESSAGE, videoId: id }))
-        .then(response => {
+      const request = enqueueRequest(() => {
+        if (!enabled) return null;
+        return runtime.sendMessage({ type: MESSAGE, videoId: id });
+      }).then(response => {
           if (!response?.ok || response.videoId !== id || !response.branding) return null;
           cache.set(id, { time: Date.now(), data: response.branding });
           if (cache.size > 500) cache.delete(cache.keys().next().value);
@@ -137,11 +167,14 @@
         const runtime = getRuntime();
         if (!runtime) return candidate;
         try {
-          const response = await runtime.sendMessage({
-            type: "YTMH_SPONSORBLOCK_FETCH",
-            videoId,
-            categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
-            actionTypes: ["skip"]
+          const response = await enqueueRequest(() => {
+            if (!enabled) return null;
+            return runtime.sendMessage({
+              type: "YTMH_SPONSORBLOCK_FETCH",
+              videoId,
+              categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
+              actionTypes: ["skip"]
+            });
           });
           if (!response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return candidate;
           ranges = response.segments
@@ -235,8 +268,8 @@
       const branding = await fetchBranding(id);
       if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
       delete card.dataset.ytmhDeArrowPending;
-      card.dataset.ytmhDeArrowId = id;
       if (!branding) return;
+      card.dataset.ytmhDeArrowId = id;
 
       const titleElement = card.querySelector(TITLE_SELECTOR);
       const imageElement = card.querySelector(IMAGE_SELECTOR);
@@ -588,6 +621,7 @@
       observer?.disconnect();
       observer = null;
       observedRoot = null;
+      clearQueuedRequests();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       restoreAll();
