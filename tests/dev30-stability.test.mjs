@@ -31,6 +31,7 @@ test("DeArrow runtime invalidation cannot escape as an unhandled card-processing
   assert.ok(source.includes("enqueueRequest(() => {"));
   assert.match(source, /isInvalidExtensionContext/);
   assert.match(source, /applyToCard\(card\)\.catch/);
+  assert.match(source, /DeArrow queued card processing failed/);
   assert.match(source, /applyToCard\(watchRoot, watchId\)\.catch/);
   assert.match(source, /defaultEnabled: true/);
   new vm.Script(source);
