@@ -266,7 +266,7 @@
     function watchForButton() {
       if (!enabled || anchorTimer !== null || ensureBadge()) return;
       attachButtonObserver();
-      if (anchorAttempts >= 100) return;
+      if (anchorAttempts >= 20) return;
       anchorTimer = setTimeout(() => {
         anchorTimer = null;
         if (!enabled) return;
@@ -276,7 +276,7 @@
         }
         anchorAttempts++;
         watchForButton();
-      }, 200);
+      }, 250);
     }
 
     async function loadCount(id) {
