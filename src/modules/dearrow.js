@@ -57,8 +57,17 @@
     }
 
     function getRuntime() {
-      const api = globalThis.browser || globalThis.chrome;
-      return api?.runtime && typeof api.runtime.sendMessage === "function" ? api.runtime : null;
+      try {
+        const api = globalThis.browser || globalThis.chrome;
+        const runtime = api?.runtime;
+        return runtime?.id && typeof runtime.sendMessage === "function" ? runtime : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function isInvalidExtensionContext(error) {
+      return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
     }
 
     function fetchBranding(id) {
@@ -67,7 +76,8 @@
       if (pending.has(id)) return pending.get(id);
       const runtime = getRuntime();
       if (!runtime) return Promise.resolve(null);
-      const request = runtime.sendMessage({ type: MESSAGE, videoId: id })
+      const request = Promise.resolve()
+        .then(() => runtime.sendMessage({ type: MESSAGE, videoId: id }))
         .then(response => {
           if (!response?.ok || response.videoId !== id || !response.branding) return null;
           cache.set(id, { time: Date.now(), data: response.branding });
@@ -75,7 +85,7 @@
           return response.branding;
         })
         .catch(error => {
-          console.debug("[YTMH] DeArrow lookup failed:", error);
+          if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow lookup failed:", error);
           return null;
         })
         .finally(() => pending.delete(id));
@@ -469,10 +479,18 @@
       if (!enabled) return;
       createSubmissionControls();
       const cards = document.querySelectorAll(CARD_SELECTOR);
-      for (const card of cards) void applyToCard(card);
+      for (const card of cards) {
+        void applyToCard(card).catch(error => {
+          if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow card processing failed:", error);
+        });
+      }
       const watchId = getVideoIdFromHref(location.href);
       const watchRoot = document.querySelector("ytd-watch-metadata, ytd-watch-flexy #columns");
-      if (watchId && watchRoot) void applyToCard(watchRoot, watchId);
+      if (watchId && watchRoot) {
+        void applyToCard(watchRoot, watchId).catch(error => {
+          if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow watch processing failed:", error);
+        });
+      }
       attachObserver();
     }
 
@@ -584,7 +602,7 @@
       introducedInVersion: "0.1.0-dev.30",
       description: "Topluluk onaylı başlıkları ve zaman damgalı küçük resimleri uygular.",
       details: "DeArrow topluluk veritabanından kabul edilmiş başlık ve küçük resimleri uygular; rastgele zaman damgası SponsorBlock atlama aralıklarından kaçınır. Başlığın yanındaki ↺ düğmesi orijinal değeri geri getirir. DeArrow + paneli başlık/küçük resim önerisi, kabul edilmiş önerilere olumlu/olumsuz oy ve casual kategori oyu gönderebilir. Kanal bazlı ayarlar, gelişmiş başlık biçimlendirme, yerel kare yakalama ve tam upstream sayfa kapsamı henüz tamamlanmamıştır.",
-      defaultEnabled: false,
+      defaultEnabled: true,
       settings,
       loadSettings,
       setSetting,
