@@ -2,6 +2,7 @@
   "use strict";
 
   const MESSAGE = "YTMH_DEARROW_BRANDING_FETCH";
+  const SUBMIT_MESSAGE = "YTMH_DEARROW_BRANDING_SUBMIT";
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const CARD_SELECTOR = [
     "ytd-rich-item-renderer",
@@ -37,6 +38,8 @@
     const cache = new Map();
     const pending = new Map();
     const tracked = new Set();
+    let submissionLauncher = null;
+    let submissionPanel = null;
     const settings = [
       { key: "titles", label: "Topluluk başlıklarını uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
       { key: "thumbnails", label: "Topluluk küçük resimlerini uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
@@ -281,8 +284,105 @@
       });
     }
 
+    function removeSubmissionControls() {
+      submissionLauncher?.remove();
+      submissionPanel?.remove();
+      submissionLauncher = null;
+      submissionPanel = null;
+    }
+
+    function createSubmissionControls() {
+      const videoId = getVideoIdFromHref(location.href);
+      if (!enabled || !videoId || submissionLauncher?.isConnected) return;
+      const launcher = document.createElement("button");
+      launcher.type = "button";
+      launcher.textContent = "DeArrow +";
+      launcher.title = "DeArrow başlık/küçük resim önerisi gönder";
+      launcher.style.cssText = "position:fixed;right:18px;bottom:76px;z-index:2147483000;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(18,25,38,.94);color:#fff;font:600 12px Roboto,Arial,sans-serif;cursor:pointer;";
+      const panel = document.createElement("div");
+      panel.hidden = true;
+      panel.style.cssText = "position:fixed;right:18px;bottom:116px;z-index:2147483000;display:none;width:min(300px,calc(100vw - 36px));padding:12px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(18,25,38,.97);color:#fff;box-shadow:0 5px 24px rgba(0,0,0,.4);font:12px Roboto,Arial,sans-serif;";
+      const heading = document.createElement("strong");
+      heading.textContent = "DeArrow önerisi gönder";
+      heading.style.cssText = "display:block;margin-bottom:8px;";
+      const title = document.createElement("input");
+      title.type = "text";
+      title.maxLength = 200;
+      title.placeholder = "Yeni başlık (isteğe bağlı)";
+      title.style.cssText = "box-sizing:border-box;width:100%;margin:5px 0;padding:7px;border:1px solid #59677c;border-radius:6px;background:#202a3b;color:#fff;";
+      const timestamp = document.createElement("input");
+      timestamp.type = "number";
+      timestamp.min = "0";
+      timestamp.step = "0.1";
+      timestamp.placeholder = "Küçük resim zamanı (saniye)";
+      timestamp.style.cssText = title.style.cssText;
+      const useCurrent = document.createElement("button");
+      useCurrent.type = "button";
+      useCurrent.textContent = "Şu anki zamanı kullan";
+      useCurrent.style.cssText = "margin:5px 0;padding:6px 8px;border:1px solid #60718a;border-radius:6px;background:#293d68;color:#fff;font:600 11px Roboto,Arial,sans-serif;cursor:pointer;";
+      const status = document.createElement("div");
+      status.style.cssText = "min-height:16px;margin:6px 0;color:#cbd5e1;";
+      const send = document.createElement("button");
+      send.type = "button";
+      send.textContent = "Gönder";
+      send.style.cssText = useCurrent.style.cssText;
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "Kapat";
+      close.style.cssText = useCurrent.style.cssText;
+      useCurrent.addEventListener("click", () => {
+        const activeVideo = document.querySelector("#movie_player video");
+        if (Number.isFinite(activeVideo?.currentTime)) timestamp.value = activeVideo.currentTime.toFixed(1);
+        else status.textContent = "Oynatıcı zamanı okunamadı.";
+      });
+      send.addEventListener("click", async () => {
+        const activeVideo = document.querySelector("#movie_player video");
+        const duration = Number(activeVideo?.duration);
+        const titleValue = title.value.trim();
+        const timeValue = timestamp.value.trim() === "" ? null : Number(timestamp.value);
+        if (!titleValue && timeValue === null) { status.textContent = "Başlık veya küçük resim zamanı gir."; return; }
+        if (titleValue.length > 200 || (timeValue !== null && (!Number.isFinite(timeValue) || timeValue < 0 || !Number.isFinite(duration) || timeValue >= duration))) {
+          status.textContent = "Başlık veya zaman damgası geçersiz.";
+          return;
+        }
+        try {
+          const identity = globalThis.YTMH?.serviceIdentity;
+          if (!identity?.getLocal) throw new Error("DeArrow kullanıcı kimliği kullanılamıyor.");
+          const localUserId = await identity.getLocal(storage, "deArrow");
+          const runtime = getRuntime();
+          if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
+          send.disabled = true;
+          const response = await runtime.sendMessage({
+            type: SUBMIT_MESSAGE, videoId, localUserId,
+            title: titleValue ? { title: titleValue, original: false } : null,
+            thumbnail: timeValue === null ? null : { timestamp: timeValue, original: false },
+            videoDuration: duration
+          });
+          if (!response?.ok) throw new Error(response?.error || "DeArrow önerisi gönderilemedi.");
+          status.textContent = "Öneri gönderildi.";
+          cache.delete(videoId);
+          restoreAll();
+          scanPage();
+        } catch (error) {
+          status.textContent = error?.message || "DeArrow önerisi gönderilemedi.";
+        } finally {
+          send.disabled = false;
+        }
+      });
+      close.addEventListener("click", () => { panel.hidden = true; panel.style.display = "none"; });
+      panel.append(heading,title,timestamp,useCurrent,status,send,close);
+      launcher.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+        panel.style.display = panel.hidden ? "none" : "block";
+      });
+      document.body.append(launcher,panel);
+      submissionLauncher = launcher;
+      submissionPanel = panel;
+    }
+
     function scanPage() {
       if (!enabled) return;
+      createSubmissionControls();
       const cards = document.querySelectorAll(CARD_SELECTOR);
       for (const card of cards) void applyToCard(card);
       const watchId = getVideoIdFromHref(location.href);
@@ -363,6 +463,7 @@
     function onNavigation() {
       if (!enabled) return;
       restoreAll();
+      removeSubmissionControls();
       scanPage();
     }
 
@@ -387,6 +488,7 @@
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       restoreAll();
+      removeSubmissionControls();
     }
 
     return {
@@ -394,9 +496,9 @@
       storageKeys: ["dearrow.replaceTitles", "dearrow.replaceThumbnails", "dearrow.fallback"],
       label: "DeArrow — Başlık ve Küçük Resim",
       category: "Görünüm ve kişiselleştirme",
-      introducedInVersion: "0.1.0-dev.29",
+      introducedInVersion: "0.1.0-dev.30",
       description: "Topluluk onaylı başlıkları ve zaman damgalı küçük resimleri uygular.",
-      details: "DeArrow topluluk veritabanından kabul edilmiş başlık ve küçük resim önerilerini alır. Gönderi yoksa seçime bağlı olarak orijinal küçük resmi korur veya topluluğun rastgele zaman damgasını kullanır. Orijinale dönmek için ↺ düğmesini kullanabilirsin. Katkı gönderimi ve oylama bu ilk entegrasyona dahil değildir.",
+      details: "DeArrow topluluk veritabanından kabul edilmiş başlık ve küçük resim önerilerini alır. Rastgele zaman damgası SponsorBlock skip segmentlerinden kaçınır. Başlığın yanındaki ↺ düğmesi orijinal değerleri geri getirir. İzleme sayfasındaki DeArrow + paneli başlık ve zaman damgalı küçük resim önerisi gönderebilir; oylama ve yerel kare yakalama henüz tamamlanmamıştır.",
       defaultEnabled: false,
       settings,
       loadSettings,

@@ -261,6 +261,45 @@
   const deArrowCache = new Map();
   const deArrowPending = new Map();
 
+  async function handleDeArrowSubmit(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) return { ok: false, error: "Unauthorized request origin." };
+    const videoId = message?.videoId;
+    const localUserId = message?.localUserId;
+    const title = message?.title;
+    const thumbnail = message?.thumbnail;
+    const duration = Number(message?.videoDuration);
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId) ||
+        !Number.isFinite(duration) || duration <= 0 ||
+        (title !== null && (!title || typeof title.title !== "string" || !title.title.trim() || title.title.length > 200 || title.original !== false)) ||
+        (thumbnail !== null && (!thumbnail || thumbnail.original !== false || !Number.isFinite(thumbnail.timestamp) || thumbnail.timestamp < 0 || thumbnail.timestamp >= duration))) {
+      return { ok: false, error: "Invalid DeArrow submission." };
+    }
+    if (title === null && thumbnail === null) return { ok: false, error: "A title or thumbnail submission is required." };
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/branding", {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userID: localUserId, videoID: videoId, title, thumbnail, downvote: false,
+          autoLock: false, videoDuration: duration, wasWarned: false, casualMode: false,
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.30"
+        }),
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      return { ok: true, status: response.status };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "DeArrow submission timed out." : (error?.message || "DeArrow submission failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function handleDeArrowBrandingRequest(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
@@ -409,6 +448,10 @@
     }
     if (message?.type === "YTMH_DEARROW_BRANDING_FETCH") {
       handleDeArrowBrandingRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_BRANDING_SUBMIT") {
+      handleDeArrowSubmit(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type !== "YTMH_PANEL_STATE") return;

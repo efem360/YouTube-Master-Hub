@@ -269,3 +269,18 @@ test("SponsorBlock supports category correction votes in addition to upvotes and
   new vm.Script(source);
   new vm.Script(background);
 });
+
+
+test("DeArrow accepts title and timestamped thumbnail submissions through the background", async () => {
+  const source = await read("src/modules/dearrow.js");
+  const background = await read("src/background.js");
+  assert.match(source, /YTMH_DEARROW_BRANDING_SUBMIT/);
+  assert.match(source, /DeArrow önerisi gönder/);
+  assert.match(source, /title: titleValue \? \{ title: titleValue, original: false \}/);
+  assert.match(background, /handleDeArrowSubmit/);
+  assert.match(background, /api\/branding/);
+  assert.match(background, /userID: localUserId, videoID: videoId/);
+  assert.match(background, /thumbnail\.timestamp >= duration/);
+  new vm.Script(source);
+  new vm.Script(background);
+});
