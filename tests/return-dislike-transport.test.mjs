@@ -59,3 +59,15 @@ test("Return YouTube Dislike resolves active watch and Shorts controls without r
   assert.match(content, /matching\.length === 1/);
   new vm.Script(content);
 });
+
+test("Return YouTube Dislike count is attached to the native dislike button, never the action-bar container", async () => {
+  const content = await read("src/modules/return-dislike-display.js");
+  const finder = content.slice(content.indexOf("function findDislikeButton"), content.indexOf("function getActiveDesktopShortsActionBar"));
+  assert.match(finder, /document\.querySelector\("#segmented-like-button"\)\?\.parentElement/);
+  assert.match(finder, /dislike-button-view-model button/);
+  assert.match(finder, /#segmented-dislike-button button/);
+  assert.match(finder, /return candidate/);
+  assert.doesNotMatch(finder, /if \(userscriptAnchor && isRendered\(userscriptAnchor\)\) return userscriptAnchor/);
+  assert.match(content, /if \(badge\.parentElement !== button\) button\.append\(badge\)/);
+  new vm.Script(content);
+});
