@@ -364,7 +364,7 @@
     apiDescription.className = "api-description";
     apiDescription.textContent = "API anahtarı isteyen özellikler anahtarı yalnızca bu ortak ayardan alır. Anahtar tarayıcının eklenti depolamasında saklanır; şifrelenmez ve YouTube'a otomatik olarak gönderilmez.";
     apiDescription.hidden = true;
-    apiInfoButton.addEventListener("click", () => { apiDescription.hidden = !apiDescription.hidden; });
+    apiInfoButton.addEventListener("click", () => { detailTitle.textContent = "Ortak API Anahtarı"; detailText.textContent = apiDescription.textContent; });
     apiTitleRow.append(apiTitle, apiInfoButton);
     const apiInput = document.createElement("input");
     apiInput.className = "api-input";
@@ -409,7 +409,7 @@
       return section;
     };
     const apiContent = document.createElement("div");
-    apiContent.append(apiTitleRow, apiDescription, apiInput, apiActions);
+    apiContent.append(apiTitleRow, apiInput, apiActions);
     const apiSection = makeOtherAccordion("Ortak API Anahtarı", apiContent);
     const shortcutContent = document.createElement("div");
     const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı Erişim";
@@ -482,8 +482,11 @@
       }
     });
     backupActions.append(exportSettingsButton, importSettingsButton);
-    backupContent.append(backupDescription, backupActions, importFileInput);
+    backupContent.append(backupActions, importFileInput);
     const backupSection = makeOtherAccordion("Ayarları İçe-Dışa Aktar", backupContent);
+    const showBackupHelp = () => { detailTitle.textContent = "Ayarları İçe-Dışa Aktar"; detailText.textContent = backupDescription.textContent; };
+    backupSection.addEventListener("mouseenter", showBackupHelp);
+    backupSection.addEventListener("focusin", showBackupHelp);
     const identityContent = document.createElement("div");
     function makeServiceIdentityEditor(service, serviceLabel) {
       const group = document.createElement("section");
