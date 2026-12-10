@@ -958,7 +958,7 @@
         skipped.add(segment.id);
         lastSkipped = { id: segment.id, start: segment.start, end: segment.end, videoId, time: Date.now() };
         video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05));
-        showActionNotice("shortcut:" + segment.id, "SponsorBlock segmenti atlandı", "Geri al", () => {
+        showActionNotice("shortcut:" + segment.id, getCategoryLabel(segment.category, segment.actionType) + " bölümü atlandı", "Geri al", () => {
           if (video && videoId === getVideoId()) {
             video.currentTime = Math.min(segment.start + 0.05, Math.max(0, video.duration - 0.05));
             if (lastSkipped?.id === segment.id) lastSkipped = null;
