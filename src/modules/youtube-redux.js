@@ -158,20 +158,37 @@
   }
   async function runYouTubeReduxRuntime(storage) {
     const extensionApi = globalThis.browser || globalThis.chrome;
-    const saved = await storage.get("youtubeRedux.settings", {});
+    const storedSettings = await storage.get("youtubeRedux.settings", null);
+    const normalizedSettings = {
+      ...REDUX_DEFAULTS,
+      ...(storedSettings && typeof storedSettings === "object" && !Array.isArray(storedSettings)
+        ? storedSettings
+        : {})
+    };
+    const hasStoredSettings = Boolean(
+      storedSettings && typeof storedSettings === "object" &&
+      !Array.isArray(storedSettings) && Object.keys(storedSettings).length
+    );
     const reduxBrowser = {
       storage: {
         sync: {
           get(keys, callback) {
+            const requested = keys == null
+              ? ["reduxSettings"]
+              : (Array.isArray(keys) ? keys : [keys]);
             const result = {};
-            if (Array.isArray(keys) && keys.includes("reduxSettings")) result.reduxSettings = saved && Object.keys(saved).length ? saved : undefined;
+            if (requested.includes("reduxSettings")) result.reduxSettings = { ...normalizedSettings };
+            if (requested.includes("queueDisplayChangelog")) result.queueDisplayChangelog = false;
             if (typeof callback === "function") callback(result);
             return Promise.resolve(result);
           },
           set(items, callback) {
             const value = items?.reduxSettings;
-            const operation = value && typeof value === "object"
-              ? storage.set("youtubeRedux.settings", value)
+            const nextSettings = value && typeof value === "object" && !Array.isArray(value)
+              ? { ...REDUX_DEFAULTS, ...value }
+              : null;
+            const operation = nextSettings
+              ? storage.set("youtubeRedux.settings", nextSettings)
               : Promise.resolve();
             operation.then(() => { if (typeof callback === "function") callback(); });
             return operation;
@@ -210,6 +227,9 @@ const THEME = {
 	"Light": 0,
 	"Dark": 1
 };
+    if (!hasStoredSettings) {
+      await storage.set("youtubeRedux.settings", normalizedSettings);
+    }
     const extensionName = extensionApi.runtime.getManifest().name;
 const logStyle = `background-image: linear-gradient(135deg, #e2e2e2 0%, rgba(255,255,255,1) 50%, rgba(255,255,255,1) 100%); color: black; padding: 5px; border-radius: 5px;`;
 
