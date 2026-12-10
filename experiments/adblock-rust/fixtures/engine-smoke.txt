@@ -1,0 +1,3 @@
+! Master Hub synthetic smoke rules. Not copied from uAssets.
+||youtube.com/pagead/
+www.youtube.com##.ytp-ad-module
