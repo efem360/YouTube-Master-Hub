@@ -105,3 +105,16 @@ jobs:
         run: |
           cargo build --manifest-path experiments/adblock-rust/wasm-prototype/Cargo.toml \
             --target wasm32-unknown-unknown --release
+
+      - name: Install matching wasm-bindgen CLI
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+
+      - name: Generate Node.js WASM bindings
+        run: |
+          wasm-bindgen \
+            --target nodejs \
+            --out-dir experiments/adblock-rust/wasm-prototype/pkg \
+            experiments/adblock-rust/wasm-prototype/target/wasm32-unknown-unknown/release/ytmh_adblock_wasm_prototype.wasm
+
+      - name: Execute integration tests against actual WASM module
+        run: node --test experiments/adblock-rust/wasm-prototype/wasm-node.test.mjs
