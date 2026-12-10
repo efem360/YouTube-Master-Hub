@@ -2,7 +2,7 @@
 
 A modular Manifest V3 YouTube control extension for Chrome and Firefox.
 
-**Current baseline:** `main` · `0.1.0-dev.41` · Latest verified CI: [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) — 206/206 tests and Chrome/Firefox builds passed. Live YouTube acceptance testing is still outstanding.
+**Current baseline:** `main` · `0.1.0-dev.41` · Latest CI: [48580273559](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48580273559) — checks, automated tests, Chrome/Firefox builds and artifact uploads passed. Live YouTube acceptance is reported complete by the project owner for Chrome and Firefox.
 
 ## Repository structure
 
@@ -44,4 +44,4 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Passing CI verifies the recorded static checks, automated tests and package builds. It does not establish live behavior against YouTube in current Chrome or Firefox.
+CI verifies static checks, automated tests and package builds. Live YouTube acceptance is tracked separately; the project owner reports completing it in Chrome and Firefox.
