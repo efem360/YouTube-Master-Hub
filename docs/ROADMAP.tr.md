@@ -196,40 +196,29 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 5. Üçüncü tarafa hesap/oturum kimlik bilgisi aktarımı tamamen kaldırılmadıkça Yaş Sınırı Atlama'yı kapsam dışında tut.
 
 
-## 2026-12-10 depo ve dal denetimi — dev.41
+## 2026-12-10 depo ve dal denetimi — main tek çalışma dalı
 
-- Paket sürümü: `0.1.0-dev.41`; açık PR sayısı: 0; GitHub Release henüz yayımlanmadı.
-- Son tamamlanan CI: [48578388636](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48578388636). `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi başarılı.
-- Depoda `main` dışında 10 dal var. Bunlar eklentinin çalışmasını yavaşlatmaz ve kendiliğinden iş yapmaz; yalnızca GitHub dal listesini kalabalıklaştırır.
-- PR #2, #3, #8 ve #9 birleştirildi. Bu PR'ların dalları artık iş akışı açısından gereksizdir ve silinmeye adaydır.
-- `dev-19-settings-active-state` PR #1 kapalı/birleştirilmemiştir ancak başı `dev-19-final-validation` dalıyla aynı commit'tir; ayrı tutulmasının görünür bir faydası yoktur.
-- PR #4, #5, #6 ve #7 kapatılmış ancak birleştirilmemiştir. `fix/dev24-stability` için açık PR yoktur. Bu dallar silinmeden önce benzersiz commit ve dosya içerikleri son kez incelenmelidir.
-- Bağlı GitHub işlemleri dal silme eylemi sunmadığından bu denetimde hiçbir dal silinmedi. Silme yetkisi olan GitHub arayüzünden aşağıdaki güvenli adaylar kaldırılabilir.
+- Güncel ana dal commit'i: `9b89eecd01fb90641bf4eeb4899288af3d8dfd0e1c52bfa37446645e2b37a8e1`.
+- Açık PR yok. `main` dışındaki 10 dalın tamamı yeniden karşılaştırıldı.
+- PR #2, #3, #8 ve #9 birleştirildi. PR #1'in baş commit'i PR #2 ile birebir aynı.
+- PR #4'ün 11 değişen dosya yolunun tamamı PR #8'in birleştirilmiş değişikliklerinde yer alıyor.
+- PR #5 ve #6'nın değişen dosya yollarından sırasıyla 67/77 ve 70/80 tanesi PR #8'de; kalan 10 dokümantasyon yolu PR #9'da yer alıyor.
+- PR #7'nin 20 değişen dosya yolunun tamamı PR #8'de yer alıyor.
+- `dev/0.1.0-dev.20` dalındaki 11 ve `fix/dev24-stability` dalındaki 68 değişen dosya yolunun tamamı PR #8 veya #9'un birleştirilmiş dosya kapsamıyla örtüşüyor.
+- Bu karşılaştırma, dallarda main dışında kalan benzersiz dosya yolu bulunmadığını gösteriyor; eski dallardaki her satırın byte düzeyinde aynı olduğunu iddia etmiyor. Sonraki PR'ların aynı dosyalardaki daha güncel uygulamaları esas alınmalı.
+- Sonuç: main dışındaki 10 dalın tamamı silinmeye uygun; korunması gereken benzersiz dosya yolu tespit edilmedi. Bağlı GitHub araçlarında dal silme işlemi bulunmadığından dallar bu oturumda silinemedi. Silme işlemi [GitHub Branches](https://github.com/efem360/YouTube-Master-Hub/branches) sayfasından yapılabilir.
 
-## 2026-12-10 öncelik sırası
+## Kalıcı geliştirme kuralı
 
-1. **P0 — Anti-Translate ses seçimi:** kod düzeltmesi ve 206/206 otomatik test tamamlandı; canlı YouTube'da ters işaretli track, Shorts, video geçişi ve kullanıcı kanal değişimi Chrome/Firefox'ta kabul edilmeli.
-2. **P0 — canlı kabul:** Anti-Translate, Katıl filtresi, RYD, SponsorBlock/DeArrow, reklam koruması ve panel davranışları Chrome/Firefox'ta test edilmeli.
-3. **P1 — kaynak parity:** Anti-Translate özgün kaynak dosyası ve bağımsız userscript bulunmalı veya istisna açıkça belgelenmeli.
-4. **P1 — kaynak eşitliği:** abonelik senkronizasyonu, yalnızca abonelik filtresi, SponsorBlock/DeArrow eksikleri ve kaynak katalog eşlemesi tamamlanmalı.
-5. **P1 — performans:** Home/Watch/Search/Shorts üzerinde CPU, long-task, heap ve observer ölçümü yapılmalı.
-6. **P2 — branch temizliği:** yalnızca tamamen entegre veya kesin olarak gereksiz olduğu kanıtlanan branch'ler silinmeli; benzersiz commit taşıyanlar korunmalı.
-7. **P2 — yayın:** canlı kabul, checksum ve kullanıcıya dönük paketler tamamlanmadan GitHub Release oluşturulmamalı.
+- `main` tek çalışma dalıdır; olağan geliştirme doğrudan `main` üzerinde yapılır.
+- Feature/fix dalı ve PR yalnızca teknik zorunluluk veya açık kullanıcı talebi varsa açılır.
+- Yeni Markdown dosyası varsayılan olarak oluşturulmaz. Yalnızca etkilenen mevcut belge güncellenir; aynı bilgi farklı belgelerde çoğaltılmaz.
+- Bağımsız Tampermonkey betiği varsayılan teslimat değildir; ayrıca istenirse veya kapsam açıkça gerektirirse hazırlanır.
 
+## Öncelik sırası
 
-### Main dışı branch karşılaştırması (10.12.2026)
-
-| Branch | Main'e göre ileri | Main'e göre geri | Değişen dosya | PR durumu |
-|---|---:|---:|---:|---|
-| `dev/0.1.0-dev.20` | 13 | 58 | 11 | #4 kapalı, birleştirilmedi |
-| `dev-19-final-validation` | 30 | 71 | 26 | #2 birleştirildi |
-| `dev-19-settings-active-state` | 30 | 71 | 26 | #1 kapalı; #2 ile aynı commit |
-| `dev-20-watch-layout-and-icons` | 0 | 59 | 0 | #3 birleştirildi |
-| `docs/dev19-dev41-existing-md` | 3 | 46 | 24 | #9 birleştirildi |
-| `feature/dev30-full-parity` | 578 | 49 | 80 | #6 kapalı, birleştirilmedi |
-| `feature/dev32-ui-and-segment-fixes` | 588 | 49 | 81 | #7 kapalı, birleştirilmedi |
-| `feature/dev33-compact-ai-panel` | 1 | 27 | 79 | #8 birleştirildi |
-| `fix/dev20-stability` | 517 | 49 | 77 | #5 kapalı, birleştirilmedi |
-| `fix/dev24-stability` | 335 | 49 | 68 | Açık PR yok |
-
-İleri/geri sayıları GitHub compare commit farklarıdır; tek başına dalın silinip silinemeyeceğini göstermez. Birleştirilmiş PR dalları ve aynı commit'i gösteren `dev-19-settings-active-state` ilk temizlik adaylarıdır. Birleştirilmemiş #4–#7 dalları için benzersiz commit denetimi yapılmadan silme kararı verilmemelidir.
+1. **P0 — canlı kabul:** Anti-Translate, Katıl filtresi, RYD, SponsorBlock/DeArrow, reklam koruması ve panel davranışlarını güncel Chrome/Firefox'ta test et.
+2. **P1 — kaynak parity:** Anti-Translate özgün kaynak dosyasını bul veya açık istisna kararı ver.
+3. **P1 — özellik eşitliği:** abonelik senkronizasyonu, yalnızca abonelik filtresi ve SponsorBlock/DeArrow eksiklerini mevcut envantere göre tamamla.
+4. **P1 — performans:** Home/Watch/Search/Shorts üzerinde CPU, long-task, heap ve observer ölçümü yap.
+5. **P2 — yayın:** canlı kabul, checksum ve kullanıcıya dönük paketler tamamlanmadan GitHub Release oluşturma.
