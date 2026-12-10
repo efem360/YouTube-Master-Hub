@@ -84,8 +84,8 @@ test("dev.34 build version is synchronized and Other tab label is updated", asyn
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
   assert.equal(pkg.version, "0.1.0-dev.43");
-  assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.42"'));
-  assert.ok(panel.includes('version = "0.1.0-dev.42"'));
+  assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.43"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.43"'));
   assert.match(panel, /aboutTab\.textContent = "Diğer"/);
 });
 
@@ -116,9 +116,9 @@ test("Other tab has five independent collapsible sections", async () => {
 test("release feature markers persist across panel visibility changes", async () => {
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.match(entry, /isCurrentRelease\(value\)/);
-  assert.match(entry, /module\.isNew = false/);
-  assert.match(entry, /setting\.introducedInVersion/);
+  assert.match(entry, /isCurrentRelease\\(module\\.introducedInVersion\\)/);
+  assert.match(entry, /module\\.isNew = isCurrentRelease/);
+  assert.match(entry, /isCurrentRelease\\(setting\\.introducedInVersion\\)/);
   assert.match(entry, /setting\.isNew = module\.isNew \|\|/);
   assert.match(panel, /setting\.isNew === true/);
   assert.match(panel, /layout-preview-screen/);
