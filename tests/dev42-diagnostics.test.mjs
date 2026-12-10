@@ -10,6 +10,8 @@ test("toolbar click is acknowledged, queued during bootstrap, and has a storage 
   assert.match(background, /action\.onClicked\?\.addListener\(async tab =>/);
   assert.match(background, /response\?\.ok === true \|\| response\?\.queued === true/);
   assert.match(background, /panel\.toggleRequest/);
+  assert.ok(background.includes("tabTokens.set(tabId, panelState.tabToken)"));
+  assert.ok(background.includes("const tabToken = tabTokens.get(tab.id)"));
   assert.match(entry, /pendingPanelToggle = !pendingPanelToggle/);
   assert.match(entry, /tabToken: diagnosticsTabToken/);
   assert.ok(entry.includes("toggleRequest.tabToken === diagnosticsTabToken"));
@@ -37,7 +39,7 @@ test("release markers are derived from exact current-release metadata and surviv
   assert.doesNotMatch(entry, /clearImportBadges/);
   assert.match(panel, /setting\.isNew === true/);
   assert.match(panel, /diagnosticsLabel\.append\(newDot\)/);
-  assert.doesNotMatch(panel, /panel\.importBadgePending/);
+  assert.ok(panel.includes('delete replacement["panel.importBadgePending"]'));
 });
 
 test("diagnostics are a collapsible Other section and produce a copyable 10-second report", async () => {
