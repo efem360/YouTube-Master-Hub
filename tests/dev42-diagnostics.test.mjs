@@ -16,6 +16,8 @@ test("toolbar distinguishes unsupported tabs and clears stale visibility on navi
 test("automatic version upgrades never activate imported-setting badges", async () => {
   const source = await read("src/content/entry.js");
   assert.doesNotMatch(source, /compareVersions\(BUILD_VERSION, settingsSourceVersion\) > 0/);
+  assert.match(source, /panel\.importBadgeSource/);
+  assert.match(source, /importBadgePending = importBadgePending && importBadgeSource/);
   assert.match(source, /changes\["diagnostics\.syncProbe"\]\?\.newValue/);
   assert.match(source, /diagnostics\.syncAck\." \+ diagnosticsTabToken/);
   assert.match(source, /setting\.isNew = importBadgePending === true &&\s*Boolean\(setting\.introducedInVersion\)/);
