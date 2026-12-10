@@ -2,12 +2,25 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.41";
+  const BUILD_VERSION = "0.1.0-dev.42";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
   let manager = null;
   let hubActive = true;
+  const diagnosticsTabToken = (() => {
+    try {
+      const key = "ytmh-diagnostics-tab-token";
+      let token = sessionStorage.getItem(key);
+      if (!token) {
+        token = globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
+        sessionStorage.setItem(key, token);
+      }
+      return token;
+    } catch {
+      return globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
+    }
+  })();
 
   // Register before YouTube's page scripts. Closed Shadow DOM retargets keyboard
   // events to the host, so the page sees them as keystrokes on a DIV and triggers
@@ -122,20 +135,15 @@
       for (let i = 0; i < 4; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
       return 0;
     };
-    if (compareVersions(BUILD_VERSION, settingsSourceVersion) > 0) {
-      importBadgePending = true;
-      importBadgeOpened = false;
-      await storage.set("panel.importBadgePending", true);
-      await storage.set("panel.importBadgeOpened", false);
-    }
     for (const module of modules) {
       module.isNew = importBadgePending === true && (
         (Boolean(module.introducedInVersion) && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
         (Boolean(module.highlightedInVersion) && compareVersions(module.highlightedInVersion, settingsSourceVersion) > 0)
       );
       for (const setting of module.settings || []) {
-        setting.isNew = importBadgePending === true && (module.isNew === true ||
-          (Boolean(setting.introducedInVersion) && compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0));
+        setting.isNew = importBadgePending === true &&
+          Boolean(setting.introducedInVersion) &&
+          compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
       }
     }
     const handlePanelVisibility = visible => {
@@ -184,6 +192,13 @@
 
     extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
       if (areaName !== "local") return;
+      const probe = changes["diagnostics.syncProbe"]?.newValue;
+      if (probe && typeof probe.id === "string" && Number.isFinite(probe.startedAt)) {
+        storage.set("diagnostics.syncAck." + diagnosticsTabToken, {
+          id: probe.id,
+          receivedAt: Date.now()
+        }).catch(() => {});
+      }
       if (changes["panel.active"]) {
         const next = changes["panel.active"].newValue !== false;
         if (next !== hubActive) {
@@ -211,8 +226,9 @@
             (Boolean(module.highlightedInVersion) && compareVersions(module.highlightedInVersion, settingsSourceVersion) > 0)
           );
           for (const setting of module.settings || []) {
-            setting.isNew = importBadgePending && (module.isNew === true ||
-              (Boolean(setting.introducedInVersion) && compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0));
+            setting.isNew = importBadgePending &&
+              Boolean(setting.introducedInVersion) &&
+              compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
           }
         }
         panel?.updateModules?.(manager.list());
