@@ -52,6 +52,8 @@ test("diagnostics are a collapsible Other section and produce a copyable 10-seco
   assert.match(panel, /navigator\.clipboard\.writeText/);
   assert.match(runtime, /async function measure\(options = \{\}\)/);
   assert.match(runtime, /timerLags/);
+  assert.match(runtime, /timerExpected = current \+ 100/);
+  assert.match(runtime, /longest: longTaskEntries\.sort/);
   assert.match(runtime, /frameDeltas/);
   assert.match(runtime, /longTaskObserver/);
   assert.match(runtime, /cpuUsagePercent: null/);
