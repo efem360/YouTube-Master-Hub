@@ -1,9 +1,19 @@
 (() => {
   const api = globalThis.browser ?? globalThis.chrome;
-  const root = document.documentElement;
   const report = (status, details = {}) => {
-    root.dataset.ytmhWasmStatus = status;
-    root.dataset.ytmhWasmDetails = JSON.stringify(details);
+    const apply = () => {
+      const root = document.documentElement;
+      if (!root) return false;
+      root.dataset.ytmhWasmStatus = status;
+      root.dataset.ytmhWasmDetails = JSON.stringify(details);
+      return true;
+    };
+    if (!apply()) {
+      const observer = new MutationObserver(() => {
+        if (apply()) observer.disconnect();
+      });
+      observer.observe(document, { childList: true, subtree: true });
+    }
   };
 
   report("starting");
