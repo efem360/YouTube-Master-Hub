@@ -26,6 +26,8 @@ test("toolbar icons use per-tab state and a single-image fallback", async () => 
   assert.match(background, /visible: makeIcon\("active"\)/);
   assert.match(background, /active: makeIcon\("closed"\)/);
   assert.match(background, /passive: makeIcon\("passive"\)/);
+  assert.match(background, /`\\/icons\\/panel-\\$\\{state\\}-\\$\\{size\\}\\.png`/);
+  assert.match(background, /"\\/icons\\/panel-" \\+/);
   assert.match(background, /action\.setIcon\(\{ tabId, path: ICONS\[state\] \}\)/);
   assert.ok(background.includes('"-16.png"'));
   assert.match(background, /toolbar icon update failed/);
@@ -75,7 +77,7 @@ test("development version and changelog are aligned", async () => {
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
   const log = await read("CHANGELOG.tr.md");
-  assert.equal(pkg.version, "0.1.0-dev.43");
+  assert.equal(pkg.version, "0.1.0-dev.44");
   assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.43"/);
   assert.match(panel, /version = "0\.1\.0-dev\.43"/);
   assert.match(log, /^## 0\.1\.0-dev\.43/m);
