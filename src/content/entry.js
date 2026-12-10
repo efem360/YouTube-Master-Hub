@@ -233,6 +233,7 @@
         if (changes["panel.importBadgeSource"]) {
           importBadgeSource = changes["panel.importBadgeSource"].newValue === "backup-import-v1";
         }
+        importBadgePending = importBadgePending && importBadgeSource;
         for (const module of modules) {
           module.isNew = importBadgePending && (
             (Boolean(module.introducedInVersion) && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
