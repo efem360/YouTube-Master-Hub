@@ -1,46 +1,58 @@
 # Resource assembler and scriptlet compatibility plan
 
-## Important source distinction
+## Pinned upstream inputs
 
-The two upstream repositories have different responsibilities:
+The prototype now pins:
 
-- `uBlockOrigin/uAssets` supplies filter lists, including the YouTube rules in `filters/quick-fixes.txt`.
+- uAssets filter fixture: `uBlockOrigin/uAssets` commit `fc08b28196e22052fe67565f6da193dddbf51e87`.
+- uBlock Origin resource source: release `1.77.5b9`, commit `7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500`.
+- Brave engine: Rust crate `adblock = 0.13.6`, with `resource-assembler` enabled.
+
+See [UPSTREAM-PINS.md](UPSTREAM-PINS.md) for provenance and licensing.
+
+## Source responsibilities
+
+- `uBlockOrigin/uAssets` supplies filter lists, including YouTube rules in `filters/quick-fixes.txt`.
 - `gorhill/uBlock` supplies the scriptlet and redirect resource implementations consumed by those rules.
+- The `resource-assembler` feature belongs to Brave's `adblock` Rust crate, not to uAssets.
 
-The `resource-assembler` feature belongs to Brave's `adblock` Rust crate. It is not a feature of the uAssets filter-list repository.
+## Implemented: redirect-resource assembly prototype
 
-## What the Rust feature actually assembles
+`resource-assembler/src/main.rs` calls `assemble_web_accessible_resources()` against the complete pinned uBlock checkout. It verifies that:
 
-In adblock-rust, the feature exposes resource assembly helpers for uBlock Origin resource formats:
+- The resource map is parsed.
+- `noop.js` is present in the assembled resource set.
+- Its `noopjs` alias is preserved.
+- Its base64-encoded content decodes to the expected JavaScript source shape.
 
-- `assemble_web_accessible_resources(web_accessible_resource_dir, redirect_resources_path)` reads the resource index from `redirect-resources.js` and assembles the referenced files from `web_accessible_resources/`.
-- `assemble_scriptlet_resources(scriptlets_path)` parses the old, pre-ES-module `scriptlets.js` format. Upstream marks this API deprecated.
-- The upstream implementation explicitly says the newer ES-module scriptlet format should be transformed into `Resource` values using JavaScript; the old line-based parser is not a supported parser for the modern format.
+The CI workflow checks out the full upstream source at the immutable commit SHA and runs this native Rust CLI. This deliberately avoids copying the full uBlock resource tree into Master Hub.
 
-After resources are assembled, the Rust API supplies them to the engine with `Engine::use_resources`. The engine uses those resources for redirect substitutions and `##+js(...)` scriptlet injections.
+Important implementation boundaries in adblock-rust 0.13.6:
 
-## Required compatibility work
+- The assembler expects `export default new Map([...])`, which the pinned uBlock revision uses.
+- Entries with a `params` property are skipped.
+- Every other referenced file must exist in `src/web_accessible_resources/`; missing files cause the assembler to panic.
+- The assembler converts redirect/web-accessible resources only. It does not parse the current ES-module scriptlet directory.
 
-1. Keep the pinned uAssets YouTube filter fixture and its source commit/license provenance.
-2. Pin a compatible `gorhill/uBlock` source revision separately from the uAssets revision.
-3. Add a small fixture for `redirect-resources.js` plus its referenced web-accessible resource. Verify that the Rust assembler returns the expected resource name, aliases, MIME type, and content.
-4. Add a legacy scriptlet fixture only as a regression test for the deprecated parser; do not treat it as coverage for current uBO scriptlets.
-5. Implement a separate JavaScript-side adapter for the current ES-module scriptlet sources. It must resolve imports/dependencies and produce the resource descriptors expected by adblock-rust. Do not concatenate source files blindly.
-6. Load assembled resources into an engine and test each selected YouTube filter against the matching resource. Assert that `url_cosmetic_resources` contains the expected injected script for supported scriptlets.
-7. Add negative tests for missing resources, unsupported aliases/parameters, and scriptlets that require trusted execution semantics not implemented by the target runtime.
-8. Only after native tests pass should the same resource descriptors and filter cases be exercised through a browser-compatible WASM binding.
+## Remaining compatibility work
+
+1. Add a JavaScript-side converter for current ES-module scriptlets under `src/js/resources/`. It must resolve static imports, collect the registered scriptlet implementation and helper dependency closure, and produce the `Resource` descriptors expected by adblock-rust. Do not concatenate source files blindly.
+2. Preserve uBO scriptlet names, aliases, argument templates and trust requirements. Verify how the Rust `PermissionMask` maps to uBO's `requiresTrust` semantics before enabling trusted filters.
+3. Use the actual pinned YouTube filter fixture to request scriptlet resources from the engine and assert non-empty, expected `injected_script` output for supported cases.
+4. Add negative tests for missing dependencies, unsupported aliases/parameters, and scriptlets requiring trusted execution semantics not implemented by the target runtime.
+5. After native tests pass, exercise the same descriptors and filters through a browser-compatible WASM binding.
 
 ## Runtime boundary
 
-Parser acceptance, resource assembly, scriptlet injection output, and successful scriptlet execution in a page are four different claims. Tests and reports must keep them separate.
+Parser acceptance, redirect-resource assembly, scriptlet resource assembly, injected-script generation, and successful execution in a page are separate claims. Tests and reports must keep them separate.
 
-A successful Rust resource-assembly test does not establish that Chrome or Firefox can execute the injected scriptlet with uBO-equivalent trusted semantics. Browser execution, isolated-world/MAIN-world placement, CSP behavior, and extension permission constraints require separate integration tests.
+A successful Rust assembly test does not establish that Chrome or Firefox can execute injected scriptlets with uBO-equivalent semantics. Browser execution context, CSP, permission constraints and trusted scriptlet policy require separate integration tests.
 
 ## References
 
-- Brave adblock-rust resource assembler source: https://github.com/brave/adblock-rust/blob/master/src/resources/resource_assembler.rs
-- Brave adblock-rust Engine resource API: https://docs.rs/adblock/latest/adblock/struct.Engine.html
-- uBlock Origin current resource layout: https://github.com/gorhill/uBlock/wiki/Resources-Library
-- Existing pinned uAssets sample: `fixtures/uassets-youtube.txt`
+- [adblock-rust resource assembler](https://github.com/brave/adblock-rust/blob/v0.13.6/src/resources/resource_assembler.rs)
+- [adblock-rust 0.13.6 resource API](https://docs.rs/adblock/0.13.6/adblock/resources/)
+- [uBlock Origin pinned redirect map](https://github.com/gorhill/uBlock/blob/7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500/src/js/redirect-resources.js)
+- [uBlock Origin Resources Library](https://github.com/gorhill/uBlock/wiki/Resources-Library)
 
-No production extension files are changed by this plan.
+No production extension files are changed by this experiment.
