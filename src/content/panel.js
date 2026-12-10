@@ -1200,7 +1200,7 @@
     }
 
     function isInvalidExtensionContext(error) {
-      return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
+      return /extension context invalidated|context invalidated|eklenti güncellendi|yeniden yüklendi|panel iletişimini yeniden kurmak/i.test(String(error?.message || error || ""));
     }
 
     function errorText(error, fallback) {
@@ -1211,8 +1211,17 @@
     }
 
     async function savePinned() {
-      try { await storage?.set("panel.pinnedModules", state.pinned); }
-      catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] pinned modules save failed:", error); }
+      const snapshot = [...state.pinned];
+      try {
+        if (typeof storage?.set !== "function") return false;
+        await storage.set("panel.pinnedModules", snapshot);
+        return true;
+      } catch (error) {
+        // Extension reload invalidates the old content-script context. The UI
+        // remains usable for this document, but persistence resumes after reload.
+        if (!isInvalidExtensionContext(error)) console.warn("[YTMH] pinned modules save failed:", error);
+        return false;
+      }
     }
 
     function movePinned(id, delta) {
