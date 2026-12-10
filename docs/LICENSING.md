@@ -27,6 +27,7 @@ The current WebExtension source review did not identify direct SponsorBlock or D
 
 - `experiments/adblock-rust/` uses the `adblock-rs` npm package v0.13.5 for Node.js-only parser/matcher experiments. The package and upstream engine are MPL-2.0. It is not a production dependency and is not included in either browser build.
 - `experiments/adblock-rust/fixtures/uassets-youtube.txt` contains a small set of YouTube scriptlet filter lines copied from `uBlockOrigin/uAssets` `filters/quick-fixes.txt`, pinned to commit `fc08b28196e22052fe67565f6da193dddbf51e87`. The source repository is GPL-3.0; the corresponding license text is already present at `sources/licenses/GPL-3.0.txt`. The first fixture rule is conditional upstream and must not be treated as universally active.
+- `experiments/adblock-rust/resource-assembler/convert-scriptlets.mjs` imports the pinned uBlock Origin `src/js/resources/scriptlets.js` graph during CI and emits temporary `Resource` JSON containing upstream scriptlet/helper implementations. The source is pinned to `gorhill/uBlock` commit `7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500`, GPL-3.0-or-later. The generated JSON is a CI workspace artifact only: it is not committed, copied into browser builds, or distributed by the extension. Any future vendoring or distribution of generated scriptlet code requires a separate GPL compatibility and notice review.
 
 ## API and service attribution
 
