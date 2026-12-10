@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.42", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.43", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -428,7 +428,8 @@
         mark.textContent = content.hidden ? "＋" : "−";
         const descriptions = {
           "Ortak API Anahtarı": "API anahtarı isteyen özellikler ortak anahtarı kullanır. Anahtar tarayıcının eklenti depolamasında tutulur; şifrelenmez ve YouTube'a otomatik gönderilmez.",
-          "Hızlı Erişim": "YouTube'un İzleme Geçmişi gibi sık kullanılan sayfalarına buradan doğrudan geçiş yapabilirsin."
+          "Hızlı Erişim": "YouTube'un İzleme Geçmişi gibi sık kullanılan sayfalarına buradan doğrudan geçiş yapabilirsin.",
+          "Performans ve senkronizasyon ölçümü": "10 saniyelik örnekleme ile ana iş parçacığı gecikmesini, kare sürelerini, uzun görevleri, JavaScript heap kullanımını ve eklenti DOM gözlemcilerini raporlar. CPU yüzdesi olarak yorumlanmamalıdır."
         };
         detailTitle.textContent = title;
         detailText.textContent = descriptions[title] || (title + " bölümündeki kısayolları ve ayarları yönetir.");
@@ -498,7 +499,11 @@
         }
         if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
         if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
-        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion, "panel.importBadgePending": true, "panel.importBadgeOpened": false, "panel.importBadgeSource": "backup-import-v1" };
+        const replacement = { ...importedSettings };
+        delete replacement["panel.settingsSourceVersion"];
+        delete replacement["panel.importBadgePending"];
+        delete replacement["panel.importBadgeOpened"];
+        delete replacement["panel.importBadgeSource"];
         await storage.replaceAll(replacement);
         setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
         location.reload();
