@@ -6,7 +6,7 @@
 - Shorts oynatıcısı, video başına ses durumu, eski asenkron işlemleri engelleyen generation kontrolü eklendi. Önceki kanal yalnızca mevcut kanal hâlâ modülün seçtiği kanalsa geri yüklenir.
 - Tekil seçenek geri yüklemesi, responsive küçük resim nitelikleri ve izleme/Shorts köküyle sınırlı observer korunur. Tüm seçenekler kapalıyken observer kurulmaz.
 - Ters işaretler, iç içe tanımlar, placeholder, dublajsız fallback ve Shorts entegrasyonu için regresyon testleri eklendi.
-- CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini geçti. Canlı YouTube kabulü bekliyor; bu kararlı sürüm değildir.
+- CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini geçti. Canlı YouTube kabulü bekliyor; bu kararlı sürüm değildir.
 - YouTube-Enhancer MIT lisanslı proje olarak davranış araştırmasında referans alındı; upstream kaynak kodu kopyalanmadı. Anti-Translate özgün girdisi ve bağımsız Tampermonkey karşılığı kaynak arşivinde hâlâ yoktur.
 
 ## 0.1.0-dev.34 — panel açıklığı ve abonelik kontrollerinin geri getirilmesi
@@ -118,7 +118,7 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## [Yayınlanmamış]
 

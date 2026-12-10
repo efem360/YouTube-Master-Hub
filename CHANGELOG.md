@@ -6,7 +6,7 @@
 - Add Shorts player support, per-video audio state, generation guards against stale async work, and restore the prior track only when the current track is still the one selected by this module.
 - Retain per-option restoration, responsive thumbnail attributes and the watch/Shorts-scoped observer. No observer is installed when all options are off.
 - Add focused regression tests for inverted flags, nested descriptors, placeholders, non-dubbed fallback and Shorts integration.
-- CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads. Live YouTube acceptance remains outstanding; this is not a stable release.
+- CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads. Live YouTube acceptance remains outstanding; this is not a stable release.
 - The upstream YouTube-Enhancer project is MIT-licensed and was used as a behavioral research reference; no upstream source code was copied. The Anti-Translate original input and standalone Tampermonkey counterpart are still absent from the source archive.
 
 ## 0.1.0-dev.40 — DeArrow thumbnail and ad-filter reliability
@@ -78,7 +78,7 @@ The existing English and Turkish changelogs are the version record for dev.19–
 
 This file records user-visible changes and repository history. Newest entries appear first.
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 ## [Unreleased]
 

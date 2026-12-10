@@ -1,6 +1,6 @@
 # Sürümleme ve Yayın Süreci
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## SemVer
 
@@ -99,7 +99,7 @@ Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkro
 
 ## dev.41 yayın kapısı
 
-PR #8 `main` dalına birleştirilmiştir. Son main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini geçti.
+PR #8 `main` dalına birleştirilmiştir. Son main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini geçti.
 
 Anti-Translate ses uygulaması artık iç içe track tanımlarını çözümler, oynatıcı tekil üst düzey işaret sunduğunda ters varsayılan işaretlerini düzeltir, tam track nesnesini kullanır, Shorts'u destekler ve video başına geri yükleme durumu tutar. Otomatik regresyon testleri başarılıdır. Güncel Chrome/Firefox üzerinde canlı YouTube kabulü hâlâ bekliyor; özgün kaynak ve bağımsız Tampermonkey karşılığı da kaynak arşivinde yoktur.
 

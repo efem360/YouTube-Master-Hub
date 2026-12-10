@@ -1,6 +1,6 @@
 # Feature Inventory and Implementation Status
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 **Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8 merged into `main`. CI: 206/206 tests and both browser builds passed; live browser acceptance remains pending.
 
@@ -145,7 +145,7 @@ These are source-to-module mappings and static findings. The dev.22 CI validates
 ## dev.41 module addition — Anti-Translate
 
 - `anti-translate`: default disabled; independent default-off options for title, description, chapters, thumbnail and audio/auto-dubbing. Original metadata is read from `ytInitialPlayerResponse.videoDetails`; the module itself makes no network request.
-- **Automated acceptance:** CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed 206/206 tests and both browser builds. Live Chrome/Firefox YouTube acceptance remains unrecorded.
+- **Automated acceptance:** CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed 206/206 tests and both browser builds. Live Chrome/Firefox YouTube acceptance remains unrecorded.
 - **Audio implementation:** nested/non-enumerable descriptors are resolved; unique top-level default markers can correct inverted descriptor flags; non-auto-dubbed tracks are preferred; `setAudioTrack` receives the full track object; Shorts uses `#shorts-player`; state is scoped to the current video and restoration does not override a later user track change.
 - **Observer and restoration:** individual options restore their own changes; thumbnail `src`, `srcset` and `sizes` are restored; observer is scoped to watch/Shorts roots and not installed when all options are off.
 - **Delivery parity:** no matching raw input under `sources/incoming/` or standalone userscript exists in the current source inventory. Source provenance and dual-delivery status remain open.
