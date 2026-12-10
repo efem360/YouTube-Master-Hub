@@ -1,3 +1,10 @@
+## 0.1.0-dev.44 — Firefox araç çubuğu ikon yolu düzeltmesi
+
+- `action.setIcon()` için dinamik ikon yolları `/icons/...` biçiminde eklenti köküne sabitlendi. Firefox'ta `src/background.js` içinden verilen göreli `icons/...` yolu `/src/icons/...` olarak çözümlenebildiğinden dosya bulunamıyor ve `Failed to fetch` hatası üretiyordu.
+- Çoklu çözünürlüklü ikon haritası ve 16 px yedek ikon aynı kök mutlak yol kuralını kullanır. Böylece yedek yolun da aynı hatayı vermesi önlenir.
+- Otomatik test, dinamik ikon yollarının kök dizine sabitlendiğini doğrular.
+- Canlı Firefox/Chrome araç çubuğu kabul testi bu kod değişikliğinden sonra henüz yapılmadı; CI sonucu gerçek tarayıcı testinin yerine geçmez.
+
 ## 0.1.0-dev.43 — araç çubuğu, kalıcı sürüm işaretleri ve ölçümlü tanılama
 
 - Araç çubuğu ve panel-durum dinleyicileri background başlangıcında diğer alt sistemlerden önce kaydedilir. Araç çubuğu tıklaması artık içerik betiğinin hazır olmasını bekleyen onaylı mesaj kullanır; panel henüz oluşturulmadıysa tıklama sıraya alınır. Mesaj yanıtı alınamazsa sekmeye özel token ile storage olayı üzerinden ikinci teslim yolu denenir; diğer YouTube sekmeleri etkilenmez.
