@@ -4,7 +4,7 @@
 
 ## Yeni özellik ve Tampermonkey teslimat standardı
 
-Her yeni özellik iki ayrı hedefte hazırlanır: panelin yönettiği WebExtension modülü ve bağımsız Tampermonkey betiği. Ham/orijinal JS girdisi `sources/incoming/` altına eklenir; tamamlanmış efem360 userscript `sources/` köküne, eklenti modülü `src/modules/` altına yerleştirilir. Ham kaynak değiştirilmeden korunur. Tampermonkey betiği WebExtension API'lerine bağımlı olamaz.
+Varsayılan hedef WebExtension modülüdür. Bağımsız Tampermonkey betiği yalnızca ayrıca istenirse veya kapsam bunu gerektirirse hazırlanır. Kullanıcı tarafından sağlanan özgün kaynak `sources/incoming/` altında değiştirilmeden korunur; kaynak yoksa eşdeğer kaynak varmış gibi gösterilmez.
 
 Uygulama sırası, test zorunlulukları ve dosya adlandırma standardı için [Yeni Özellik Geliştirme ve Kaynak Taşıma](FEATURE-WORKFLOW.tr.md) belgesini esas alın.
 
@@ -110,22 +110,13 @@ Paneli, kendi efem360 Google Control Panel çalışmasındaki lacivert/mor başl
 
 Yeni panel; modülleri kategori başlıkları altında toplar. Kartlar yalnızca özellik adı, sabitleme kontrolü ve açma/kapama anahtarını gösterir. Kart seçimi, açıklamayı “efem360” alanında açar. Arama alanı bu marka satırının yanındadır. Sabitlenen modüller ayrı bölümde listelenir; yukarı/aşağı kontrolleri sıralamayı `panel.pinnedModules` anahtarıyla saklar. Yeni modül noktası yalnızca modül metadata alanında `isNew: true` olduğunda görünür ve ayrıntı kartı ikinci kez açıldığında kalıcı olarak kaybolur. Yeni modül eklerken `category`, `details` ve gerekirse `isNew: true` alanları tanımlanmalıdır.
 
-## Zorunlu karar ve dokümantasyon kaydı
+## Karar ve dokümantasyon kaydı
 
-Her anlamlı proje etkileşiminde verilen yeni talimatlar, geri bildirimler, kararlar ve yapılan işler kalıcı Markdown belgelerine işlenir. Bu işlem, kod değişikliğinden ayrı ve isteğe bağlı bir temizlik adımı değildir; geliştirme teslimatının zorunlu parçasıdır.
+`main` tek çalışma dalıdır; olağan geliştirmede değişiklikler doğrudan `main` üzerinde yapılır. Ayrı dal/PR yalnızca teknik zorunluluk veya açık kullanıcı talebiyle açılır.
 
-Her çalışma sonunda, değişikliğin kapsamına göre aşağıdaki belgeler aynı çalışma kapsamında güncellenir:
+Her anlamlı kod değişikliğinde yalnızca etkilenen mevcut belge güncellenir: modül davranışı değiştiyse `MODULES.tr.md`, açık işler değiştiyse `ROADMAP.tr.md`, sürüm kapsamı değiştiyse `CHANGELOG.tr.md`, geliştirme kuralı değiştiyse bu belge. Aynı bilgiyi tüm belgelere kopyalama. Yeni Markdown dosyası ancak mevcut belgelerde uygun bir yer yoksa ve bağımsız bir referans gerçekten gerekiyorsa oluşturulur.
 
-- `CHANGELOG.tr.md`: Eklenen, değiştirilen, kaldırılan ve ertelenen işler; kendi testlerim ve kararlarımla yaptığım düzeltmeler; doğrulama sonucu.
-- `ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
-- `MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
-- `docs/DEVELOPMENT.md`: Süreç, mimari karar, test yöntemi veya geliştirme kuralı değiştiğinde ilgili kalıcı kural.
-
-Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydalar, maliyetler/dezavantajlar, bilinen riskler ve henüz çözülmemiş noktalar kaydedilir. Kendi tarayıcı testlerimi CI ve otomatik test sonuçlarından ayrı kaydederim; her doğrulama türünü gerçek kanıtına göre belirtirim. Yapılmamış iş tamamlandı olarak işaretlenmez.
-
-Bir talimat mevcut davranışı değiştirmiyorsa bile kararın kendisi ve neden uygulanmadığı/ertelendiği, ilgili dokümanda izlenebilir olmalıdır. Her proje yanıtında önceki kaydı güncellemek veya yeni kaydı eklemek kontrol edilir; dokümantasyon güncellemesi yapılmadıysa bu eksiklik teslim notunda açıkça belirtilir.
-
-Bu kuralın amacı karar kaybını önlemek, artı/eksi ve kapsam bilgisini korumak, yeni oturumlarda aynı gereksinimleri tekrar toplama ihtiyacını azaltmak ve kod ile proje kayıtlarının tutarlı kalmasını sağlamaktır.
+Test kanıtı CI/otomatik test ve canlı tarayıcı kabulü olarak ayrı kaydedilir. Yapılmayan test başarılı gösterilmez; yapılmamış iş tamamlandı işaretlenmez.
 
 ## Panel arama alanı ve YouTube kısayolları
 
