@@ -145,10 +145,7 @@
       return 0;
     };
     for (const module of modules) {
-      module.isNew = importBadgePending === true && (
-        (Boolean(module.introducedInVersion) && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
-        (Boolean(module.highlightedInVersion) && compareVersions(module.highlightedInVersion, settingsSourceVersion) > 0)
-      );
+      module.isNew = false;
       for (const setting of module.settings || []) {
         setting.isNew = importBadgePending === true &&
           Boolean(setting.introducedInVersion) &&
@@ -235,10 +232,7 @@
         }
         importBadgePending = importBadgePending && importBadgeSource;
         for (const module of modules) {
-          module.isNew = importBadgePending && (
-            (Boolean(module.introducedInVersion) && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
-            (Boolean(module.highlightedInVersion) && compareVersions(module.highlightedInVersion, settingsSourceVersion) > 0)
-          );
+          module.isNew = false;
           for (const setting of module.settings || []) {
             setting.isNew = importBadgePending &&
               Boolean(setting.introducedInVersion) &&
