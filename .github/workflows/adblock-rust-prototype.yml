@@ -11,6 +11,10 @@ on:
       - "experiments/adblock-rust/**"
       - ".github/workflows/adblock-rust-prototype.yml"
 
+concurrency:
+  group: adblock-rust-prototype-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
