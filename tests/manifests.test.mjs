@@ -184,7 +184,7 @@ test("members-only filter uses shared localized badge detection and restores hid
   assert.match(helper, /members\?\\s\*\[-–—\]\?/);
   assert.match(source, /aria-description/);
   assert.match(source, /data-tooltip-text/);
-  assert.match(source, /attributeFilter: \["aria-label", "aria-description", "data-tooltip-text", "title", "hidden"\]/);
+  assert.match(source, /attributeFilter: \["class", "aria-label", "aria-description", "data-tooltip-text", "title", "hidden"\]/);
   assert.match(source, /record\.type === "attributes"\) \{/);
   assert.match(source, /ytd-playlist-video-renderer/);
   assert.match(source, /ytm-video-with-context-renderer/);
