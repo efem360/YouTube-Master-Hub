@@ -35,5 +35,13 @@
         "http://127.0.0.1/*"
       ]
     }
-  ]
+  ],
+  "permissions": [
+    "scripting"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  }
 }
