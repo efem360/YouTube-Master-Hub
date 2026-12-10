@@ -96,6 +96,20 @@ GitHub Actions run [#15](https://github.com/efem360/YouTube-Master-Hub/actions/r
 
 This milestone proves the adapter compiles for the WebAssembly target; the tests at this run exercised the same adapter natively. A subsequent CI step is now being added to generate the `wasm-bindgen` Node.js bindings and execute the actual WASM binary. Browser execution in Chrome/Firefox remains a separate gate.
 
+### CI-verified: actual WASM runtime execution
+
+GitHub Actions run [#16](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48637786956) completed successfully on 2026-12-10. The workflow generated Node.js bindings with the pinned `wasm-bindgen-cli 0.2.130` and executed the compiled `wasm32-unknown-unknown` binary in Node.js. All three runtime tests passed:
+
+- The actual WASM module injected `json-prune` while rejecting the trusted inbound-object scriptlet without permission.
+- The trusted scriptlet was injected when the explicit trust permission bit was supplied.
+- The narrow `/pagead/` network rule blocked the synthetic ad request while leaving normal `googlevideo.com/videoplayback` media traffic allowed.
+
+This closes the Node.js WASM runtime gate. It still does not establish execution in a browser extension context, browser network interception, DNR translation, or live YouTube ad removal.
+
+### Next gate: browser-target ESM binding
+
+The CI workflow now additionally generates `wasm-bindgen --target web` output and runs the browser-target ESM wrapper against Node's WebAssembly runtime. This validates the browser-oriented binding format and adapter API before attempting extension packaging. It is not a substitute for Chrome or Firefox extension-context tests.
+
 ## Remaining compatibility work
 
 1. Add negative tests for unsupported aliases/parameters, and scriptlets requiring trust semantics not implemented by the target runtime.
