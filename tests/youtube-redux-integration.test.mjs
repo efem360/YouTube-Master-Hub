@@ -25,7 +25,7 @@ test("YouTube Redux 3.12.0 is registered in Chrome and Firefox", async () => {
 
 test("all upstream Redux settings are exposed to the Master Hub panel", async () => {
   const source = await read("src/modules/youtube-redux.js");
-  const match = source.match(/const REDUX_SETTING_DEFS = (\[[\s\S]*?\n  \]);/);
+  const match = source.match(/const REDUX_SETTING_DEFS = (\[[^\n]*\]);/);
   assert.ok(match, "Redux setting definition array must be present");
   const settings = JSON.parse(match[1]);
   const keys = settings.map(setting => setting.key);
