@@ -73,7 +73,7 @@
 
   extensionApi?.runtime?.onMessage?.addListener((message, sender, sendResponse) => {
     if (message?.type === "YTMH_GET_PANEL_STATE") {
-      sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true, ready: Boolean(panel) });
+      sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true, ready: Boolean(panel), tabToken: diagnosticsTabToken });
       return false;
     }
     if (message?.type === "YTMH_TOGGLE_PANEL") {
