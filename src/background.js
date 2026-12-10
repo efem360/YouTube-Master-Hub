@@ -674,6 +674,12 @@
 
   action.onClicked?.addListener(tab => {
     if (tab?.id == null) return;
+    tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
+    if (!tabSupported.get(tab.id)) {
+      tabVisibility.set(tab.id, false);
+      void applyTabState(tab.id);
+      return;
+    }
     try {
       const pending = extensionApi.tabs.sendMessage(tab.id, { type: "YTMH_TOGGLE_PANEL" });
       pending?.then?.(() => syncTabState(tab.id)).catch?.(error => console.debug("[YTMH] panel toggle message unavailable:", error));
