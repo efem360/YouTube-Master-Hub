@@ -66,7 +66,7 @@ The harness must record browser versions and test results. A Node test is not ac
 
 ### Browser harness implementation
 
-A test-only extension harness now exists under `browser-harness/` with separate Chrome and Firefox MV3 manifests. The harness dynamically imports the generated ESM binding from the extension package, initializes the WASM binary from an extension URL, loads pinned fixtures/resources, and checks:
+A test-only extension harness now exists under `browser-harness/` with separate Chrome and Firefox MV3 manifests. The harness loads the generated `wasm-bindgen --target no-modules` classic-script glue as a packaged content script, initializes the WASM binary from an extension URL, reads the exported `WasmEngine` constructor from the initialized `wasm_bindgen` namespace, loads pinned fixtures/resources, and checks:
 
 - Synthetic YouTube ad request is blocked by the engine decision.
 - Normal `googlevideo.com/videoplayback` media request is allowed.
