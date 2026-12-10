@@ -136,3 +136,8 @@ Kullanım sözleşmesi: `YTMH.DOMMutationBus.subscribe({ root, selector, attribu
 Özgün kaynak kökeni ve bağımsız Tampermonkey karşılığı PR #8 değişen dosya listesinde görünmüyor. Kaynak-modül eşlemesi bulunana veya yokluğu açıkça belgelenene kadar tamamlanmış sayılmamalı.
 
 Tam sürüm dökümü: [Sürüm Geçmişi](../CHANGELOG.tr.md).
+
+
+## YouTube Redux 3.12.0 uyarlaması (dev.45 entegrasyon dalı)
+
+Redux, `src/modules/youtube-redux.js` içinde bağımsız modül fabrikası olarak kayıtlıdır. Kaynak uzantının `browser.storage.sync` ayar nesnesi Master Hub depolamasındaki `youtubeRedux.settings` anahtarına köprülenir. Gerekli görsel dosyaları ve yeniden boyutlandırma yardımcısı `src/vendor/youtube-redux/` altında bulunur; derleme mevcut `src/` ağacını kopyaladığı için ek derleme adımı gerekmez. Kaynak kodda timer/listener temizleme sözleşmesi olmadığı için kapatma ve ayar yazımı sayfa yenilemesiyle temizlenir. Bu, güvenilir teardown sağlarken kullanıcıya görünür bir yenileme maliyeti getirir. Entegrasyon dalında canlı YouTube kabul testi tamamlanmadan ana dala birleştirilmemelidir.
