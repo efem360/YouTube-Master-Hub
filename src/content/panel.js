@@ -1211,6 +1211,27 @@
           row.append(icon, caption, button); settingsBox.append(row);
           continue;
         }
+        if (setting.type === "text") {
+          const control = document.createElement("div"); control.className = "setting-control";
+          const input = document.createElement("input"); input.className = "setting-number"; input.type = "text";
+          input.maxLength = Number(setting.maxLength || 80); input.value = String(setting.value ?? "");
+          input.setAttribute("aria-label", setting.label); input.placeholder = setting.placeholder || "Değer girin";
+          input.addEventListener("focus", () => focusedPanelInputs.add(input));
+          input.addEventListener("blur", () => focusedPanelInputs.delete(input));
+          const apply = document.createElement("button"); apply.type = "button"; apply.className = "setting-apply"; apply.textContent = "Onayla";
+          const save = async () => {
+            const value = input.value.trim();
+            if (!value || value.length > input.maxLength) { setStatus(setting.label + ": geçerli bir metin girin."); return; }
+            input.disabled = apply.disabled = true;
+            try { await onConfigure(module.id, setting.key, value); setting.value = value; setStatus(setting.label + " kaydedildi."); }
+            catch (error) { input.value = String(setting.value ?? ""); setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
+            finally { input.disabled = apply.disabled = false; }
+          };
+          apply.addEventListener("click", save);
+          input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); save(); } });
+          control.append(input, apply); row.append(caption, control); settingsBox.append(row);
+          continue;
+        }
         if (setting.type === "number") {
           const control = document.createElement("div"); control.className = "setting-control";
           const input = document.createElement("input"); input.className = "setting-number"; input.type = "number";
