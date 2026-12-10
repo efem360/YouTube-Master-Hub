@@ -149,6 +149,6 @@ A CI pass or archived source file alone does not make a feature complete.
 
 1. Live-test the four dev.22 modules in Chrome and Firefox: blacklist matching/cleanup, tabbed DOM relocation/restoration, local image persistence, and RYD API CORS/DOM placement.
 2. Retest toolbar icons, import-difference markers and Other-tab control placement after the dev.22 code fixes.
-3. Review the [78-plugin audit](ADVANCED-PANEL-AUDIT.md), classify features by usefulness, overlap, permissions and risk, then implement only selected items one at a time.
+3. Review the existing [module inventory](MODULES.md) and source catalog before selecting any additional feature; classify usefulness, overlap, permissions and risk, then implement only selected items one at a time.
 4. Verify upgrades, storage preservation, cleanup and performance in both browsers.
 5. Keep Age Restriction Bypass excluded unless account/session credential forwarding can be removed entirely.
