@@ -48,6 +48,10 @@ Keep the engine's responsibilities separated:
 - Verify the same three behavioral assertions as the Node-target binary.
 - Keep generated output under ignored `pkg-web/`; never commit generated upstream scriptlet payloads.
 
+### Gate A result
+
+The browser-target `wasm-bindgen --target web` output passed all three behavioral assertions in Node's WebAssembly runtime in CI run [#17](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48638555172). This verifies the generated ESM wrapper API and WASM behavior, but not an actual browser.
+
 ### Gate B — extension-context WASM loading
 
 Create a minimal test-only extension harness, separate from production manifests. Test Chrome and Firefox independently:
@@ -59,6 +63,18 @@ Create a minimal test-only extension harness, separate from production manifests
 - Verify no page-origin script can grant trusted filter permissions or alter engine configuration.
 
 The harness must record browser versions and test results. A Node test is not accepted as a substitute.
+
+### Browser harness implementation
+
+A test-only extension harness now exists under `browser-harness/` with separate Chrome and Firefox MV3 manifests. The harness dynamically imports the generated ESM binding from the extension package, initializes the WASM binary from an extension URL, loads pinned fixtures/resources, and checks:
+
+- Synthetic YouTube ad request is blocked by the engine decision.
+- Normal `googlevideo.com/videoplayback` media request is allowed.
+- Untrusted scriptlet injection works while trusted scriptlets remain denied by default.
+- Trusted scriptlet injection works only when the explicit permission bit is supplied.
+- The engine API is not exposed as a page-global property.
+
+The harness opts into `wasm-unsafe-eval` in its test-only extension CSP and exposes only the required test assets to the local test origin. It does not change either production manifest. CI now prepares the harness and launches Chrome and Firefox with Selenium. Until that CI run passes, extension-context compatibility remains unverified.
 
 ### Gate C — page-world scriptlet bridge
 
