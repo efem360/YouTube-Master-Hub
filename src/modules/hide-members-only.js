@@ -12,13 +12,17 @@
     ".yt-lockup-view-model--wrapper", "ytm-compact-video-renderer",
     "ytm-video-with-context-renderer"
   ].join(",");
+  const MEMBERSHIP_BADGE_MARKERS = ".yt-badge-shape--membership, .badge-style-type-members-only";
   const BADGE_SELECTOR = [
     "ytd-badge-supported-renderer", "ytd-badge-supported-renderer .badge",
     "ytm-badge", "ytm-badge-shape", "yt-badge-shape", "badge-shape",
-    ".yt-badge-shape", ".yt-badge-shape__text",
+    ".yt-badge-shape", ".yt-badge-shape__text", ".badge-shape-wiz__text",
+    ".ytContentMetadataViewModelBadge", ".yt-content-metadata-view-model-wiz__badge",
+    ".yt-badge-shape--membership", ".badge-style-type-members-only",
     '[aria-label*="member" i]', '[aria-label*="üye" i]',
     '[aria-label*="katıl" i]', '[aria-label*="join to watch" i]',
-    '[aria-description]', '[data-tooltip-text]',
+    '[aria-description*="member" i]', '[aria-description*="üye" i]', '[aria-description*="katıl" i]',
+    '[data-tooltip-text*="member" i]', '[data-tooltip-text*="üye" i]', '[data-tooltip-text*="katıl" i]',
     '[title*="member" i]', '[title*="üye" i]', '[title*="katıl" i]'
   ].join(",");
   const isMembersOnlyLabel = globalThis.YTMH.isMembersOnlyLabel;
@@ -26,17 +30,19 @@
   function createHideMembersOnlyModule() {
     let content = null;
     let observer = null;
-    let pageObserver = null;
     let navigationHandler = null;
     let enabled = false;
     const style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = `:is(${CONTENT_SELECTOR}) .${HIDDEN_CLASS}{display:none!important}`;
+    style.textContent = ":is(" + CONTENT_SELECTOR + ") :is(ytd-rich-item-renderer,ytd-video-renderer,ytd-grid-video-renderer,ytd-compact-video-renderer,yt-lockup-view-model,.yt-lockup-view-model--wrapper):has(" + MEMBERSHIP_BADGE_MARKERS + "){display:none!important}\n" + ":is(" + CONTENT_SELECTOR + ") ." + HIDDEN_CLASS + "{display:none!important}";
 
     function cardFor(element) {
-      const card = element.closest(CARD_SELECTOR);
-      return card?.closest("ytd-rich-item-renderer") ??
-        card?.closest("yt-lockup-view-model") ?? card;
+      const lockup = element.closest("yt-lockup-view-model");
+      const lockupWrapper = lockup?.closest(".yt-lockup-view-model--wrapper");
+      if (lockupWrapper) return lockupWrapper;
+      const richItem = element.closest("ytd-rich-item-renderer");
+      if (richItem) return richItem;
+      return element.closest(CARD_SELECTOR);
     }
 
     function collectCards(element, cards) {
@@ -65,7 +71,7 @@
         if (card.matches?.(BADGE_SELECTOR)) badges.unshift(card);
         const hide = badges.some(badge => {
           if (cardFor(badge) !== card || badge.closest("[hidden]")) return false;
-          return badgeLabels(badge).some(isMembersOnlyLabel);
+          return badge.matches(MEMBERSHIP_BADGE_MARKERS) || badgeLabels(badge).some(isMembersOnlyLabel);
         });
         card.classList.toggle(HIDDEN_CLASS, hide);
       }
@@ -111,10 +117,6 @@
     function start() {
       if (enabled) return;
       enabled = true;
-      pageObserver = new MutationObserver(() => {
-        if (!content?.isConnected) connect();
-      });
-      pageObserver.observe(document.documentElement, { childList: true, subtree: true });
       connect();
       navigationHandler = () => { if (enabled) connect(); };
       document.addEventListener("yt-navigate-finish", navigationHandler, true);
@@ -125,8 +127,7 @@
       if (!enabled) return;
       enabled = false;
       observer?.disconnect();
-      pageObserver?.disconnect();
-      observer = pageObserver = null;
+      observer = null;
       if (navigationHandler) {
         document.removeEventListener("yt-navigate-finish", navigationHandler, true);
         document.removeEventListener("yt-page-data-updated", navigationHandler, true);
@@ -141,6 +142,7 @@
       id: "hide-members-only",
       label: "Katıl'a Özel Videoları Gizle",
       category: "İçerik kontrolü",
+      introducedInVersion: "0.1.0-dev.15",
       isNew: true,
       description: "Yalnızca kanal üyelerine açık video kartlarını gizler.",
       details: "Yalnızca kanal üyelerine açık olan videoları ana sayfa, arama sonuçları ve desteklenen video listelerinde gizler. Herkese açık videolar görünmeye devam eder. YouTube bu içeriklerin işaretini değiştirirse bazı videolar gözden kaçabilir.",

@@ -33,7 +33,8 @@ test("subscription highlighter uses extension storage and has a cleanup lifecycl
   assert.match(source, /storage\.get\(STORAGE_KEY/);
   assert.match(source, /storage\.set\(STORAGE_KEY/);
   assert.match(source, /async function stop\(\)/);
-  assert.match(source, /observer\?\.disconnect\(\)/);
+  assert.match(source, /unsubscribeMutations\?\.\(\)/);
+  assert.match(source, /DOMMutationBus\.subscribe/);
   assert.doesNotMatch(source, /unsafeWindow|GM_getValue|GM_setValue|@require/);
 });
 
@@ -88,7 +89,7 @@ test("panel follows the efem360 Google Control Panel visual language", async () 
   for (const token of [
     "linear-gradient(120deg,#1b2850,#29265a)",
     "background:#101626",
-    "border-left:4px solid #ffb52e",
+    "border-left:3px solid #8b9cff",
     "background:#151f34",
     "className = \"module-card\"",
     "className = \"module-grid\"",
@@ -104,15 +105,16 @@ test("compact panel has branded inline search, selectable details, categories an
   const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const manager = await readFile(new URL("../src/shared/module-manager.js", import.meta.url), "utf8");
-  assert.match(panel, /creatorName\.textContent = "efem360"/);
-  assert.doesNotMatch(panel, /by Robot efem360/);
-  assert.match(panel, /creatorTop\.append\(creatorName, search\)/);
+  assert.match(panel, /creatorName\.textContent = "by Robot efem360"/);
+  assert.match(panel, /creatorTop\.append\(creatorAvatar, creatorName, search\)/);
+  assert.match(panel, /creator-avatar/);
+  assert.doesNotMatch(panel, /ytmh-robot-glow/);
   assert.match(panel, /updateDetail\(module\)/);
   assert.match(panel, /module\.details/);
   assert.match(panel, /panel\.pinnedModules/);
   assert.match(panel, /movePinned\(module\.id, -1\)/);
   assert.match(panel, /movePinned\(module\.id, 1\)/);
-  assert.match(panel, /panel\.moduleSeen\./);
+  assert.doesNotMatch(panel, /panel\.moduleSeen\./);
   assert.match(panel, /module\.isNew !== true/);
   assert.match(entry, /manager\.list\(\),\s*\(id, enabled\) =>[\s\S]*?storage/);
   assert.match(manager, /category: module\.category/);
@@ -134,15 +136,19 @@ test("current modules have explicit categories and detailed descriptions", async
 });
 
 
-test("panel search isolates keyboard input from YouTube player shortcuts", async () => {
+test("panel keyboard isolation is registered before YouTube page listeners", async () => {
   const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
-  assert.match(panel, /isolatePanelInputKeys/);
-  assert.match(panel, /window\.addEventListener\(type, isolatePanelInputKeys, true\)/);
-  assert.match(panel, /event\.stopImmediatePropagation\(\)/);
-  assert.match(panel, /focusedPanelInputs\.size && path\.includes\(host\)/);
-  assert.match(panel, /for \(const input of \[search, apiInput\]\)/);
-  assert.match(panel, /input\.addEventListener\("focus"/);
-  assert.match(panel, /input\.addEventListener\("blur"/);
+  assert.ok(panel.includes("handleKeydown: event =>"));
+  assert.ok(panel.includes("stopForwardedPanelKeys"));
+  const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  assert.ok(entry.includes('window.addEventListener(type, isolatePanelKeyboard, true)'));
+  assert.ok(entry.includes("event.stopImmediatePropagation()"));
+  assert.ok(entry.includes("if (!event.isTrusted) return;"));
+  assert.ok(entry.indexOf("isolatePanelKeyboard") < entry.indexOf("async function boot()"));
+  for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL("../" + path, import.meta.url), "utf8"));
+    assert.equal(manifest.content_scripts[0].run_at, "document_start");
+  }
 });
 
 test("additional content and player features are registered and clean up", async () => {
@@ -268,4 +274,22 @@ test("membership helper loads before the members-only module in both manifests",
     assert.ok(scripts.indexOf("src/shared/membership.js") >= 0);
     assert.ok(scripts.indexOf("src/shared/membership.js") < scripts.indexOf("src/modules/hide-members-only.js"));
   }
+});
+
+test("all registered YouTube modules are opt-in by default", async () => {
+  const manifest = JSON.parse(await readFile(new URL("../manifest.chrome.json", import.meta.url), "utf8"));
+  const modulePaths = [...new Set(manifest.content_scripts.flatMap(script => script.js).filter(path => path.startsWith("src/modules/")))];
+  for (const path of modulePaths) {
+    const source = await readFile(new URL("../" + path, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /defaultEnabled:\s*true/, path + " must not start without explicit user activation");
+  }
+});
+
+test("subscription export and navigation remain usable while scanning stays opt-in", async () => {
+  const source = await readFile(new URL("../src/modules/subscriptions-settings.js", import.meta.url), "utf8");
+  const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
+  assert.match(source, /key === "syncNow" \|\| key === "cancelSync"/);
+  assert.match(panel, /!\["exportTxt", "openSubscriptions"\]\.includes\(setting\.key\)/);
+  assert.match(source, /if \(key === "exportTxt"\) \{ await exportTxt\(\); return; \}/);
+  assert.match(source, /if \(key === "openSubscriptions"\) \{ location\.assign\("\/feed\/channels"\); return; \}/);
 });

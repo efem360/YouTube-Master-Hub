@@ -1,6 +1,6 @@
 # Sürümleme ve Yayın Süreci
 
-> **Güncel temel (2026-12-10):** `0.1.0-dev.41`, `feature/dev33-compact-ai-panel` dalında; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. [48546058182 numaralı workflow](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) başarılı tamamlandı; incelenen kayıtta doğrulanmış test adedi yok. Anti-Translate beş varsayılan kapalı seçeneğe sahiptir; yalnızca statik kaynak testleri kayıtlıdır, canlı tarayıcı kabulü bekler. Sürümler arası hareketler: [CHANGELOG.tr.md](../CHANGELOG.tr.md). README içindeki dev.24/dev.23 notları tarihsel kayıt olarak korunmuştur.
+> **Güncel dal durumu (10.12.2026):** `main` hâlâ `0.1.0-dev.19` paketindedir; dev.41 `feature/dev33-compact-ai-panel` dalındadır. [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) `main` hedefindedir, güncel `main` geçmişini içerir ve GitHub tarafından birleştirilebilir/çakışmasız gösterilmektedir; PR henüz açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. `main` dalının son CI'ı [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) eski dev.19 kod temelinde 85 testin 17'sinde başarısız oldu; bu dev.41 sonucu değildir.
 
 ## SemVer
 

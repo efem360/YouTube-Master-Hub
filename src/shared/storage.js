@@ -2,37 +2,56 @@
   "use strict";
   const api = globalThis.browser || globalThis.chrome;
   const area = api?.storage?.local;
+  const INVALID_CONTEXT_MESSAGE = "Eklenti güncellendi veya yeniden yüklendi. Panel iletişimini yeniden kurmak için YouTube sekmesini yenileyin.";
+  let contextInvalidated = false;
+
+  function normalizeError(error) {
+    if (/extension context invalidated|context invalidated/i.test(String(error?.message || error || ""))) {
+      contextInvalidated = true;
+      return new Error(INVALID_CONTEXT_MESSAGE);
+    }
+    return error;
+  }
+
+  function ensureContext() {
+    if (contextInvalidated) throw new Error(INVALID_CONTEXT_MESSAGE);
+    if (!area) throw new Error("Extension storage API is unavailable.");
+  }
 
   async function get(key, fallback) {
-    if (!area) return fallback;
+    if (!area || contextInvalidated) return fallback;
     try {
       const values = await area.get(key);
       return values && Object.prototype.hasOwnProperty.call(values, key)
         ? values[key]
         : fallback;
     } catch (error) {
-      console.error("[YTMH] storage read failed:", key, error);
+      const normalized = normalizeError(error);
+      if (normalized.message !== INVALID_CONTEXT_MESSAGE) console.error("[YTMH] storage read failed:", key, normalized);
       return fallback;
     }
   }
 
   async function set(key, value) {
-    if (!area) throw new Error("Extension storage API is unavailable.");
-    await area.set({ [key]: value });
+    ensureContext();
+    try { await area.set({ [key]: value }); }
+    catch (error) { throw normalizeError(error); }
   }
 
 
   async function getAll() {
     if (!area) return {};
+    if (contextInvalidated) throw new Error(INVALID_CONTEXT_MESSAGE);
     try { return await area.get(null); }
     catch (error) {
-      console.error("[YTMH] storage export read failed:", error);
-      throw error;
+      const normalized = normalizeError(error);
+      if (normalized.message !== INVALID_CONTEXT_MESSAGE) console.error("[YTMH] storage export read failed:", normalized);
+      throw normalized;
     }
   }
 
   async function replaceAll(values) {
-    if (!area) throw new Error("Extension storage API is unavailable.");
+    ensureContext();
     if (!values || typeof values !== "object" || Array.isArray(values)) {
       throw new TypeError("Ayar dosyası geçerli bir nesne içermelidir.");
     }
@@ -45,10 +64,12 @@
       }
       clean[key] = value;
     }
-    const current = await area.get(null);
-    await area.set(clean);
-    const obsolete = Object.keys(current || {}).filter(key => !Object.prototype.hasOwnProperty.call(clean, key));
-    if (obsolete.length) await area.remove(obsolete);
+    try {
+      const current = await area.get(null);
+      await area.set(clean);
+      const obsolete = Object.keys(current || {}).filter(key => !Object.prototype.hasOwnProperty.call(clean, key));
+      if (obsolete.length) await area.remove(obsolete);
+    } catch (error) { throw normalizeError(error); }
   }
 
   async function getApiKey() {
@@ -64,8 +85,9 @@
   }
 
   async function clearApiKey() {
-    if (!area) throw new Error("Extension storage API is unavailable.");
-    await area.remove("settings.apiKey");
+    ensureContext();
+    try { await area.remove("settings.apiKey"); }
+    catch (error) { throw normalizeError(error); }
   }
 
   globalThis.YTMH.storage = Object.freeze({

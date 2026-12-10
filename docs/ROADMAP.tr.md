@@ -4,24 +4,28 @@
 
 ## İncelenen geliştirme dalı — dev.41
 
-> **Durum (10.12.2026):** `main` dalındaki paket hâlâ `0.1.0-dev.19`. `0.1.0-dev.41` uygulaması `feature/dev33-compact-ai-panel` dalındadır; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) 200/200 testi ve iki tarayıcı derlemesini geçti. `main` dalının son CI'ı [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) 85 testin 17'sinde başarısız oldu; bu eski `main` kod temelinin sonucudur, dev.41 sonucu değildir.
+> **Güncel dal durumu (10.12.2026):** `main` hâlâ `0.1.0-dev.19` paketindedir; dev.41 `feature/dev33-compact-ai-panel` dalındadır. [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) `main` hedefindedir, güncel `main` geçmişini içerir ve GitHub tarafından birleştirilebilir/çakışmasız gösterilmektedir; PR henüz açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. `main` dalının son CI'ı [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) eski dev.19 kod temelinde 85 testin 17'sinde başarısız oldu; bu dev.41 sonucu değildir.
 
 - Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Testleri statik kaynak kontrolleridir; Chrome/Firefox canlı kabulü beklemektedir.
 - dev.21 toolbar/import işaretleri kullanıcı testinde başarısızdı; sonraki kod düzeltmelerinden sonra tekrar kabul edildiğine dair kanıt yoktur.
 - Açık işler bu yol haritasında izlenir. Sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde kayıtlıdır.
 Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olarak korunur.
 
-## Öncelik 0 — dev.41 Anti-Translate kabulü ve düzeltmeleri
+## Öncelik 0 — dev.41 Anti-Translate kalan kabul işleri
 
-1. Seçenek bazlı geri alma uygula: başlık, açıklama, bölümler, küçük resim veya ses kapatıldığında yalnızca o özelliğin yakalanmış önceki durumunu hemen geri yükle. Küçük resimde yalnızca `src` değil, özgün `srcset` dâhil tüm ilgili nitelikleri koru.
-2. Snapshot'ları video kimliğine göre ayır. YouTube SPA geçişlerinde aynı DOM/oynatıcı düğümlerini kullansa bile her video ID değişiminde başlık, açıklama, bölüm ve ses başlangıç durumunu yeniden yakala; ilk videonun WeakMap kaydını sonraki videoya taşıma.
-3. Observer kapsamını izleme sayfasındaki başlık/açıklama, bölüm etiketi ve oynatıcı küçük resim/ses alanlarıyla sınırla. Beş seçenek de kapalıyken observer kurma; modülün kendi DOM değişikliklerini yok say ve stop sırasında observer/listener/timer kaynaklarını temizle.
-4. Ses kanalının anlamını doğrula. `audioIsDefault` veya `isDefault` işareti yalnızca varsayılan kanal sinyalidir; özgün dildeki ses olduğunu tek başına kanıtlamaz. Oynatıcı özgün kanalı güvenilir biçimde belirleyemiyorsa sese müdahale etme.
-5. Regex tabanlı kaynak kontrollerini davranış testleriyle tamamla: her seçeneğin açma/kapama geri alması, eksik metadata, SPA video geçişi, player değişimi, ses kanalı bulunmaması, responsive küçük resim geri yüklemesi ve cleanup.
-6. Güncel Chrome ve Firefox'ta canlı kabul testi yap: özgün/otomatik çevrilmiş başlık-açıklama, bölümler, küçük resim ve dublaj; oturum açık/kapalı, bölümsüz video, çoklu ses kanalı, tam yenilemesiz navigasyon ve modül/seçenek açma-kapama senaryolarını dene.
-7. Teslimat eşitliğini karara bağla: Anti-Translate bilinçli olarak yalnızca WebExtension modülü mü kalacak, yoksa arşivlenmiş kaynak ve bağımsız userscript karşılığı da mı olacak? Bu karar belgelenmeden özellik kabul edilmiş sayılmamalı.
+İnceleme sırasında bulunan kod düzeyi sorunlar dev.41 dalında düzeltildi:
+- Tekil seçenek kapatıldığında yalnızca kendi DOM/ses değişikliklerini hemen geri yükler.
+- Küçük resim geri yüklemesi özgün `src`, `srcset` ve `sizes` niteliklerini korur.
+- Observer izleme sayfasına bağlanır; beş seçenek de kapalıyken kurulmaz ve cleanup sırasında kaldırılır.
+- Ses değişikliği için açık `audioIsDefault` işareti ve bilinen mevcut ses kanalı gerekir. Kullanıcının sonradan seçtiği ses kanalı zorla değiştirilmez.
 
-Dev.41 dalı CI açısından başarılıdır (200/200 test ve iki tarayıcı derlemesi); ancak yukarıdaki yedi madde doğrulanana kadar açık kalır.\n
+Son dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) 202/202 otomatik testi ve iki tarayıcı derlemesini geçti. Testler kaynak düzeyinde regresyon kontrolleri içerir; tam DOM simülasyonu veya canlı YouTube kabul testi değildir.
+
+Kalan kabul kapıları:
+1. Beş seçeneği güncel Chrome ve Firefox'ta özgün/otomatik çevrilmiş metadata, bölüm değişimi, küçük resim varyantları ve çoklu ses kanallarıyla canlı test et.
+2. Canlı YouTube'da `audioIsDefault` işaretinin özgün dil kanalını güvenilir biçimde gösterdiğini doğrula. Doğrulamıyorsa tahmin ederek ses değiştirme.
+3. Seçenek geri alma, SPA video geçişi, yeniden kullanılan/değişen player düğümleri, eksik metadata ve cleanup için davranış düzeyinde DOM testleri ekle.
+4. Anti-Translate'in bilinçli olarak yalnızca WebExtension modülü mü kalacağına, yoksa sağlanacak ham kaynak ve bağımsız userscript karşılığı mı gerektirdiğine karar ver. Eşleşen özgün kaynak henüz sağlanmadı; kaynak eşitliği uydurulamaz.
 
 ## Öncelik 0 — dev.24 düzeltmelerinin kabulü
 

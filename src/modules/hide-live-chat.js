@@ -8,22 +8,25 @@
     let domObserver = null;
     let preferredCollapsed = true;
     let currentChat = null;
+    let observedRoot = null;
+    let chatClickHandler = null;
+    let chatClickFrame = null;
 
     function updateChatData(data, collapsed) {
       const renderer = data?.liveChatRenderer;
       if (!renderer) return false;
-      const expandedByDefault =
+      const wasExpanded =
         renderer.initialDisplayState === "LIVE_CHAT_DISPLAY_STATE_EXPANDED";
-      if (expandedByDefault && collapsed) {
-        renderer.initialDisplayState = "LIVE_CHAT_DISPLAY_STATE_COLLAPSED";
+      const shouldExpand = !collapsed;
+      if (wasExpanded !== shouldExpand) {
+        const toggle = renderer.showHideButton?.toggleButtonRenderer;
+        if (toggle) [toggle.defaultText, toggle.toggledText] = [toggle.toggledText, toggle.defaultText];
       }
+      renderer.initialDisplayState = shouldExpand
+        ? "LIVE_CHAT_DISPLAY_STATE_EXPANDED"
+        : "LIVE_CHAT_DISPLAY_STATE_COLLAPSED";
       const toggle = renderer.showHideButton?.toggleButtonRenderer;
-      if (toggle) {
-        if (expandedByDefault) {
-          [toggle.defaultText, toggle.toggledText] = [toggle.toggledText, toggle.defaultText];
-        }
-        toggle.isToggled = !collapsed;
-      }
+      if (toggle) toggle.isToggled = shouldExpand;
       return true;
     }
 
@@ -33,18 +36,35 @@
       const conversationBar =
         response?.contents?.twoColumnWatchNextResults?.conversationBar;
       if (!conversationBar) return;
-      const chat = document.getElementById("chat");
-      // İlk açılışta sohbet kapalı başlar; aynı sekmede gezinirken kullanıcının
-      // o anki açık/kapalı tercihi korunur.
-      if (chat) preferredCollapsed = Boolean(chat.collapsed);
+      // This feature's contract is "collapsed by default". Do not infer the
+      // preference from YouTube's initial expanded state; that would overwrite
+      // our default with the very state we are trying to change.
       updateChatData(conversationBar, preferredCollapsed);
+      syncChatElement(true);
     }
 
-    function syncChatElement() {
+    function onChatInteraction(event) {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (!target?.closest("#show-hide-button, button[aria-label*='collapse chat' i], button[aria-label*='expand chat' i]")) return;
+      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
+      chatClickFrame = requestAnimationFrame(() => {
+        chatClickFrame = null;
+        if (enabled && currentChat?.isConnected) preferredCollapsed = Boolean(currentChat.collapsed);
+      });
+    }
+
+    function syncChatElement(force = false) {
       const chat = document.getElementById("chat");
-      if (!chat || chat === currentChat) return;
-      currentChat = chat;
-      chat.collapsed = preferredCollapsed;
+      if (!chat) return;
+      if (chat !== currentChat) {
+        currentChat?.removeEventListener("click", chatClickHandler, true);
+        currentChat = chat;
+        if (!chatClickHandler) chatClickHandler = onChatInteraction;
+        chat.addEventListener("click", chatClickHandler, true);
+        chat.collapsed = preferredCollapsed;
+      } else if (force) {
+        chat.collapsed = preferredCollapsed;
+      }
     }
 
     function onDomChanged(records) {
@@ -53,11 +73,22 @@
         for (const node of record.addedNodes) {
           if (node.nodeType !== Node.ELEMENT_NODE) continue;
           if (node.id === "chat" || node.querySelector?.("#chat")) {
-            syncChatElement();
+            syncChatElement(true);
             return;
           }
         }
       }
+    }
+
+    function attachChatObserver() {
+      const root = document.querySelector("#secondary, ytd-watch-flexy #columns, ytm-watch, ytd-watch-flexy");
+      if (root === observedRoot) return;
+      domObserver?.disconnect();
+      domObserver = null;
+      observedRoot = root;
+      if (!root) return;
+      domObserver = new MutationObserver(onDomChanged);
+      domObserver.observe(root, { childList: true, subtree: true });
     }
 
     function collapseCurrentChat() {
@@ -74,13 +105,14 @@
       pageDataHandler = onPageDataFetched;
       document.addEventListener("yt-page-data-fetched", pageDataHandler);
       navigationHandler = () => {
-        if (enabled) syncChatElement();
+        if (!enabled) return;
+        syncChatElement(true);
+        attachChatObserver();
       };
       document.addEventListener("yt-navigate-finish", navigationHandler);
-      // document_idle can run after yt-page-data-fetched on the first load.
-      // Watch only for #chat insertion/replacement; no polling is needed.
-      domObserver = new MutationObserver(onDomChanged);
-      domObserver.observe(document.documentElement, { childList: true, subtree: true });
+      document.addEventListener("yt-page-data-updated", navigationHandler);
+      // Observe only the watch-layout subtree that can contain the chat.
+      attachChatObserver();
       collapseCurrentChat();
     }
 
@@ -88,10 +120,18 @@
       if (!enabled) return;
       enabled = false;
       if (pageDataHandler) document.removeEventListener("yt-page-data-fetched", pageDataHandler);
-      if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
+      if (navigationHandler) {
+        document.removeEventListener("yt-navigate-finish", navigationHandler);
+        document.removeEventListener("yt-page-data-updated", navigationHandler);
+      }
       domObserver?.disconnect();
       domObserver = null;
+      observedRoot = null;
+      currentChat?.removeEventListener("click", chatClickHandler, true);
       currentChat = null;
+      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
+      chatClickFrame = null;
+      chatClickHandler = null;
       pageDataHandler = navigationHandler = null;
     }
 

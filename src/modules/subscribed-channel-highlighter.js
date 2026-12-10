@@ -11,7 +11,7 @@
     let byId = new Set();
     let byHandle = new Set();
     let byName = new Set();
-    let observer = null;
+    let unsubscribeMutations = null;
     let navigationHandler = null;
     let scanTimer = null;
     let enabled = false;
@@ -161,20 +161,40 @@
       });
     }
 
+    function processLink(link, pageRoot) {
+      if (!link?.isConnected || !pageRoot.contains(link)) return;
+      if (link.closest("ytd-guide-renderer, #guide, #sections, ytd-mini-guide-renderer, #masthead")) return;
+      const matched = isSubscribed(link);
+      if (matched) link.setAttribute(MARKER, "1");
+      else if (link.hasAttribute(MARKER)) link.removeAttribute(MARKER);
+    }
+
     function scanPage() {
       scanTimer = null;
       if (!enabled) return;
       collectSubscriptions();
       const pageRoot = document.querySelector("#page-manager") || document.body;
       if (!pageRoot) return;
-      const links = pageRoot.querySelectorAll('a[href*="/channel/"], a[href*="/@"]');
-      for (const link of links) {
-        if (!link.isConnected) continue;
-        if (link.closest("ytd-guide-renderer, #guide, #sections, ytd-mini-guide-renderer, #masthead")) continue;
-        const matched = isSubscribed(link);
-        if (matched) link.setAttribute(MARKER, "1");
-        else if (link.hasAttribute(MARKER)) link.removeAttribute(MARKER);
+      for (const link of pageRoot.querySelectorAll('a[href*="/channel/"], a[href*="/@"]')) {
+        processLink(link, pageRoot);
       }
+    }
+
+    function processMutationNode(node) {
+      if (!enabled || !(node instanceof Element)) return;
+      const rendererSelector = "ytd-channel-renderer, ytd-grid-channel-renderer";
+      if (location.pathname.startsWith("/feed/channels")) {
+        const renderer = node.matches(rendererSelector) ? node : node.closest(rendererSelector);
+        if (renderer) {
+          const record = recordFromRenderer(renderer);
+          if (record && mergeRecord(record)) void saveRecords();
+        }
+      }
+
+      const pageRoot = document.querySelector("#page-manager") || document.body;
+      const linkSelector = 'a[href*="/channel/"], a[href*="/@"]';
+      const link = node.matches(linkSelector) ? node : node.closest(linkSelector);
+      if (link) processLink(link, pageRoot);
     }
 
     function scheduleScan() {
@@ -193,11 +213,17 @@
     }
 
     function observe() {
-      observer?.disconnect();
-      root = document.querySelector("#page-manager") || document.body;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
+      const root = document.querySelector("#page-manager") || document.body;
       if (!root) return;
-      observer = new MutationObserver(scheduleScan);
-      observer.observe(root, { childList: true, subtree: true });
+      unsubscribeMutations = globalThis.YTMH.DOMMutationBus.subscribe({
+        root,
+        selector: 'ytd-channel-renderer, ytd-grid-channel-renderer, a[href*="/channel/"], a[href*="/@"]',
+        attributes: ["href", "channel-id", "data-channel-id"],
+        deep: true,
+        callback: ({ node }) => processMutationNode(node)
+      });
     }
 
     function onNavigate() {
@@ -232,8 +258,8 @@
     async function stop() {
       if (!enabled) return;
       enabled = false;
-      observer?.disconnect();
-      observer = null;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
       root = null;
       if (navigationHandler) {
         document.removeEventListener("yt-navigate-finish", navigationHandler);
@@ -250,6 +276,7 @@
 
     return {
       id: "subscribed-channel-highlighter",
+      storageKeys: [STORAGE_KEY],
       label: "Abone Kanal Vurgulayıcı",
       category: "Abonelikler",
       isNew: false,

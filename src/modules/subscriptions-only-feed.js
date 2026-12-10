@@ -19,7 +19,7 @@
     let ids = new Set();
     let handles = new Set();
     let names = new Set();
-    let observer = null;
+    let unsubscribeMutations = null;
     let navigationHandler = null;
     let subscriptionsUpdatedHandler = null;
     let pageNavigationHandler = null;
@@ -97,6 +97,13 @@
       document.querySelectorAll('[' + MARKER + '="1"]').forEach(node => node.removeAttribute(MARKER));
     }
 
+    function updateCard(card) {
+      if (!card) return;
+      const status = cardIsSubscribed(card);
+      if (status === false) card.setAttribute(MARKER, "1");
+      else if (status === true || status === null) card.removeAttribute(MARKER);
+    }
+
     function scan() {
       scanTimer = null;
       if (!enabled) return;
@@ -105,11 +112,7 @@
         restoreHidden();
         return;
       }
-      for (const card of root.querySelectorAll(CARD_SELECTOR)) {
-        const status = cardIsSubscribed(card);
-        if (status === false) card.setAttribute(MARKER, "1");
-        else if (status === true || status === null) card.removeAttribute(MARKER);
-      }
+      for (const card of root.querySelectorAll(CARD_SELECTOR)) updateCard(card);
     }
 
     function scheduleScan() {
@@ -126,11 +129,17 @@
     }
 
     function observe() {
-      observer?.disconnect();
-      const root = document.querySelector("#page-manager") || document.body;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
+      const root = pageRoot();
       if (!root) return;
-      observer = new MutationObserver(scheduleScan);
-      observer.observe(root, { childList: true, subtree: true });
+      unsubscribeMutations = globalThis.YTMH.DOMMutationBus.subscribe({
+        root,
+        selector: CARD_SELECTOR,
+        attributes: ["href", "channel-id", "data-channel-id"],
+        deep: true,
+        callback: ({ node }) => updateCard(node)
+      });
     }
 
     async function start() {
@@ -165,8 +174,8 @@
     async function stop() {
       if (!enabled) return;
       enabled = false;
-      observer?.disconnect();
-      observer = null;
+      unsubscribeMutations?.();
+      unsubscribeMutations = null;
       if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
       if (pageNavigationHandler) {
         document.removeEventListener("yt-navigate-finish", pageNavigationHandler);
@@ -183,6 +192,7 @@
 
     return {
       id: "subscriptions-only-feed",
+      storageKeys: [STORAGE_KEY],
       label: "Yalnızca Abone Olunan Kanallar",
       category: "Abonelikler",
       isNew: false,

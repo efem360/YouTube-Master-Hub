@@ -4,8 +4,8 @@
 - Read original title/description/thumbnail/chapter metadata from the YouTube player response `videoDetails`. Audio selection attempts the player's default/original audio-track API when available.
 - Do not guess when original metadata is unavailable. Live Chrome/Firefox YouTube acceptance has not been recorded.
 - Tests are static source assertions; they are not live YouTube acceptance or performance measurements.
-- Review note: immediate restoration when an individual option is switched off and the module-wide document observer remain open issues for review.
-- PR #8 remains open and unmerged. CI run [48556026596](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596) passed `npm run check`, `npm test` (200/200), Chrome build and Firefox build. Chrome artifact [16409128860](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596/artifacts/16409128860), SHA-256 `371abb8d7fd41297cc0dceea6bb42b308d7663dfb5d7cef9dc895b8fd4263f7e`; Firefox artifact [16410911633](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596/artifacts/16410911633), SHA-256 `a778b568804995972dc25fe74f7ef47dc8a7cdc03f8a7396a2421b6caed8226b`. This validates automated checks and packaging, not live YouTube acceptance.
+- Fix: disabling an individual option immediately restores only its own changes. Thumbnail `src`, `srcset` and `sizes` are preserved and restored. The observer is limited to the watch page and is not installed when all five options are off. Audio selection now requires an explicit `audioIsDefault` track and a known current track; later user track changes are not overridden.
+- PR #8 targets `main` and is currently mergeable/clean, but remains open and unmerged. Latest CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed checks, 202/202 tests and Chrome/Firefox builds. This is automated verification only; live YouTube acceptance remains outstanding.
 
 ## 0.1.0-dev.40 — DeArrow thumbnail and ad-filter reliability
 
@@ -76,7 +76,7 @@ The existing English and Turkish changelogs are the version record for dev.19–
 
 This file records user-visible changes and repository history. Newest entries appear first.
 
-> **Branch status (2026-12-10):** `main` still contains package `0.1.0-dev.19`. The `0.1.0-dev.41` implementation is on `feature/dev33-compact-ai-panel` and PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) is open, not merged. Its latest verified CI [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) passed 200/200 tests and both browser builds. The latest `main` CI [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) failed 17/85 tests; this is the older `main` code baseline and must not be represented as the dev.41 result.
+> **Current branch status (2026-12-10):** `main` remains on package `0.1.0-dev.19`; dev.41 is on `feature/dev33-compact-ai-panel`. PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) targets `main`, includes the current `main` history, and GitHub reports it mergeable/clean; it remains open and unmerged. Latest verified branch CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. The latest `main` CI [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) failed 17/85 tests on the older dev.19 code baseline; this is not the dev.41 result.
 
 ## [Unreleased]
 

@@ -1,6 +1,6 @@
 # YouTube Master Hub
 
-> **Durum (10.12.2026):** `main` dalındaki paket hâlâ `0.1.0-dev.19`. `0.1.0-dev.41` uygulaması `feature/dev33-compact-ai-panel` dalındadır; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) 200/200 testi ve iki tarayıcı derlemesini geçti. `main` dalının son CI'ı [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) 85 testin 17'sinde başarısız oldu; bu eski `main` kod temelinin sonucudur, dev.41 sonucu değildir.
+> **Güncel dal durumu (10.12.2026):** `main` hâlâ `0.1.0-dev.19` paketindedir; dev.41 `feature/dev33-compact-ai-panel` dalındadır. [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) `main` hedefindedir, güncel `main` geçmişini içerir ve GitHub tarafından birleştirilebilir/çakışmasız gösterilmektedir; PR henüz açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. `main` dalının son CI'ı [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) eski dev.19 kod temelinde 85 testin 17'sinde başarısız oldu; bu dev.41 sonucu değildir.
 
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.

@@ -1,11 +1,11 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.20", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.41", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
-    const state = { pinned: [], seen: new Map(), selected: null, activeTab: "modules", expandedCategories: new Set(), active: initialActive !== false };
+    const state = { pinned: [], seen: new Map(), selected: null, selectedSetting: null, controlGroups: new Map(), activeTab: "modules", expandedCategories: new Set(), active: initialActive !== false };
 
     const style = document.createElement("style");
     style.textContent = `
@@ -13,8 +13,8 @@
       * { box-sizing:border-box; }
       button,input { font:inherit; }
       .panel { position:fixed; z-index:2147483645; right:16px; bottom:16px;
-        width:min(410px,calc(100vw - 24px)); height:min(740px,calc(100vh - 32px));
-        min-height:360px; display:flex; flex-direction:column; overflow:hidden;
+        width:min(440px,calc(100vw - 20px)); height:auto; max-height:min(620px,calc(100vh - 24px));
+        min-height:280px; display:flex; flex-direction:column; overflow:hidden;
         color:#eef2ff; background:#101626; border:1px solid #303d59;
         border-radius:18px; box-shadow:0 20px 70px #000a; font-size:12px; }
       .panel[hidden] { display:none; }
@@ -36,22 +36,26 @@
         box-shadow:0 5px 18px #0008; font-size:10px; }
       .version-info[hidden] { display:none; }
       .brand small { display:block; color:#b7c4ed; margin-top:3px; font-size:10px; }
-      .head-actions { flex:0 0 auto; display:flex; gap:5px; }
+      .head-actions { flex:0 0 auto; display:flex; align-items:center; gap:5px; }
       .icon { min-width:31px; height:29px; padding:3px 8px; border:1px solid #53618b;
         border-radius:8px; background:#263353; color:white; cursor:pointer; font-size:16px; }
       .body { display:flex; flex-direction:column; flex:1; min-height:0; gap:8px; padding:9px 10px 10px;
         overflow-y:auto; scrollbar-width:thin; scrollbar-color:#455779 #101626; }
-      .creator { flex:0 0 auto; padding:9px 10px; border:1px solid #65502b;
-        border-left:4px solid #ffb52e; border-radius:10px;
-        background:linear-gradient(110deg,#292313,#20243b 75%); }
-      .creator-top { display:flex; align-items:center; gap:8px; min-width:0; }
+      .creator { position:relative; flex:0 0 auto; padding:10px 11px; border:1px solid #655b3d;
+        border-left:3px solid #8b9cff; border-radius:11px; overflow:hidden;
+        background:radial-gradient(ellipse at 8% 0%,#384b78 0,transparent 48%),linear-gradient(115deg,#151d35,#20243b 72%,#28223f); }
+
+      .creator-top { position:relative; z-index:1; display:flex; align-items:center; gap:8px; min-width:0; }
+      .creator-avatar { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; border:1px solid #a8bbff88; border-radius:10px;
+        background:linear-gradient(145deg,#344d7d,#59447e); color:#fff; font-size:17px; }
+      .creator-name { color:#dce7ff; text-shadow:none; }
       .creator-name { flex:0 0 auto; color:#ffc75e; font-size:11px; font-weight:900; letter-spacing:.25px; white-space:nowrap; }
       .search { flex:1; min-width:0; padding:7px 9px; border:1px solid #46516b; border-radius:8px;
         outline:none; background:#101626; color:white; font-size:10px; }
       .search:focus { border-color:#8c9cff; box-shadow:0 0 0 2px #657bff22; }
       .detail { margin-top:8px; padding-top:7px; border-top:1px solid #65502b; }
       .detail-title { display:block; color:#fff0c9; font-size:11px; font-weight:800; margin-bottom:4px; }
-      .detail-text { margin:0; color:#e4ddc8; font-size:10px; line-height:1.5; white-space:pre-line; }
+      .detail-text { margin:0; color:#e4e8f5; font-size:11.5px; line-height:1.6; white-space:pre-line; }
       .detail-text:empty { display:none; }
       .settings-box { display:grid; gap:6px; margin-top:8px; }
       .settings-box.auto-like-settings { display:flex; flex-direction:column; gap:6px; }
@@ -69,11 +73,32 @@
       .layout-order-option:hover { border-color:#718bd0; background:#1c2d4b; transform:translateY(-1px); }
       .layout-order-option.active { border-color:#8da7ff; background:linear-gradient(145deg,#293d68,#1a2946); box-shadow:inset 0 0 0 1px #8298e833,0 0 12px #617dff18; }
       .layout-order-option:disabled,.layout-mode-button:disabled { opacity:.55; cursor:wait; transform:none; }
-      .layout-order-label { font-size:9px; font-weight:800; line-height:1.3; }
-      .layout-order-preview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
-      .layout-order-chip { display:grid; place-items:center; min-width:0; padding:5px 1px; border:1px solid #405274; border-radius:5px; background:#101a2c; color:#c8d7f4; font-size:8px; font-weight:800; white-space:nowrap; }
-      .layout-order-chip:first-child { border-color:#5572a7; }
+      .layout-order-label { display:none; }
+      .layout-order-preview { display:grid; gap:3px; min-height:58px; align-items:stretch; }
+      .layout-preview-column { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:0; padding:3px; border:1px solid #405274; border-radius:5px; background:#101a2c; overflow:hidden; }
+      .layout-preview-screen { display:grid; place-items:center; flex:1; min-height:28px; border:1px solid #6683bd; border-radius:3px; background:linear-gradient(145deg,#29466f,#15253d); color:#dce8ff; font-size:12px; }
+      .layout-preview-line { display:block; width:100%; height:3px; border-radius:3px; background:#7184a7; opacity:.8; }
+      .layout-preview-line.short { width:58%; }
+      .layout-preview-recommendation { display:flex; align-items:center; gap:3px; min-width:0; }
+      .layout-preview-thumb { flex:0 0 35%; height:9px; border-radius:2px; background:linear-gradient(135deg,#6688b5,#304667); }
+      .layout-preview-text { display:flex; flex:1; flex-direction:column; gap:2px; min-width:0; }
+      .layout-preview-text:before,.layout-preview-text:after { content:""; display:block; height:2px; border-radius:2px; background:#7184a7; }
+      .layout-preview-text:after { width:65%; opacity:.65; }
       .layout-actions-grid { display:grid; gap:6px; margin-top:4px; }
+      .custom-setting-box { display:grid; gap:7px; width:100%; margin-top:5px; }
+      .custom-setting-box textarea { width:100%; min-height:76px; resize:vertical; padding:7px; border:1px solid #465777; border-radius:7px; background:#101626; color:#eef2ff; font:10px/1.45 ui-monospace,Consolas,monospace; }
+      .custom-setting-hint { color:#8fa0c2; font-size:9px; line-height:1.4; }
+      .custom-setting-inline { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+      .custom-setting-inline label { display:flex; align-items:center; gap:4px; color:#cbd6ee; font-size:9px; }
+      .custom-setting-inline input[type="text"],.custom-setting-inline input[type="number"] { width:60px; padding:5px; border:1px solid #465777; border-radius:6px; background:#101626; color:#eef2ff; font-size:10px; }
+      .custom-setting-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+      .custom-setting-checks label { display:flex; align-items:center; gap:5px; color:#cbd6ee; font-size:9px; }
+      .tabbed-preview { display:flex; gap:3px; width:100%; padding:5px; border:1px solid #405274; border-radius:7px; background:#101a2c; }
+      .tabbed-preview span { flex:1; min-width:0; padding:6px 2px; border:1px solid #52698e; border-radius:5px; color:#dce7ff; background:#1b2a45; font-size:8px; text-align:center; white-space:nowrap; overflow:hidden; }
+      .tabbed-preview span:first-child { background:#405b91; border-color:#8da7ff; color:#fff; }
+      .wallpaper-preview { display:block; width:100%; max-height:110px; object-fit:cover; border:1px solid #405274; border-radius:8px; background:#101626; }
+      .wallpaper-file { width:100%; color:#cbd6ee; font-size:9px; }
+
       .layout-action-group { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:7px; padding:7px; border:1px solid #30415f; border-radius:8px; background:#141f34; }
       .layout-action-name { min-width:0; color:#dce7ff; font-size:10px; font-weight:800; }
       .layout-action-buttons { display:flex; gap:4px; }
@@ -85,6 +110,11 @@
       .tab { flex:1; padding:7px 5px; border:1px solid #2e3c5b; border-radius:8px;
         background:#18233b; color:#aebcdb; font-size:10px; font-weight:800; cursor:pointer; }
       .tab.active { background:#344b87; border-color:#849cff; color:white; }
+      .tab[data-tab="modules"] { color:#8bd6e8; border-color:#315d76; background:#172b3d; }
+      .tab[data-tab="about"] { color:#c5a1e8; border-color:#624879; background:#2a2039; }
+      .tab[data-tab="modules"].active { background:linear-gradient(120deg,#245a86,#287e9b); border-color:#62b8d4; color:white; }
+      .tab[data-tab="about"].active { background:linear-gradient(120deg,#5b3d82,#814f87); border-color:#bd8bd0; color:white; }
+
       .section { display:flex; flex-direction:column; gap:6px; }
       .section[hidden] { display:none; }
       .section-title { display:flex; align-items:center; gap:6px; margin:3px 1px 0;
@@ -92,6 +122,14 @@
       .section-title:after { content:""; height:1px; flex:1; background:#293954; }
       button.section-title { width:100%; padding:3px 1px 0; border:0; background:transparent; text-align:left; cursor:pointer; }
       .section-title .collapse-mark { margin-left:auto; color:#8fa2c8; font-size:12px; }
+      .about-sections { display:grid; gap:9px; padding:0; border:0; background:transparent; color:#b2c1e2; font-size:10px; line-height:1.55; }
+      .other-accordion { display:flex; flex-direction:column; gap:7px; padding:0; border:0; border-radius:0; background:transparent; }
+      .other-accordion + .other-accordion { padding-top:9px; border-top:1px solid #293954; }
+      .other-accordion-toggle { display:flex; align-items:center; width:100%; padding:4px 0; border:0; background:transparent; color:#dce7ff; text-align:left; cursor:pointer; }
+      .other-accordion-toggle:after { content:none; }
+      .other-accordion-content[hidden] { display:none !important; }
+      .about-sections[hidden] { display:none !important; }
+      .active-toggle-button { align-self:center; flex:0 0 31px; width:31px; height:29px; margin:0; padding:3px; line-height:0; vertical-align:middle; }
       .module-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
       .module-grid[hidden],.new-dot[hidden] { display:none !important; }
       .module-card { position:relative; display:flex; align-items:center; gap:6px; min-width:0;
@@ -133,7 +171,38 @@
       .setting-inline-action { display:flex; align-items:center; gap:7px; margin-left:auto; }
       .setting-icon-action { width:25px; height:23px; padding:0; border:1px solid #465777; border-radius:6px; background:#1c2944; color:#eaf0ff; font-size:13px; font-weight:800; cursor:pointer; }
       .setting-icon-action:disabled { opacity:.5; cursor:wait; }
-      .subscription-settings { display:grid; gap:6px; padding:8px; border:1px solid #344765; border-radius:9px; background:#111c30; }
+      .subscription-settings { display:grid;grid-template-columns:1fr;gap:8px;padding:2px 0;border:0;border-radius:0;background:transparent; }
+      .module-control-center{display:grid;gap:6px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+      .module-control-tabs{display:flex;flex-wrap:nowrap;gap:4px;padding:0;overflow-x:auto;scrollbar-width:thin}
+      .module-control-tab{flex:0 0 auto;min-width:0;min-height:25px;padding:4px 7px;border:1px solid #405779;border-radius:7px;background:#17243a;color:#b9c9e6;font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
+      .module-control-tab:hover{border-color:#8ca9e6}
+      .module-control-tab.active{border-color:#9ab7ff;background:linear-gradient(135deg,#355b91,#51427d);color:#fff;box-shadow:0 2px 7px #365da833}
+      .module-control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+       .module-control-grid[data-group="Kategoriler"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+       .module-control-grid[data-group="Kategoriler"] .module-control-card{min-height:48px;padding:7px 8px}
+       .module-control-grid[data-group="Kategoriler"] .module-control-label{font-size:10.5px}
+      .module-control-card{position:relative;display:grid;align-content:center;gap:5px;min-width:0;min-height:46px;padding:7px 8px;border:1px solid #354e73;border-radius:8px;background:linear-gradient(145deg,#1a2a43,#152238);box-shadow:none;transition:border-color .15s,background .15s}
+      .module-control-card:hover,.module-control-card:focus-within{border-color:#83a5ed;background:linear-gradient(145deg,#263e63,#1a2b45)}
+      .module-control-card.full{grid-column:1/-1;min-height:0}
+      .module-control-label{color:#edf4ff;font-size:11px;font-weight:800;line-height:1.35}
+.module-control-hint,.custom-setting-hint{display:none!important}
+      .module-control-card select,.module-control-card input[type=color]{width:100%;min-width:0;min-height:30px;padding:6px 8px;border:1px solid #52698d;border-radius:7px;background:#101a2d;color:#edf3ff;font-size:10px}
+      .module-control-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:21px;color:#d5e0f4;font-size:10px;font-weight:750;cursor:pointer}
+      .module-control-toggle input{appearance:none;position:relative;width:29px;height:16px;flex:0 0 29px;margin:0;border:1px solid #60718d;border-radius:20px;background:#35445d;cursor:pointer;transition:.18s}
+      .module-control-toggle input:before{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#d5deed;transition:.18s}
+      .module-control-toggle input:checked{border-color:#54b9a1;background:#16876e}
+      .module-control-toggle input:checked:before{transform:translateX(13px);background:#fff}
+      .subscription-settings .setting-row{min-height:48px;padding:9px 10px;border:1px solid #405779;border-radius:9px;background:linear-gradient(120deg,#1a2b45,#17243a);gap:9px}
+      .subscription-action-card{min-height:34px;padding:5px 7px;gap:6px;border:1px solid #405779;border-radius:7px;background:linear-gradient(120deg,#1a2b45,#17243a)}
+      .subscription-action-card .setting-apply{min-height:24px;padding:4px 7px;font-size:8.5px}
+      .subscription-action-card [aria-hidden="true"]{font-size:12px!important}
+      .wallpaper-editor-card{padding:10px;border:1px solid #3b5276;border-radius:11px;background:linear-gradient(145deg,#1d304d,#16243a)}
+      .auto-like-settings{padding:9px;border:1px solid #3b5276;border-radius:11px;background:linear-gradient(145deg,#1d304d,#16243a)}
+      .other-accordion{gap:5px;padding:0;border:0;border-radius:0;background:transparent}
+      .other-accordion + .other-accordion{padding-top:5px;border-top:1px solid #293954}
+      .other-accordion-toggle{min-height:27px;padding:4px 7px;border:1px solid #354b6b;border-radius:7px;background:#17243a;color:#edf4ff;font-size:9px;font-weight:800}
+      .other-accordion-toggle:hover{border-color:#88a7ed;background:#263e63}
+      .identity-service{display:grid;gap:6px;padding:7px;border:1px solid #354e73;border-radius:8px;background:#14233a}
       .subscription-settings .setting-row { align-items:center; }
       .api-description { margin:0; color:#aebcdb; }
       .api-description[hidden] { display:none; }
@@ -152,7 +221,7 @@
       .status-action:hover { background:#26395e; border-color:#718bd0; }
       .panel.minimized { height:auto; min-height:0; }
       .panel.minimized .body,.panel.minimized .footer { display:none; }
-      @media(max-width:360px) { .panel { right:8px; bottom:8px; width:calc(100vw - 16px); height:calc(100vh - 16px); }
+      @media(max-width:360px) { .panel { right:8px; bottom:8px; width:calc(100vw - 16px); height:auto; max-height:calc(100vh - 16px); min-height:260px; }
         .module-grid { grid-template-columns:1fr; } .creator-top { flex-wrap:wrap; } .search { flex-basis:100%; } }
     `;
 
@@ -183,7 +252,7 @@
     const activeToggleButton = document.createElement("button");
     activeToggleButton.type = "button";
     activeToggleButton.className = "icon active-toggle-button";
-    activeToggleButton.style.cssText = "width:31px;height:29px;padding:3px;display:inline-flex;align-items:center;justify-content:center;";
+    activeToggleButton.style.cssText = "width:31px;height:29px;padding:3px;display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:0 0 31px;line-height:0;vertical-align:middle;margin:0;";
     const updateActiveToggle = active => {
       state.active = active !== false;
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -219,7 +288,7 @@
     activeToggleButton.addEventListener("click", async () => {
       activeToggleButton.disabled = true;
       try { await onSetActive(!state.active); }
-      catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + (error?.message || "Bilinmeyen hata")); }
+      catch (error) { setStatus("Master Hub durumu değiştirilemedi: " + errorText(error, "Bilinmeyen hata")); }
       finally { activeToggleButton.disabled = false; }
     });
     brandTitleRow.append(brandTitle, versionInfoButton);
@@ -247,13 +316,17 @@
     creatorTop.className = "creator-top";
     const creatorName = document.createElement("strong");
     creatorName.className = "creator-name";
-    creatorName.textContent = "efem360";
+    creatorName.textContent = "by Robot efem360";
+    const creatorAvatar = document.createElement("span");
+    creatorAvatar.className = "creator-avatar";
+    creatorAvatar.textContent = "🤖";
+    creatorAvatar.setAttribute("aria-hidden", "true");
     const search = document.createElement("input");
     search.className = "search"; search.type = "search";
     search.placeholder = "⌕ Özellik ara";
     search.setAttribute("aria-label", "Özelliklerde ara");
     search.autocomplete = "off";
-    creatorTop.append(creatorName, search);
+    creatorTop.append(creatorAvatar, creatorName, search);
     const detail = document.createElement("div");
     detail.className = "detail";
     const detailTitle = document.createElement("strong");
@@ -270,9 +343,9 @@
     const tabs = document.createElement("nav");
     tabs.className = "tabs";
     const modulesTab = document.createElement("button");
-    modulesTab.className = "tab active"; modulesTab.type = "button"; modulesTab.textContent = "Özellikler";
+    modulesTab.className = "tab active"; modulesTab.type = "button"; modulesTab.dataset.tab = "modules"; modulesTab.textContent = "Özellikler";
     const aboutTab = document.createElement("button");
-    aboutTab.className = "tab"; aboutTab.type = "button"; aboutTab.textContent = "Diğer";
+    aboutTab.className = "tab"; aboutTab.type = "button"; aboutTab.dataset.tab = "about"; aboutTab.textContent = "Diğer";
     tabs.append(modulesTab, aboutTab);
 
     const moduleView = document.createElement("div");
@@ -280,7 +353,7 @@
     const pinnedSection = document.createElement("section");
     pinnedSection.className = "section";
     const pinnedTitle = document.createElement("h3");
-    pinnedTitle.className = "section-title"; pinnedTitle.textContent = "Sabit";
+    pinnedTitle.className = "section-title"; pinnedTitle.textContent = "📌"; pinnedTitle.title = "Sabit özellikler"; pinnedTitle.setAttribute("aria-label", "Sabit özellikler");
     const pinnedList = document.createElement("div");
     pinnedList.className = "module-grid";
     pinnedSection.append(pinnedTitle, pinnedList);
@@ -292,7 +365,7 @@
 
     const about = document.createElement("section");
     about.hidden = true;
-    about.className = "about-card";
+    about.className = "about-sections";
     const apiTitleRow = document.createElement("div");
     apiTitleRow.className = "api-title-row";
     const apiTitle = document.createElement("strong");
@@ -308,7 +381,7 @@
     apiDescription.className = "api-description";
     apiDescription.textContent = "API anahtarı isteyen özellikler anahtarı yalnızca bu ortak ayardan alır. Anahtar tarayıcının eklenti depolamasında saklanır; şifrelenmez ve YouTube'a otomatik olarak gönderilmez.";
     apiDescription.hidden = true;
-    apiInfoButton.addEventListener("click", () => { apiDescription.hidden = !apiDescription.hidden; });
+    apiInfoButton.addEventListener("click", () => { detailTitle.textContent = "Ortak API Anahtarı"; detailText.textContent = apiDescription.textContent; });
     apiTitleRow.append(apiTitle, apiInfoButton);
     const apiInput = document.createElement("input");
     apiInput.className = "api-input";
@@ -329,16 +402,47 @@
     apiReveal.type = "button"; apiReveal.className = "api-action"; apiReveal.textContent = "Göster";
     apiReveal.setAttribute("aria-label", "API anahtarını göster");
     apiActions.append(apiSave, apiPaste, apiClear, apiReveal);
-    const shortcuts = document.createElement("div"); shortcuts.className = "shortcut-group";
+    const makeOtherAccordion = (title, content) => {
+      const section = document.createElement("section");
+      section.className = "other-accordion";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "section-title other-accordion-toggle";
+      toggle.setAttribute("aria-expanded", "false");
+      const label = document.createElement("span");
+      label.textContent = title;
+      const mark = document.createElement("span");
+      mark.className = "collapse-mark";
+      mark.textContent = "＋";
+      toggle.append(label, mark);
+      content.classList.add("other-accordion-content");
+      content.hidden = true;
+      toggle.addEventListener("click", () => {
+        content.hidden = !content.hidden;
+        toggle.setAttribute("aria-expanded", String(!content.hidden));
+        mark.textContent = content.hidden ? "＋" : "−";
+        const descriptions = {
+          "Ortak API Anahtarı": "API anahtarı isteyen özellikler ortak anahtarı kullanır. Anahtar tarayıcının eklenti depolamasında tutulur; şifrelenmez ve YouTube'a otomatik gönderilmez.",
+          "Hızlı Erişim": "YouTube'un İzleme Geçmişi gibi sık kullanılan sayfalarına buradan doğrudan geçiş yapabilirsin."
+        };
+        detailTitle.textContent = title;
+        detailText.textContent = descriptions[title] || (title + " bölümündeki kısayolları ve ayarları yönetir.");
+      });
+      section.append(toggle, content);
+      return section;
+    };
+    const apiContent = document.createElement("div");
+    apiContent.append(apiTitleRow, apiInput, apiActions);
+    const apiSection = makeOtherAccordion("Ortak API Anahtarı", apiContent);
+    const shortcutContent = document.createElement("div");
     const shortcutHeading = document.createElement("strong"); shortcutHeading.className = "shortcut-heading"; shortcutHeading.textContent = "Hızlı Erişim";
     const shortcutGrid = document.createElement("div"); shortcutGrid.className = "shortcut-grid";
     const historyButton = document.createElement("button"); historyButton.type = "button"; historyButton.className = "shortcut-button";
     historyButton.textContent = "İzleme Geçmişi"; historyButton.addEventListener("click", () => location.assign("/feed/history"));
     shortcutGrid.append(historyButton);
-    shortcuts.append(shortcutHeading, shortcutGrid);
-    const backupSection = document.createElement("div"); backupSection.className = "shortcut-group";
-    const backupHeading = document.createElement("strong"); backupHeading.className = "shortcut-heading";
-    backupHeading.textContent = "Ayarları İçe-Dışa Aktar";
+    shortcutContent.append(shortcutGrid);
+    const shortcuts = makeOtherAccordion("Hızlı Erişim", shortcutContent);
+    const backupContent = document.createElement("div");
     const backupDescription = document.createElement("p"); backupDescription.className = "api-description";
     backupDescription.textContent = "Panel ayarları ve yerel veriler JSON dosyası olarak yedeklenir. Ortak API anahtarı da dosyaya dahil olabilir; dosyayı güvenli saklayın.";
     const backupActions = document.createElement("div"); backupActions.className = "api-actions";
@@ -363,7 +467,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         setStatus("Ayarlar JSON dosyasına aktarıldı.");
       } catch (error) {
-        setStatus("Ayarlar dışa aktarılamadı: " + (error?.message || "Bilinmeyen hata"));
+        setStatus("Ayarlar dışa aktarılamadı: " + errorText(error, "Bilinmeyen hata"));
       } finally { exportSettingsButton.disabled = false; }
     });
     importSettingsButton.addEventListener("click", () => importFileInput.click());
@@ -378,7 +482,7 @@
         if (parsed && parsed.format === "youtube-master-hub-settings" && parsed.schemaVersion === 1 &&
             parsed.settings && typeof parsed.settings === "object" && !Array.isArray(parsed.settings)) {
           importedSettings = parsed.settings;
-          if (typeof parsed.appVersion === "string" && /^\\d+\\.\\d+\\.\\d+(?:-dev\\.\\d+)?$/.test(parsed.appVersion)) {
+          if (typeof parsed.appVersion === "string" && /^\d+\.\d+\.\d+(?:-dev\.\d+)?$/.test(parsed.appVersion)) {
             sourceVersion = parsed.appVersion;
           }
         } else if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
@@ -389,21 +493,134 @@
         }
         if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
         if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
-        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion };
-        for (const module of modules) replacement["panel.moduleSeen." + module.id] = 0;
+        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion, "panel.importBadgePending": true, "panel.importBadgeOpened": false };
         await storage.replaceAll(replacement);
         setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
         location.reload();
       } catch (error) {
-        setStatus("Ayarlar içe aktarılamadı: " + (error?.message || "Geçersiz dosya."));
+        setStatus("Ayarlar içe aktarılamadı: " + errorText(error, "Geçersiz dosya."));
       } finally {
         importSettingsButton.disabled = false;
         importFileInput.value = "";
       }
     });
     backupActions.append(exportSettingsButton, importSettingsButton);
-    backupSection.append(backupHeading, backupDescription, backupActions, importFileInput);
-    about.append(shortcuts, apiTitleRow, apiDescription, apiInput, apiActions, backupSection);
+    backupContent.append(backupActions, importFileInput);
+    const backupSection = makeOtherAccordion("Ayarları İçe-Dışa Aktar", backupContent);
+    const showBackupHelp = () => { detailTitle.textContent = "Ayarları İçe-Dışa Aktar"; detailText.textContent = backupDescription.textContent; };
+    backupSection.addEventListener("click", showBackupHelp);
+    const identityContent = document.createElement("div");
+    function makeServiceIdentityEditor(service, serviceLabel) {
+      const group = document.createElement("section");
+      group.className = "identity-service";
+      const heading = document.createElement("strong");
+      heading.className = "shortcut-heading";
+      heading.textContent = serviceLabel;
+      const publicLabel = document.createElement("label");
+      publicLabel.className = "api-description";
+      publicLabel.textContent = serviceLabel + " Public User ID";
+      const publicControls = document.createElement("div");
+      publicControls.className = "api-actions";
+      const publicInput = document.createElement("input");
+      publicInput.className = "api-input";
+      publicInput.type = "text";
+      publicInput.readOnly = true;
+      publicInput.autocomplete = "off";
+      publicInput.spellcheck = false;
+      publicInput.placeholder = "Hesaplanıyor...";
+      publicInput.setAttribute("aria-label", publicLabel.textContent);
+      const copyButton = document.createElement("button");
+      copyButton.type = "button";
+      copyButton.className = "api-action";
+      copyButton.textContent = "Kopyala";
+      const localLabel = document.createElement("label");
+      localLabel.className = "api-description";
+      localLabel.textContent = serviceLabel + " yerel kimliği (özel — paylaşma)";
+      const localControls = document.createElement("div");
+      localControls.className = "api-actions";
+      const localInput = document.createElement("input");
+      localInput.className = "api-input";
+      localInput.type = "password";
+      localInput.autocomplete = "off";
+      localInput.spellcheck = false;
+      localInput.placeholder = "Mevcut yerel kimliği gir veya içe aktar";
+      localInput.setAttribute("aria-label", localLabel.textContent);
+      const revealButton = document.createElement("button");
+      revealButton.type = "button";
+      revealButton.className = "api-action";
+      revealButton.textContent = "Göster";
+      revealButton.addEventListener("click", () => {
+        const reveal = localInput.type === "password";
+        localInput.type = reveal ? "text" : "password";
+        revealButton.textContent = reveal ? "Gizle" : "Göster";
+      });
+      localControls.append(localInput, revealButton);
+      const actions = document.createElement("div");
+      actions.className = "api-actions";
+      const saveButton = document.createElement("button");
+      saveButton.type = "button";
+      saveButton.className = "api-action primary";
+      saveButton.textContent = "Yerel kimliği kaydet";
+      const regenerateButton = document.createElement("button");
+      regenerateButton.type = "button";
+      regenerateButton.className = "api-action";
+      regenerateButton.textContent = "Yeni kimlik oluştur";
+      actions.append(saveButton, regenerateButton);
+      async function refresh() {
+        const identity = globalThis.YTMH?.serviceIdentity;
+        if (!identity) throw new Error("Ortak kullanıcı kimliği servisi yüklenemedi.");
+        localInput.value = await identity.getLocal(storage, service);
+        publicInput.value = await identity.getPublic(storage, service);
+      }
+      copyButton.addEventListener("click", async () => {
+        try {
+          if (!publicInput.value) await refresh();
+          if (!publicInput.value) throw new Error("Public User ID henüz hesaplanmadı.");
+          await navigator.clipboard.writeText(publicInput.value);
+          setStatus(serviceLabel + " Public User ID panoya kopyalandı.");
+        } catch (error) { setStatus("Kimlik kopyalanamadı: " + errorText(error, "Panoya erişilemedi.")); }
+      });
+      saveButton.addEventListener("click", async () => {
+        saveButton.disabled = regenerateButton.disabled = true;
+        try {
+          const identity = globalThis.YTMH?.serviceIdentity;
+          if (!identity) throw new Error("Ortak kullanıcı kimliği servisi yüklenemedi.");
+          publicInput.value = await identity.setLocal(storage, service, localInput.value);
+          setStatus(serviceLabel + " kimliği değiştirildi. Önceki katkılar eski kimlikte kalır.");
+        } catch (error) { setStatus("Kimlik kaydedilemedi: " + errorText(error, "Geçersiz kimlik.")); }
+        finally { saveButton.disabled = regenerateButton.disabled = false; }
+      });
+      regenerateButton.addEventListener("click", async () => {
+        if (!window.confirm(serviceLabel + " için yeni kimlik oluşturulacak. Eski katkı geçmişin yeni kimliğe aktarılmaz. Devam edilsin mi?")) return;
+        saveButton.disabled = regenerateButton.disabled = true;
+        try {
+          const identity = globalThis.YTMH?.serviceIdentity;
+          if (!identity) throw new Error("Ortak kullanıcı kimliği servisi yüklenemedi.");
+          publicInput.value = await identity.regenerate(storage, service);
+          localInput.value = await identity.getLocal(storage, service);
+          setStatus(serviceLabel + " için yeni Public User ID oluşturuldu.");
+        } catch (error) { setStatus("Yeni kimlik oluşturulamadı: " + errorText(error, "Bilinmeyen hata")); }
+        finally { saveButton.disabled = regenerateButton.disabled = false; }
+      });
+      publicControls.append(publicInput, copyButton);
+      group.append(heading, publicLabel, publicControls, localLabel, localControls, actions);
+      return { group, refresh };
+    }
+    const sponsorIdentity = makeServiceIdentityEditor("sponsorBlock", "SponsorBlock");
+    const deArrowIdentity = makeServiceIdentityEditor("deArrow", "DeArrow");
+    async function refreshIdentityUI() {
+      await Promise.all([sponsorIdentity.refresh(), deArrowIdentity.refresh()]);
+    }
+    identityContent.append(sponsorIdentity.group, deArrowIdentity.group);
+    const identitySection = makeOtherAccordion("SponsorBlock / DeArrow Kimlikleri", identityContent);
+    const identityHelp = "SponsorBlock ve DeArrow upstream uygulamalarında kimlikler ayrı tutulur. Her servisin Public User ID değeri kendi özel yerel kimliğinden türetilir. Public ID doğrudan düzenlenemez; ilgili servisin yerel kimliğini içe aktararak veya yenileyerek değiştirebilirsin. Kimlik yenileme eski katkı geçmişini taşımaz.";
+    const showIdentityHelp = () => { detailTitle.textContent = "SponsorBlock / DeArrow Kimlikleri"; detailText.textContent = identityHelp; };
+    identitySection.addEventListener("click", showIdentityHelp);
+    identitySection.querySelector(".other-accordion-toggle")?.addEventListener("click", () => {
+      showIdentityHelp();
+      if (!identityContent.hidden) refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
+    });
+    about.append(shortcuts, identitySection, apiSection, backupSection);
 
     const controls = new Map();
     const cards = new Map();
@@ -435,36 +652,261 @@
 
     function updateDetail(module) {
       state.selected = module?.id || null;
+      state.selectedSetting = null;
       detailTitle.textContent = module?.label || "YouTube deneyimin, senin kontrolünde";
       detailText.textContent = module
         ? (module.details || module.description || "Bu özellik için henüz ayrıntılı açıklama eklenmedi.")
-        : "Bir özelliğin kartına tıklayarak ayrıntılı açıklamasını görüntüleyebilirsin. Anahtarlar özelliği doğrudan açar veya kapatır. Sabitlemek istediklerini yıldızla işaretle.";
+        : "Bir özelliğin kartına tıklayarak ayrıntılı açıklamasını görüntüleyebilirsin. Ayar açıklamaları burada gösterilir; sabitlemek istediklerini yıldızla işaretle.";
       for (const [id, item] of cards) item.card.classList.toggle("selected", id === state.selected);
       renderSettings(module);
+    }
+    const settingDescriptions = {
+      categories: "Hangi tür bölümlerin atlanacağını seçer. Yalnızca sponsor seçeneği sponsor tanıtımlarını hedefler; tüm kategoriler diğer desteklenen segmentleri de kapsar.",
+      skipMode: "Otomatik seçilirse uygun bölümler kendiliğinden geçilir. Manuel seçilirse ekranda Atla düğmesi çıkar ve geçişi sen başlatırsın.",
+      showNotices: "Bir bölüm atlandığında neden atlandığını gösterir ve 5 saniye boyunca Geri al seçeneği sunar.",
+      previewbar: "Video ilerleme çubuğunda sponsor, giriş, bitiş ve diğer segmentleri renkli işaretlerle gösterir.",
+      previewbarOpacity: "İlerleme çubuğundaki renkli segment işaretlerinin saydamlığını ayarlar.",
+      muteSegments: "SponsorBlock tarafından sesi kapatılmak üzere işaretlenen bölümlerde videonun sesini geçici olarak kapatır.",
+      keyboardShortcuts: "Alt+Shift+S ile uygun segmenti atlar; Alt+Shift+Z ile son geçişi geri alır.",
+      videoAds: "YouTube oynatıcı yanıtlarındaki bilinen reklam alanlarını yalnızca ilgili player isteğinde temizler. Genel JSON.parse veya bütün ağ yanıtları izlenmez.",
+      shortsAds: "Shorts oynatma sırası yanıtlarında reklam olarak işaretlenen kayıtları hedefli biçimde temizler.",
+      networkRules: "YouTube sayfasından gelen bilinen pagead ve DoubleClick reklam isteklerini tarayıcının bildirimsel ağ kurallarıyla engeller. Video medya alanlarını topluca engellemez.",
+      feedAds: "Ana sayfa, arama, öneriler ve oynatıcı üzerindeki bilinen reklam alanlarını CSS ile gizler.",
+      autoSkip: "YouTube oynatıcısında Atla düğmesi görünür ve etkin olduğunda düğmeye bir kez basar. Sürekli zamanlayıcı kullanmaz.",
+      stats: "Bu sekmede oynatıcı ve Shorts yanıtlarında reklam verisi temizlendiğinde sayacı artırır. Sayfa yenilenince sayaç sıfırlanır.",
+      submissionEnabled: "Kapalıyken öneri formu ve katkı araçları oluşturulmaz. Açınca bu videoya segment önerisi hazırlayıp SponsorBlock'a gönderebilirsin.",
+      titles: "DeArrow topluluk veritabanında onaylanmış alternatif video başlıklarını uygular.",
+      thumbnails: "DeArrow topluluk veritabanındaki küçük resimleri uygular. Görsel bulunamazsa özgün YouTube resmi korunur.",
+      fallback: "Topluluk küçük resmi yoksa rastgele video karesini kullanmayı dener. Orijinal seçeneği YouTube'un mevcut küçük resmini korur.",
+      syncNow: "Abonelikler sayfasındaki kanalları tarar ve bulunan kanal kimliklerini yerel listeye kaydeder.",
+      cancelSync: "Devam eden abonelik taramasını durdurur. O ana kadar kaydedilmiş kanal kayıtları korunur.",
+      exportTxt: "Toplanan kanal listesini bilgisayarına TXT dosyası olarak indirir.",
+      openSubscriptions: "YouTube'un kendi Abonelikler sayfasını açar.",
+      percent: "Video seçilen izlenme yüzdesine ulaştığında Beğen düğmesine otomatik basar."
+    };
+    function showSettingInfo(setting, module) {
+      state.selectedSetting = { moduleId: module.id, key: setting.key };
+      detailTitle.textContent = setting.label || module.label;
+      const categoryKey = setting.key?.startsWith("category.") ? setting.key.slice(9) : "";
+      const categoryDescriptions = {
+        sponsor: "Videonun içinde ücretli ürün veya hizmet tanıtımı yapılan bölümü atlar. Örneğin içerik üreticisinin bir markayı tanıttığı kısım.",
+        selfpromo: "Kanal sahibinin kendi ürününü, mağazasını, üyeliğini veya başka bir kanalını tanıttığı bölümü atlar.",
+        exclusive_access: "Yalnızca ücretli kanal üyelerine sunulan içerik veya üyelik avantajlarıyla ilgili bölümü atlar.",
+        interaction: "Abone olma, beğenme, yorum yazma ya da bildirimleri açma çağrısı yapılan bölümü atlar.",
+        intro: "Videonun başındaki tekrar eden logo, jenerik veya giriş animasyonunu atlar.",
+        outro: "Videonun sonundaki kapanış konuşması, jenerik veya bitiş animasyonunu atlar.",
+        preview: "Asıl içerikten önce gösterilen kısa ön izleme veya tanıtım bölümünü atlar.",
+        hook: "Videonun başında merak uyandırmak için gösterilen, asıl konuya geçmeden önceki kısa giriş bölümünü atlar.",
+        filler: "Asıl konuya katkı sağlamayan, gereksiz uzatılmış veya boş bekleme bölümünü atlar.",
+        music_offtopic: "Videonun konusu dışında kalan müzik bölümünü atlar.",
+        poi_highlight: "Önemli bir anı zaman çizelgesinde işaretler. Bu işaret tek başına bölümü atlamaz; videoda o ana kolayca gitmeni sağlar.",
+        chapter: "Videodaki bir bölümün başlangıcını ve başlığını işaretler. Tek başına bölümü atlamaz; videonun bölümlere ayrılmasına yardımcı olur."
+      };
+      detailText.textContent = setting.description || setting.hint ||
+        (categoryKey ? (categoryDescriptions[categoryKey] || "Bu kategoriye ait bölümlerin atlanmasını açar veya kapatır.") :
+          settingDescriptions[setting.key] || module.details || (setting.label + " ayarının işlevini belirler."));
+    }
+
+    function renderModuleControlCenter(module) {
+      const groups = new Map();
+      for (const setting of module.settings || []) {
+        const group = setting.group || "Genel";
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(setting);
+      }
+      const root = document.createElement("div");
+      root.className = "module-control-center";
+      const tabs = document.createElement("nav");
+      tabs.className = "module-control-tabs";
+      const content = document.createElement("div");
+      const groupIcons = { "Atlama": "⏭️", "Kategoriler": "🎨", "Görünüm": "🖼️", "Öneri gönder": "📨", "Reklam koruması": "🛡️", "Oynatıcı": "▶️", "Durum": "📊" };
+      const groupDescriptions = {
+        "Atlama": "SponsorBlock'un otomatik veya manuel atlama davranışını, bildirimlerini ve ses kapatma seçeneklerini yönetir.",
+        "Kategoriler": "Hangi SponsorBlock segmentlerinin atlanacağını veya yalnızca zaman çizelgesinde gösterileceğini seçer.",
+        "Görünüm": "Zaman çizelgesindeki segment işaretlerinin görünümünü ve opaklığını ayarlar.",
+        "Öneri gönder": "Video segmenti önerisi göndermeyi açar veya kapatır. Kapalıyken katkı formu oluşturulmaz.",
+        "Reklam koruması": "YouTube oynatıcı ve Shorts yanıtlarında hedefli reklam alanı filtrelerini yönetir.",
+        "Oynatıcı": "Oynatıcı üzerindeki atlanabilir reklam düğmesinin otomatik geçilmesini yönetir.",
+        "Durum": "Bu sekmede reklam yanıtı filtrelemesinin ölçülen sayaçlarını gösterir."
+      };
+      const renderGroup = group => {
+        if (!groups.has(group)) return;
+        state.controlGroups.set(module.id, group);
+        state.selectedSetting = null;
+        detailTitle.textContent = module.label + " · " + group;
+        detailText.textContent = groupDescriptions[group] || (group + " ayarlarını yönetir.");
+        content.replaceChildren();
+        tabs.querySelectorAll("button").forEach(button => button.classList.toggle("active", button.dataset.group === group));
+        const grid = document.createElement("div");
+        grid.className = "module-control-grid";
+        grid.dataset.group = group;
+        for (const setting of groups.get(group) || []) {
+          const card = document.createElement("section");
+          card.className = "module-control-card" + (setting.type === "submission-toggle" ? " full" : "");
+          card.tabIndex = 0;
+          card.dataset.settingKey = setting.key;
+          card.addEventListener("click", event => {
+            showSettingInfo(setting, module);
+            const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+            const interactive = path.some(node =>
+              node?.matches?.("input,select,button,textarea,a,[role=button],.module-control-toggle") === true
+            );
+            if (interactive || event.target.closest("input,select,button,textarea,a,[role=button],.module-control-toggle")) return;
+            const toggleInput = card.querySelector(".module-control-toggle input");
+            if (toggleInput) toggleInput.click();
+            else card.querySelector("select,input[type=color]")?.focus();
+          });
+          const label = document.createElement("span");
+          label.className = "module-control-label";
+          label.textContent = setting.label;
+          card.append(label);
+          if (setting.type === "info") {
+            const value = document.createElement("span");
+            value.className = "module-control-value";
+            value.textContent = String(setting.value ?? "");
+            value.style.cssText = "display:block;color:#a9c1e8;font-size:10px;line-height:1.45;margin-top:4px;";
+            card.append(value);
+            grid.append(card);
+            continue;
+          }
+          if (setting.type === "submission-toggle") {
+            const toggle = document.createElement("label");
+            toggle.className = "module-control-toggle";
+            const caption = document.createElement("span");
+            caption.textContent = "Öneri gönderme araçlarını etkinleştir";
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.checked = setting.value === "on";
+            toggle.append(caption, input);
+            card.append(toggle);
+            const slot = document.createElement("div");
+            slot.className = "module-submission-slot";
+            card.append(slot);
+            const mount = () => { slot.replaceChildren(); if (input.checked && setting.mountSubmission) setting.mountSubmission(slot); };
+            mount();
+            input.addEventListener("change", async () => {
+              input.disabled = true;
+              try {
+                await onConfigure(module.id, setting.key, input.checked ? "on" : "off");
+                setting.value = input.checked ? "on" : "off";
+                mount();
+                setStatus(input.checked ? "Öneri gönderme araçları açıldı." : "Öneri gönderme araçları kapatıldı.");
+              } catch (error) {
+                input.checked = !input.checked; mount();
+                setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
+              } finally { input.disabled = false; }
+            });
+          } else {
+            const isBoolean = (setting.options || []).length === 2 && setting.options.some(option => option.value === "on") && setting.options.some(option => option.value === "off");
+            let control;
+            if (isBoolean) {
+              const toggle = document.createElement("label");
+              toggle.className = "module-control-toggle";
+              const caption = document.createElement("span");
+              caption.textContent = setting.value === "on" ? "Etkin" : "Devre dışı";
+              control = document.createElement("input");
+              control.type = "checkbox";
+              control.checked = setting.value === "on";
+              toggle.append(caption, control);
+              card.append(toggle);
+            } else {
+              control = setting.key.startsWith("color.") ? document.createElement("input") : document.createElement("select");
+              if (control.tagName === "INPUT") { control.type = "color"; control.value = setting.value || "#ffffff"; }
+              else {
+                for (const option of setting.options || []) { const item = document.createElement("option"); item.value = option.value; item.textContent = option.label; control.append(item); }
+                control.value = String(setting.value ?? "");
+              }
+              card.append(control);
+            }
+            control.addEventListener("change", async () => {
+              const nextValue = isBoolean ? (control.checked ? "on" : "off") : control.value;
+              control.disabled = true;
+              try {
+                await onConfigure(module.id, setting.key, nextValue);
+                setting.value = nextValue;
+                const caption = card.querySelector(".module-control-toggle span");
+                if (caption) caption.textContent = nextValue === "on" ? "Etkin" : "Devre dışı";
+                setStatus(setting.label + " güncellendi.");
+              } catch (error) {
+                if (isBoolean) control.checked = setting.value === "on"; else control.value = String(setting.value ?? "");
+                setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
+              } finally { control.disabled = false; }
+            });
+          }
+          grid.append(card);
+        }
+        content.append(grid);
+      };
+      for (const [group] of groups) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "module-control-tab";
+        button.textContent = (groupIcons[group] || "⚙️") + " " + group;
+        button.title = group + " ayarları";
+        button.dataset.group = group;
+        button.addEventListener("click", event => { event.preventDefault(); event.stopImmediatePropagation(); renderGroup(group); });
+        tabs.append(button);
+      }
+      root.append(tabs, content);
+      settingsBox.append(root);
+      const rememberedGroup = state.controlGroups.get(module.id);
+      renderGroup(groups.has(rememberedGroup) ? rememberedGroup : groups.keys().next().value);
     }
 
     function renderSettings(module) {
       settingsBox.replaceChildren();
       settingsBox.classList.toggle("auto-like-settings", module?.id === "auto-like-at-progress");
+      if(["sponsorblock","dearrow","hide-feed-ads"].includes(module?.id)&&module.settings?.length){renderModuleControlCenter(module);return;}
       settingsBox.classList.toggle("subscription-settings", module?.id === "subscriptions-settings");
       if (!module?.settings?.length) return;
       for (const setting of module.settings) {
-        const row = document.createElement("label"); row.className = "setting-row";
+        const row = document.createElement(setting.type === "action" ? "div" : "label"); row.className = "setting-row";
+        row.addEventListener("click", event => { if (!event.target.closest("input,select,button,textarea")) showSettingInfo(setting, module); });
         const caption = document.createElement("span"); caption.textContent = setting.label;
+        if (setting.isNew === true) {
+          const settingDot = document.createElement("i");
+          settingDot.className = "new-dot";
+          settingDot.title = "Yeni ayar";
+          caption.append(settingDot);
+        }
         if (setting.type === "layout-order") {
           const grid = document.createElement("div"); grid.className = "layout-order-grid";
           for (const option of setting.options || []) {
             const button = document.createElement("button"); button.type = "button";
             button.className = "layout-order-option" + (setting.value === option.value ? " active" : "");
             button.setAttribute("aria-pressed", String(setting.value === option.value));
-            const label = document.createElement("span"); label.className = "layout-order-label"; label.textContent = option.label;
+            button.title = option.label;
+            button.setAttribute("aria-label", option.label);
             const preview = document.createElement("span"); preview.className = "layout-order-preview";
-            for (const name of option.label.split(" · ")) {
-              const chip = document.createElement("span"); chip.className = "layout-order-chip";
-              chip.textContent = name === "Öneriler" ? "ÖNERİ" : name.toLocaleUpperCase("tr-TR");
-              preview.append(chip);
+            const orderNames = option.value.split("-");
+            preview.style.gridTemplateColumns = orderNames.map(name =>
+              name === "video" ? "1.8fr" : name === "comments" ? "1fr" : "1.2fr"
+            ).join(" ");
+            for (const name of orderNames) {
+              const column = document.createElement("span");
+              column.className = "layout-preview-column layout-preview-" + name;
+              if (name === "video") {
+                const screen = document.createElement("span");
+                screen.className = "layout-preview-screen";
+                screen.textContent = "▶";
+                column.append(screen);
+              } else if (name === "comments") {
+                for (let i = 0; i < 5; i++) {
+                  const line = document.createElement("span");
+                  line.className = "layout-preview-line" + (i % 3 === 2 ? " short" : "");
+                  column.append(line);
+                }
+              } else {
+                for (let i = 0; i < 3; i++) {
+                  const item = document.createElement("span"); item.className = "layout-preview-recommendation";
+                  const thumb = document.createElement("span"); thumb.className = "layout-preview-thumb";
+                  const text = document.createElement("span"); text.className = "layout-preview-text";
+                  item.append(thumb, text); column.append(item);
+                }
+              }
+              preview.append(column);
             }
-            button.append(label, preview);
+            button.append(preview);
             button.addEventListener("click", async () => {
               if (setting.value === option.value) return;
               button.disabled = true;
@@ -473,11 +915,11 @@
                 setting.value = option.value;
                 setStatus("Yerleşim düzeni güncellendi.");
                 renderSettings(module);
-              } catch (error) { setStatus("Yerleşim uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+              } catch (error) { setStatus("Yerleşim uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
             });
             grid.append(button);
           }
-          settingsBox.append(grid);
+          settingsBox.append(caption, grid);
           continue;
         }
         if (setting.type === "layout-actions") {
@@ -501,14 +943,123 @@
                   setting.value = next;
                   setStatus(area.label + " görünümü güncellendi.");
                   renderSettings(module);
-                } catch (error) { setStatus("Görünüm uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+                } catch (error) { setStatus("Görünüm uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
               });
               actions.append(button);
             }
             group.append(name, actions); grid.append(group);
           }
-          settingsBox.append(grid);
+          settingsBox.append(caption, grid);
           continue;
+        }
+        if (setting.type === "blacklist-manager") {
+          const value = setting.value || {};
+          const box = document.createElement("div"); box.className = "custom-setting-box";
+          const makeArea = (labelText, key, hint) => {
+            const label = document.createElement("label"); label.textContent = labelText;
+            const area = document.createElement("textarea"); area.spellcheck = false;
+            area.value = Array.isArray(value[key]) ? value[key].join((value.separator || ",") + " ") : "";
+            area.placeholder = key === "blacklist" ? "@kanal, Kanal Adı, *kelime" : "@kanal veya Kanal Adı";
+            label.append(area);
+            if (hint) { const small = document.createElement("span"); small.className = "custom-setting-hint"; small.textContent = hint; label.append(small); }
+            box.append(label); return area;
+          };
+          const blacklist = makeArea("Karaliste", "blacklist", "Tam eşleşme veya başında * ile kısmi eşleşme.");
+          const whitelist = makeArea("Beyaz liste", "whitelist", "Beyaz listedeki kullanıcılar engellenmez.");
+          const inline = document.createElement("div"); inline.className = "custom-setting-inline";
+          const separatorLabel = document.createElement("label"); separatorLabel.textContent = "Ayırıcı";
+          const separator = document.createElement("input"); separator.type = "text"; separator.maxLength = 1; separator.value = value.separator || ",";
+          separatorLabel.append(separator);
+          const delayLabel = document.createElement("label"); delayLabel.textContent = "Tarama gecikmesi (ms)";
+          const delay = document.createElement("input"); delay.type = "number"; delay.min = "250"; delay.max = "5000"; delay.step = "50"; delay.value = String(value.scanDelay || 650);
+          delayLabel.append(delay); inline.append(separatorLabel, delayLabel); box.append(inline);
+          const checks = document.createElement("div"); checks.className = "custom-setting-checks";
+          const options = [
+            ["showButtons","Hızlı × düğmeleri"],["includeOwner","Video sahibini denetle"],
+            ["pauseVideo","Engellenen videoyu durdur"],["hideComments","Yorumları da gizle"],
+            ["hideShorts","Karalistedeki kanalların Shorts'larını gizle"],["paused","Engellemeyi duraklat"]
+          ];
+          const inputs = {};
+          for (const [key,labelText] of options) {
+            const label = document.createElement("label"); const input = document.createElement("input");
+            input.type = "checkbox"; input.checked = value[key] === true; inputs[key] = input;
+            label.append(input, document.createTextNode(labelText)); checks.append(label);
+          }
+          box.append(checks);
+          const save = document.createElement("button"); save.type = "button"; save.className = "setting-apply"; save.textContent = "Karaliste ayarlarını kaydet";
+          save.addEventListener("click", async () => {
+            const sep = separator.value || ",";
+            if (sep.length !== 1 || /[*"\s]/.test(sep)) { setStatus("Ayırıcı tek karakter olmalı; *, tırnak veya boşluk kullanılamaz."); return; }
+            const parse = text => [...new Set(text.split(sep).map(x => x.trim()).filter(Boolean))];
+            const next = { blacklist:parse(blacklist.value), whitelist:parse(whitelist.value), separator:sep,
+              scanDelay:Math.min(5000,Math.max(250,Number(delay.value)||650)) };
+            for (const [key,input] of Object.entries(inputs)) next[key] = input.checked;
+            save.disabled = true;
+            try { await onConfigure(module.id, setting.key, next); setting.value = next; setStatus("Karaliste ayarları kaydedildi."); renderSettings(module); }
+            catch (error) { setStatus("Karaliste kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
+            finally { save.disabled = false; }
+          });
+          box.append(save); row.append(caption, box); settingsBox.append(row); continue;
+        }
+        if (setting.type === "tabbed-layout") {
+          const grid = document.createElement("div"); grid.className = "layout-order-grid";
+          const labels = { description:"Açıklama", comments:"Yorumlar", related:"Videolar" };
+          for (const option of setting.options || []) {
+            const button = document.createElement("button"); button.type = "button";
+            button.className = "layout-order-option" + (setting.value === option.value ? " active" : "");
+            button.setAttribute("aria-pressed", String(setting.value === option.value)); button.title = option.label;
+            const preview = document.createElement("span"); preview.className = "tabbed-preview";
+            for (const name of option.value.split("-")) { const tab = document.createElement("span"); tab.textContent = labels[name] || name; preview.append(tab); }
+            button.append(preview);
+            button.addEventListener("click", async () => {
+              if (setting.value === option.value) return;
+              button.disabled = true;
+              try { await onConfigure(module.id, setting.key, option.value); setting.value = option.value; setStatus("Sekme sırası güncellendi."); renderSettings(module); }
+              catch (error) { setStatus("Sekme sırası uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
+              finally { button.disabled = false; }
+            });
+            grid.append(button);
+          }
+          settingsBox.append(caption, grid); continue;
+        }
+        if (setting.type === "wallpaper-upload") {
+          const value = setting.value || {};
+          const box = document.createElement("div"); box.className = "custom-setting-box wallpaper-editor-card";
+          const hint = document.createElement("span"); hint.className = "custom-setting-hint";
+          hint.textContent = "JPG, PNG veya WebP. Görsel küçültülerek eklentinin yerel depolamasına kaydedilir; dış sunucuya yüklenmez.";
+          const input = document.createElement("input"); input.type = "file"; input.accept = "image/jpeg,image/png,image/webp"; input.className = "wallpaper-file";
+          const preview = document.createElement("img"); preview.className = "wallpaper-preview"; preview.alt = "Yüklenen duvarkağıdı önizlemesi"; preview.hidden = !value.imageDataUrl;
+          if (value.imageDataUrl) preview.src = value.imageDataUrl;
+          const actions = document.createElement("div"); actions.className = "custom-setting-inline";
+          const clear = document.createElement("button"); clear.type = "button"; clear.className = "setting-apply"; clear.textContent = "Görseli kaldır";
+          clear.disabled = !value.hasImage || module.enabled === true;
+          clear.title = module.enabled === true ? "Önce Duvarkağıdı Oluştur özelliğini kapatın." : "";
+          clear.addEventListener("click", async () => {
+            clear.disabled = true;
+            try { await onConfigure(module.id, setting.key, ""); setting.value = {hasImage:false,imageDataUrl:""}; setStatus("Duvarkağıdı kaldırıldı."); renderSettings(module); }
+            catch (error) { setStatus("Görsel kaldırılamadı: " + errorText(error, "Bilinmeyen hata")); }
+            finally { clear.disabled = false; }
+          });
+          input.addEventListener("change", async () => {
+            const file = input.files?.[0]; if (!file) return;
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setStatus("Yalnızca JPG, PNG veya WebP görseli seçin."); input.value = ""; return; }
+            input.disabled = true;
+            try {
+              const bitmap = await createImageBitmap(file);
+              const scale = Math.min(1, 1600 / bitmap.width, 900 / bitmap.height);
+              const canvas = document.createElement("canvas"); canvas.width = Math.max(1,Math.round(bitmap.width*scale)); canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+              const ctx = canvas.getContext("2d"); if (!ctx) throw new Error("Görsel dönüştürme alanı oluşturulamadı.");
+              ctx.drawImage(bitmap,0,0,canvas.width,canvas.height); bitmap.close?.();
+              const blob = await new Promise(resolve => canvas.toBlob(resolve,"image/jpeg",0.78));
+              if (!blob) throw new Error("Görsel sıkıştırılamadı.");
+              if (blob.size > 1900000) throw new Error("Sıkıştırılmış görsel 1,9 MB sınırını aşıyor. Daha küçük bir görsel seçin.");
+              const dataUrl = await new Promise((resolve,reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error("Görsel okunamadı.")); reader.readAsDataURL(blob); });
+              await onConfigure(module.id, setting.key, dataUrl);
+              setting.value = {hasImage:true,imageDataUrl:dataUrl}; setStatus("Duvarkağıdı yerel depolamaya kaydedildi."); renderSettings(module);
+            } catch (error) { setStatus("Duvarkağıdı kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
+            finally { input.disabled = false; input.value = ""; }
+          });
+          actions.append(clear); box.append(hint,input,preview,actions); row.append(caption,box); settingsBox.append(row); continue;
         }
         if (setting.type === "info-action") {
           const value = document.createElement("span"); value.className = "setting-value"; value.textContent = String(setting.value ?? "");
@@ -519,7 +1070,7 @@
           action.addEventListener("click", async () => {
             action.disabled = true;
             try { await onConfigure(module.id, setting.actionKey, true); setStatus(setting.successMessage || "İşlem tamamlandı."); }
-            catch (error) { setStatus(setting.errorMessage || ("İşlem başarısız: " + (error?.message || "Bilinmeyen hata"))); }
+            catch (error) { setStatus(setting.errorMessage || ("İşlem başarısız: " + errorText(error, "Bilinmeyen hata"))); }
             finally { action.disabled = false; }
           });
           const inline = document.createElement("div"); inline.className = "setting-inline-action"; inline.append(value, action);
@@ -536,15 +1087,22 @@
         }
         if (setting.type === "action") {
           const button = document.createElement("button"); button.type = "button"; button.className = "setting-apply"; button.textContent = setting.buttonLabel || setting.label;
-          button.disabled = module.id === "subscriptions-settings" && module.enabled !== true;
+          button.disabled = module.id === "subscriptions-settings" && module.enabled !== true && !["exportTxt", "openSubscriptions"].includes(setting.key);
           if (button.disabled) button.title = "Önce Abonelik Ayarları anahtarını etkinleştirin.";
           button.addEventListener("click", async () => {
+            showSettingInfo(setting, module);
             button.disabled = true;
             try { await onConfigure(module.id, setting.key, true); setStatus(setting.successMessage || (setting.label + " işlemi tamamlandı.")); }
-            catch (error) { setStatus(setting.errorMessage || (setting.label + " işlemi başarısız: " + (error?.message || "Bilinmeyen hata"))); }
+            catch (error) { setStatus(setting.errorMessage || (setting.label + " işlemi başarısız: " + errorText(error, "Bilinmeyen hata"))); }
             finally { button.disabled = false; }
           });
-          row.append(caption, button); settingsBox.append(row);
+          row.classList.add("subscription-action-card");
+          const actionIcons = { syncNow: "🔄", cancelSync: "⏸️", exportTxt: "📥", openSubscriptions: "📺" };
+          const icon = document.createElement("span");
+          icon.textContent = actionIcons[setting.key] || "⚙️";
+          icon.setAttribute("aria-hidden", "true");
+          icon.style.cssText = "font-size:17px;flex:0 0 auto;";
+          row.append(icon, caption, button); settingsBox.append(row);
           continue;
         }
         if (setting.type === "number") {
@@ -562,7 +1120,7 @@
             }
             input.disabled = apply.disabled = true;
             try { await onConfigure(module.id, setting.key, value); setting.value = value; setStatus(setting.label + " kaydedildi."); }
-            catch (error) { input.value = String(setting.value); setStatus("Ayar kaydedilemedi: " + (error?.message || "Bilinmeyen hata")); }
+            catch (error) { input.value = String(setting.value); setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
             finally { input.disabled = apply.disabled = false; }
           };
           apply.addEventListener("click", save);
@@ -578,7 +1136,7 @@
         select.addEventListener("change", async () => {
           select.disabled = true;
           try { await onConfigure(module.id, setting.key, select.value); setting.value = select.value; setStatus(setting.label + " ayarı kaydedildi."); }
-          catch (error) { select.value = setting.value; setStatus("Ayar uygulanamadı: " + (error?.message || "Bilinmeyen hata")); }
+          catch (error) { select.value = setting.value; setStatus("Ayar uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
           finally { select.disabled = false; }
         });
         row.append(caption, select); settingsBox.append(row);
@@ -589,13 +1147,11 @@
       return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
     }
 
-    async function markSeen(module) {
-      const key = "panel.moduleSeen." + module.id;
-      const next = Math.min(2, (state.seen.get(module.id) || 0) + 1);
-      state.seen.set(module.id, next);
-      const dot = cards.get(module.id)?.dot;
-      if (dot) dot.hidden = module.isNew !== true || next >= 2;
-      try { await storage?.set(key, next); } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] seen state save failed:", error); }
+    function errorText(error, fallback) {
+      if (isInvalidExtensionContext(error)) {
+        return "Eklenti güncellendi veya yeniden yüklendi. Panel iletişimini yeniden kurmak için YouTube sekmesini yenileyin.";
+      }
+      return error?.message || fallback;
     }
 
     async function savePinned() {
@@ -631,7 +1187,7 @@
       name.append(document.createTextNode(module.label));
       const dot = document.createElement("i");
       dot.className = "new-dot"; dot.title = "Yeni özellik";
-      dot.hidden = module.isNew !== true || (state.seen.get(module.id) || 0) >= 2;
+      dot.hidden = module.isNew !== true;
       name.append(dot);
 
       const pin = document.createElement("button");
@@ -669,9 +1225,9 @@
         order.append(up, down); card.append(order);
       }
 
-      card.addEventListener("click", () => { updateDetail(module); void markSeen(module); });
+      card.addEventListener("click", () => { updateDetail(module); });
       card.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); updateDetail(module); void markSeen(module); }
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); updateDetail(module); }
       });
 
       checkbox.addEventListener("change", async () => {
@@ -682,7 +1238,7 @@
           setStatus(checkbox.checked ? module.label + ": etkin." : module.label + ": kapalı.");
         } catch (error) {
           checkbox.checked = !checkbox.checked;
-          setStatus("Hata: " + (error?.message || "Modül işlemi başarısız."));
+          setStatus("Hata: " + errorText(error, "Modül işlemi başarısız."));
         } finally {
           checkbox.disabled = false;
           applySearch();
@@ -720,7 +1276,7 @@
         const collapsed = !state.expandedCategories.has(category);
         const heading = document.createElement("button"); heading.type = "button"; heading.className = "section-title category-toggle";
         heading.setAttribute("aria-expanded", String(!collapsed));
-        const headingLabel = document.createElement("span"); headingLabel.textContent = category;
+        const headingLabel = document.createElement("span"); headingLabel.textContent = category === "Abonelikler" ? "Abonelik Ayarları" : category;
         const mark = document.createElement("span"); mark.className = "collapse-mark"; mark.textContent = collapsed ? "＋" : "−";
         heading.append(headingLabel, mark);
         const grid = document.createElement("div"); grid.className = "module-grid"; grid.hidden = collapsed;
@@ -730,7 +1286,8 @@
           if (nextCollapsed) state.expandedCategories.delete(category); else state.expandedCategories.add(category);
         });
         for (const module of grouped.get(category)) grid.append(makeCard(module));
-        section.append(heading, grid); categoryRoot.append(section);
+        section.append(heading, grid);
+        categoryRoot.append(section);
         categories.set(category, section);
       }
       if (!modules.length) {
@@ -741,7 +1298,16 @@
       refreshModuleControls();
       if (state.selected) {
         const selected = modules.find(m => m.id === state.selected);
-        if (selected) updateDetail(selected);
+        if (selected) {
+          const selectedSettingKey = state.selectedSetting?.moduleId === selected.id
+            ? state.selectedSetting.key
+            : null;
+          updateDetail(selected);
+          const selectedSetting = selectedSettingKey
+            ? selected.settings?.find(setting => setting.key === selectedSettingKey)
+            : null;
+          if (selectedSetting) showSettingInfo(selectedSetting, selected);
+        }
       }
     }
 
@@ -781,21 +1347,13 @@
     const status = document.createElement("div"); status.className = "status"; status.textContent = "Hazır";
     footer.append(status);
 
-    // Panel içindeki arama alanına yazılan tuşlar YouTube oynatıcı kısayollarına ulaşmamalı.
-    // Window capture aşaması, YouTube'un document seviyesindeki kısayol dinleyicilerinden önce çalışır.
-    const focusedPanelInputs = new Set();
-    for (const input of [search, apiInput]) {
-      input.addEventListener("focus", () => focusedPanelInputs.add(input));
-      input.addEventListener("blur", () => focusedPanelInputs.delete(input));
-    }
-    const isolatePanelInputKeys = event => {
-      // Kapalı Shadow DOM nedeniyle dışarıdaki composedPath input'u göstermez.
-      // Odak içeride izlenir; olay YouTube'un document kısayollarına ulaşmadan kesilir.
-      const path = event.composedPath?.() || [];
-      if (focusedPanelInputs.size && path.includes(host)) event.stopImmediatePropagation();
+    // The early entry listener forwards a synthetic keydown into the closed
+    // shadow root. Stop that forwarded event at the host so YouTube never sees it.
+    const stopForwardedPanelKeys = event => {
+      if (!event.isTrusted) event.stopPropagation();
     };
     for (const type of ["keydown", "keyup", "keypress"]) {
-      window.addEventListener(type, isolatePanelInputKeys, true);
+      host.addEventListener(type, stopForwardedPanelKeys, false);
     }
 
     search.addEventListener("input", applySearch);
@@ -806,6 +1364,7 @@
     aboutTab.addEventListener("click", () => {
       state.activeTab = "about"; aboutTab.classList.add("active"); modulesTab.classList.remove("active");
       moduleView.hidden = true; about.hidden = false; search.disabled = true;
+      if (!identityContent.hidden) refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
     });
     apiReveal.addEventListener("click", () => {
       const reveal = apiInput.type === "password";
@@ -822,7 +1381,7 @@
         apiInput.focus();
         setStatus("API anahtarı alana yapıştırıldı. Kaydetmek için Kaydet'e basın.");
       } catch (error) {
-        setStatus("Panoya erişilemedi: " + (error?.message || "Tarayıcı izin vermedi."));
+        setStatus("Panoya erişilemedi: " + errorText(error, "Tarayıcı izin vermedi."));
       }
     });
     apiSave.addEventListener("click", async () => {
@@ -835,7 +1394,7 @@
         apiInput.value = value;
         setStatus("Ortak API anahtarı kaydedildi.");
       } catch (error) {
-        setStatus("API anahtarı kaydedilemedi: " + (error?.message || "Bilinmeyen hata"));
+        setStatus("API anahtarı kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
       } finally { apiSave.disabled = apiPaste.disabled = apiClear.disabled = false; }
     });
     apiClear.addEventListener("click", async () => {
@@ -846,8 +1405,16 @@
         apiInput.value = "";
         setStatus("Ortak API anahtarı silindi.");
       } catch (error) {
-        setStatus("API anahtarı silinemedi: " + (error?.message || "Bilinmeyen hata"));
+        setStatus("API anahtarı silinemedi: " + errorText(error, "Bilinmeyen hata"));
       } finally { apiSave.disabled = apiClear.disabled = false; }
+    });
+
+    document.addEventListener("ytmh-adblock-stats", event => {
+      const value = settingsBox.querySelector('[data-setting-key="stats"] .module-control-value');
+      if (!value) return;
+      const player = Math.max(0, Number(event.detail?.player) || 0);
+      const shorts = Math.max(0, Number(event.detail?.shorts) || 0);
+      value.textContent = "Oynatıcı: " + player + " · Shorts: " + shorts;
     });
 
     const setOpen = open => {
@@ -860,9 +1427,11 @@
 
     // Panel başlığından sürükleme; konum uzantı depolamasında kalıcı tutulur.
     let dragState = null;
+    let dragFrame = 0;
+    let pendingDragPosition = null;
     const clampPanelPosition = (left, top) => {
-      const panelWidth = panel.offsetWidth || Math.min(410, Math.max(0, window.innerWidth - 24));
-      const panelHeight = panel.offsetHeight || Math.min(740, Math.max(0, window.innerHeight - 32));
+      const panelWidth = panel.offsetWidth || Math.min(440, Math.max(0, window.innerWidth - 20));
+      const panelHeight = panel.offsetHeight || Math.min(620, Math.max(0, window.innerHeight - 24));
       return {
         left: Math.max(0, Math.min(left, Math.max(0, window.innerWidth - panelWidth))),
         top: Math.max(0, Math.min(top, Math.max(0, window.innerHeight - Math.min(panelHeight, window.innerHeight))))
@@ -872,25 +1441,44 @@
       if (event.button !== 0 || event.target?.closest("button,input,select,textarea,a")) return;
       const rect = panel.getBoundingClientRect();
       dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false };
+      pendingDragPosition = null;
       try { head.setPointerCapture(event.pointerId); } catch {}
       event.preventDefault();
     });
     head.addEventListener("pointermove", event => {
       if (!dragState || event.pointerId !== dragState.pointerId) return;
-      const next = clampPanelPosition(dragState.left + event.clientX - dragState.x, dragState.top + event.clientY - dragState.y);
-      if (Math.abs(event.clientX - dragState.x) + Math.abs(event.clientY - dragState.y) > 2) dragState.moved = true;
-      panel.style.left = next.left + "px";
-      panel.style.top = next.top + "px";
-      panel.style.right = "auto";
-      panel.style.bottom = "auto";
+      const deltaX = event.clientX - dragState.x;
+      const deltaY = event.clientY - dragState.y;
+      if (Math.abs(deltaX) + Math.abs(deltaY) > 2) dragState.moved = true;
+      pendingDragPosition = clampPanelPosition(dragState.left + deltaX, dragState.top + deltaY);
+      if (!dragFrame) {
+        dragFrame = requestAnimationFrame(() => {
+          dragFrame = 0;
+          if (!dragState || !pendingDragPosition) return;
+          const dx = pendingDragPosition.left - dragState.left;
+          const dy = pendingDragPosition.top - dragState.top;
+          panel.style.transform = "translate3d(" + dx + "px," + dy + "px,0)";
+        });
+      }
     });
     const finishPanelDrag = async event => {
       if (!dragState || event.pointerId !== dragState.pointerId) return;
-      const moved = dragState.moved;
+      const current = dragState;
+      const moved = current.moved;
+      const finalPosition = clampPanelPosition(
+        current.left + event.clientX - current.x,
+        current.top + event.clientY - current.y
+      );
       dragState = null;
+      pendingDragPosition = null;
+      if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
+      panel.style.transform = "none";
       if (!moved) return;
-      const rect = panel.getBoundingClientRect();
-      try { await storage?.set("panel.position", { left: Math.round(rect.left), top: Math.round(rect.top) }); }
+      panel.style.left = finalPosition.left + "px";
+      panel.style.top = finalPosition.top + "px";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+      try { await storage?.set("panel.position", { left: Math.round(finalPosition.left), top: Math.round(finalPosition.top) }); }
       catch (error) { console.warn("[YTMH] panel position could not be saved:", error); }
     };
     head.addEventListener("pointerup", finishPanelDrag);
@@ -923,10 +1511,6 @@
         const pinned = await storage?.get("panel.pinnedModules", []);
         state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id)) : [];
         apiInput.value = await storage?.apiKey?.get?.() || "";
-        for (const module of modules) {
-          const count = await storage?.get("panel.moduleSeen." + module.id, 0);
-          state.seen.set(module.id, Math.max(0, Math.min(2, Number(count) || 0)));
-        }
       } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
       refreshModuleControls();
@@ -938,6 +1522,71 @@
     })();
 
     return {
+      syncStorageChanges: changes => {
+        if (changes["panel.position"]) {
+          const savedPosition = changes["panel.position"].newValue;
+          if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
+            const restored = clampPanelPosition(savedPosition.left, savedPosition.top);
+            panel.style.left = restored.left + "px";
+            panel.style.top = restored.top + "px";
+            panel.style.right = "auto";
+            panel.style.bottom = "auto";
+          } else {
+            panel.style.left = "";
+            panel.style.top = "";
+            panel.style.right = "16px";
+            panel.style.bottom = "16px";
+          }
+        }
+        if (changes["panel.pinnedModules"]) {
+          const pinned = changes["panel.pinnedModules"].newValue;
+          state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(module => module.id === id)) : [];
+          renderCards();
+        }
+        if (changes["settings.apiKey"] && shadow.activeElement !== apiInput) {
+          apiInput.value = changes["settings.apiKey"].newValue || "";
+        }
+        if ((changes["identity.sponsorBlock.localUserId"] || changes["identity.sponsorBlock.publicUserId"] || changes["identity.deArrow.localUserId"] || changes["identity.deArrow.publicUserId"]) && !about.hidden && !identityContent.hidden) {
+          refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yenilenemedi: " + errorText(error, "Bilinmeyen hata")));
+        }
+      },
+      updateModules: nextModules => {
+        for (const next of nextModules || []) {
+          const current = modules.find(module => module.id === next.id);
+          if (!current) continue;
+          current.isNew = next.isNew === true;
+          current.settings = next.settings || [];
+          current.enabled = next.enabled === true;
+          current.canEnable = next.canEnable !== false;
+          current.disabledReason = next.disabledReason || "";
+
+          const control = controls.get(current.id);
+          if (control) control.checkbox.checked = current.enabled;
+          const card = cards.get(current.id);
+          if (card) card.dot.hidden = current.isNew !== true;
+        }
+        // A settings write must not rebuild the entire category/card tree.
+        // Rebuilding used to reset the selected detail state while the user
+        // was interacting with a nested control, making the control center
+        // jump back to its first group and discarding the selected setting.
+        refreshModuleControls();
+        applySearch();
+        if (state.selected) {
+          const selected = modules.find(module => module.id === state.selected);
+          if (selected) {
+            const selectedSettingKey = state.selectedSetting?.moduleId === selected.id
+              ? state.selectedSetting.key
+              : null;
+            const selectedGroup = state.controlGroups.get(selected.id);
+            renderSettings(selected);
+            if (selectedGroup) state.controlGroups.set(selected.id, selectedGroup);
+            const setting = selectedSettingKey
+              ? selected.settings?.find(item => item.key === selectedSettingKey)
+              : null;
+            if (setting) showSettingInfo(setting, selected);
+          }
+        }
+      },
       toggle: () => {
         if (panel.hidden) setOpen(true);
         else if (panel.classList.contains("minimized")) panel.classList.remove("minimized");
@@ -959,6 +1608,28 @@
       },
       setActive: active => {
         updateActiveToggle(active);
+      },
+      clearImportBadges: () => {
+        for (const module of modules) {
+          module.isNew = false;
+          for (const setting of module.settings || []) setting.isNew = false;
+        }
+        for (const { dot } of cards.values()) dot.hidden = true;
+        if (state.selected) {
+          const selected = modules.find(module => module.id === state.selected);
+          if (selected) renderSettings(selected);
+        }
+      },
+      handleKeydown: event => {
+        const target = shadow.activeElement;
+        if (!target || target === host) return;
+        const forwarded = new KeyboardEvent("keydown", {
+          key: event.key, code: event.code, location: event.location,
+          ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey,
+          metaKey: event.metaKey, repeat: event.repeat, isComposing: event.isComposing,
+          bubbles: true, cancelable: true, composed: true
+        });
+        target.dispatchEvent(forwarded);
       },
       isVisible: () => !panel.hidden
     };

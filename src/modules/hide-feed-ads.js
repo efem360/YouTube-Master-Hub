@@ -1,103 +1,347 @@
 (() => {
   "use strict";
-  const STYLE_ID = "ytmh-hide-feed-ads-style";
-  function createHideFeedAdsModule() {
-    let style = null;
+
+  const STYLE_ID = "ytmh-youtube-adblock-style";
+  const RULES_MESSAGE = "YTMH_ADBLOCK_RULES";
+
+  function createHideFeedAdsModule(storage) {
     let active = false;
+    let style = null;
     let playerObserver = null;
     let rootObserver = null;
     let observedPlayer = null;
     let navigationHandler = null;
-    let skipCheckQueued = false;
-    function trySkipAd() {
-      if (!active) return;
-      const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
-      if (!player || !player.classList.contains("ad-showing")) return;
-      const skip = player.querySelector("button.ytp-ad-skip-button, button.ytp-ad-skip-button-modern, button.ytp-skip-ad-button, .ytp-ad-skip-button-container button");
-      if (skip && !skip.disabled && skip.getAttribute("aria-disabled") !== "true") skip.click();
+    let skipQueued = false;
+    let videoAds = true;
+    let shortsAds = true;
+    let networkRules = true;
+    let feedAds = true;
+    let autoSkip = true;
+    let playerResponsesFiltered = 0;
+    let shortsResponsesFiltered = 0;
+    let statsHandler = null;
+
+    const settings = [
+      { key: "videoAds", group: "Reklam koruması", label: "Video reklam yanıtlarını filtrele", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "shortsAds", group: "Reklam koruması", label: "Shorts reklamlarını filtrele", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "networkRules", group: "Reklam koruması", label: "Bilinen reklam isteklerini engelle", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "feedAds", group: "Görünüm", label: "Akış ve banner reklamlarını gizle", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "autoSkip", group: "Oynatıcı", label: "Atlanabilir reklamları otomatik geç", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "stats", group: "Durum", type: "info", label: "İşlenen yanıtlar (reklam adedi değildir)", value: "Oynatıcı: 0 · Shorts: 0" }
+    ];
+
+    function getRuntime() {
+      try {
+        const api = globalThis.browser || globalThis.chrome;
+        return api?.runtime?.id && typeof api.runtime.sendMessage === "function" ? api.runtime : null;
+      } catch { return null; }
     }
-    function attachPlayerObserver() {
-      if (!active) return;
-      const isPlayerPage = location.pathname === "/watch" || location.pathname.startsWith("/shorts/");
-      if (!isPlayerPage) {
-        playerObserver?.disconnect(); playerObserver = null;
-        rootObserver?.disconnect(); rootObserver = null;
-        observedPlayer = null;
+
+    function sendNetworkRules(enabled) {
+      const runtime = getRuntime();
+      if (!runtime) return;
+      try {
+        const pending = runtime.sendMessage({
+          type: RULES_MESSAGE,
+          enabled: enabled === true,
+          network: enabled === true && networkRules
+        });
+        pending?.then?.(result => {
+          if (result?.ok === false) console.warn("[YTMH] reklam ağ filtreleri etkinleştirilemedi:", result.error);
+        }).catch(error => console.debug("[YTMH] reklam ağ filtresi bağlantısı yok:", error));
+      } catch (error) {
+        console.debug("[YTMH] reklam ağ filtresi bağlantısı yok:", error);
+      }
+    }
+
+    function sendPageConfig(enabled) {
+      const config = {
+        __ytmhAdResponseFilter: true,
+        enabled: enabled === true,
+        videoAds: enabled === true && videoAds,
+        shortsAds: enabled === true && shortsAds
+      };
+      try {
+        if (config.enabled && (config.videoAds || config.shortsAds)) {
+          window.localStorage.setItem("__ytmh_ad_response_filter_config__", JSON.stringify({
+            enabled: config.enabled, videoAds: config.videoAds, shortsAds: config.shortsAds
+          }));
+        } else {
+          window.localStorage.removeItem("__ytmh_ad_response_filter_config__");
+        }
+      } catch {}
+      try { window.postMessage(config, location.origin); } catch {}
+    }
+
+    function publishStats() {
+      const setting = settings.find(item => item.key === "stats");
+      if (setting) setting.value = "Oynatıcı: " + playerResponsesFiltered + " · Shorts: " + shortsResponsesFiltered;
+      document.dispatchEvent(new CustomEvent("ytmh-adblock-stats", {
+        detail: { player: playerResponsesFiltered, shorts: shortsResponsesFiltered }
+      }));
+    }
+
+    function onFilterStats(event) {
+      if (!active || event.source !== window || event.origin !== location.origin) return;
+      const message = event.data;
+      if (!message || message.__ytmhAdResponseStats !== true) return;
+      if (message.endpoint === "/youtubei/v1/reel/reel_watch_sequence") shortsResponsesFiltered++;
+      else playerResponsesFiltered++;
+      publishStats();
+    }
+
+    async function loadSettings() {
+      const values = await Promise.all([
+        storage?.get("youtubeAdBlock.videoAds", true),
+        storage?.get("youtubeAdBlock.shortsAds", true),
+        storage?.get("youtubeAdBlock.networkRules", true),
+        storage?.get("youtubeAdBlock.feedAds", true),
+        storage?.get("youtubeAdBlock.autoSkip", true)
+      ]);
+      [videoAds, shortsAds, networkRules, feedAds, autoSkip] = values.map(value => value !== false);
+      const current = { videoAds, shortsAds, networkRules, feedAds, autoSkip };
+      for (const setting of settings) {
+        if (!Object.hasOwn(current, setting.key)) continue;
+        setting.value = current[setting.key] ? "on" : "off";
+      }
+    }
+
+    function applyFeedStyle() {
+      if (!active || !feedAds) {
+        style?.remove();
+        style = null;
         return;
       }
-      const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
+      if (style?.isConnected) return;
+      style = document.createElement("style");
+      style.id = STYLE_ID;
+      style.textContent = `
+        ytd-rich-item-renderer:has(> ytd-ad-slot-renderer),
+        ytd-rich-item-renderer:has(ytd-in-feed-ad-layout-renderer),
+        ytd-rich-item-renderer:has(ytd-promoted-sparkles-web-renderer),
+        ytd-rich-item-renderer:has(ytd-promoted-video-renderer),
+        ytd-rich-grid-media:has(ytd-ad-slot-renderer),
+        ytd-rich-grid-media:has(ytd-in-feed-ad-layout-renderer),
+        ytd-ad-slot-renderer,
+        ytd-in-feed-ad-layout-renderer,
+        ytd-promoted-sparkles-web-renderer,
+        /* Watch-page companion/sidebar ad containers */
+        #player-ads,
+        ytd-player-legacy-desktop-watch-ads-renderer,
+        ytd-action-companion-ad-renderer,
+        ytd-companion-slot-renderer,
+        ytd-companion-ad-renderer,
+        ytm-companion-ad-renderer,
+        ytd-watch-flexy #secondary ytd-ad-slot-renderer,
+        ytd-watch-flexy #secondary ytd-display-ad-renderer,
+        ytd-watch-flexy #secondary ytd-action-companion-ad-renderer,
+        ytd-watch-flexy #secondary ytd-companion-slot-renderer,
+        ytd-watch-flexy #secondary ytd-companion-ad-renderer,
+        ytd-watch-flexy #secondary ytd-promoted-video-renderer,
+        ytd-watch-flexy #secondary ytd-promoted-sparkles-web-renderer,
+        ytd-watch-flexy #secondary ytd-in-feed-ad-layout-renderer,
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-ad-slot-renderer),
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-display-ad-renderer),
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-action-companion-ad-renderer),
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-companion-slot-renderer),
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-companion-ad-renderer),
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-promoted-video-renderer),
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-promoted-sparkles-web-renderer),
+        ytd-watch-flexy #secondary ytd-item-section-renderer:has(ytd-in-feed-ad-layout-renderer),
+        ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+        #related #player-ads,
+        #related ytd-ad-slot-renderer,
+        ytd-watch-next-secondary-results-renderer ytd-ad-slot-renderer,
+        ytd-watch-next-secondary-results-renderer ytd-display-ad-renderer,
+        ytd-watch-next-secondary-results-renderer ytd-promoted-video-renderer,
+        ytd-ad-hover-text-button-renderer,
+        ytd-display-ad-renderer,
+        ytd-video-masthead-ad-v3-renderer,
+        ytd-statement-banner-renderer,
+        ytd-promoted-video-renderer,
+        ytm-promoted-sparkles-web-renderer,
+        ytd-popup-container yt-mealbar-promo-renderer,
+        tp-yt-paper-dialog:has(yt-mealbar-promo-renderer),
+        .ytp-ad-overlay-container,
+        .ytp-ad-overlay-image,
+        .ytp-ad-overlay-slot {
+          display: none !important;
+        }
+      `;
+      (document.head || document.documentElement).append(style);
+    }
+
+    function trySkipAd() {
+      if (!active || !autoSkip) return;
+      const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player, #shorts-player");
+      if (!player) return;
+      if (!player.classList.contains("ad-showing")) {
+        player.querySelectorAll("[data-ytmh-auto-skipped='true']").forEach(button => {
+          delete button.dataset.ytmhAutoSkipped;
+        });
+        return;
+      }
+      let skip = player.querySelector(
+        "button.ytp-ad-skip-button, button.ytp-ad-skip-button-modern, button.ytp-skip-ad-button, .ytp-ad-skip-button-container button, .ytp-ad-skip-button-slot button, button[aria-label*='skip' i], button[aria-label*='atla' i]"
+      );
+      if (!skip) {
+        skip = [...player.querySelectorAll("button")].find(button =>
+          /(?:skip|atla)/i.test((button.getAttribute("aria-label") || "") + " " + (button.textContent || ""))
+        ) || null;
+      }
+      if (skip && !skip.disabled && skip.getAttribute("aria-disabled") !== "true" &&
+          skip.dataset.ytmhAutoSkipped !== "true") {
+        skip.dataset.ytmhAutoSkipped = "true";
+        skip.click();
+      }
+    }
+
+    function scheduleSkip() {
+      if (!active || !autoSkip || skipQueued) return;
+      skipQueued = true;
+      queueMicrotask(() => {
+        skipQueued = false;
+        trySkipAd();
+      });
+    }
+
+    function detachPlayerObservers() {
+      playerObserver?.disconnect();
+      playerObserver = null;
+      rootObserver?.disconnect();
+      rootObserver = null;
+      observedPlayer = null;
+      skipQueued = false;
+    }
+
+    function attachPlayerObserver() {
+      if (!active || !autoSkip) {
+        detachPlayerObservers();
+        return;
+      }
+      const playerPage = location.pathname === "/watch" || location.pathname.startsWith("/shorts/") || location.pathname.startsWith("/live/");
+      if (!playerPage) {
+        detachPlayerObservers();
+        return;
+      }
+      const player = document.querySelector("#movie_player.html5-video-player, .html5-video-player, #shorts-player");
       if (!player) {
         if (!rootObserver && document.body) {
           rootObserver = new MutationObserver(() => {
-            const found = document.querySelector("#movie_player.html5-video-player, .html5-video-player");
+            const found = document.querySelector("#movie_player.html5-video-player, .html5-video-player, #shorts-player");
             if (found) attachPlayerObserver();
           });
           rootObserver.observe(document.body, { childList: true, subtree: true });
         }
         return;
       }
-      rootObserver?.disconnect(); rootObserver = null;
-      if (player === observedPlayer) { scheduleSkipCheck(); return; }
+      rootObserver?.disconnect();
+      rootObserver = null;
+      if (player === observedPlayer) {
+        scheduleSkip();
+        return;
+      }
       playerObserver?.disconnect();
       observedPlayer = player;
-      playerObserver = new MutationObserver(scheduleSkipCheck);
-      playerObserver.observe(player, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled", "aria-disabled"] });
-      scheduleSkipCheck();
+      playerObserver = new MutationObserver(scheduleSkip);
+      playerObserver.observe(player, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "disabled", "aria-disabled"]
+      });
+      scheduleSkip();
     }
-    function scheduleSkipCheck() {
-      if (!active || skipCheckQueued) return;
-      skipCheckQueued = true;
-      queueMicrotask(() => { skipCheckQueued = false; trySkipAd(); });
-    }
-    function start() {
-      if (style?.isConnected) return;
+
+    async function start() {
+      if (active) return;
+      await loadSettings();
       active = true;
-      style = document.createElement("style");
-      style.id = STYLE_ID;
-      style.textContent = `
-        ytd-ad-slot-renderer,
-        ytd-in-feed-ad-layout-renderer,
-        ytd-promoted-sparkles-web-renderer,
-        ytd-action-companion-ad-renderer,
-        ytd-ad-hover-text-button-renderer,
-        ytd-display-ad-renderer,
-        ytd-video-masthead-ad-v3-renderer,
-        ytd-statement-banner-renderer,
-        ytd-popup-container yt-mealbar-promo-renderer,
-        tp-yt-paper-dialog:has(yt-mealbar-promo-renderer) {
-          display: none !important;
-        }
-      `;
-      (document.head || document.documentElement).append(style);
-      navigationHandler = attachPlayerObserver;
+      playerResponsesFiltered = 0;
+      shortsResponsesFiltered = 0;
+      statsHandler = onFilterStats;
+      window.addEventListener("message", statsHandler);
+      publishStats();
+      sendPageConfig(true);
+      sendNetworkRules(true);
+      applyFeedStyle();
+      navigationHandler = () => {
+        if (!active) return;
+        applyFeedStyle();
+        attachPlayerObserver();
+        sendPageConfig(true);
+      };
       document.addEventListener("yt-navigate-finish", navigationHandler);
       window.addEventListener("popstate", navigationHandler);
       attachPlayerObserver();
     }
+
     function stop() {
+      if (!active) return;
       active = false;
-      style?.remove(); style = null;
-      playerObserver?.disconnect(); playerObserver = null;
-      rootObserver?.disconnect(); rootObserver = null;
-      observedPlayer = null;
+      sendPageConfig(false);
+      sendNetworkRules(false);
+      if (statsHandler) window.removeEventListener("message", statsHandler);
+      statsHandler = null;
+      style?.remove();
+      style = null;
+      detachPlayerObservers();
       if (navigationHandler) {
         document.removeEventListener("yt-navigate-finish", navigationHandler);
         window.removeEventListener("popstate", navigationHandler);
       }
       navigationHandler = null;
-      skipCheckQueued = false;
     }
+
+    async function setSetting(key, value) {
+      if (!["on", "off"].includes(value)) throw new Error("Reklam koruması ayarı geçersiz.");
+      const names = {
+        videoAds: "videoAds",
+        shortsAds: "shortsAds",
+        networkRules: "networkRules",
+        feedAds: "feedAds",
+        autoSkip: "autoSkip"
+      };
+      if (!Object.hasOwn(names, key)) throw new Error("Bilinmeyen reklam koruması ayarı.");
+      const next = value === "on";
+      const storageKey = "youtubeAdBlock." + key;
+      await storage?.set(storageKey, next);
+      if (key === "videoAds") videoAds = next;
+      else if (key === "shortsAds") shortsAds = next;
+      else if (key === "networkRules") networkRules = next;
+      else if (key === "feedAds") feedAds = next;
+      else if (key === "autoSkip") autoSkip = next;
+      const setting = settings.find(item => item.key === key);
+      if (setting) setting.value = value;
+      if (active) {
+        sendPageConfig(true);
+        sendNetworkRules(true);
+        applyFeedStyle();
+        attachPlayerObserver();
+      }
+    }
+
     return {
       id: "hide-feed-ads",
-      label: "Akış Reklamlarını Gizle",
+      highlightedInVersion: "0.1.0-dev.40",
+      storageKeys: [
+        "youtubeAdBlock.videoAds", "youtubeAdBlock.shortsAds",
+        "youtubeAdBlock.networkRules", "youtubeAdBlock.feedAds",
+        "youtubeAdBlock.autoSkip"
+      ],
+      label: "YouTube Reklam Koruması",
       category: "İçerik kontrolü",
       introducedInVersion: "0.1.0-dev.15",
-      description: "YouTube akış reklamlarını ve Premium tanıtımlarını gizler; atlanabilir oynatıcı reklamlarında Atla düğmesine otomatik basar.",
-      details: "Ana sayfa, arama ve öneri akışlarında YouTube'un reklam olarak işaretlediği kartları gizler. YouTube Premium sağlamaz ve oynatıcı başlamadan önce sunucudan gelen video reklamlarını ağ katmanında engellemez. Bu modül akış reklamlarını ve verdiğiniz Premium tanıtım alanlarını gizler; oynatıcıdaki atlanamayan reklamları engellemez; Atla düğmesi görünür olduğunda otomatik tıklar.",
+      description: "YouTube video, Shorts, akış ve bilinen reklam istekleri için isteğe bağlı koruma sağlar.",
+      details: "Bu modül kapalıyken reklam filtresi, ağ kuralı, DOM gözlemcisi veya otomatik atlama çalışmaz. Açıldığında YouTube oynatıcı yanıtlarındaki bilinen reklam alanlarını hedefli biçimde temizler, sınırlı reklam isteklerini engeller, akış reklamlarını gizler ve istenirse Atla düğmesine basar. YouTube reklam mimarisi değişebildiği için her reklam türünü engelleme garantisi vermez.",
       defaultEnabled: false,
+      settings,
+      loadSettings,
+      setSetting,
       start,
       stop
     };
   }
+
   globalThis.YTMH.createHideFeedAdsModule = createHideFeedAdsModule;
 })();

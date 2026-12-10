@@ -15,17 +15,33 @@
     let enabled = false;
     let delay = DEFAULT_DELAY;
     let video = null;
+    let playerRoot = null;
     let advanceTimer = null;
+    let bindRetryTimer = null;
+    let bindRetryCount = 0;
     let settings = [{ key: "delay", label: "Sonraki Shorts'a geçiş gecikmesi", value: DEFAULT_DELAY, options: DELAY_OPTIONS }];
     let navigationHandler = null;
     let timeUpdateHandler = null;
     let endedHandler = null;
     let metadataHandler = null;
+    let mediaResetHandler = null;
+    let playerObserver = null;
     let advancing = false;
+    let mediaKey = "";
+    let advancedMediaKey = "";
     let hud = null;
+    let remixControl = null;
+    let progressButton = null;
+    let lastHudValue = "";
+    let lastHudColor = "";
+    let lastHudUpdate = 0;
 
     function isShortsPage() {
-      return location.pathname.startsWith("/shorts/");
+      return /^\/shorts\/[A-Za-z0-9_-]+/.test(location.pathname);
+    }
+
+    function getMediaKey() {
+      return (location.pathname || "") + "|" + (video?.currentSrc || video?.src || "");
     }
 
     function resetAdvance() {
@@ -34,26 +50,62 @@
       advancing = false;
     }
 
+    function resetMediaState() {
+      resetAdvance();
+      advancedMediaKey = "";
+      lastHudValue = "";
+      lastHudColor = "";
+      lastHudUpdate = 0;
+      updateHud(0, true);
+    }
+
+    function findNextControl() {
+      const selectors = [
+        "#navigation-button-down button",
+        "#navigation-button-down",
+        "ytd-reel-player-overlay-renderer #navigation-button-down",
+        "button[aria-label='Next video']",
+        "button[aria-label='Sonraki video']",
+        "[aria-label='Next video']",
+        "[aria-label='Sonraki video']"
+      ];
+      for (const selector of selectors) {
+        const control = document.querySelector(selector);
+        if (control && !control.disabled && control.getAttribute("aria-disabled") !== "true") {
+          return control;
+        }
+      }
+      return null;
+    }
+
     function advance() {
-      if (!enabled || !isShortsPage() || advancing) return;
+      if (!enabled || !isShortsPage() || advancing || !video) return;
+      const key = getMediaKey();
+      if (advancedMediaKey === key) return;
+      advancedMediaKey = key;
       advancing = true;
-      const next = document.querySelector(
-        "#navigation-button-down button, ytd-reel-player-overlay-renderer #navigation-button-down, button[aria-label*='Next'], button[aria-label*='Sonraki']"
-      );
-      if (next && !next.disabled) {
+
+      const next = findNextControl();
+      if (next) {
         next.click();
       } else {
-        const container = document.querySelector("ytd-shorts, ytd-reel-video-renderer");
-        if (container) container.scrollBy({ top: window.innerHeight, behavior: "smooth" });
+        const container = document.querySelector(
+          "#shorts-container, ytd-shorts #shorts-inner-container, ytd-shorts, ytd-reel-video-renderer"
+        );
+        if (container && typeof container.scrollBy === "function") {
+          container.scrollBy({ top: Math.max(1, window.innerHeight || 700), behavior: "smooth" });
+        }
       }
+
       advanceTimer = setTimeout(() => {
         advancing = false;
         advanceTimer = null;
-      }, 650);
+      }, 1200);
     }
 
     function scheduleAdvance() {
-      if (!enabled || !isShortsPage() || advancing || advanceTimer) return;
+      if (!enabled || !isShortsPage() || advancing || advanceTimer ||
+          !video || advancedMediaKey === getMediaKey()) return;
       const wait = Math.max(0, Math.min(1000, Number(delay) || 0));
       advanceTimer = setTimeout(() => {
         advanceTimer = null;
@@ -61,61 +113,221 @@
       }, wait);
     }
 
-    function ensureHud() {
-      if (hud?.isConnected) return;
-      hud = document.createElement("div");
-      hud.id = "ytmh-shorts-progress";
-      hud.setAttribute("aria-live", "off");
-      hud.style.cssText = "position:fixed;right:20px;bottom:82px;z-index:2147483000;padding:6px 12px;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);color:#fff;font:700 13px/1.2 monospace;pointer-events:none;box-shadow:0 2px 8px #0006;";
-      hud.textContent = "🎬 0.0%";
-      (document.body || document.documentElement).append(hud);
+    function findRemixControl() {
+      if (progressButton?.isConnected) return progressButton;
+      const matches = [];
+      for (const selector of [
+        ".ytSpecTouchFeedbackShapeStroke",
+        "button[aria-label*='Remix' i]",
+        "button[aria-label*='Remiks' i]",
+        "[role='button'][aria-label*='Remix' i]",
+        "[role='button'][aria-label*='Remiks' i]",
+        "[data-tooltip-text*='Remix' i]",
+        "[data-tooltip-text*='Remiks' i]"
+      ]) {
+        for (const element of document.querySelectorAll(selector)) {
+          const clickable = element.matches("button, [role='button']")
+            ? element
+            : (element.closest("button, [role='button']") || element.closest("yt-button-shape, ytd-button-renderer"));
+          if (!clickable || clickable === progressButton) continue;
+          const nodes = [clickable, clickable.parentElement, clickable.parentElement?.parentElement,
+            clickable.parentElement?.parentElement?.parentElement].filter(Boolean);
+          const label = nodes.map((node, index) => [
+            node.getAttribute?.("aria-label"),
+            node.getAttribute?.("title"),
+            node.getAttribute?.("data-tooltip-text"),
+            index === 0 || node.matches?.("yt-button-shape, ytd-button-renderer") ? node.textContent?.slice(0, 100) : ""
+          ].filter(Boolean).join(" ")).join(" ");
+          if (/\b(remix|remiks)\b/i.test(label)) {
+            const actualButton = clickable.matches("button")
+              ? clickable
+              : (clickable.querySelector("button") || clickable);
+            matches.push(actualButton);
+          }
+        }
+      }
+      return matches.find(element => element?.isConnected) || null;
     }
 
-    function updateHud(progress) {
-      if (!isShortsPage()) { hud?.remove(); hud = null; return; }
-      ensureHud();
-      const color = progress >= 98 ? "#f44336" : progress >= 95 ? "#ff9800" : "#4caf50";
-      hud.style.borderColor = color;
-      hud.textContent = "🎬 " + progress.toFixed(1) + "%";
+    function restoreRemixControl() {
+      if (progressButton?.isConnected && remixControl) {
+        progressButton.replaceWith(remixControl);
+      } else if (progressButton?.isConnected) {
+        progressButton.remove();
+      }
+      hud?.remove();
+      hud = null;
+      remixControl = null;
+      progressButton = null;
+    }
+
+    function ensureHud() {
+      const target = findRemixControl();
+      if (!target) {
+        restoreRemixControl();
+        return false;
+      }
+      if (target === progressButton && target.isConnected && hud?.parentElement === target) return true;
+      restoreRemixControl();
+      if (!target.isConnected) return false;
+
+      const replacement = target.cloneNode(false);
+      if (replacement instanceof HTMLButtonElement) {
+        replacement.type = "button";
+        replacement.disabled = true;
+      }
+      replacement.removeAttribute("aria-label");
+      replacement.removeAttribute("title");
+      replacement.removeAttribute("data-tooltip-text");
+      replacement.setAttribute("aria-label", "Shorts video ilerlemesi");
+      replacement.setAttribute("aria-disabled", "true");
+      replacement.tabIndex = -1;
+      replacement.style.pointerEvents = "none";
+      replacement.style.cursor = "default";
+      target.replaceWith(replacement);
+      remixControl = target;
+      progressButton = replacement;
+
+      hud = document.createElement("span");
+      hud.id = "ytmh-shorts-progress";
+      hud.setAttribute("aria-live", "off");
+      hud.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:42px;padding:2px 3px;box-sizing:border-box;color:#000;font:700 10px/1 Roboto,Arial,sans-serif;letter-spacing:-.2px;text-shadow:none;white-space:nowrap;pointer-events:none;";
+      const percentage = document.createElement("span");
+      percentage.className = "ytmh-shorts-progress-value";
+      percentage.style.cssText = "color:#000;font:700 10px/1 Roboto,Arial,sans-serif;text-shadow:none;";
+      const label = document.createElement("span");
+      label.className = "ytmh-shorts-progress-label";
+      label.textContent = "İlerleme";
+      label.style.cssText = "color:#000;font:500 8px/1 Roboto,Arial,sans-serif;text-shadow:none;";
+      hud.append(percentage, label);
+      progressButton.append(hud);
+      return true;
+    }
+
+    function updateHud(progress, force = false) {
+      if (!isShortsPage()) {
+        restoreRemixControl();
+        lastHudValue = "";
+        lastHudColor = "";
+        return;
+      }
+      if (!ensureHud()) return;
+      const tenth = Math.max(0, Math.min(1000, Math.floor(progress * 10)));
+      const value = "◷ " + (tenth / 10).toFixed(1) + "%";
+      const color = "#000000";
+      const now = Date.now();
+      if (!force && value === lastHudValue && color === lastHudColor) return;
+      if (!force && now - lastHudUpdate < 180 && color === lastHudColor) return;
+      if (value !== lastHudValue) {
+        hud.querySelector(".ytmh-shorts-progress-value").textContent = value;
+        lastHudValue = value;
+      }
+      if (color !== lastHudColor) {
+        hud.style.color = color;
+        lastHudColor = color;
+      }
+      lastHudUpdate = now;
     }
 
     function checkProgress() {
       if (!enabled || !isShortsPage() || !video || !video.isConnected) return;
-      if (Number.isFinite(video.duration) && video.duration > 0) {
-        const progress = Math.min(100, Math.max(0, video.currentTime / video.duration * 100));
-        updateHud(progress);
-        if (video.ended || progress >= 98) scheduleAdvance();
+      const nextKey = getMediaKey();
+      if (nextKey !== mediaKey) {
+        mediaKey = nextKey;
+        resetMediaState();
       }
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      const progress = Math.min(100, Math.max(0, video.currentTime / video.duration * 100));
+      updateHud(progress);
+      if (video.ended || progress >= 98) scheduleAdvance();
     }
 
     function unbindVideo() {
-      if (!video) return;
-      video.removeEventListener("timeupdate", timeUpdateHandler);
-      video.removeEventListener("ended", endedHandler);
-      video.removeEventListener("loadedmetadata", metadataHandler);
+      if (video) {
+        video.removeEventListener("timeupdate", timeUpdateHandler);
+        video.removeEventListener("ended", endedHandler);
+        video.removeEventListener("loadedmetadata", metadataHandler);
+        video.removeEventListener("durationchange", metadataHandler);
+        video.removeEventListener("emptied", mediaResetHandler);
+        video.removeEventListener("loadstart", mediaResetHandler);
+      }
       video = null;
+      mediaKey = "";
       resetAdvance();
-      if (!isShortsPage()) { hud?.remove(); hud = null; }
+    }
+
+    function findVideo() {
+      return document.querySelector("#shorts-player video, ytd-shorts video, ytd-reel-video-renderer video");
     }
 
     function bindVideo() {
       if (!enabled || !isShortsPage()) {
         unbindVideo();
-        hud?.remove(); hud = null;
+        restoreRemixControl();
         return;
       }
       ensureHud();
-      const candidate = document.querySelector("#shorts-player video, ytd-shorts video, video");
-      if (!candidate || candidate === video) return;
+      const candidate = findVideo();
+      if (!candidate) {
+        scheduleBindRetry();
+        return;
+      }
+      if (candidate === video) {
+        checkProgress();
+        return;
+      }
       unbindVideo();
       video = candidate;
       timeUpdateHandler = checkProgress;
       endedHandler = scheduleAdvance;
-      metadataHandler = resetAdvance;
+      metadataHandler = () => {
+        mediaKey = getMediaKey();
+        resetMediaState();
+        checkProgress();
+      };
+      mediaResetHandler = () => {
+        mediaKey = "";
+        resetMediaState();
+      };
       video.addEventListener("timeupdate", timeUpdateHandler);
       video.addEventListener("ended", endedHandler);
       video.addEventListener("loadedmetadata", metadataHandler);
+      video.addEventListener("durationchange", metadataHandler);
+      video.addEventListener("emptied", mediaResetHandler);
+      video.addEventListener("loadstart", mediaResetHandler);
+      mediaKey = getMediaKey();
+      resetMediaState();
       checkProgress();
+    }
+
+    function scheduleBindRetry() {
+      if (!enabled || !isShortsPage() || bindRetryTimer !== null || bindRetryCount >= 6) return;
+      bindRetryCount++;
+      bindRetryTimer = setTimeout(() => {
+        bindRetryTimer = null;
+        bindVideo();
+        if (video) bindRetryCount = 0;
+      }, 150);
+    }
+
+    function attachPlayerObserver() {
+      const root = document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
+      if (!root || root === playerRoot) return;
+      playerObserver?.disconnect();
+      playerRoot = root;
+      playerObserver = new MutationObserver(() => {
+        const currentRoot = document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
+        if (currentRoot && currentRoot !== playerRoot) attachPlayerObserver();
+        const candidate = findVideo();
+        if (candidate !== video) bindVideo();
+        else checkProgress();
+      });
+      playerObserver.observe(root, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["src"]
+      });
     }
 
     async function loadSettings() {
@@ -134,39 +346,66 @@
       resetAdvance();
     }
 
+    function handleNavigation() {
+      if (!enabled) return;
+      if (!isShortsPage()) {
+        unbindVideo();
+        playerObserver?.disconnect();
+        playerObserver = null;
+        playerRoot = null;
+        bindRetryCount = 0;
+        restoreRemixControl();
+        return;
+      }
+      clearTimeout(bindRetryTimer);
+      bindRetryTimer = null;
+      unbindVideo();
+      playerObserver?.disconnect();
+      playerObserver = null;
+      playerRoot = null;
+      bindRetryCount = 0;
+      bindVideo();
+      attachPlayerObserver();
+    }
+
     function start() {
       if (enabled) return;
       enabled = true;
-      bindVideo();
-      navigationHandler = () => {
-        unbindVideo();
-        bindVideo();
-      };
+      navigationHandler = handleNavigation;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       document.addEventListener("yt-page-data-updated", navigationHandler);
+      document.addEventListener("yt-player-updated", navigationHandler);
+      handleNavigation();
     }
 
     function stop() {
       if (!enabled) return;
       enabled = false;
-      if (navigationHandler) {
-        document.removeEventListener("yt-navigate-finish", navigationHandler);
-        document.removeEventListener("yt-page-data-updated", navigationHandler);
-      }
+      document.removeEventListener("yt-navigate-finish", navigationHandler);
+      document.removeEventListener("yt-page-data-updated", navigationHandler);
+      document.removeEventListener("yt-player-updated", navigationHandler);
       navigationHandler = null;
       unbindVideo();
+      playerObserver?.disconnect();
+      playerObserver = null;
+      playerRoot = null;
+      clearTimeout(bindRetryTimer);
+      bindRetryTimer = null;
+      bindRetryCount = 0;
       resetAdvance();
-      hud?.remove();
-      hud = null;
+      restoreRemixControl();
+      lastHudValue = "";
+      lastHudColor = "";
     }
 
     return {
       id: "shorts-auto-skip",
+      storageKeys: ["shortsAutoSkip.delay"],
       label: "Shorts'ları Otomatik Geç",
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Shorts videosu sona yaklaşınca otomatik olarak sonraki videoya geçer.",
-      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. Yüzen gösterge anlık izlenme yüzdesini gösterir; %95 seviyesinde turuncuya, %98 seviyesinde kırmızıya döner. Geçiş gecikmesini ayarlayabilirsin. Gösterge yalnızca Shorts sayfasında görünür ve özellik kapatıldığında kaldırılır.",
+      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. İlerleme yüzdesi Remix düğmesinin dokunma alanında gösterilir; geçiş gecikmesi ayarlanabilir.",
       defaultEnabled: false,
       settings,
       loadSettings,

@@ -5,6 +5,26 @@ import vm from "node:vm";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
+test("enabled response hooks bootstrap synchronously from saved page-local flags", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const originalFetch = async () => ({ json: async () => ({ untouched: true }) });
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => JSON.stringify({ enabled: true, videoAds: true, shortsAds: false }) },
+    fetch: originalFetch,
+    addEventListener() {},
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, Reflect, JSON, Promise, Array, String, Number
+  });
+  assert.notEqual(fakeWindow.fetch, originalFetch, "saved enabled state must install hooks before the first player request");
+});
+
 test("YouTube ad response hooks stay dormant until the ad module is enabled", async () => {
   const source = await read("src/page/youtube-ad-response-filter.js");
   const listeners = new Map();
@@ -106,6 +126,9 @@ test("ad blocker module is opt-in and exposes independent settings", async () =>
   assert.match(source, /sendNetworkRules\(false\)/);
   assert.match(source, /key: "stats"/);
   assert.match(source, /ytmh-adblock-stats/);
+  assert.match(source, /ytd-companion-slot-renderer/);
+  assert.match(source, /ytd-companion-ad-renderer/);
+  assert.match(source, /İşlenen yanıtlar \(reklam adedi değildir\)/);
   assert.doesNotMatch(source, /setInterval\s*\(/);
   assert.match(source, /if \(!active \|\| !autoSkip\) return;/);
 });
@@ -240,9 +263,132 @@ test("feed ad filtering hides the whole grid item so following videos reflow int
   assert.match(source, /ytd-rich-item-renderer:has\(ytd-promoted-sparkles-web-renderer\)/);
 });
 
-test("get_watch XHR JSON responses also apply the bounded key rewrite", async () => {
+test("player response filtering removes ad markers moved into deeply nested response objects", async () => {
   const source = await read("src/page/youtube-ad-response-filter.js");
-  assert.match(source, /url\.pathname === "\/youtubei\/v1\/get_watch"/);
-  assert.match(source, /JSON\.parse\(sanitizeJsonText\(JSON\.stringify\(value\), url\)\)/);
-  assert.match(source, /this\.responseType === "" \|\| this\.responseType === "text"/);
+  const listeners = new Map();
+  const payload = {
+    playerResponse: {
+      videoDetails: { title: "Keep this video" },
+      responseContext: {
+        serviceTrackingParams: [{
+          nested: {
+            adPlacements: [{ midroll: true }],
+            adSlots: [{ preroll: true }],
+            playerAds: [{ ad: true }],
+            keep: "unrelated"
+          }
+        }]
+      }
+    }
+  };
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    fetch: async () => ({ json: async () => payload }),
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, JSON, Promise, Array, String, Number
+  });
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: false }
+  });
+  const result = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/player")).json();
+  const nested = result.playerResponse.responseContext.serviceTrackingParams[0].nested;
+  assert.equal(Object.hasOwn(nested, "adPlacements"), false);
+  assert.equal(Object.hasOwn(nested, "adSlots"), false);
+  assert.equal(Object.hasOwn(nested, "playerAds"), false);
+  assert.equal(nested.keep, "unrelated");
+  assert.equal(result.playerResponse.videoDetails.title, "Keep this video");
+});
+
+
+test("initial ytInitialPlayerResponse assignment is pruned before the first player can consume ad placements", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => null },
+    fetch: async () => ({ json: async () => ({ untouched: true }) }),
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, JSON, Promise, Array, String, Number
+  });
+
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: false }
+  });
+
+  fakeWindow.ytInitialPlayerResponse = {
+    videoDetails: { videoId: "abcdefghijk", title: "Keep this video" },
+    adPlacements: [{ ad: true }],
+    adSlots: [{ slot: true }],
+    playerAds: [{ playerAd: true }],
+    responseContext: { nested: { adBreakHeartbeatParams: "remove-me", keep: "yes" } }
+  };
+
+  assert.equal(Object.hasOwn(fakeWindow.ytInitialPlayerResponse, "adPlacements"), false);
+  assert.equal(Object.hasOwn(fakeWindow.ytInitialPlayerResponse, "adSlots"), false);
+  assert.equal(Object.hasOwn(fakeWindow.ytInitialPlayerResponse, "playerAds"), false);
+  assert.equal(Object.hasOwn(fakeWindow.ytInitialPlayerResponse.responseContext.nested, "adBreakHeartbeatParams"), false);
+  assert.equal(fakeWindow.ytInitialPlayerResponse.videoDetails.title, "Keep this video");
+});
+
+test("initial ytInitialData rich-grid ad slots are removed while organic video cards remain", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => null },
+    fetch: async () => ({ json: async () => ({ untouched: true }) }),
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, JSON, Promise, Array, String, Number
+  });
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: false }
+  });
+
+  fakeWindow.ytInitialData = {
+    contents: {
+      twoColumnBrowseResultsRenderer: {
+        tabs: [{
+          tabRenderer: {
+            content: {
+              richGridRenderer: {
+                contents: [
+                  { richItemRenderer: { content: { videoRenderer: { videoId: "abcdefghijk" } } } },
+                  { adSlotRenderer: { slotId: "feed-ad" } }
+                ]
+              }
+            }
+          }
+        }]
+      }
+    }
+  };
+
+  const entries = fakeWindow.ytInitialData.contents.twoColumnBrowseResultsRenderer.tabs[0]
+    .tabRenderer.content.richGridRenderer.contents;
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].richItemRenderer.content.videoRenderer.videoId, "abcdefghijk");
 });

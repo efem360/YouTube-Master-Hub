@@ -1,8 +1,8 @@
 # Feature Inventory and Implementation Status
 
-> **Branch status (2026-12-10):** `main` still contains package `0.1.0-dev.19`. The `0.1.0-dev.41` implementation is on `feature/dev33-compact-ai-panel`; PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) is open and unmerged. Its latest verified CI [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) passed 200/200 tests and both browser builds. Latest `main` CI [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) failed 17/85 tests on the older main code baseline; this is not the dev.41 result.
+> **Current branch status (2026-12-10):** `main` remains on package `0.1.0-dev.19`; dev.41 is on `feature/dev33-compact-ai-panel`. PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) targets `main`, includes the current `main` history, and GitHub reports it mergeable/clean; it remains open and unmerged. Latest verified branch CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. The latest `main` CI [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) failed 17/85 tests on the older dev.19 code baseline; this is not the dev.41 result.
 
-**Last reconciled:** 2026-12-06 · **Build:** 0.1.0-dev.23 · **PR:** #5, open and unmerged.
+**Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8, open and unmerged; base `main`, mergeable/clean. Live browser acceptance remains pending.
 
 ## dev.23 performance hotfix status
 

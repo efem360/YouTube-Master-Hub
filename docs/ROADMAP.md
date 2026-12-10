@@ -4,24 +4,28 @@
 
 ## Current branch under review — dev.41
 
-> **Branch status (2026-12-10):** `main` still contains package `0.1.0-dev.19`. The `0.1.0-dev.41` implementation is on `feature/dev33-compact-ai-panel`; PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) is open and unmerged. Its latest verified CI [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) passed 200/200 tests and both browser builds. Latest `main` CI [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) failed 17/85 tests on the older main code baseline; this is not the dev.41 result.
+> **Current branch status (2026-12-10):** `main` remains on package `0.1.0-dev.19`; dev.41 is on `feature/dev33-compact-ai-panel`. PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) targets `main`, includes the current `main` history, and GitHub reports it mergeable/clean; it remains open and unmerged. Latest verified branch CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. The latest `main` CI [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) failed 17/85 tests on the older dev.19 code baseline; this is not the dev.41 result.
 
 - Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
 - The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.
 - Current open work is tracked in this roadmap. Historical version movement is recorded in [CHANGELOG.md](../CHANGELOG.md).
 Older dev.21–dev.24 priority records below are retained as historical acceptance context.
 
-## Priority 0 — dev.41 Anti-Translate acceptance and fixes
+## Priority 0 — dev.41 Anti-Translate remaining acceptance
 
-1. Implement per-option rollback: when title, description, chapters, thumbnail or audio is switched off, restore only that feature's captured pre-change state immediately. Preserve all original attributes, including thumbnail `srcset`, not just the `src` value.
-2. Make snapshots video-scoped. Reset/capture title, description, chapter and audio baselines on every video-ID change; do not reuse the first video's WeakMap baseline when YouTube reuses DOM/player nodes during SPA navigation.
-3. Scope the observer to the watch metadata, chapter label and player thumbnail/audio surfaces. Do not install it when every content option is off; ignore mutations caused by the module itself and disconnect all observers/listeners/timers on stop.
-4. Verify audio semantics. A track marked `audioIsDefault` or `isDefault` is only a default-track signal; confirm it represents original-language audio before selecting it. If the player cannot identify the original track, leave audio unchanged.
-5. Replace regex-only source assertions with behavior tests for each option's enable/disable rollback, missing metadata, SPA video changes, player replacement, audio-track absence, responsive thumbnail restoration and cleanup.
-6. Run live acceptance in current Chrome and Firefox: original and auto-translated title/description, chapters, thumbnail and dubbing; test signed-in/out states, videos with no chapters, videos with multiple audio tracks, navigation without full reload, and module/option toggles.
-7. Resolve delivery parity: decide whether Anti-Translate is intentionally WebExtension-only or must also have a matching archived source and standalone userscript. Do not mark the feature accepted until that decision is documented.
+The code-level defects identified during review have been corrected on the dev.41 branch:
+- Each option restores only its own DOM/audio changes immediately when switched off.
+- Thumbnail restoration preserves the original `src`, `srcset` and `sizes` attributes.
+- The observer is bound to the watch page; it is not installed when all options are off, and cleanup disconnects it.
+- Audio switching requires an explicit `audioIsDefault` signal and a known current track. A later user-selected track is not overridden.
 
-The dev.41 branch CI is green (200/200 tests and both browser builds), but all seven items above remain open until verified.\n
+Latest branch CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed 202/202 automated tests and both browser builds. The tests include source-level regression assertions; they are not a full simulated-DOM or live YouTube acceptance suite.
+
+Remaining acceptance gates:
+1. Verify all five options on current Chrome and Firefox against original and auto-translated metadata, chapter changes, thumbnail variants and multiple audio tracks.
+2. Confirm on live YouTube that `audioIsDefault` reliably identifies the original-language track. If it does not, leave audio unchanged rather than guessing.
+3. Add behavior-level DOM tests for option rollback, SPA video changes, reused/replaced player nodes, missing metadata and cleanup.
+4. Decide whether Anti-Translate is intentionally WebExtension-only or requires a supplied raw source and standalone userscript. The corresponding original source has not been provided; source parity cannot be fabricated.
 
 ## Priority 0 — dev.24 fix acceptance
 

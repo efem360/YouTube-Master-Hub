@@ -5,7 +5,27 @@
   Object.defineProperty(window, "__YTMH_AD_RESPONSE_FILTER_READY__", { value: true });
 
   const MESSAGE_FLAG = "__ytmhAdResponseFilter";
-  const AD_FIELDS = ["adPlacements", "adSlots", "playerAds", "no_ads"];
+  const BOOT_CONFIG_KEY = "__ytmh_ad_response_filter_config__";
+
+  function readBootConfig() {
+    try {
+      const value = JSON.parse(window.localStorage?.getItem(BOOT_CONFIG_KEY) || "null");
+      if (!value || typeof value !== "object") return null;
+      return {
+        enabled: value.enabled === true,
+        videoAds: value.videoAds === true,
+        shortsAds: value.shortsAds === true
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  // Content scripts persist only these non-sensitive booleans in page storage.
+  // Reading them synchronously lets MAIN-world hooks install before YouTube's
+  // first player request on reload, instead of racing asynchronous extension storage.
+  const bootConfig = readBootConfig();
+  const AD_FIELDS = ["adPlacements", "adSlots", "playerAds", "adBreakHeartbeatParams", "adBreakParams", "no_ads"];
   const TARGET_PATHS = new Set([
     "/youtubei/v1/player",
     "/youtubei/v1/get_watch",
@@ -13,9 +33,9 @@
     "/youtubei/v1/reel/reel_watch_sequence"
   ]);
 
-  let enabled = false;
-  let videoAds = false;
-  let shortsAds = false;
+  let enabled = bootConfig?.enabled === true;
+  let videoAds = enabled && bootConfig?.videoAds === true;
+  let shortsAds = enabled && bootConfig?.shortsAds === true;
   let installed = false;
   let originalFetch = null;
   let wrappedFetch = null;
@@ -83,12 +103,17 @@
       ["contents", "tvBrowseRenderer", "content", "tvSurfaceContentRenderer", "content", "sectionListRenderer", "contents"],
       ["contents", "twoColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "sectionListRenderer", "contents"],
       ["contents", "twoColumnSearchResultsRenderer", "primaryContents", "sectionListRenderer", "contents"],
-      ["contents", "twoColumnWatchNextResults", "results", "results", "contents"]
+      ["contents", "twoColumnWatchNextResults", "results", "results", "contents"],
+      ["contents", "twoColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "richGridRenderer", "contents"],
+      ["contents", "twoColumnBrowseResultsRenderer", "tabs", 0, "tabRenderer", "content", "richGridRenderer", "contents", 0, "richSectionRenderer", "content", "richShelfRenderer", "contents"]
     ];
     let changed = false;
     for (const path of paths) {
       const sections = getAt(root, path);
       if (!Array.isArray(sections)) continue;
+      for (let index = sections.length - 1; index >= 0; index--) {
+        if (sections[index]?.adSlotRenderer) { sections.splice(index, 1); changed = true; }
+      }
       for (const section of sections) {
         const items = section?.itemSectionRenderer?.contents;
         if (!Array.isArray(items)) continue;
@@ -129,13 +154,41 @@
 
   function pruneKnownPlayerResponses(root) {
     if (!root || typeof root !== "object") return false;
-    let changed = removeAdFields(root);
-    if (Array.isArray(root)) return prunePlayerResponseArray(root) || changed;
 
-    changed = removeAdFields(root.playerResponse) || changed;
-    changed = removeAdFields(getAt(root, ["endpoint", "watchEndpoint", "unserializedPrefetchData", "playerResponse"])) || changed;
-    changed = prunePlayerResponseArray(root.entries) || changed;
-    changed = prunePlayerResponseArray(root.contents) || changed;
+    // Player responses have moved ad markers between nested response objects
+    // across YouTube releases. Walk only these explicitly targeted API payloads,
+    // with strict depth/node bounds, and remove only known ad keys/renderers.
+    let changed = false;
+    let visited = 0;
+    const seen = new WeakSet();
+    const stack = [{ value: root, depth: 0 }];
+    while (stack.length && visited < 16000) {
+      const current = stack.pop();
+      const value = current?.value;
+      if (!value || typeof value !== "object" || seen.has(value)) continue;
+      seen.add(value);
+      visited++;
+
+      if (!Array.isArray(value)) {
+        changed = removeAdFields(value) || changed;
+        const items = value.itemSectionRenderer?.contents;
+        if (Array.isArray(items)) {
+          const filtered = items.filter(item => !item?.adSlotRenderer);
+          if (filtered.length !== items.length) {
+            value.itemSectionRenderer.contents = filtered;
+            changed = true;
+          }
+        }
+      }
+
+      if (current.depth >= 14) continue;
+      const children = Array.isArray(value) ? value : Object.values(value);
+      for (const child of children) {
+        if (child && typeof child === "object" && !seen.has(child)) {
+          stack.push({ value: child, depth: current.depth + 1 });
+        }
+      }
+    }
     return changed;
   }
 
@@ -273,8 +326,15 @@
           const value = Reflect.apply(responseDescriptor.get, this, []);
           const url = xhrUrls.get(this);
           if (!isTargetEnabled(url)) return value;
-          if (this.responseType === "json") sanitizePayload(value, url);
-          else if (this.responseType === "" || this.responseType === "text") return sanitizeJsonText(value, url);
+          if (this.responseType === "json") {
+            if (url.pathname === "/youtubei/v1/get_watch") {
+              try { return JSON.parse(sanitizeJsonText(JSON.stringify(value), url)); }
+              catch { return value; }
+            }
+            sanitizePayload(value, url);
+          } else if (this.responseType === "" || this.responseType === "text") {
+            return sanitizeJsonText(value, url);
+          }
           return value;
         }
       };
@@ -336,20 +396,66 @@
     wrappedResponseTextDescriptor = null;
   }
 
+  function sanitizeInitialValue(key, value) {
+    if (!value || typeof value !== "object") return value;
+    let changed = pruneKnownPlayerResponses(value);
+    if (key === "ytInitialData") changed = pruneAdSlotArrays(value) || changed;
+    if (changed) {
+      notifyFilteredResponse(new URL(
+        key === "ytInitialPlayerResponse" ? "/youtubei/v1/player" : "/youtubei/v1/browse",
+        location.origin
+      ));
+    }
+    return value;
+  }
+
+  let initialDataGuardsInstalled = false;
+  function installInitialDataGuards() {
+    if (initialDataGuardsInstalled) return;
+    initialDataGuardsInstalled = true;
+    for (const key of ["ytInitialPlayerResponse", "ytInitialData"]) {
+      try {
+        const descriptor = Object.getOwnPropertyDescriptor(window, key);
+        if (descriptor && descriptor.configurable === false) continue;
+        const originalGetter = descriptor?.get;
+        const originalSetter = descriptor?.set;
+        let currentValue = originalGetter
+          ? Reflect.apply(originalGetter, window, [])
+          : window[key];
+        Object.defineProperty(window, key, {
+          configurable: true,
+          enumerable: descriptor?.enumerable ?? true,
+          get() {
+            return originalGetter ? Reflect.apply(originalGetter, this, []) : currentValue;
+          },
+          set(value) {
+            if (originalSetter) Reflect.apply(originalSetter, this, [value]);
+            else currentValue = value;
+            if (enabled && videoAds) {
+              const current = originalGetter ? Reflect.apply(originalGetter, this, []) : currentValue;
+              sanitizeInitialValue(key, current);
+            }
+          }
+        });
+      } catch {}
+    }
+  }
+
   function pruneInitialPlayerData() {
-    if (!enabled || !videoAds) return;
-    try {
-      if (removeAdFields(window.ytInitialPlayerResponse)) {
-        notifyFilteredResponse(new URL("/youtubei/v1/player", location.origin));
-      }
-    } catch {}
-    try {
-      const args = window.ytplayer?.config?.args;
-      if (args && typeof args.player_response === "string") {
-        const url = new URL("/youtubei/v1/player", location.origin);
-        args.player_response = sanitizeJsonText(args.player_response, url);
-      }
-    } catch {}
+    if (!enabled) return;
+    if (videoAds) {
+      try { sanitizeInitialValue("ytInitialPlayerResponse", window.ytInitialPlayerResponse); } catch {}
+      try {
+        const args = window.ytplayer?.config?.args;
+        if (args && typeof args.player_response === "string") {
+          const url = new URL("/youtubei/v1/player", location.origin);
+          args.player_response = sanitizeJsonText(args.player_response, url);
+        }
+      } catch {}
+    }
+    if (videoAds) {
+      try { sanitizeInitialValue("ytInitialData", window.ytInitialData); } catch {}
+    }
   }
 
   function enable(next) {
@@ -358,6 +464,7 @@
     shortsAds = enabled && next.shortsAds === true;
 
     if (enabled && (videoAds || shortsAds)) {
+      installInitialDataGuards();
       installHooks();
       if (!navigationHandler) {
         navigationHandler = pruneInitialPlayerData;
@@ -373,6 +480,10 @@
       }
       navigationHandler = null;
     }
+  }
+
+  if (bootConfig?.enabled && (bootConfig.videoAds || bootConfig.shortsAds)) {
+    enable(bootConfig);
   }
 
   window.addEventListener("message", event => {

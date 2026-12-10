@@ -163,7 +163,8 @@
       }
     }
 
-    function exportTxt() {
+    async function exportTxt() {
+      if (!records.size) await loadRecords();
       if (!records.size) throw new Error("İndirilecek abonelik kaydı yok. Önce Tümünü Tara işlemini tamamlayın.");
       const lines = [
         "# YouTube Master Hub — Abone Kanal Listesi",
@@ -186,7 +187,7 @@
     }
 
     async function setSetting(key) {
-      if (!enabled) throw new Error("Önce Abonelik Ayarları bölümünü etkinleştirin.");
+      if ((key === "syncNow" || key === "cancelSync") && !enabled) throw new Error("Tarama işlemleri için önce Abonelik Ayarları bölümünü etkinleştirin.");
       if (key === "syncNow") {
         if (running) throw new Error("Abonelik taraması zaten devam ediyor.");
         await loadRecords(); await runFullScan(); return;
@@ -195,7 +196,7 @@
         if (!running) throw new Error("Durdurulacak bir abonelik taraması yok.");
         cancelled = true; showBadge("Tarama durduruluyor…"); return;
       }
-      if (key === "exportTxt") { exportTxt(); return; }
+      if (key === "exportTxt") { await exportTxt(); return; }
       if (key === "openSubscriptions") { location.assign("/feed/channels"); return; }
       throw new Error("Bilinmeyen abonelik ayarı.");
     }
@@ -241,11 +242,19 @@
 
     return {
       id: "subscriptions-settings",
+      storageKeys: [STORAGE_KEY],
+      onStorageChange: async changes => {
+        if (!enabled || !changes?.[STORAGE_KEY]) return;
+        await loadRecords();
+        publishState();
+        document.dispatchEvent(new CustomEvent("ytmh-subscriptions-updated", { detail: { count: records.size } }));
+      },
       label: "Abonelik Ayarları",
+      highlightedInVersion: "0.1.0-dev.40",
       category: "Abonelikler",
       introducedInVersion: "0.1.0-dev.17",
       description: "Abonelik listenizi toplayın, yönetin ve TXT olarak dışa aktarın.",
-      details: "Bu bölümü etkinleştirin. Tümünü Tara, Abonelikler sayfasındaki kanal kartlarını kaydırarak yükler ve yerel abonelik listenize ekler. Tarama durdurulabilir. Liste hazır olduğunda Abone Kanal Vurgulayıcı ve abonelik verisine bağlı filtreler etkinleştirilebilir. Mevcut kayıtlar eksik tarama nedeniyle silinmez.",
+      details: "Abonelik listenizi görsel olarak yönetin: Tümünü Tara ile eksik kanalları yükleyin, devam eden taramayı durdurun, listeyi TXT olarak dışa aktarın veya YouTube Abonelikler sayfasını açın. Mevcut kayıtlar eksik tarama nedeniyle silinmez.",
       defaultEnabled: false,
       settings: [
         { key: "syncNow", type: "action", label: "Abonelik listesini tamamla", buttonLabel: "Tümünü Tara", successMessage: "Tarama başlatıldı veya tamamlandı." },
