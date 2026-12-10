@@ -15,7 +15,8 @@
   "permissions": [
     "storage",
     "clipboardRead",
-    "declarativeNetRequest"
+    "declarativeNetRequest",
+    "clipboardWrite"
   ],
   "background": {
     "scripts": [
