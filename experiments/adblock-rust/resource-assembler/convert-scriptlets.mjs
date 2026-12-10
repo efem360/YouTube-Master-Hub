@@ -31,12 +31,12 @@ for (const item of builtinScriptlets) {
   if (isHelper) {
     // Rust concatenates fn/javascript resources into the injected prelude.
     // Bind helper expressions to their registered identifier for dependents.
-    if (!/^[A-Za-z_$][\\w$]*$/.test(fn.name)) {
+    if (!/^[A-Za-z_$][\w$]*$/.test(fn.name)) {
       throw new Error(`helper has no safe identifier: ${name}`);
     }
     source = `const ${fn.name} = (${rawSource});`;
   } else {
-    if (!/^function\\s+[^ (]+\\s*\\(/.test(rawSource)) {
+    if (!/^function\s+[^ (]+\s*\\(/.test(rawSource)) {
       throw new Error(`scriptlet is not a named function supported by adblock-rust: ${name}`);
     }
     source = rawSource;
