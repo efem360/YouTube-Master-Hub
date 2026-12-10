@@ -1,6 +1,6 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (10.12.2026):** `main` üzerinde `0.1.0-dev.42` çalışması sürüyor. dev.42 değişiklikleri için GitHub Actions doğrulaması henüz tamamlanmadı; son başarılı dev.41 CI kaydı bu sürümün test kanıtı değildir. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü ayrıca yapılmalıdır.
+> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.42` sürümündedir. [GitHub Actions CI #48604109502](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48604109502), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Bu, otomatik doğrulamadır; gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi henüz yapılmadı.
 
 ## Araç çubuğu, yedek farkı ve performans tanılaması — dev.42
 
