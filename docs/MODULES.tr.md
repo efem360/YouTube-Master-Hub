@@ -162,3 +162,8 @@ Bunlar kaynak-modül eşlemesi ve statik bulgulardır. dev.22 CI, kodu ve paketl
 - **Teslimat eşitliği:** Güncel kaynak envanterinde `sources/incoming/` altında eşleşen ham girdi veya bağımsız userscript yoktur. Kaynak kökeni ve çift teslimat durumu açıktır.
 
 Dev.19–dev.41 ekleme, kaldırma, erteleme ve geri alma kayıtları [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde tutulur.
+
+
+## YouTube Redux — entegrasyon dalı dev.45
+
+`feature/youtube-redux-integration` dalında `omnidevZero/YouTubeRedux` 3.12.0 sürümü bağımsız `youtube-redux` modülü olarak entegre edilmektedir. Kaynak ayarları panelde 78 kontrolle sunulur; yapılandırma `youtubeRedux.settings` anahtarında saklanır. Özgün kaynakta kalıcı SPA zamanlayıcısı ve anonim olay dinleyicileri için stop/cleanup API'si bulunmadığından ayar kaydetme ve modül kapatma YouTube sekmesini yeniler. Harici RYD uyumluluğu varsayılan kapalıdır. Bu entegrasyon dalı henüz ana dala alınmış veya canlı YouTube'da kabul edilmiş değildir.
