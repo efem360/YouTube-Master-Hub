@@ -1,6 +1,6 @@
 # Versioning and Release Process
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 ## Semantic versioning
 
@@ -71,6 +71,10 @@ CI run [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/
 
 ## dev.41 release gate
 
-PR #8 is open and unmerged. The branch-head workflow succeeded, but the inspected result did not provide a verified test count. Anti-Translate has static source tests only and no recorded live Chrome/Firefox acceptance. The per-setting restoration behavior, document-wide observer cost, source provenance and standalone userscript parity must be reviewed before marking the feature accepted. Do not label dev.41 stable or release-ready from CI success alone.
+PR #8 is merged into `main`. The latest main CI run [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, Chrome and Firefox builds, and both artifact uploads. This is automated verification only; no live YouTube acceptance in current Chrome/Firefox is recorded.
+
+Anti-Translate remains a default-off development feature. Its automated tests are source-level assertions and do not execute YouTube's live player. The original source and standalone Tampermonkey counterpart are still missing from the source archive. Upstream research identified an audio-track parity risk: the current implementation assumes a single `audioIsDefault` flag, passes a track ID to `setAudioTrack`, and does not support Shorts. Review this against the current YouTube player API before acceptance.
+
+No GitHub Release is published for dev.41. Do not label it stable or release-ready from CI success alone.
 
 [CHANGELOG.md](../CHANGELOG.md) · [ROADMAP.md](ROADMAP.md)

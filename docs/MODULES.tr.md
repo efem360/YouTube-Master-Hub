@@ -1,6 +1,6 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## dev.23 performans hotfix durumu
 
@@ -155,9 +155,10 @@ Bunlar kaynak-modül eşlemesi ve statik bulgulardır. dev.22 CI, kodu ve paketl
 
 ## dev.41 yeni modül — Anti-Translate
 
-- `anti-translate`: varsayılan kapalıdır. Başlık, açıklama, bölümler, küçük resim ve ses/otomatik dublaj için beş bağımsız seçenek de varsayılan kapalıdır. Özgün başlık/açıklama/küçük resim/bölüm verileri `ytInitialPlayerResponse.videoDetails` içinden okunur; ses için oynatıcının varsayılan ses kanalı API'si denenir. İncelenen modülde ağ isteği bulunmuyor.
-- **Kabul:** Kod ve statik kaynak testleri mevcut; Chrome/Firefox gerçek YouTube kabulü kaydedilmemiştir.
-- **Bilinen inceleme maddeleri:** Tek bir içerik seçeneği kapatıldığında o seçeneğin önceki DOM durumu geri yüklenmiyor; geri yükleme yalnızca modül tamamen durdurulunca yapılıyor. Küçük resim işlevi `srcset` niteliğini siliyor ancak yalnızca `src` değerini geri yüklüyor; özgün responsive kaynak listesi kayboluyor. Başlık/açıklama/bölüm/ses başlangıç durumları video kimliğine göre ayrıştırılmadan WeakMap içinde tutuluyor; YouTube SPA geçişlerinde oynatıcı/DOM düğümlerini yeniden kullandığında modül durdurulurken önceki videonun durumu geri yüklenebilir. Beş seçenek de kapalı olsa bile belge-geneli child-list observer kuruluyor; geniş kapsamlı DOM değişiklikleri gereksiz yeniden uygulama zamanlayabilir. Ses seçimi `default` işaretli kanalı seçiyor; bu işaret tek başına kanalın özgün dil olduğunu kanıtlamaz. Bunlar kaynak kodu inceleme bulgularıdır; tarayıcıdaki etkileri ayrıca yeniden üretilmelidir.
-- **Teslimat eşitliği:** PR #8 değişen dosyalarında WebExtension modülü var; buna eşleşen `sources/incoming/` ham kaynak ve bağımsız Tampermonkey betiği görünmüyor. Kaynak kökeni ve çift teslimat durumu açık.
+- `anti-translate`: varsayılan kapalıdır. Başlık, açıklama, bölümler, küçük resim ve ses/otomatik dublaj için beş bağımsız seçenek sunar. Özgün metadata `ytInitialPlayerResponse.videoDetails` alanından okunur; modülün kendisi ağ isteği yapmaz.
+- **Kabul:** Güncel CI 203/203 testi ve iki tarayıcı derlemesini geçti. Otomatik testler canlı YouTube DOM'unu/oynatıcısını çalıştırmaz; Chrome/Firefox canlı kabul kaydı bulunmuyor.
+- **Mevcut kod düzeltmeleri:** Tekil seçenek kapatıldığında yalnızca o seçeneğin değişiklikleri geri yüklenir; küçük resmin `src`, `srcset` ve `sizes` nitelikleri korunur; etkin observer izleme sayfasıyla sınırlandırılmıştır ve tüm seçenekler kapalıyken kurulmaz.
+- **Açık ses eşitliği riski:** Mevcut kod yalnızca `audioIsDefault === true` olan kanalı seçiyor, `setAudioTrack` metoduna `track.id` gönderiyor ve Shorts oynatıcısını çözümlemiyor. Güncel YouTube-Enhancer upstream'inde (MIT, 1.37.0/1.37.1) ters işaretlenmiş varsayılan kanal ve Shorts için düzeltmeler bulunuyor; tam kanal nesnesi kullanılıyor. Kabulden önce player API doğrulanmalı ve davranış testleri eklenmelidir.
+- **Teslimat eşitliği:** Güncel kaynak envanterinde `sources/incoming/` altında eşleşen ham girdi veya bağımsız userscript yoktur. Kaynak kökeni ve çift teslimat durumu açıktır.
 
 Dev.19–dev.41 ekleme, kaldırma, erteleme ve geri alma kayıtları [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde tutulur.

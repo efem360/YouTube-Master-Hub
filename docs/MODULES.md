@@ -1,6 +1,6 @@
 # Feature Inventory and Implementation Status
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 **Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8 merged into `main`. CI: 203/203 tests and both browser builds passed; live browser acceptance remains pending.
 
@@ -144,9 +144,10 @@ These are source-to-module mappings and static findings. The dev.22 CI validates
 
 ## dev.41 module addition — Anti-Translate
 
-- `anti-translate`: default disabled; independent default-off options for title, description, chapters, thumbnail and audio/auto-dubbing. It reads original title/description/thumbnail/chapter metadata from `ytInitialPlayerResponse.videoDetails`; audio selection attempts the player's default-track API. No network request is made by this module in the reviewed implementation.
-- **Acceptance:** code and static source tests exist; live Chrome/Firefox YouTube acceptance is not recorded.
-- **Known review items:** turning an individual option off does not restore that option's previous DOM state; restoration currently occurs only during module cleanup. Thumbnail handling removes `srcset` but restores only `src`, so the original responsive-source attribute is lost. Original title/description/chapter/audio snapshots are held in WeakMaps without video-ID scoping; because YouTube reuses player/DOM nodes during SPA navigation, a later stop can restore stale state from an earlier video. The module installs a document-wide child-list observer even when all five content options are off; broad mutations can schedule redundant work. Audio selection chooses a track flagged as default, which is not proof that it is the video's original-language track. These are source-level findings; browser impact still needs reproduction.
-- **Delivery parity:** PR #8's changed-file list contains the WebExtension module but no matching original input under `sources/incoming/` and no standalone userscript. Source provenance and dual-delivery status remain open.
+- `anti-translate`: default disabled; independent default-off options for title, description, chapters, thumbnail and audio/auto-dubbing. Original metadata is read from `ytInitialPlayerResponse.videoDetails`; the module itself makes no network request.
+- **Acceptance:** current CI passed 203/203 tests and both browser builds. Automated tests do not execute the live YouTube DOM/player; live Chrome/Firefox acceptance remains unrecorded.
+- **Code fixes present:** disabling an individual option restores only that option's changes; thumbnail `src`, `srcset` and `sizes` are restored; the active observer is scoped to the watch page and is not installed when all options are off.
+- **Open audio parity risk:** current code selects only a track with `audioIsDefault === true`, passes `track.id` to `setAudioTrack`, and does not resolve the Shorts player. Current YouTube-Enhancer upstream (MIT, release 1.37.0/1.37.1) contains fixes for inverted default flags and Shorts and passes the complete track object. Validate the current player API and add behavioral tests before acceptance.
+- **Delivery parity:** no matching raw input under `sources/incoming/` or standalone userscript exists in the current source inventory. Source provenance and dual-delivery status remain open.
 
 See [CHANGELOG.md](../CHANGELOG.md) for the dev.19–dev.41 additions, removals, deferrals and reversions.

@@ -1,6 +1,6 @@
 # Sürümleme ve Yayın Süreci
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## SemVer
 
@@ -99,6 +99,10 @@ Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkro
 
 ## dev.41 yayın kapısı
 
-PR #8 açık ve birleştirilmemiştir. Dal başlığı workflow'u başarılıdır; incelenen sonuç doğrulanmış test adedi sunmamıştır. Anti-Translate için yalnızca statik kaynak testleri vardır; Chrome/Firefox canlı kabulü kaydedilmemiştir. Özellik kabul edilmeden önce seçenek bazlı geri yükleme, belge-geneli observer maliyeti, kaynak kökeni ve bağımsız Tampermonkey eşitliği incelenmelidir. Yalnızca CI başarısına dayanarak dev.41 kararlı veya yayına hazır ilan edilmemelidir.
+PR #8 `main` dalına birleştirilmiştir. Son main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) `npm run check`, 203/203 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Bu yalnızca otomatik doğrulamadır; canlı YouTube kabul kaydı yoktur.
+
+Anti-Translate varsayılan kapalıdır. Otomatik testler kaynak düzeyi kontrollerdir; canlı oynatıcıyı çalıştırmaz. Özgün kaynak ve bağımsız Tampermonkey karşılığı kaynak arşivinde bulunmuyor. Ses seçimi eşitliği riski vardır: mevcut kod tek bir `audioIsDefault` işaretine güveniyor, `setAudioTrack` metoduna kanal kimliği gönderiyor ve Shorts'u desteklemiyor. Kabulden önce güncel player API'siyle karşılaştırılıp düzeltilmelidir.
+
+GitHub Release henüz yayımlanmamıştır. CI başarısı tek başına kararlı/yayına hazır anlamına gelmez.
 
 [CHANGELOG.tr.md](../CHANGELOG.tr.md) · [ROADMAP.tr.md](ROADMAP.tr.md)
