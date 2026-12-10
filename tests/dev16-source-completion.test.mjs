@@ -86,3 +86,11 @@ test("members-only cards are not ignored solely because YouTube marks badge node
   new vm.Script(source);
   new vm.Script(membership);
 });
+
+test("members-only filter detects badges whose membership class is hydrated after insertion", async () => {
+  const source = await read("src/modules/hide-members-only.js");
+  assert.match(source, /attributeFilter: \["class", "aria-label"/);
+  assert.match(source, /target\.matches\(BADGE_SELECTOR\) \|\| target\.closest\(BADGE_SELECTOR\)/);
+  assert.match(source, /record\.type === "characterData"/);
+  new vm.Script(source);
+});
