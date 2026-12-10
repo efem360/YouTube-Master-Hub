@@ -36,7 +36,8 @@
       const result = runtime.sendMessage({
         type: "YTMH_PANEL_STATE",
         active: hubActive,
-        visible: Boolean(visible)
+        visible: Boolean(visible),
+        tabToken: diagnosticsTabToken
       });
       result?.catch?.(() => {});
     } catch {}
@@ -179,7 +180,7 @@
 
       const toggleRequest = changes["panel.toggleRequest"]?.newValue;
       if (toggleRequest && typeof toggleRequest.id === "string" &&
-          toggleRequest.id !== lastToggleRequestId) {
+          toggleRequest.id !== lastToggleRequestId && toggleRequest.tabToken === diagnosticsTabToken) {
         lastToggleRequestId = toggleRequest.id;
         if (panel) panel.toggle();
         else pendingPanelToggle = !pendingPanelToggle;
