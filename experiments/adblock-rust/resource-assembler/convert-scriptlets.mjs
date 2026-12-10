@@ -36,7 +36,7 @@ for (const item of builtinScriptlets) {
     }
     source = `const ${fn.name} = (${rawSource});`;
   } else {
-    if (!/^function\s+[^ (]+\s*\\(/.test(rawSource)) {
+    if (!/^function\s+[^ (]+\s*\(/.test(rawSource)) {
       throw new Error(`scriptlet is not a named function supported by adblock-rust: ${name}`);
     }
     source = rawSource;
