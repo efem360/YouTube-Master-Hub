@@ -3666,10 +3666,9 @@ function addMissingVideoPageElements() {
 }
 
 function clearStoredIntervals() {
-	intervalsArray.forEach(element => {
-		clearInterval(element);
-		intervalsArray.shift();
-	});
+	while (intervalsArray.length) {
+		clearInterval(intervalsArray.pop());
+	}
 }
 
 function splitTrending() {
@@ -4124,6 +4123,39 @@ function main() {
 	}
 }
 
+function handleReduxNavigation() {
+	if (location.pathname === YTReduxURLPath && location.search === YTReduxURLSearch) return;
+
+	setPageLocation();
+	YTReduxURLPath = location.pathname;
+	YTReduxURLSearch = location.search;
+	flags.likesChanged = false;
+
+	if (reduxSettings.disableInfiniteScrolling) {
+		if (observerComments != undefined) observerComments.disconnect();
+		if (observerRelated != undefined) observerRelated.disconnect();
+		document.querySelectorAll('#contents > ytd-comment-thread-renderer').forEach(element => element.remove());
+	}
+
+	clearStoredIntervals();
+
+	const videoStats = document.querySelector('#redux-video-stats');
+	if (videoStats && pageLocation === PAGE_LOCATION.Video &&
+		videoStats.getAttribute('redux-url-check') != window.location.search) {
+		addMissingVideoPageElements();
+	}
+
+	if (reduxSettings.compatibleDislikesRe) {
+		document.querySelectorAll('.ryd-tooltip').forEach(element => element.remove());
+	}
+
+	try {
+		main();
+	} catch (error) {
+		log(error, true);
+	}
+}
+
 (() => {
 	setPageLocation();
 
@@ -4136,50 +4168,11 @@ function main() {
 	YTReduxURLPath = location.pathname;
 	YTReduxURLSearch = location.search;
 
-	setInterval(function() {
-		if (location.pathname != YTReduxURLPath || location.search != YTReduxURLSearch) {
-			setPageLocation();
-			YTReduxURLPath = location.pathname;
-			YTReduxURLSearch = location.search;
-			flags.likesChanged = false;
-
-			if (reduxSettings.disableInfiniteScrolling) {
-				if (observerComments != undefined) {
-					observerComments.disconnect();
-				}
-				if (observerRelated != undefined) {
-					observerRelated.disconnect();
-				}
-				let comments = document.querySelectorAll('#contents > ytd-comment-thread-renderer');
-				comments.forEach(element => { //remove comments because YT sometimes keeps old ones after url change which messes with comments observer checking their length; also applied when sorting
-					element.remove();
-				});
-			}
-
-			clearStoredIntervals();
-
-			if (!!document.querySelector('#redux-video-stats') 
-			&& pageLocation === PAGE_LOCATION.Video
-			&& document.querySelector('#redux-video-stats').getAttribute('redux-url-check') != window.location.search) {
-				addMissingVideoPageElements();
-			}
-
-			if (reduxSettings.compatibleDislikesRe) {
-				const leftoverRYDTooltips = document.querySelectorAll('.ryd-tooltip');
-				if (leftoverRYDTooltips.length > 0) {
-					leftoverRYDTooltips.forEach(element => {
-						element.remove();
-					});
-				}
-			}
-
-			try {
-				main();
-			} catch (error) {
-				log(error, true);
-			}
-		}
-	}, 100);
+	// YouTube exposes SPA navigation events; polling the URL every 100 ms is
+	// unnecessary continuous work on every open YouTube tab.
+	document.addEventListener('yt-navigate-finish', handleReduxNavigation, true);
+	document.addEventListener('yt-page-data-updated', handleReduxNavigation, true);
+	window.addEventListener('popstate', handleReduxNavigation, true);
 })();
 
   }
