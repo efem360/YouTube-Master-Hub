@@ -131,6 +131,13 @@ jobs:
             --out-dir experiments/adblock-rust/wasm-prototype/pkg-web \
             experiments/adblock-rust/wasm-prototype/target/wasm32-unknown-unknown/release/ytmh_adblock_wasm_prototype.wasm
 
+      - name: Generate classic-script browser WASM bindings
+        run: |
+          wasm-bindgen \
+            --target no-modules \
+            --out-dir experiments/adblock-rust/wasm-prototype/pkg-classic \
+            experiments/adblock-rust/wasm-prototype/target/wasm32-unknown-unknown/release/ytmh_adblock_wasm_prototype.wasm
+
       - name: Execute browser-target WASM module in Node WebAssembly runtime
         run: node --test experiments/adblock-rust/wasm-prototype/wasm-web.test.mjs
 
@@ -139,8 +146,8 @@ jobs:
           for browser in chrome firefox; do
             mkdir -p "experiments/adblock-rust/browser-harness/$browser/wasm"
             mkdir -p "experiments/adblock-rust/browser-harness/$browser/data"
-            cp experiments/adblock-rust/wasm-prototype/pkg-web/*.js "experiments/adblock-rust/browser-harness/$browser/wasm/"
-            cp experiments/adblock-rust/wasm-prototype/pkg-web/*.wasm "experiments/adblock-rust/browser-harness/$browser/wasm/"
+            cp experiments/adblock-rust/wasm-prototype/pkg-classic/*.js "experiments/adblock-rust/browser-harness/$browser/wasm/"
+            cp experiments/adblock-rust/wasm-prototype/pkg-classic/*.wasm "experiments/adblock-rust/browser-harness/$browser/wasm/"
             cp experiments/adblock-rust/fixtures/uassets-youtube.txt "experiments/adblock-rust/browser-harness/$browser/data/"
             cp experiments/adblock-rust/fixtures/engine-smoke.txt "experiments/adblock-rust/browser-harness/$browser/data/"
             cp experiments/adblock-rust/resource-assembler/scriptlet-resources.json "experiments/adblock-rust/browser-harness/$browser/data/"
