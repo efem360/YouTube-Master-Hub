@@ -1,6 +1,6 @@
 # Development, Testing and CI
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 ## Requirements
 
@@ -101,7 +101,7 @@ The new `dev22-feature-pack.test.mjs` checks syntax, registration, manifest entr
 
 ## dev.41 Anti-Translate review and acceptance boundary
 
-The module exposes five independent default-off options (title, description, chapters, thumbnail, audio). Audio resolution now handles direct and nested track descriptors, corrects inverted `isDefault` flags when a unique top-level marker is available, prefers non-auto-dubbed tracks and passes the full track object. Shorts player support, video-ID scoping and restore behavior that does not override later user track changes are implemented. CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed 206/206 tests and both browser builds.
+The module exposes five independent default-off options (title, description, chapters, thumbnail, audio). Audio resolution now handles direct and nested track descriptors, corrects inverted `isDefault` flags when a unique top-level marker is available, prefers non-auto-dubbed tracks and passes the full track object. Shorts player support, video-ID scoping and restore behavior that does not override later user track changes are implemented. CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed 206/206 tests and both browser builds.
 
 Tests include focused resolver unit cases plus source assertions for the remaining module behavior; they do not execute the live YouTube DOM/player. Before acceptance, test each option in current Chrome/Firefox, including inverted default flags, Shorts, SPA video navigation, missing metadata, absent audio APIs, module stop/start and observer/timer cleanup. The standalone userscript/source mapping is still missing; locate the original input or document an explicit exception.
 

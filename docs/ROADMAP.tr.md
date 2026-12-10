@@ -4,7 +4,7 @@
 
 ## Güncel temel — dev.41 (main)
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 - Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Testleri statik kaynak kontrolleridir; Chrome/Firefox canlı kabulü beklemektedir.
 - dev.21 toolbar/import işaretleri kullanıcı testinde başarısızdı; sonraki kod düzeltmelerinden sonra tekrar kabul edildiğine dair kanıt yoktur.
@@ -19,7 +19,7 @@ Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olara
 - Observer izleme sayfasına bağlanır; beş seçenek de kapalıyken kurulmaz ve cleanup sırasında kaldırılır.
 - Ses değişikliği için açık `audioIsDefault` işareti ve bilinen mevcut ses kanalı gerekir. Kullanıcının sonradan seçtiği ses kanalı zorla değiştirilmez.
 
-Son dal CI'ı [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) 202/202 otomatik testi ve iki tarayıcı derlemesini geçti. Testler kaynak düzeyinde regresyon kontrolleri içerir; tam DOM simülasyonu veya canlı YouTube kabul testi değildir.
+Son dal CI'ı [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) 202/202 otomatik testi ve iki tarayıcı derlemesini geçti. Testler kaynak düzeyinde regresyon kontrolleri içerir; tam DOM simülasyonu veya canlı YouTube kabul testi değildir.
 
 Kalan kabul kapıları:
 1. Beş seçeneği güncel Chrome ve Firefox'ta özgün/otomatik çevrilmiş metadata, bölüm değişimi, küçük resim varyantları ve çoklu ses kanallarıyla canlı test et.
@@ -198,11 +198,11 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 
 ## 2026-12-10 depo denetimi — dev.41
 
-- Güncel `main`: `b2889564c8ed19dd3dc096cdf85d5bceda4230902c46202c54170699b104b3a5`; paket sürümü `0.1.0-dev.41`.
+- Güncel `main`: kod baseline commit `6ddde31c5995a709bad269cdd32d1ab5918ca0e7bbda0ad4f68eaed9b0013624`; paket sürümü `0.1.0-dev.41`.
 - Açık PR: 0. PR #8 ve #9 mevcut main geçmişine birleştirilmiştir.
-- Son CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400): statik kontrol, 206/206 test, Chrome/Firefox build ve artifact yüklemeleri başarılı.
+- Son CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114): statik kontrol, 206/206 test, Chrome/Firefox build ve artifact yüklemeleri başarılı.
 - GitHub Releases: henüz yayın yok. CI artifact'i GitHub Release değildir.
-- Depo 159 dosya ve main dışı 10 branch içeriyor. `dev-20-watch-layout-and-icons` main'in 45 commit gerisinde ve ileri commit taşımıyor. Diğer dokuz branch ayrışmış veya ileri commit içeriyor; topluca silinmemelidir. Bağlı GitHub işlemleri branch silmeyi desteklemediğinden hiçbir branch silinmedi.
+- Depo 159 dosya ve main dışı 10 branch içeriyor. `dev-20-watch-layout-and-icons` main'in 55 commit gerisinde ve ileri commit taşımıyor. Diğer dokuz branch ayrışmış veya ileri commit içeriyor; topluca silinmemelidir. Bağlı GitHub işlemleri branch silmeyi desteklemediğinden hiçbir branch silinmedi.
 - Dört ardışık CI başarısızlığının ortak nedeni `tests/manifests.test.mjs` içindeki eski `attributeFilter` beklentisiydi. Sonraki main commit'leri beklentiyi güncelledi; son CI başarılıdır.
 
 ## 2026-12-10 öncelik sırası
@@ -214,3 +214,21 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 5. **P1 — performans:** Home/Watch/Search/Shorts üzerinde CPU, long-task, heap ve observer ölçümü yapılmalı.
 6. **P2 — branch temizliği:** yalnızca tamamen entegre veya kesin olarak gereksiz olduğu kanıtlanan branch'ler silinmeli; benzersiz commit taşıyanlar korunmalı.
 7. **P2 — yayın:** canlı kabul, checksum ve kullanıcıya dönük paketler tamamlanmadan GitHub Release oluşturulmamalı.
+
+
+### Main dışı branch karşılaştırması (10.12.2026)
+
+| Branch | Main'e göre ileri | Main'e göre geri | Değişen dosya |
+|---|---:|---:|---:|
+| `dev/0.1.0-dev.20` | 13 | 54 | 11 |
+| `dev-19-final-validation` | 30 | 65 | 26 |
+| `dev-19-settings-active-state` | 30 | 65 | 26 |
+| `dev-20-watch-layout-and-icons` | 0 | 55 | 0 |
+| `docs/dev19-dev41-existing-md` | 3 | 40 | 24 |
+| `feature/dev30-full-parity` | 578 | 45 | 80 |
+| `feature/dev32-ui-and-segment-fixes` | 588 | 45 | 81 |
+| `feature/dev33-compact-ai-panel` | 1 | 21 | 79 |
+| `fix/dev20-stability` | 517 | 45 | 77 |
+| `fix/dev24-stability` | 335 | 45 | 68 |
+
+İleri/geri değerleri GitHub compare sonucu commit farklarıdır; büyük ileri sayılar tek başına tüm kodun main'e eklenmediği anlamına gelmez. Dosya farkları ve commit içerikleri branch bazında incelenmeden silme yapılmamalıdır.
