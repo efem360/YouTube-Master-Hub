@@ -12,6 +12,7 @@ test("toolbar click is acknowledged, queued during bootstrap, and has a storage 
   assert.match(background, /panel\.toggleRequest/);
   assert.ok(background.includes("tabTokens.set(tabId, panelState.tabToken)"));
   assert.ok(background.includes("const tabToken = tabTokens.get(tab.id)"));
+  assert.match(background, /if \(changeInfo\?\.url\) tabTokens\.delete\(tabId\)/);
   assert.match(entry, /pendingPanelToggle = !pendingPanelToggle/);
   assert.match(entry, /tabToken: diagnosticsTabToken/);
   assert.ok(entry.includes("toggleRequest.tabToken === diagnosticsTabToken"));
