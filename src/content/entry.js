@@ -95,6 +95,15 @@
     let settingsSourceVersion = await storage.get("panel.settingsSourceVersion", "0.1.0-dev.37");
     let importBadgePending = await storage.get("panel.importBadgePending", false) === true;
     let importBadgeOpened = await storage.get("panel.importBadgeOpened", false) === true;
+    let importBadgeSource = await storage.get("panel.importBadgeSource", "") === "backup-import-v1";
+    // Earlier dev builds also raised this flag during ordinary version upgrades.
+    // Only a marker written by the explicit import flow is trusted from now on.
+    if (importBadgePending && !importBadgeSource) {
+      importBadgePending = false;
+      importBadgeOpened = false;
+      await storage.set("panel.importBadgePending", false);
+      await storage.set("panel.importBadgeOpened", false);
+    }
     let badgeStateWrite = Promise.resolve();
     const modules = [
       globalThis.YTMH.createPlaybackSpeedModule(storage),
@@ -162,6 +171,7 @@
           .then(async () => {
             await storage.set("panel.importBadgePending", false);
             await storage.set("panel.importBadgeOpened", false);
+            await storage.set("panel.importBadgeSource", false);
             await storage.set("panel.settingsSourceVersion", BUILD_VERSION);
           })
           .catch(() => {});
@@ -209,7 +219,7 @@
       panel?.syncStorageChanges?.(changes);
 
       if (changes["panel.settingsSourceVersion"] || changes["panel.importBadgePending"] ||
-          changes["panel.importBadgeOpened"]) {
+          changes["panel.importBadgeOpened"] || changes["panel.importBadgeSource"]) {
         if (changes["panel.settingsSourceVersion"]) {
           settingsSourceVersion = typeof changes["panel.settingsSourceVersion"].newValue === "string"
             ? changes["panel.settingsSourceVersion"].newValue : BUILD_VERSION;
@@ -219,6 +229,9 @@
         }
         if (changes["panel.importBadgeOpened"]) {
           importBadgeOpened = changes["panel.importBadgeOpened"].newValue === true;
+        }
+        if (changes["panel.importBadgeSource"]) {
+          importBadgeSource = changes["panel.importBadgeSource"].newValue === "backup-import-v1";
         }
         for (const module of modules) {
           module.isNew = importBadgePending && (
