@@ -65,9 +65,9 @@
           "media",
           "GET"
         ),
-        untrustedScriptletInjected: /jsonPrune\\(/.test(untrustedCosmetics.injected_script),
-        trustedScriptletDeniedByDefault: !/trustedEditInboundObject\\(/.test(untrustedCosmetics.injected_script),
-        trustedScriptletAllowedExplicitly: /trustedEditInboundObject\\(/.test(trustedCosmetics.injected_script),
+        untrustedScriptletInjected: /jsonPrune\(/.test(untrustedCosmetics.injected_script),
+        trustedScriptletDeniedByDefault: !/trustedEditInboundObject\(/.test(untrustedCosmetics.injected_script),
+        trustedScriptletAllowedExplicitly: /trustedEditInboundObject\(/.test(trustedCosmetics.injected_script),
         engineNotExposedOnPageGlobal: typeof window.WasmEngine === "undefined"
       };
       const failed = Object.entries(checks).filter(([, value]) => value !== true).map(([key]) => key);
