@@ -17,8 +17,8 @@ const modules = [
 ];
 
 test("dev.34 package version is synchronized", async () => {
-  assert.equal(pkg.version, "0.1.0-dev.41");
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.41"'));
+  assert.equal(pkg.version, "0.1.0-dev.42");
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.42"'));
 });
 
 for (const [id, factory, path] of modules) {
@@ -100,7 +100,8 @@ test("Other tab controls stay hidden in Features and imported modules reveal the
   assert.ok(panel.includes(".about-sections[hidden] { display:none !important; }"));
   assert.ok(panel.includes("const collapsed = !state.expandedCategories.has(category)"));
   assert.ok(!panel.includes("const hasNewModule = grouped.get(category).some(module => module.isNew === true)"));
-  assert.ok(entry.includes("module.isNew === true ||"));
+  assert.ok(entry.includes("Boolean(setting.introducedInVersion)"));
+  assert.ok(!entry.includes("module.isNew === true ||"));
   const blacklist = await read("src/modules/blacklist-manager.js");
   const tabbed = await read("src/modules/tabbed-watch-layout.js");
   const wallpaper = await read("src/modules/custom-wallpaper.js");
