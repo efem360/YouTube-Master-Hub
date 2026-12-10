@@ -13,3 +13,4 @@ Thumbs.db
 .env.*
 !.env.example
 target/
+experiments/adblock-rust/wasm-prototype/pkg/
