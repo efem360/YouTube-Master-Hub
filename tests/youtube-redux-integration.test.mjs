@@ -58,3 +58,27 @@ test("Redux numeric and free-text controls are supported by the panel", async ()
   assert.match(panel, /setting\.type === "number" \|\| setting\.type === "text"/);
   assert.match(panel, /setting\.type === "text"/);
 });
+
+
+test("Redux storage bridge always supplies a complete settings object", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.match(source, /const normalizedSettings = \{\s*\.\.\.REDUX_DEFAULTS/);
+  assert.match(source, /result\.reduxSettings = \{ \.\.\.normalizedSettings \}/);
+  assert.match(source, /await storage\.set\("youtubeRedux\.settings", normalizedSettings\)/);
+  assert.doesNotMatch(source, /result\.reduxSettings\[i\] = defaultSettings\[i\]/);
+});
+
+test("Redux SPA navigation uses YouTube events instead of a permanent URL polling timer", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.match(source, /addEventListener\('yt-navigate-finish', handleReduxNavigation/);
+  assert.match(source, /addEventListener\('yt-page-data-updated', handleReduxNavigation/);
+  assert.doesNotMatch(source, /setInterval\(function\(\)\s*\{\s*if \(location\.pathname/);
+  assert.match(source, /while \(intervalsArray\.length\)/);
+});
+
+test("viewer mode avoids broad document-wide aria-label/title scans and forced innerText layout reads", async () => {
+  const source = await read("src/modules/viewer-mode.js");
+  assert.doesNotMatch(source, /\[aria-label\],\[title\]/);
+  assert.doesNotMatch(source, /el\.innerText/);
+  assert.match(source, /ytd-masthead ytd-topbar-menu-button-renderer/);
+});
