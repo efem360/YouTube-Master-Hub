@@ -1,0 +1,9 @@
+[package]
+name = "ytmh-resource-assembler-prototype"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+adblock = { version = "=0.13.6", features = ["resource-assembler"] }
+base64 = "0.23"
