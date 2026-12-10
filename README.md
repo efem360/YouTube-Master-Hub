@@ -24,7 +24,8 @@ A modular Manifest V3 YouTube control extension for Chrome and Firefox.
 4. [Feature and source workflow](docs/FEATURE-WORKFLOW.tr.md)
 5. [Roadmap and outstanding work](docs/ROADMAP.md)
 6. [Versioning and release gates](docs/RELEASE.md)
-7. [Source archive guide](sources/README.md)
+7. [Privacy policy](PRIVACY.md) · [Türkçe gizlilik politikası](PRIVACY.tr.md)
+8. [Source archive guide](sources/README.md)
 
 The historical change record lives in [CHANGELOG.md](CHANGELOG.md). This README is a project entry point, not a chronological development log.
 
