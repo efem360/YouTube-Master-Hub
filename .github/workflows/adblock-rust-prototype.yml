@@ -19,7 +19,7 @@ jobs:
     name: Rust toolchain + Node native binding
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
+      - name: Checkout Master Hub
         uses: actions/checkout@v4
 
       - name: Set up Node.js
@@ -48,3 +48,31 @@ jobs:
       - name: Capture real engine output
         working-directory: experiments/adblock-rust
         run: npm run check
+
+  ublock-resource-assembler:
+    name: Pinned uBlock resource assembly
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Master Hub
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned uBlock Origin source
+        uses: actions/checkout@v4
+        with:
+          repository: gorhill/uBlock
+          ref: 7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500
+          path: upstream/uBlock
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Report Rust toolchain
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Assemble pinned redirect resources
+        run: |
+          cargo run --locked --manifest-path experiments/adblock-rust/resource-assembler/Cargo.toml -- \
+            upstream/uBlock/src/web_accessible_resources \
+            upstream/uBlock/src/js/redirect-resources.js
