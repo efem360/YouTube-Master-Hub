@@ -6,7 +6,7 @@
 
   const makeIcon = state => Object.fromEntries([16, 32, 64, 128].map(size => [
     size,
-    `/icons/panel-${state}-${size}.png`
+    extensionApi.runtime.getURL(`icons/panel-${state}-${size}.png`)
   ]));
   const ICONS = {
     visible: makeIcon("active"),
@@ -29,11 +29,19 @@
   // initialization. A later subsystem failure must not disable the main button.
   async function handleActionClick(tab) {
     if (tab?.id == null) return;
-    tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
-    if (!tabSupported.get(tab.id)) {
-      tabVisibility.set(tab.id, false);
-      await applyTabState(tab.id);
-      return;
+    const tabUrl = typeof tab.url === "string" ? tab.url : "";
+    if (tabUrl) {
+      tabSupported.set(tab.id, isSupportedTabUrl(tabUrl));
+      if (!tabSupported.get(tab.id)) {
+        tabVisibility.set(tab.id, false);
+        await applyTabState(tab.id);
+        return;
+      }
+    } else {
+      // The browser may omit tab.url when the extension lacks the tabs
+      // permission. A toolbar click on a supported page must still be routed
+      // to its content script instead of being rejected as an unsupported tab.
+      tabSupported.delete(tab.id);
     }
 
     const requestId = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
@@ -43,11 +51,26 @@
         requestId
       });
       if (response?.ok === true || response?.queued === true) {
+        tabSupported.set(tab.id, true);
         await syncTabState(tab.id);
         return;
       }
     } catch (error) {
       console.debug("[YTMH] toolbar toggle message unavailable; using storage fallback:", error);
+    }
+
+    if (!tabSupported.has(tab.id)) {
+      try {
+        const refreshedTab = await extensionApi.tabs.get(tab.id);
+        if (typeof refreshedTab?.url === "string") {
+          tabSupported.set(tab.id, isSupportedTabUrl(refreshedTab.url));
+        }
+      } catch {}
+    }
+    if (tabSupported.get(tab.id) === false) {
+      tabVisibility.set(tab.id, false);
+      await applyTabState(tab.id);
+      return;
     }
 
     const tabToken = tabTokens.get(tab.id);
@@ -65,10 +88,6 @@
     await syncTabState(tab.id);
   }
   action.onClicked?.addListener(handleActionClick);
-
-  // Keep panel state reporting independent from the larger API-message router.
-  extensionApi.runtime.onMessage?.addListener((message, sender) => {
-  });
 
   // Cross-origin API requests must originate in the extension context, not
   // from a YouTube content script. Content-script fetch is subject to page
@@ -501,8 +520,8 @@
       try {
         // Single-size fallback keeps the toolbar usable if a browser rejects
         // a multi-resolution path dictionary.
-        await action.setIcon({ tabId, path: "/icons/panel-" +
-          (state === "visible" ? "active" : state === "active" ? "closed" : "passive") + "-16.png" });
+        await action.setIcon({ tabId, path: extensionApi.runtime.getURL("icons/panel-" +
+          (state === "visible" ? "active" : state === "active" ? "closed" : "passive") + "-16.png") });
         iconError = null;
       } catch (fallbackError) {
         console.error("[YTMH] toolbar icon update failed:", error, fallbackError);
