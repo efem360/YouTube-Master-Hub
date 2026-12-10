@@ -6,12 +6,24 @@
 
 - Package: `0.1.0-dev.41`; branch: `feature/dev33-compact-ai-panel`.
 - PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) is open and unmerged; its base is the dev.32 branch.
-- Latest observed branch-head workflow [48546058182](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) succeeded; no verified test count was exposed.
+- Latest dev.41 branch-head workflow [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) succeeded: 200/200 tests, Chrome and Firefox builds. This is automated validation only. The docs merge triggered `main` workflow [48563380102](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563380102), which failed 17/85 tests on the older `main` source baseline; do not conflate it with the dev.41 branch run.
 - Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
 - The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.
 - Current open work is tracked in this roadmap. Historical version movement is recorded in [CHANGELOG.md](../CHANGELOG.md).
 
 Older dev.21–dev.24 priority records below are retained as historical acceptance context.
+
+## Priority 0 — dev.41 Anti-Translate acceptance and fixes
+
+1. Implement per-option rollback: when title, description, chapters, thumbnail or audio is switched off, restore only that feature's captured pre-change state immediately. Preserve all original attributes, including thumbnail `srcset`, not just the `src` value.
+2. Make snapshots video-scoped. Reset/capture title, description, chapter and audio baselines on every video-ID change; do not reuse the first video's WeakMap baseline when YouTube reuses DOM/player nodes during SPA navigation.
+3. Scope the observer to the watch metadata, chapter label and player thumbnail/audio surfaces. Do not install it when every content option is off; ignore mutations caused by the module itself and disconnect all observers/listeners/timers on stop.
+4. Verify audio semantics. A track marked `audioIsDefault` or `isDefault` is only a default-track signal; confirm it represents original-language audio before selecting it. If the player cannot identify the original track, leave audio unchanged.
+5. Replace regex-only source assertions with behavior tests for each option's enable/disable rollback, missing metadata, SPA video changes, player replacement, audio-track absence, responsive thumbnail restoration and cleanup.
+6. Run live acceptance in current Chrome and Firefox: original and auto-translated title/description, chapters, thumbnail and dubbing; test signed-in/out states, videos with no chapters, videos with multiple audio tracks, navigation without full reload, and module/option toggles.
+7. Resolve delivery parity: decide whether Anti-Translate is intentionally WebExtension-only or must also have a matching archived source and standalone userscript. Do not mark the feature accepted until that decision is documented.
+
+The dev.41 branch CI is green (200/200 tests and both browser builds), but all seven items above remain open until verified.\n
 
 ## Priority 0 — dev.24 fix acceptance
 
