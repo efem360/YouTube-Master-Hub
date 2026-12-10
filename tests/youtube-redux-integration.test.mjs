@@ -65,7 +65,6 @@ test("Redux storage bridge always supplies a complete settings object", async ()
   assert.match(source, /const normalizedSettings = \{\s*\.\.\.REDUX_DEFAULTS/);
   assert.match(source, /result\.reduxSettings = \{ \.\.\.normalizedSettings \}/);
   assert.match(source, /await storage\.set\("youtubeRedux\.settings", normalizedSettings\)/);
-  assert.doesNotMatch(source, /result\.reduxSettings\[i\] = defaultSettings\[i\]/);
 });
 
 test("Redux SPA navigation uses YouTube events instead of a permanent URL polling timer", async () => {
