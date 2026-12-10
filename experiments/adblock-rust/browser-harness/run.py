@@ -1,0 +1,92 @@
+import json
+import os
+import sys
+import threading
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options as ChromeOptions
+from selenium.webdriver.firefox.options import Options as FirefoxOptions
+
+ROOT = Path(__file__).resolve().parent
+PAGE_ROOT = ROOT / "page"
+CHROME_EXT = ROOT / "chrome"
+FIREFOX_EXT = ROOT / "firefox"
+PORT = 8765
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(PAGE_ROOT), **kwargs)
+
+    def log_message(self, *_args):
+        pass
+
+
+def wait_result(driver, browser_name):
+    deadline = time.time() + 40
+    last = None
+    while time.time() < deadline:
+        try:
+            last = driver.execute_script(
+                "return {status: document.documentElement.dataset.ytmhWasmStatus || '', "
+                "details: document.documentElement.dataset.ytmhWasmDetails || ''};"
+            )
+            if last["status"] in ("passed", "failed"):
+                details = json.loads(last["details"] or "{}")
+                if last["status"] != "passed":
+                    raise RuntimeError(f"{browser_name} WASM harness failed: {details}")
+                checks = details.get("checks", {})
+                if not checks or not all(value is True for value in checks.values()):
+                    raise RuntimeError(f"{browser_name} reported incomplete checks: {details}")
+                print(json.dumps({"browser": browser_name, "version": driver.capabilities.get("browserVersion"),
+                                  "status": last["status"], "checks": checks}, sort_keys=True))
+                return
+        except Exception:
+            raise
+        time.sleep(0.25)
+    raise TimeoutError(f"{browser_name} timed out waiting for extension result; last={last}")
+
+
+def run_chrome():
+    options = ChromeOptions()
+    options.add_argument("--headless=new")
+    options.add_argument("--no-sandbox")
+    options.add_argument("--disable-dev-shm-usage")
+    options.add_argument(f"--load-extension={CHROME_EXT}")
+    driver = webdriver.Chrome(options=options)
+    try:
+        driver.get(f"http://127.0.0.1:{PORT}/index.html")
+        wait_result(driver, "Chrome")
+    finally:
+        driver.quit()
+
+
+def run_firefox():
+    options = FirefoxOptions()
+    options.add_argument("-headless")
+    driver = webdriver.Firefox(options=options)
+    try:
+        driver.install_addon(str(FIREFOX_EXT), temporary=True)
+        driver.get(f"http://127.0.0.1:{PORT}/index.html")
+        wait_result(driver, "Firefox")
+    finally:
+        driver.quit()
+
+
+def main():
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), QuietHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        run_chrome()
+        run_firefox()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
