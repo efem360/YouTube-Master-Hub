@@ -2,6 +2,10 @@
 
 > **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
+## Repository workflow
+
+`main` is the only working branch. Routine changes are committed directly to `main`; do not create feature/fix branches or pull requests unless a technical constraint or an explicit user request requires one. Update only the existing document affected by a change. Do not create a new Markdown file unless no existing document can hold genuinely independent reference material. A standalone Tampermonkey script is optional and is produced only when explicitly requested or required by the feature scope.
+
 ## Requirements
 
 - Node.js 20 or newer
