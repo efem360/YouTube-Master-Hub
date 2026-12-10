@@ -1,40 +1,42 @@
-# Kaynak Sahipliği ve Lisans Metadata'sı
+# Lisans ve Kaynak Kökeni
 
-> **Güncel proje temeli:** dev.41 · `feature/dev33-compact-ai-panel` dalı · PR #8 açık/birleştirilmemiş. Bu belgedeki sahiplik ve metadata politikası geçerlidir; hukuki sahipliği bağımsız olarak doğrulamaz. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
+> Denetim durumu: 10.12.2026. Bu belge depo düzeyinde kaynak kökeni incelemesidir; hukuki görüş veya tüm dosyaların sahipliğinin doğrulandığı anlamına gelmez.
 
-## Proje sahibinin beyanı
+## Kapsam
 
-Proje sahibi, çalışma ve kaynak materyallerinin kendisine ait olduğunu, arşivdeki JavaScript dosyalarının lisans başlıklarını ise hayali olarak girdiğini belirtmiştir. Bu proje talimatı kapsamında söz konusu başlıklar gerçek lisans beyanı olarak kabul edilmeyecek; özellik aktarımını engellemek, ertelemek veya sırasını değiştirmek için kullanılmayacaktır.
+Depoda iki ayrı kapsam vardır:
 
-Bu kayıt proje sahibinin beyanını yansıtır. Yazarlık, sahiplik veya hukuki durumu bağımsız olarak doğrulamaz ve hukuki görüş değildir.
+1. **Dağıtılan WebExtension:** `scripts/build.mjs` tarafından `src/`, `icons/` ve oluşturulan manifest dosyalarından derlenir.
+2. **Kaynak arşivi:** `sources/` ve `sources/incoming/`. Bu dosyalar referans girdileridir; WebExtension paketine kopyalanmaz.
 
-## Aktarım politikası
+Kaynak başlığı incelenmesi gereken bir delildir; tek başına sahiplik veya lisansın kesin kanıtı değildir. Bir başlığın hayali olduğu yönündeki beyan da üçüncü taraf telif ve lisans yükümlülüklerini ortadan kaldırmaz. Bu denetim depo geneli için tek bir lisans seçmez. [Çözümlenmemiş Kaynak Kökeni](UNRESOLVED-SOURCES.tr.md) maddeleri çözülmeden kök `LICENSE` eklenmemelidir.
 
-- Kaynak dosyadaki hayali lisans başlığını aktarım engeli olarak kullanma.
-- Kaynak dosyalarını sağlandıkları biçimde koru; metadata'yı sessizce değiştirme.
-- Yinelenen ve örtüşen kaynak uygulamalarını davranışlarına göre birleştir.
-- Harici kütüphaneleri, uzak betikleri, polyfill'leri, API'leri, proxy uç noktalarını, ağ isteklerini ve veri işleme biçimlerini teknik/güvenlik bağımlılığı olarak incele.
-- Eklentiye uzaktan çalıştırılabilir kod ekleme.
-- Bir özellik açıkça belgelenmiş ağ isteği gerektirmedikçe kullanıcı verisini yerel tut.
-- Kaynak-modül eşlemesini ve bilerek aktarılmayan davranışları belgele.
+## Tespit edilen üçüncü taraf kodları
 
-## Teknik inceleme zorunluluğu sürer
+- `src/modules/anti-translate.js`: ses parçası ayrıştırma/varsayılan işaret stratejisinin YouTube-Enhancer projesinden uyarlandığı belirtiliyor. Copyright (c) 2023 Nathaniel Farley, MIT. MIT bildirimi [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) içindedir ve derlenen paketlere kopyalanır.
+- `sources/efem360 YouTube Yaş Sınırı Atlama.js` ve aynı gövdeyi içeren `sources/efem360 YouTube Sekmeli Görünüm.js`: Simple YouTube Age Restriction Bypass, MIT. Yalnızca arşivdedir; derlemeye girmez.
+- `sources/efem360 YouTube Yapay Zeka İçerik Filtresi.js`: kendisini Weedout for YouTube tabanlı Slopout fork'u olarak tanımlar; MIT atfı korunmalıdır. Yalnızca arşivdedir.
+- `sources/incoming/efem360 YouTube Kullanıcı Engelleyici.js`: MIT lisanslı GM4 Polyfill harici `@require` bağımlılığı içerir. Yalnızca arşivdedir; polyfill derlemeye dahil değildir.
+- `sources/incoming/efem360 YouTube Beğenmeme Sayacı.js`: Return YouTube Dislike 3.2.2 ile eşleşen kod ve GPL-3.0 kökeni içerir. Yalnızca arşivdedir; mevcut derlemeye girmez.
+- `sources/incoming/efem360 YouTube Gelişmiş Kontrol Paneli.js`: Nova YouTube yapıları içerir; kesin upstream diff'i tamamlanana kadar muhtemel Apache-2.0 türevi arşiv girdisi olarak ele alınır. Yalnızca arşivdedir.
 
-Lisans engelinin olmaması teknik riskleri ortadan kaldırmaz. Özellikle:
-- Yaş Sınırı Atlama kaynağı alternatif proxy/ağ yolları kullanır; gizlilik, güvenilirlik ve veri aktarımı incelenmelidir.
-- YouTube Music kaynağı oynatma/ses davranışını değiştirir, reklam geçişlerini yönetir ve ses parçalarını IndexedDB'de saklar; kaynak kullanımı ve önbellek temizliği incelenmelidir.
-- Ask otomasyonu YouTube'un dahili paneli ve kuyruk kontrolleriyle etkileşir; odak, gezinme ve kısayollar test edilmelidir.
-- Abonelik senkronizasyonları YouTube'un dahili uç noktalarını çağırabilir; sonuç kesin değilse kayıtları silme.
-- Karaliste ve AI filtreleri büyük akışları tarayabilir; observer, CPU ve bellek maliyetini ölç.
+WebExtension kaynak incelemesinde ilgili modüllerde SponsorBlock veya DeArrow kaynak kodunun doğrudan kopyalandığı tespit edilmedi. API/veri koşulları yazılım lisanslarından ayrıdır.
 
-## Tamamlanma kuralı
+## API ve servis atıfları
 
-Hiçbir özellik, arşivdeki lisans başlığı nedeniyle dışarıda bırakılamaz veya ertelenemez. Özellikler teknik bağımlılık, doğruluk, güvenlik, gizlilik, performans veya kabul testleri nedeniyle sıralanabilir. Proje ancak gerçek kaynaklarda bulunan kullanıcıya dönük tüm özellikler ve alt işlevler uygulanıp Chrome ve Firefox'ta kabul edildiğinde tamamlanır.
+Return YouTube Dislike API, GPL lisanslı RYD userscript'inden ayrı bir harici servistir. API'nin kullanıldığı yerlerde https://returnyoutubedislike.com adresine atıf korunmalı ve güncel kullanım koşullarına/sınırlarına uyulmalıdır.
 
-## dev.22 kaynak ve teslimat kaydı
+SponsorBlock API/veri kullanımı, CC BY-NC-SA 4.0 atıf, ticari olmayan kullanım ve aynı lisansla paylaşım koşulları dahil yayımlanmış veri koşullarına tabidir. Bu koşulların DeArrow verisine otomatik uygulandığı varsayılmamalı; DeArrow koşulları ayrıca doğrulanmalıdır.
 
-Yeni dört modül ve iki yeni bağımsız Tampermonkey betiği proje sahibinin GPL-3.0 lisanslı kaynak havuzuna eklenmiştir. `sources/incoming/` altındaki sekiz girdi değiştirilmeden korunur. Harici Return YouTube Dislike servisi ve sağlanan yaş atlatma kaynağı, kaynak kodunun lisansından bağımsız veri akışı/gizlilik incelemesine tabidir.
+## Dağıtım kuralları
 
-## dev.22 kaynak ve teslimat kaydı
+- Üçüncü taraf bildirimlerini kapsadıkları kodla birlikte tutun; üçüncü taraf kodunu bütünüyle proje sahibinin yazdığı şeklinde tanımlamayın.
+- Gerekli telif, lisans, atıf ve değişiklik bildirimlerini koruyun.
+- Arşiv girdilerini ayrıca incelenip bilinçli olarak dahil edilmedikçe eklenti paketine almayın.
+- Kod kopyalandığında, uyarlandığında veya vendored olarak eklendiğinde köken denetimini tekrarlayın.
+- İkon çizimleri ile YouTube/Premium logo varlıklarının haklarını ayrıca değerlendirin; Git commit yazarı olmak görsel haklarını veya marka iznini kanıtlamaz.
+- Başarılı derleme veya mağaza gönderimi lisans uygunluğu kanıtı değildir.
 
-Yeni dört modül ve iki yeni bağımsız Tampermonkey betiği proje sahibinin GPL-3.0 lisanslı kaynak havuzuna eklenmiştir. `sources/incoming/` altındaki sekiz girdi değiştirilmeden korunur. Harici Return YouTube Dislike servisi ve sağlanan yaş atlatma kaynağı, kaynak kodunun lisansından bağımsız veri akışı/gizlilik incelemesine tabidir.
+## Henüz verilmemiş karar
+
+Bu denetim depo geneli için MIT, GPL-3.0, Apache-2.0 veya All Rights Reserved seçmez. Kaynak arşivinde farklı ve çözümlenmemiş kökenler vardır. Dağıtılan eklentide en az bir MIT türevi kod uyarlaması belirlenmiştir ve bildiriminin pakette bulunması gerekir. Depo lisansı seçilmeden önce [Çözümlenmemiş Kaynak Kökeni](UNRESOLVED-SOURCES.tr.md) maddelerini çözün; ikon ve görsel haklarını doğrulayın.
