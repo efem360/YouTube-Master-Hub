@@ -6,7 +6,7 @@
 
   const makeIcon = state => Object.fromEntries([16, 32, 64, 128].map(size => [
     size,
-    `icons/panel-${state}-${size}.png`
+    `/icons/panel-${state}-${size}.png`
   ]));
   const ICONS = {
     visible: makeIcon("active"),
@@ -501,7 +501,7 @@
       try {
         // Single-size fallback keeps the toolbar usable if a browser rejects
         // a multi-resolution path dictionary.
-        await action.setIcon({ tabId, path: "icons/panel-" +
+        await action.setIcon({ tabId, path: "/icons/panel-" +
           (state === "visible" ? "active" : state === "active" ? "closed" : "passive") + "-16.png" });
         iconError = null;
       } catch (fallbackError) {
