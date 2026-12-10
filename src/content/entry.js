@@ -200,12 +200,6 @@
     extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
       if (areaName !== "local") return;
       const probe = changes["diagnostics.syncProbe"]?.newValue;
-      if (probe && typeof probe.id === "string" && Number.isFinite(probe.startedAt)) {
-        storage.set("diagnostics.syncAck." + diagnosticsTabToken, {
-          id: probe.id,
-          receivedAt: Date.now()
-        }).catch(() => {});
-      }
       if (changes["panel.active"]) {
         const next = changes["panel.active"].newValue !== false;
         if (next !== hubActive) {
@@ -249,9 +243,20 @@
       }
 
       if (manager && typeof manager.syncExternalChanges === "function") {
-        manager.syncExternalChanges(changes).then(() => {
+        manager.syncExternalChanges(changes).then(async () => {
           panel?.updateModules?.(manager.list());
+          if (probe && typeof probe.id === "string" && Number.isFinite(probe.startedAt)) {
+            await storage.set("diagnostics.syncAck." + diagnosticsTabToken, {
+              id: probe.id,
+              receivedAt: Date.now()
+            });
+          }
         }).catch(error => console.error("[YTMH] cross-tab settings synchronization failed:", error));
+      } else if (probe && typeof probe.id === "string" && Number.isFinite(probe.startedAt)) {
+        storage.set("diagnostics.syncAck." + diagnosticsTabToken, {
+          id: probe.id,
+          receivedAt: Date.now()
+        }).catch(() => {});
       }
     });
 
