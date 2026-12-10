@@ -4,7 +4,7 @@
   const action = extensionApi?.action || extensionApi?.browserAction;
   if (!extensionApi?.runtime || !action) return;
 
-  const makeIcon = state => Object.fromEntries([16, 24, 32, 64, 128, 256, 512].map(size => [
+  const makeIcon = state => Object.fromEntries([16, 32, 64, 128].map(size => [
     size,
     `icons/panel-${state}-${size}.png`
   ]));
@@ -447,14 +447,29 @@
   async function applyTabState(tabId) {
     if (tabId == null) return;
     const state = stateForTab(tabId);
+    let iconError = null;
     try {
       await action.setIcon({ tabId, path: ICONS[state] });
+    } catch (error) {
+      iconError = error;
+      try {
+        // Single-size fallback keeps the toolbar usable if a browser rejects
+        // a multi-resolution path dictionary.
+        await action.setIcon({ tabId, path: "icons/panel-" +
+          (state === "visible" ? "active" : state === "active" ? "closed" : "passive") + "-16.png" });
+        iconError = null;
+      } catch (fallbackError) {
+        console.error("[YTMH] toolbar icon update failed:", error, fallbackError);
+      }
+    }
+    try {
       await action.setTitle({ tabId, title: TITLES[state] });
     } catch (error) {
       if (!/tab|closed|invalid/i.test(String(error?.message || error))) {
-        console.warn("[YTMH] toolbar state update failed:", error);
+        console.warn("[YTMH] toolbar title update failed:", error);
       }
     }
+    return !iconError;
   }
 
   async function syncAllTabs() {
@@ -672,19 +687,38 @@
     void syncTabState(addedTabId);
   });
 
-  action.onClicked?.addListener(tab => {
+  action.onClicked?.addListener(async tab => {
     if (tab?.id == null) return;
     tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
     if (!tabSupported.get(tab.id)) {
       tabVisibility.set(tab.id, false);
-      void applyTabState(tab.id);
+      await applyTabState(tab.id);
       return;
     }
+
+    const requestId = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
     try {
-      const pending = extensionApi.tabs.sendMessage(tab.id, { type: "YTMH_TOGGLE_PANEL" });
-      pending?.then?.(() => syncTabState(tab.id)).catch?.(error => console.debug("[YTMH] panel toggle message unavailable:", error));
+      const response = await extensionApi.tabs.sendMessage(tab.id, {
+        type: "YTMH_TOGGLE_PANEL",
+        requestId
+      });
+      if (response?.ok === true || response?.queued === true) {
+        await syncTabState(tab.id);
+        return;
+      }
     } catch (error) {
-      console.debug("[YTMH] panel toggle message unavailable:", error);
+      console.debug("[YTMH] toolbar toggle message unavailable; using storage fallback:", error);
     }
+
+    // A storage event is a second delivery path for tabs whose content script
+    // is still booting or whose runtime message channel was interrupted.
+    try {
+      await extensionApi.storage.local.set({
+        "panel.toggleRequest": { id: requestId, requestedAt: Date.now() }
+      });
+    } catch (error) {
+      console.error("[YTMH] toolbar toggle fallback failed:", error);
+    }
+    await syncTabState(tab.id);
   });
 })();
