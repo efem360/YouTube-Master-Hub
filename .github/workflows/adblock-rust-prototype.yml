@@ -1,0 +1,50 @@
+name: adblock-rust prototype
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "experiments/adblock-rust/**"
+      - ".github/workflows/adblock-rust-prototype.yml"
+  pull_request:
+    paths:
+      - "experiments/adblock-rust/**"
+      - ".github/workflows/adblock-rust-prototype.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-native-prototype:
+    name: Rust toolchain + Node native binding
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Report toolchain versions
+        run: |
+          node --version
+          npm --version
+          rustc --version
+          cargo --version
+
+      - name: Install native binding
+        working-directory: experiments/adblock-rust
+        run: npm install --no-audit --no-fund
+
+      - name: Run compatibility tests
+        working-directory: experiments/adblock-rust
+        run: npm test
+
+      - name: Capture real engine output
+        working-directory: experiments/adblock-rust
+        run: npm run check
