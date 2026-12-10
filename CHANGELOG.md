@@ -134,7 +134,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - GitHub Actions Run #943 passed: npm run check, npm test, Chrome/Firefox builds and both artifact uploads completed successfully.
 - Live Chrome/Firefox acceptance for Remix placement, DeArrow title/thumbnail replacement, and SponsorBlock manual/undo behavior has not been performed.
 - No CPU/Long Task/heap profile has been recorded; code-level performance measures are not presented as measured gains.
-- PR #5 remains open and must not be merged into main.
+- PR #5 was later closed without merging; its development line is preserved in the consolidated dev.41 tree.
 
 
 ## 0.1.0-dev.28 — Shorts lifecycle, SponsorBlock and native typography
@@ -158,7 +158,7 @@ This file records user-visible changes and repository history. Newest entries ap
 - Add regression coverage for Shorts media lifecycle, SponsorBlock registration/background transport and native dislike typography.
 - GitHub Actions [Run #892](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492) passed: `npm run check`, `npm test`, Chrome/Firefox builds and both artifact uploads. Chrome artifact [16329559142](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329559142), SHA-256 `6e2f74d7bae672dfcb5f3fd2ec6ab136151dc7764f8b28aa0d1619e1ab55a1b8`; Firefox artifact [16329324137](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329324137), SHA-256 `33c9cd9fdd4a6ad06b3b6be429a30970b1f43990c1347d804ee7b54303ed31e0`.
 - No live YouTube Chrome/Firefox acceptance test or CPU profile has been performed.
-- PR #5 remains open and must not be merged into main.
+- PR #5 was later closed without merging; its development line is preserved in the consolidated dev.41 tree.
 
 
 ## 0.1.0-dev.27 — Startup initialization optimization
