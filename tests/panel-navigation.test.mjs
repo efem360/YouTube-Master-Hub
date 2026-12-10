@@ -89,7 +89,7 @@ test("only settings and modules introduced in the current release receive persis
   const dearrow = await readFile(new URL("../src/modules/dearrow.js", import.meta.url), "utf8");
   const sponsorblock = await readFile(new URL("../src/modules/sponsorblock.js", import.meta.url), "utf8");
   assert.match(entry, /isCurrentRelease\(module\.introducedInVersion\)/);
-  assert.match(entry, /module\\.isNew = isCurrentRelease\\(module\\.introducedInVersion\\)/);
+  assert.match(entry, /module\.isNew = isCurrentRelease\(module\.introducedInVersion\)/);
   assert.match(entry, /isCurrentRelease\(setting\.introducedInVersion\)/);
   assert.match(entry, /const handlePanelVisibility = visible => notifyToolbarState\(visible\)/);
   assert.match(dearrow, /highlightedInVersion: "0\.1\.0-dev\.40"/);
