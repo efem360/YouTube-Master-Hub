@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.43", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.44", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -717,7 +717,7 @@
     diagnosticsActions.append(diagnosticsButton, diagnosticsCopyButton);
     diagnosticsContent.append(diagnosticsDescription, diagnosticsActions, diagnosticsOutput);
     const diagnosticsSection = makeOtherAccordion("Performans ve senkronizasyon ölçümü", diagnosticsContent);
-    if (version === "0.1.0-dev.43") {
+    if (version === "0.1.0-dev.44") {
       const diagnosticsLabel = diagnosticsSection.querySelector(".other-accordion-toggle span");
       if (diagnosticsLabel) {
         const newDot = document.createElement("i");
