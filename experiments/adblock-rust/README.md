@@ -9,18 +9,20 @@ This directory is deliberately isolated from the production extension.
 - An ordinary `googlevideo.com/videoplayback` media URL is not blocked by that rule.
 - A cosmetic selector can be returned for a YouTube page.
 - A small, pinned sample of upstream uAssets YouTube scriptlet filters can be ingested without treating ingestion as proof of scriptlet execution.
-- A separate Rust CLI uses adblock-rust's `resource-assembler` feature against a complete, commit-pinned uBlock Origin checkout and asserts that the `noop.js` resource and alias are assembled.
+- A separate Rust CLI assembles 50 redirect resources and 153 scriptlet/helper resources from the complete, commit-pinned uBlock Origin checkout.
+- Native engine tests verify scriptlet injection and explicit trust permission behavior.
+- CI compiles the adapter to `wasm32-unknown-unknown`, generates Node.js bindings, and executes the actual WASM binary. The three actual-WASM runtime tests pass.
 
 ## What it does not verify
 
-- It does not run inside Chrome or Firefox.
-- It does not produce or install DNR rules.
+- It does not yet run inside a Chrome or Firefox extension context.
+- It does not yet produce or install DNR rules.
 - It does not intercept browser network requests.
 - It now loads the pinned uBlock Origin ES-module registration graph through Node's native ESM loader and converts registered scriptlets/helpers into adblock-rust `Resource` descriptors, preserving aliases, dependency edges and trust metadata. CI validates the resulting engine injection for the pinned YouTube fixture.
 - It does not prove that YouTube's server-side inserted video ads are removed.
 - It does not modify the current `src/` ad-protection implementation.
 
-The npm package `adblock-rs` is a Node.js native addon, not a browser-ready WASM package. The Rust CLI is a separate native experiment using crate `adblock = 0.13.6`. Browser integration requires a separately built and validated WASM binding or a Rust-to-WASM adapter, plus explicit Chrome/Firefox request interception and DNR translation.
+The npm package `adblock-rs` is a Node.js native addon, not a browser-ready WASM package. The separate Rust adapter uses crate `adblock = 0.13.6` and is now compiled to WASM and runtime-tested under Node.js. Browser extension integration remains unverified and requires browser-target ESM validation, packaging, extension-context execution tests, and a separate design for network filtering and DNR translation.
 
 ## Run: existing Node prototype
 
@@ -68,5 +70,7 @@ The old `assemble_scriptlet_resources()` API handles the deprecated pre-ES-modul
 2. Implement and test an ES-module-aware scriptlet resource converter, including dependency closure and permission/trust metadata.
 3. Load assembled resources into the engine and assert actual `injected_script` output for the pinned YouTube filters.
 4. Test missing resources, unsupported aliases/parameters and trusted-scriptlet restrictions.
-5. Only after native tests pass, build and test the WASM prototype.
-6. Keep the current YouTube response filter active until browser integration and live acceptance pass.
+5. Native adapter tests, WASM target compilation, and actual WASM execution in Node.js are CI-verified.
+6. Validate the `wasm-bindgen --target web` ESM output before packaging it into either extension.
+7. Add isolated Chrome and Firefox extension-context tests; do not modify production ad filtering until those tests pass.
+8. Keep the current YouTube response filter active until browser integration and live acceptance pass.
