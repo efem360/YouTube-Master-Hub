@@ -1,6 +1,6 @@
 # Development, Testing and CI
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 ## Requirements
 
@@ -101,6 +101,6 @@ The new `dev22-feature-pack.test.mjs` checks syntax, registration, manifest entr
 
 ## dev.41 Anti-Translate review and acceptance boundary
 
-The module exposes five independent default-off options (title, description, chapters, thumbnail, audio). Automated tests currently assert source patterns and default values; they do not execute a representative YouTube DOM or prove live behavior. Before acceptance, test each option independently, option-off restoration, SPA navigation, player replacement, missing original metadata, audio-track API absence, module stop/start and observer/timer cleanup in Chrome and Firefox. The current observer watches the full document subtree; measure its callback volume and narrow its root/filter if possible. Verify a standalone userscript/source mapping or explicitly document why the dual-delivery rule is not applicable.
+The module exposes five independent default-off options (title, description, chapters, thumbnail, audio). Automated tests currently assert source patterns and default values; they do not execute a representative YouTube DOM or prove live behavior. Before acceptance, test each option independently, option-off restoration, SPA navigation, player replacement, missing original metadata, audio-track API absence, module stop/start and observer/timer cleanup in Chrome and Firefox. The active observer is scoped to the watch-page root; a temporary document-element observer is used only to discover the watch root. No observer is installed when all options are off. Live callback volume and browser behavior still need measurement. Verify a standalone userscript/source mapping or explicitly document why the dual-delivery rule is not applicable.
 
 See [CHANGELOG.md](../CHANGELOG.md) for the version history.

@@ -4,7 +4,7 @@
 
 ## Güncel temel — dev.41 (main)
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) `npm run check`, 203/203 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 - Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Testleri statik kaynak kontrolleridir; Chrome/Firefox canlı kabulü beklemektedir.
 - dev.21 toolbar/import işaretleri kullanıcı testinde başarısızdı; sonraki kod düzeltmelerinden sonra tekrar kabul edildiğine dair kanıt yoktur.
@@ -19,7 +19,7 @@ Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olara
 - Observer izleme sayfasına bağlanır; beş seçenek de kapalıyken kurulmaz ve cleanup sırasında kaldırılır.
 - Ses değişikliği için açık `audioIsDefault` işareti ve bilinen mevcut ses kanalı gerekir. Kullanıcının sonradan seçtiği ses kanalı zorla değiştirilmez.
 
-Son dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) 202/202 otomatik testi ve iki tarayıcı derlemesini geçti. Testler kaynak düzeyinde regresyon kontrolleri içerir; tam DOM simülasyonu veya canlı YouTube kabul testi değildir.
+Son dal CI'ı [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) 202/202 otomatik testi ve iki tarayıcı derlemesini geçti. Testler kaynak düzeyinde regresyon kontrolleri içerir; tam DOM simülasyonu veya canlı YouTube kabul testi değildir.
 
 Kalan kabul kapıları:
 1. Beş seçeneği güncel Chrome ve Firefox'ta özgün/otomatik çevrilmiş metadata, bölüm değişimi, küçük resim varyantları ve çoklu ses kanallarıyla canlı test et.
@@ -194,3 +194,23 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 3. Mevcut [özellik envanterini](MODULES.tr.md) ve kaynak kataloğunu incele; yeni özellik seçmeden önce fayda, örtüşme, izin ve risk sınıflandırması yap ve yalnızca seçilenleri tek tek aktar.
 4. Her iki tarayıcıda yükseltme, depolama korunumu, cleanup ve performansı doğrula.
 5. Üçüncü tarafa hesap/oturum kimlik bilgisi aktarımı tamamen kaldırılmadıkça Yaş Sınırı Atlama'yı kapsam dışında tut.
+
+
+## 2026-12-10 depo denetimi — dev.41
+
+- Güncel `main`: `b2889564c8ed19dd3dc096cdf85d5bceda4230902c46202c54170699b104b3a5`; paket sürümü `0.1.0-dev.41`.
+- Açık PR: 0. PR #8 ve #9 mevcut main geçmişine birleştirilmiştir.
+- Son CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130): statik kontrol, 203/203 test, Chrome/Firefox build ve artifact yüklemeleri başarılı.
+- GitHub Releases: henüz yayın yok. CI artifact'i GitHub Release değildir.
+- Depo 159 dosya ve main dışı 10 branch içeriyor. `dev-20-watch-layout-and-icons` main'in 45 commit gerisinde ve ileri commit taşımıyor. Diğer dokuz branch ayrışmış veya ileri commit içeriyor; topluca silinmemelidir. Bağlı GitHub işlemleri branch silmeyi desteklemediğinden hiçbir branch silinmedi.
+- Dört ardışık CI başarısızlığının ortak nedeni `tests/manifests.test.mjs` içindeki eski `attributeFilter` beklentisiydi. Sonraki main commit'leri beklentiyi güncelledi; son CI başarılıdır.
+
+## 2026-12-10 öncelik sırası
+
+1. **P0 — Anti-Translate ses seçimi:** ters `isDefault` işaretleri, tam track nesnesi, video ID yaşam döngüsü ve Shorts desteği güncel upstream ile karşılaştırılıp düzeltilmeli.
+2. **P0 — canlı kabul:** Anti-Translate, Katıl filtresi, RYD, SponsorBlock/DeArrow, reklam koruması ve panel davranışları Chrome/Firefox'ta test edilmeli.
+3. **P1 — kaynak parity:** Anti-Translate özgün kaynak dosyası ve bağımsız userscript bulunmalı veya istisna açıkça belgelenmeli.
+4. **P1 — kaynak eşitliği:** abonelik senkronizasyonu, yalnızca abonelik filtresi, SponsorBlock/DeArrow eksikleri ve kaynak katalog eşlemesi tamamlanmalı.
+5. **P1 — performans:** Home/Watch/Search/Shorts üzerinde CPU, long-task, heap ve observer ölçümü yapılmalı.
+6. **P2 — branch temizliği:** yalnızca tamamen entegre veya kesin olarak gereksiz olduğu kanıtlanan branch'ler silinmeli; benzersiz commit taşıyanlar korunmalı.
+7. **P2 — yayın:** canlı kabul, checksum ve kullanıcıya dönük paketler tamamlanmadan GitHub Release oluşturulmamalı.
