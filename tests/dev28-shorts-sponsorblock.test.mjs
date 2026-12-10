@@ -111,7 +111,7 @@ test("dev.37 version is consistently declared", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.45");
+  assert.equal(pkg.version, "0.1.0-dev.46");
   assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.45"/);
   assert.match(panel, /version = "0\.1\.0-dev\.45"/);
 });
