@@ -1,5 +1,7 @@
 # Mimari ve Proje Yapısı
 
+> **Güncel temel (2026-12-10):** paket `0.1.0-dev.41`, dal `feature/dev33-compact-ai-panel`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. Son tamamlanmış kod workflow'u [48546058182](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182), dokümantasyon commit'lerinden önceki `1c937475d906b4ebc57b573a203ae573e64c85f39805f9bebb8d2cc91434e02d` kod commit'i için başarılıdır. Dokümantasyon commit'i workflow'u [48554873142](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48554873142) son kontrolde çalışıyordu; doğrulanmış test adedi iddia edilmiyor. Anti-Translate beş bağımsız seçenekle varsayılan kapalıdır; testleri statik kaynak kontrolleridir, canlı YouTube kabulü değildir. [Sürüm geçmişi](../CHANGELOG.tr.md) ve [Ana backlog](ROADMAP.tr.md) belgelerine bakın. Aşağıdaki eski durum başlıkları tarihsel kayıttır; güncel temel olarak okunmamalıdır.
+
 ## Amaç
 
 YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, küçük ve yönetilebilir bir tarayıcı eklentisinde birleştirir. Mimari; düşük çalışma maliyeti, en az izin, modül izolasyonu, tarayıcılar arası uyumluluk ve geri alınabilir davranış üzerine kuruludur.
@@ -11,7 +13,7 @@ YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, k�
 ├── .github/workflows/       # Otomatik kontrol ve derleme
 ├── docs/                    # Mimari, geliştirme, modüller, yol haritası ve yayın belgeleri
 ├── scripts/                 # Derleme ve statik kontrol betikleri
-├── sources/                 # 28 özgün JavaScript kaynak dosyası + kataloglar
+├── sources/                 # Tamamlanmış efem360 userscript'leri + kataloglar\n│   └── incoming/             # Yeni gelen ham/orijinal JS kaynakları
 ├── src/
 │   ├── content/              # YouTube sayfası entegrasyonu ve kontrol paneli
 │   ├── modules/              # Bağımsız özellik modülleri
@@ -46,8 +48,8 @@ Her modül şu kuralları izlemelidir:
 ## Performans ilkeleri
 
 - Sürekli çalışan kısa aralıklı polling yerine olay, tekil observer ve debounce kullanılır.
-- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; ortak gözlemci ve hedefli izleme tercih edilir.
-- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır.
+- Tam belge üzerinde her modül için ayrı MutationObserver açılmaz; hedefli izleme ve eklenen DOM alt ağaçlarında artımlı işleme tercih edilir.
+- DOM taramaları yalnızca ilgili sayfa veya bileşen değiştiğinde yapılır; her değişimde tüm sayfa yeniden taranmaz.
 - Görünmeyen sayfada veya kullanılmayan özellikte gereksiz işlem yapılmaz.
 - Ağ çağrısı, önbellek, ses işleme veya arka plan işi yalnızca ilgili modül açıkken çalışır.
 - Büyük veri kümeleri sınırlanır; önbellek için TTL ve üst boyut belirlenir.
@@ -57,15 +59,17 @@ Her modül şu kuralları izlemelidir:
 
 Manifest izinleri özellik gereksinimiyle gerekçelendirilir. Geniş `<all_urls>` erişimi, gereksiz host izni, uzaktan JavaScript, gizli veri aktarımı ve kaynağı belirsiz polyfill kullanılmaz. YouTube sayfasından alınan metin ve DOM verileri güvenilmeyen girdi kabul edilir.
 
+## Depolama senkronizasyonu
+
+Modüller harici depolama değişikliklerini `storageKeys` listesiyle tanımlar. Modül yöneticisi yalnızca değişen anahtarları bildiren modüllerin ayarlarını yeniden okur; ilgisiz modüller durdurulup yeniden başlatılmaz. Modül durumu anahtarları ayrı işlenir.
+
 ## Kaynak ve uygulama ayrımı
 
 `sources/` arşivdir; eklenti bu dosyaları doğrudan yüklemez. Eklentinin çalıştırdığı kod yalnızca `src/` ve derleme çıktısıdır. Kaynakta yapılacak düzeltme veya tarayıcı uyarlaması ayrı bir modülde gerçekleştirilir. Böylece kaynak ile yeni uygulama arasındaki farklar denetlenebilir.
 
-
 ## 0.1.0-dev.6 özellikleri
 
-İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Arama alanının klavye olayları YouTube kısayollarına sızmasın diye panel input olayları window capture aşamasında ayrıştırılır.
-
+İçerik kontrolü ve oynatıcı gruplarında Katıl'a özel videoları gizleme, canlı sohbeti gizleme ve otomatik oynatmayı kapalı tutma özellikleri bulunur. Bunlar bağımsız yaşam döngüsüne sahiptir ve varsayılan olarak kapalıdır. Panel içindeki klavye olayları panel kontrolleri kendi olay işleyicilerini çalıştırdıktan sonra host sınırında durdurulur; Ctrl+Alt+Y kısayolu da panelin kendi alanlarında tetiklenmez.
 
 ## Dev.7 CSS-only görünüm
 
@@ -79,13 +83,11 @@ PiP engelleme modülü video öğesi özelliğini ve PiP düğmesi stilini deği
 
 Canlı sohbet ve otomatik oynatma modülleri kaynak kodunda tutulur ancak aktif manifestten çıkarılır.
 
-
 ## dev.13 sürüm ve yeni özellik işaretleri
 
 `src/content/entry.js`, `BUILD_VERSION` değerini panelde gösterilen paket sürümüyle aynı tutar. Her yeni özellik `introducedInVersion` alanında ilk eklendiği geliştirme sürümünü bildirir. Başlatma sırasında `isNew` yalnızca bu alan mevcut paket sürümüyle eşleştiğinde true olur. Panel, bu geçici yeni özellik işaretini kullanıcı ayrıntı kartını iki kez açana kadar gösterir. Böylece eski modüller her paket güncellemesinde tekrar yeni gibi görünmez.
 
 Yorum gizleme modülü yalnızca CSS ekler; YouTube yorum verisini silmez veya değiştirmez. Üst bar gizleme modülü hover ve klavye odağıyla görünürlüğü geri getirir. Shorts otomatik geçiş ve otomatik beğeni modülleri video olaylarını dinler; sürekli kısa aralıklı polling kullanmaz. Otomatik beğeni gerçek hesap etkileşimi yaptığı için varsayılan kapalıdır.
-
 
 ## 0.1.0-dev.15 panel ve kaynak modülleri
 
@@ -95,7 +97,6 @@ Otomatik Beğeni ayarlarına `resetTotal` eylemi eklendi; sayaç sıfırlama yer
 
 dev.15 ile MIT lisanslı `sources/efem360 Master-Hub.js` içindeki davranışlardan dört ayrı CSS modülü yeniden uygulandı: Shorts kartlarını gizleme, geniş ekranda yorum sütunu, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Hepsi varsayılan kapalıdır ve kapatıldığında ekledikleri stil öğelerini kaldırır. Yorum sütunu yalnızca 1100 px ve üzerindeki ekranlarda etkin düzen uygular.
 
-
 ## 0.1.0-dev.17 — Abonelik bağımlılıkları ve panel ayarları
 
 Abonelik Ayarları ayrı bir modüldür. Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar, `requiresModule: "subscriptions-settings"` bağımlılığı ve abonelik listesi hazır olma koşuluyla korunur. Modül yöneticisi bu ön koşul sağlanmadığında etkinleştirmeyi reddeder; ana modül kapatıldığında bağlı modülleri de kapatır. Abonelik taraması mevcut kayıtları birleştirir; eksik tarama nedeniyle kayıt silmez. TXT dışa aktarımı yerel kayıtları UTF-8 olarak indirir.
@@ -103,3 +104,35 @@ Abonelik Ayarları ayrı bir modüldür. Abone Kanal Vurgulayıcı ve Yalnızca 
 Otomatik Beğeni ayarları 1–99 aralığında dar sayı alanı, toplam sayaç ve küçük sıfırlama eylemi kullanır. Hata ayıklama ayarı kaldırılmıştır. Yorum sütunu modülü öneri sütununu ekran yüksekliğiyle sınırlar ve bağımsız dikey kaydırma alanı yapar. Shorts gizleme, rehber/mini rehber girişini de kapsar. Akış reklam modülü statement banner/mealbar tanıtımlarını gizler ve yalnızca reklam aktifken etkin Atla düğmesine tıklar.
 
 Atlanamayan oynatıcı reklamları bu CSS/DOM yaklaşımıyla engellenmez. Ağ katmanında engelleme ayrı DNR mimarisi ve tarayıcı doğrulaması gerektirir; geniş YouTube istek engellemesi oynatımı bozabilir.
+
+## dev.22 modül mimarisi
+
+- `blacklist-manager.js`: depolanan kara/beyaz liste ve olay tabanlı DOM taraması.
+- `tabbed-watch-layout.js`: açıklama, yorum ve öneri düğümlerini placeholder ile taşıyıp geri yükler; `comments-side` ile karşılıklı dışlama kullanır.
+- `custom-wallpaper.js`: sıkıştırılmış JPEG data URL'sini `storage.local` içinde tutar; ağ isteği yapmaz.
+- `return-dislike-display.js`: Return YouTube Dislike uç noktasından salt-okunur sayı alır; manifestte yalnız bu API için host izni bulunur.
+
+## Ortak DOM Mutation Bus — dev.25 başlangıcı
+
+`src/shared/dom-mutation-bus.js`, aynı DOM kökü için tek bir `MutationObserver` paylaşan abonelik katmanıdır. Aboneler CSS seçicisi, callback ve isteğe bağlı attribute listesi verir. Child-list gözlemi varsayılandır; attribute gözlemi yalnızca en az bir abone talep ettiğinde açılır ve etkin abonelerin attribute adlarının birleşimiyle filtrelenir.
+
+- Varsayılan davranış sığ eşlemedir: eklenen düğümün kendisi ve isteğe bağlı eşleşen üst kart değerlendirilir.
+- Alt ağaç taraması yalnızca `deep: true` ile açılır.
+- Aynı callback teslimatında aynı eşleşen öğe yinelenmez.
+- Abonelik kapatıldığında observer seçenekleri yeniden yapılandırılır; son abone ayrıldığında observer disconnect edilir ve kök kaydı silinir.
+- Hata veren abone diğer abonelerin işlenmesini durdurmaz.
+
+Kullanım sözleşmesi: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeAncestors, callback })` bir `unsubscribe` fonksiyonu döndürür. dev.25'in ilk migrasyonunda Abone Kanal Vurgulayıcı ve Yalnızca Abone Olunan Kanallar bu bus'ı kullanır. Diğer modüller ayrı testlerle kademeli taşınacaktır.
+
+## dev.25–dev.41 mimari değişiklikleri
+
+- **dev.25 DOM Mutation Bus:** kök başına tek ortak observer; varsayılan shallow eşleştirme, açık deep tarama, attribute filter ve unsubscribe. İlk geçiş yalnızca Abone Kanal Vurgulayıcı ve Yalnızca Abonelikler modüllerini kapsadı; tüm modüller taşınmış değildir.
+- **dev.26 RYD taşıması:** API çağrıları sender/video doğrulaması, timeout ve eski yanıt korumasıyla background'a taşındı.
+- **dev.27 başlangıç:** ayar okumaları paralel; modül başlatma sırası deterministik kaldı.
+- **dev.28–30 SponsorBlock/DeArrow:** background API taşıması, sınırlı cache/concurrency, segment yaşam döngüsü, thumbnail hydration ve player kontrolleri.
+- **dev.35–40 reklam koruması:** isteğe bağlı MAIN-world kancaları ve DNR kuralları, bilinen uç noktalar, sınırlı yanıt taraması ve ilk player response atamasını yakalama. Genel medya akışı engellenmez; tüm reklamları engelleme garantisi yoktur.
+- **dev.41 Anti-Translate:** oynatıcı yanıtındaki özgün metadata'yı okur ve varsayılan ses kanalını seçmeyi dener. Mevcut uygulama documentElement alt ağacını gözlemler; seçenek bazlı DOM geri yükleme gözden geçirilmelidir.
+
+Özgün kaynak kökeni ve bağımsız Tampermonkey karşılığı PR #8 değişen dosya listesinde görünmüyor. Kaynak-modül eşlemesi bulunana veya yokluğu açıkça belgelenene kadar tamamlanmış sayılmamalı.
+
+Tam sürüm dökümü: [Sürüm Geçmişi](../CHANGELOG.tr.md).

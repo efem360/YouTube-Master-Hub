@@ -1,6 +1,8 @@
 # Main Source Catalog — efem360 YouTube Control Panel
 
-This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The complete archive therefore contains 28 JavaScript files.
+> **Current baseline (2026-12-10):** `0.1.0-dev.41`, branch `feature/dev33-compact-ai-panel`, PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) open/unmerged. Workflow [48546058182](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) succeeded; no verified test count was exposed. Anti-Translate is a new default-off WebExtension module, but its original source mapping and standalone userscript counterpart are not present in PR #8's changed-file list. See [Version History](../docs/VERSION-HISTORY.en.md).
+
+This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The root archive now contains 30 JavaScript files, including two new standalone dev.22 scripts; eight raw inputs are separately preserved in `incoming/`.
 
 Each JavaScript file retains its original userscript metadata header. The project owner states that license headers are fictitious and that the work is their own; any MIT/GPL wording below describes only text found in those headers, not an actual license declaration or migration gate. The files are reference inputs and are not loaded by the YouTube Master Hub WebExtension.
 
@@ -84,11 +86,9 @@ Current WebExtension migration status is maintained in [docs/MODULES.md](../docs
 - **Issue reporting:** [GitHub Issues](https://github.com/efem360/Tampermonkey-Scripts/issues)
 - **Maintainer:** [Kemal Kalender (@efem360)](https://github.com/efem360)
 
-
 ## dev.13 migration notes
 
 Three independent behaviors from `efem360 Master-Hub.js` v2.2.0 were reimplemented as WebExtension modules: Hide Masthead, Shorts Auto Skip and Automatic Like at Watch Progress. Hide Comments is a separate CSS-only module written for the user's request; it is not a direct port of a source feature. The archived userscript files remain unchanged. See [module inventory](../docs/MODULES.md) and [licensing notes](../docs/LICENSING.md) for migration scope and attribution.
-
 
 ## 0.1.0-dev.8 additional source inputs
 
@@ -98,12 +98,18 @@ Five separately uploaded files are archived in the same directory and documented
 
 Four independent CSS modules were reimplemented from the `efem360 Master-Hub.js` v2.2.0 source whose header says MIT (the owner states this header is fictitious): Hide Shorts Cards, Move Comments to Side Column, Hide Community Posts and Hide Feed Ads. The original source remains unchanged. Their live YouTube acceptance is pending. The separate Comment Column and Layout Cleanup script (whose header says GPL-3.0; the owner states this header is fictitious) was not copied.
 
-
 ## dev.16 and dev.17 source migration notes
 
 The Master Hub source's Automatic Like progress marker and debug logging are now represented in the extension. Shorts Auto Skip includes the source percentage HUD and threshold colors. Subscription sources now have normalized channel-name matching and a DOM-based automatic scan; InnerTube continuation pagination, iframe fallback, authoritative pruning and scheduled synchronization remain outstanding. Comments Side gained additional source cleanup selectors. The members-only badge detector was corrected not to reject badges solely due to an aria-hidden ancestor. See the [feature inventory](../docs/MODULES.md) and [roadmap](../docs/ROADMAP.md) for the remaining partial work.
 
-
 ## dev.17 implementation notes
 
 Subscription Settings is a separate control module. Subscribed Channel Highlighter and the subscriptions filter cannot be enabled until this module is on and a list is ready. The scan merges existing records, can be cancelled and exports UTF-8 TXT; it is not the complete InnerTube/iframe synchronizer. Automatic Like removes Debug and uses a 1–99 threshold with inline total/reset controls. Recommendations beside comments scroll independently within the viewport. Hide Feed Ads hides statement-banner/mealbar promos and clicks an enabled Skip control during an active player ad; unskippable ads are not blocked. Hide Shorts also hides the guide entry. See the [feature inventory](../docs/MODULES.md) and [roadmap](../docs/ROADMAP.md).
+
+## dev.22 standalone deliverables
+
+Standalone Tampermonkey scripts for dislike-count display and local wallpaper were added to the root. Existing User Blocker and Tabbed View root scripts remain preserved. No standalone Age Restriction Bypass deliverable was produced because the supplied script forwards Google session/authorization headers to a third-party proxy.
+
+## dev.41 source mapping gap — Anti-Translate
+
+The WebExtension module `src/modules/anti-translate.js` is present in PR #8. The PR changed-file inventory does not include a matching original source in `sources/incoming/` or a standalone efem360 userscript in the `sources/` root. Do not invent a source filename or claim dual-delivery parity. Locate and preserve the original source, or document the explicit exception and owner decision. The module has five default-off settings: title, description, chapters, thumbnail and audio.

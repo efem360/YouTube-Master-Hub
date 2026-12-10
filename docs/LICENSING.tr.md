@@ -1,5 +1,7 @@
 # Kaynak Sahipliği ve Lisans Metadata'sı
 
+> **Güncel proje temeli:** dev.41 · `feature/dev33-compact-ai-panel` dalı · PR #8 açık/birleştirilmemiş. Bu belgedeki sahiplik ve metadata politikası geçerlidir; hukuki sahipliği bağımsız olarak doğrulamaz. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
+
 ## Proje sahibinin beyanı
 
 Proje sahibi, çalışma ve kaynak materyallerinin kendisine ait olduğunu, arşivdeki JavaScript dosyalarının lisans başlıklarını ise hayali olarak girdiğini belirtmiştir. Bu proje talimatı kapsamında söz konusu başlıklar gerçek lisans beyanı olarak kabul edilmeyecek; özellik aktarımını engellemek, ertelemek veya sırasını değiştirmek için kullanılmayacaktır.
@@ -28,3 +30,11 @@ Lisans engelinin olmaması teknik riskleri ortadan kaldırmaz. Özellikle:
 ## Tamamlanma kuralı
 
 Hiçbir özellik, arşivdeki lisans başlığı nedeniyle dışarıda bırakılamaz veya ertelenemez. Özellikler teknik bağımlılık, doğruluk, güvenlik, gizlilik, performans veya kabul testleri nedeniyle sıralanabilir. Proje ancak gerçek kaynaklarda bulunan kullanıcıya dönük tüm özellikler ve alt işlevler uygulanıp Chrome ve Firefox'ta kabul edildiğinde tamamlanır.
+
+## dev.22 kaynak ve teslimat kaydı
+
+Yeni dört modül ve iki yeni bağımsız Tampermonkey betiği proje sahibinin GPL-3.0 lisanslı kaynak havuzuna eklenmiştir. `sources/incoming/` altındaki sekiz girdi değiştirilmeden korunur. Harici Return YouTube Dislike servisi ve sağlanan yaş atlatma kaynağı, kaynak kodunun lisansından bağımsız veri akışı/gizlilik incelemesine tabidir.
+
+## dev.22 kaynak ve teslimat kaydı
+
+Yeni dört modül ve iki yeni bağımsız Tampermonkey betiği proje sahibinin GPL-3.0 lisanslı kaynak havuzuna eklenmiştir. `sources/incoming/` altındaki sekiz girdi değiştirilmeden korunur. Harici Return YouTube Dislike servisi ve sağlanan yaş atlatma kaynağı, kaynak kodunun lisansından bağımsız veri akışı/gizlilik incelemesine tabidir.

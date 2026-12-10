@@ -1,6 +1,11 @@
 # Katkıda Bulunma
 
+> **Güncel temel (2026-12-10):** dev.41 · dal `feature/dev33-compact-ai-panel` · PR #8 açık/birleştirilmemiş. Sürüm kayıtları [CHANGELOG.tr.md](CHANGELOG.tr.md), açık işler [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içindedir. Canlı Chrome/Firefox kabulü tamamlanmış değildir.
+
+
 ## Değişiklikten önce
+
+Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik günlüğünü](CHANGELOG.tr.md) ve [yol haritasını](docs/ROADMAP.tr.md) kontrol edin.
 
 - `README.TR.md`, `docs/ARCHITECTURE.md` ve `docs/MODULES.md` belgelerini oku.
 - `sources/` içindeki özgün JavaScript dosyalarını değiştirme.
@@ -28,3 +33,7 @@
 ## Commit mesajları
 
 `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:` ve `security:` gibi kısa Conventional Commit önekleri kullan.
+
+## New feature delivery
+
+Every accepted feature has two deliverables: a standalone Tampermonkey script in `sources/` and a WebExtension module under `src/modules/`. Keep the original source unchanged under `sources/incoming/`. Do not port third-party account/session credentials to external services. See [Feature Workflow](docs/FEATURE-WORKFLOW.tr.md) and the [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md).

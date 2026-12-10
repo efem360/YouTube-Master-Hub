@@ -1,5 +1,7 @@
 # Sürümleme ve Yayın Süreci
 
+> **Güncel temel (2026-12-10):** `0.1.0-dev.41`, `feature/dev33-compact-ai-panel` dalında; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. [48546058182 numaralı workflow](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) başarılı tamamlandı; incelenen kayıtta doğrulanmış test adedi yok. Anti-Translate beş varsayılan kapalı seçeneğe sahiptir; yalnızca statik kaynak testleri kayıtlıdır, canlı tarayıcı kabulü bekler. Sürümler arası hareketler: [CHANGELOG.tr.md](../CHANGELOG.tr.md). README içindeki dev.24/dev.23 notları tarihsel kayıt olarak korunmuştur.
+
 ## SemVer
 
 Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proje Semantic Versioning kullanır: `MAJOR.MINOR.PATCH`.
@@ -33,6 +35,16 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 - Paket dosyaları ve SHA-256 checksum.
 - Geri alma ve ayar şeması yükseltme notları.
 
+## dev.21 kabul notları
+
+dev.21; sekme bazlı araç çubuğu durumunun yeniden kurulmasını düzeltir, modül anahtarlarını ve ayarlarını açık sekmeler arasında senkronize eder, yedek sürümü ayrıştırma hatasını giderir ve modül/ayar içe aktarma işaretlerini birbirinden ayırır. Diğer bölümlerindeki ortak kart arka planı kaldırılır; izleme yerleşimi seçimleri görsel önizlemelerle sunulur. CI [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) 77/77 test ile Chrome/Firefox derlemelerini başarıyla tamamladı; iki ZIP de incelendi (her birinde 51 dosya ve ölçüleri doğru 21 ikon). Chrome/Firefox canlı testleri geçmeden dev.21 kabul edilmiş sayılmaz.
+
+## dev.20 kabul notları
+
+dev.20; Diğer sekmesinde bağımsız açılır-kapanır bölümleri, sekme bazlı araç çubuğu ikon durumunu, hizalanmış aktif/pasif başlık düğmesini, geçersizleşmiş eklenti bağlamı için anlaşılır hata yönetimini ve tek panel oturumluk içe aktarma farkı işaretlerini kapsar. Eklenti yeniden yüklendikten sonra eski content script bağlamı canlandırılamaz; desteklenen kurtarma yöntemi YouTube sekmesini yenilemektir.
+
+CI iş akışı geçmeden, iki tarayıcı ZIP'i üretilip her ZIP'in manifest/kaynak/ikon içeriği incelenmeden ve Chrome ile Firefox üzerinde canlı kabul testi kaydedilmeden dev.20 yayınlanmaya hazır olarak tanımlanmamalıdır. Otomatik test ve paket oluşturma canlı tarayıcı kabul testinin yerine geçmez.
+
 ## Dal düzeni
 
 - `main`: entegre ve yayınlanabilir kod.
@@ -51,7 +63,6 @@ Her kullanıcıya görünen değişiklik kaydedilir. Başlıklar: Added, Changed
 
 Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu sürüm henüz tüm kaynak özelliklerini sunmaz; CI'nin güncel durumu ve tarayıcı kabul testleri tamamlanmamıştır. Bu nedenle stable veya tam özellikli ilk sürüm olarak etiketlenemez.
 
-
 ## İlk genel sürüm kapısı — 0.1.0
 
 İlk genel sürümü hedefliyorum. Dev.7'de düzelttiğim autoplay ve canlı sohbet davranışlarını Chrome/Firefox üzerinde yeniden kabul testinden geçirmeli, kompakt görünümü gerçek izleme sayfasında doğrulamalı ve modüller açık/kapalı performans profili almalıyım. Bu kapılar tamamlanmadan kararlı etiket ve yayın paketi oluşturmayacağım.
@@ -60,11 +71,9 @@ Mevcut `0.1.0-dev.1` deposu, ilk panel ve oynatma hızı modülünü içerir. Bu
 
 PiP, dil, ülke ve İzleyici Modu için gerçek Chrome/Firefox kabul testi gerekir. Dil/bölge çerez uygulaması, Chrome otomatik PiP koşulları ve İzleyici Modu DOM/rota seçicileri YouTube değişikliklerine duyarlıdır. İzleyici Modu hesap düzeyinde güvenlik kısıtlaması olarak sunulmamalıdır. Canlı sohbet ve otomatik oynatma aktif paketten çıkarılmıştır.
 
-
 ## 0.1.0-dev.13 durumu
 
 Dört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otomatik Geç ve İzlenme Yüzdesinde Otomatik Beğeni. Hepsi varsayılan olarak kapalıdır. Otomatik beğeni YouTube hesabında gerçek etkileşim oluşturur; kullanıcı açıkça etkinleştirmedikçe çalışmaz. Yeni özellik kırmızı noktası yalnızca `introducedInVersion` değeri geçerli paket sürümüyle eşleşen modüllerde görünür. dev.12 düzeltmelerinin Chrome ve Firefox canlı kabulü kullanıcı tarafından başarılı olarak bildirildi; dev.13 için GitHub Actions run [47187243209](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47187243209) başarılıdır: statik kontrol, 48 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri geçti. dev.13 özelliklerinin canlı kabulü ayrıca yapılmalıdır.
-
 
 ## 0.1.0-dev.15 yayın durumu
 
@@ -72,17 +81,24 @@ dev.15, kullanıcı tarafından dev.14 üzerinde bildirilen kategori daraltma, h
 
 Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar Master Hub kaynak davranışlarından yeniden yazılmıştır. Kaynak dosyalarındaki lisans başlıkları proje sahibi beyanına göre hayalidir ve aktarım engeli değildir. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
 
-
 GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) dev.15 için başarılıdır: statik kontrol, 56 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri tamamlandı. Gerçek YouTube sayfasındaki canlı kabul henüz beklenmektedir; bu nedenle sürüm kararlı değildir.
-
 
 ## dev.16 ve projenin nihai tamamlanması
 
 Proje şu anda 1. Fazda: kısmen aktarılmış kaynak özelliklerinin eksik alt işlevleri tamamlanıyor. Her kısmi aktarım bitmeden 2. Faz başlamayacak. Projenin tamamlanma ölçütü kararlı sürümden daha katıdır: kaynak arşivindeki gerçek kullanıcıya dönük her özellik ve alt işlev uygulanmalı, kaynakla eşleştirilmeli, test edilmeli ve Chrome ile Firefox'ta kabul edilmelidir. Sırada bekleyen hiçbir kaynak özelliği kalmamalıdır. Ayrıntı: [Yol Haritası](ROADMAP.tr.md) ve [Özellik Envanteri](MODULES.tr.md).
-
 
 ## 0.1.0-dev.17 — Abonelik kontrolü ve panel iyileştirmeleri
 
 dev.17; Abonelik Ayarları modülünü, tarama/durdurma/TXT dışa aktarma kontrollerini ve abonelik verisine bağlı modüller için ön koşul yönetimini ekler. Otomatik Beğeni ayarları 1–99 aralığında daraltılır, sayaç ve küçük sıfırlama kontrolü aynı satıra alınır ve Hata Ayıklama kaldırılır. Yorumlar video yanına taşındığında öneri sütunu bağımsız dikey kaydırılır. Akış reklam modülü statement banner ve mealbar tanıtımlarını gizler, atlanabilir reklamda Skip düğmesine basar. Shorts gizleme sol menüdeki Shorts girişini de kapsar.
 
 Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkronizasyonu ve gelişmiş filtre payload çıkarımı hâlâ 1. Fazda açıktır. dev.17 CI çalışması [47542325710](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47542325710) 66/66 test ve Chrome/Firefox derlemelerini başarıyla tamamladı. İki tarayıcıda canlı kabul bekleniyor.
+
+## dev.22 yayın kapısı
+
+[47592540094 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094), `npm run check`, 90/90 test, Chrome ve Firefox derlemelerini geçti. Paketler: [Chrome artifact 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797), SHA-256 `ca72f95f162f23f1e6dfbf3074127da35f09a73716348c52813c4ed84ffa8218`; [Firefox artifact 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592), SHA-256 `8f229a535c46ce25bc9d30f83b7d6e1a2f6e8eb8d2d0cde2a6f916525b264a9b`. Bu sonuç yalnızca otomatik kontrolleri ve paketlemeyi doğrular; her iki tarayıcıda YouTube canlı kabul testi bekliyor. Toolbar durumu, içe aktarma fark işaretleri ve Diğer sekmesi yerleşimi için kod düzeltmeleri dala işlendi; kullanıcı tarafından yeniden test edilmelidir. Sağlanan kaynak Google oturum/yetkilendirme başlıklarını üçüncü taraf proxy'ye aktardığı için Yaş Sınırı Atlama modülü kapsam dışıdır.
+
+## dev.41 yayın kapısı
+
+PR #8 açık ve birleştirilmemiştir. Dal başlığı workflow'u başarılıdır; incelenen sonuç doğrulanmış test adedi sunmamıştır. Anti-Translate için yalnızca statik kaynak testleri vardır; Chrome/Firefox canlı kabulü kaydedilmemiştir. Özellik kabul edilmeden önce seçenek bazlı geri yükleme, belge-geneli observer maliyeti, kaynak kökeni ve bağımsız Tampermonkey eşitliği incelenmelidir. Yalnızca CI başarısına dayanarak dev.41 kararlı veya yayına hazır ilan edilmemelidir.
+
+[CHANGELOG.tr.md](../CHANGELOG.tr.md) · [ROADMAP.tr.md](ROADMAP.tr.md)

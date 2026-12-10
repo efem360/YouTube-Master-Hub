@@ -1,20 +1,23 @@
 # Kaynak Arşivi
 
-Bu klasör, YouTube Master Hub için değerlendirilen özgün userscript referanslarını içerir. Bu dizinde doğrudan bulunan toplam 28 JavaScript dosyası vardır.
+> **Güncel temel:** dev.41 · dal `feature/dev33-compact-ai-panel` · PR #8 açık ve birleştirilmemiş. Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) dosyasına bakın.
+
+Bu klasör, YouTube Master Hub için incelenen özgün userscript kaynaklarını ve bağımsız efem360 betiklerini korur. Eklenti bu dosyaları doğrudan çalıştırmaz; WebExtension kodu `src/` altındadır.
 
 ## Kaynak grupları
 
-- **Ana kaynak havuzu:** 23 JavaScript dosyası. [SOURCE-CATALOG.md](SOURCE-CATALOG.md) ve [SOURCE-CATALOG.tr.md](SOURCE-CATALOG.tr.md) dosyalarına bakın.
-- **Ek kaynak girdileri:** ayrıca sağlanan beş JavaScript dosyası. Köken bilgileri [ADDITIONAL-SOURCES.tr.md](ADDITIONAL-SOURCES.tr.md) ve [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içinde tutulur.
+- Ana kaynak havuzu: 23 dosya; [Türkçe katalog](SOURCE-CATALOG.tr.md) ve [English catalog](SOURCE-CATALOG.md).
+- Ek kaynak girdileri: [Türkçe ek kaynak kaydı](ADDITIONAL-SOURCES.tr.md) ve [English record](ADDITIONAL-SOURCES.md).
+- Ham girdiler: `incoming/` altında değiştirilmeden korunur.
 
-## Kullanım
+## dev.41 Anti-Translate kaynak eşlemesi
 
-Bu dosyalar özgün userscript referanslarıdır; eklenti bunları doğrudan yüklemez veya çalıştırmaz. Tarayıcı eklentisinin kodu src/ altındadır. Bir özellik aktarılırken davranışı ve alt işlevleri eşleştirilir, bağımsız bir WebExtension modülü geliştirilir ve arşivdeki kaynak değiştirilmeden korunur.
+`src/modules/anti-translate.js` WebExtension modülü PR #8 içinde mevcut. Ancak PR'ın değişen dosya listesinde eşleşen `sources/incoming/` ham kaynak veya `sources/` kökünde bağımsız Tampermonkey betiği bulunmuyor. Kaynak kökeni doğrulanmalı ve çift teslimat açığı kapatılmalı ya da açık bir istisna kararı kaydedilmelidir.
 
-## Bütünlük ve sahiplik
+## Koruma ve güvenlik
 
-Proje sahibi kaynak/çalışmanın kendisine ait olduğunu ve arşivdeki lisans başlıklarının hayali olarak girildiğini belirtmiştir. Bu nedenle lisans metadata'sı aktarım engeli değildir. Bu ifade proje sahibinin beyanı olarak kaydedilmiştir; bağımsız hukuki doğrulama değildir. Harici bağımlılıklar, ağ istekleri, proxy'ler, depolama davranışı, gizlilik, güvenlik ve YouTube uyumluluğu teknik olarak incelenmeye devam eder.
+Özgün kaynak dosyaları değiştirilmez. Harici istekler, API anahtarları, proxy'ler, depolama, izinler ve kimlik bilgisi akışı teknik olarak incelenir. Kaynağın arşivde bulunması güncel YouTube uyumluluğu veya canlı çalışma kanıtı değildir.
 
-## dev.15, dev.16 ve dev.17 aktarım notları
+## Geliştirme akışı
 
-dev.15 dört bağımsız modül ekledi: Shorts Kartlarını Gizle, Yorumları Yan Sütuna Taşı, Topluluk Gönderilerini Gizle ve Akış Reklamlarını Gizle. dev.16 Otomatik Beğeni eşik işaretini ve hata ayıklama seçeneğini, Shorts yüzde HUD'ını, normalize abonelik adı eşleşmesini ve DOM taramasını, ek yorum temizliği seçicilerini ve Katıl rozeti algılama düzeltmesini ekledi. Proje sahibi dev.16 testinde panel açma/kapatma veya görsel kullanım sorunu bildirmedi; olumsuz bildirim almayan yeni işlevler çalışıyor kabul edildi. dev.17 bu geri bildirim üzerine Abonelik Ayarları modülünü, tarama/durdurma/TXT indirme kontrollerini, bağımlı modül kilidini, kompakt Otomatik Beğeni düzenini, bağımsız kaydırılan öneri sütununu, Premium tanıtım temizliğini, atlanabilir reklamda Skip tıklamasını ve Shorts menü girişini gizlemeyi ekler. Atlanamayan video reklamları engellenmez. Kalan işlerin tamamı [özellik envanteri](../docs/MODULES.tr.md) ve [yol haritası](../docs/ROADMAP.tr.md) içinde izlenir.
+Ham kaynak `sources/incoming/` altına eklenir; kaynak davranışları çıkarılır; WebExtension modülü `src/modules/` içine, bağımsız userscript `sources/` köküne eklenir; Türkçe/İngilizce MD belgeleri ve test kayıtları güncellenir. Ayrıntılar: [Yeni Özellik Geliştirme ve Kaynak Taşıma](../docs/FEATURE-WORKFLOW.tr.md).
