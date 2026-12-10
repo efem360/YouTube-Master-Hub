@@ -98,8 +98,10 @@
             ? record.target : record.target.parentElement;
           if (!target) continue;
           if (record.type === "attributes") {
-            if (target.matches(BADGE_SELECTOR) || target.closest(BADGE_SELECTOR)) {
-              cards.add(cardFor(target));
+            const card = cardFor(target);
+            if (target.matches(BADGE_SELECTOR) || target.closest(BADGE_SELECTOR) ||
+                card?.classList.contains(HIDDEN_CLASS)) {
+              if (card) cards.add(card);
               collectCards(target, cards);
             }
             continue;
