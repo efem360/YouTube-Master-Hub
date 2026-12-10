@@ -7,6 +7,7 @@
   const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
   const CARD_SELECTOR = [
     "ytd-rich-item-renderer",
+    "ytd-rich-grid-media",
     "ytd-video-renderer",
     "ytd-grid-video-renderer",
     "ytd-compact-video-renderer",
@@ -14,11 +15,13 @@
     "ytd-reel-item-renderer"
   ].join(",");
   const TITLE_SELECTOR = [
-    "#video-title",
     "a#video-title",
-    ".yt-lockup-metadata-view-model__title",
+    "a#video-title-link",
     ".yt-lockup-metadata-view-model__title a",
     ".ytLockupMetadataViewModelTitle a",
+    ".yt-lockup-metadata-view-model__title-text a",
+    "#video-title",
+    ".yt-lockup-metadata-view-model__title",
     ".yt-lockup-metadata-view-model__title-text",
     "h3 a",
     "h3"
@@ -232,14 +235,14 @@
     }
 
     function addOriginalToggle(parent, titleElement, imageElement, record) {
-      if (!parent || parent.querySelector(":scope > .ytmh-dearrow-original")) return;
+      if (!parent || record.button?.isConnected) return;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "ytmh-dearrow-original";
       button.textContent = "↺";
       button.title = "DeArrow: orijinal başlık ve küçük resmi göster";
       button.setAttribute("aria-label", button.title);
-      button.style.cssText = "display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-inline-start:4px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font:400 12px/1 Arial,sans-serif;opacity:.62;cursor:pointer;vertical-align:middle;";
+      button.style.cssText = "display:inline-grid;place-items:center;width:15px;height:15px;min-width:15px;margin-inline-start:3px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;font:400 11px/1 Arial,sans-serif;opacity:.58;cursor:pointer;vertical-align:middle;";
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -247,15 +250,21 @@
         if (titleElement && record.originalTitle !== null) titleElement.textContent =
           record.originalShown ? record.originalTitle : record.customTitle;
         if (imageElement && record.originalImage) {
-          imageElement.src = record.originalShown ? record.originalImage : record.customImage;
-          if (record.originalShown && record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
-          else imageElement.removeAttribute("srcset");
+          if (record.originalShown) {
+            imageElement.setAttribute("src", record.originalImageAttribute || record.originalImage);
+            if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
+            else imageElement.removeAttribute("srcset");
+          } else {
+            imageElement.setAttribute("src", record.customImage);
+            imageElement.removeAttribute("srcset");
+          }
         }
         button.title = record.originalShown
           ? "DeArrow: topluluk başlığı ve küçük resmini göster"
           : "DeArrow: orijinal başlık ve küçük resmi göster";
       });
-      if (titleElement?.isConnected && typeof titleElement.insertAdjacentElement === "function") titleElement.insertAdjacentElement("afterend", button);
+      const titleLink = titleElement?.matches?.("a[href]") ? titleElement : titleElement?.querySelector?.("a[href]");
+      if (titleLink?.isConnected && typeof titleLink.insertAdjacentElement === "function") titleLink.insertAdjacentElement("afterend", button);
       else parent.append(button);
       record.button = button;
     }
@@ -272,7 +281,7 @@
       if (!branding) return;
       const titleElement = card.querySelector(TITLE_SELECTOR);
       const imageElement = card.querySelector(IMAGE_SELECTOR);
-      let record = { originalTitle: null, customTitle: null, originalImage: "", originalSrcset: "", customImage: "", button: null, originalShown: false };
+      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", button: null, originalShown: false };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
@@ -287,13 +296,20 @@
 
       const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
       if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
-        record.originalImage = imageElement.currentSrc || imageElement.src || "";
+        record.originalImageAttribute = imageElement.getAttribute("src") || "";
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
+        record.originalImage = record.originalImageAttribute || imageElement.currentSrc || imageElement.src || "";
         record.customImage = makeThumbnailUrl(id, timestamp);
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
           imageElement.dataset.ytmhDeArrowApplied = id;
-          imageElement.addEventListener("error",()=>{if(imageElement.src===record.customImage){imageElement.src=record.originalImage;if(record.originalSrcset)imageElement.setAttribute("srcset",record.originalSrcset);}}, {once:true});
+          imageElement.addEventListener("error", () => {
+            if (imageElement.src !== record.customImage) return;
+            imageElement.setAttribute("src", record.originalImageAttribute || record.originalImage);
+            if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
+            else imageElement.removeAttribute("srcset");
+            imageElement.dataset.ytmhDeArrowFallback = id;
+          }, { once: true });
           imageElement.src = record.customImage;
           imageElement.removeAttribute("srcset");
           changed = true;
@@ -305,6 +321,7 @@
         if (previous) {
           if (record.originalImage) {
             previous.record.originalImage = record.originalImage;
+            previous.record.originalImageAttribute = record.originalImageAttribute;
             previous.record.originalSrcset = record.originalSrcset;
             previous.record.customImage = record.customImage;
             previous.imageElement = imageElement;
@@ -315,7 +332,8 @@
           }
           record = previous.record;
         } else tracked.add({ card, titleElement, imageElement, record });
-        const parent = titleElement?.parentElement;
+        const titleLink = titleElement?.matches?.("a[href]") ? titleElement : titleElement?.querySelector?.("a[href]");
+        const parent = titleLink?.parentElement || titleElement?.parentElement || imageElement?.closest?.("a[href]")?.parentElement || card;
         addOriginalToggle(parent, titleElement, imageElement, record);
       }
     }
@@ -565,7 +583,7 @@
         const { card, titleElement, imageElement, record } = item;
         if (titleElement?.isConnected && record.originalTitle !== null) { titleElement.textContent = record.originalTitle; delete titleElement.dataset.ytmhDeArrowApplied; delete titleElement.dataset.ytmhDeArrowOriginal; }
         if (imageElement?.isConnected && record.originalImage) {
-          imageElement.src = record.originalImage;
+          imageElement.setAttribute("src", record.originalImageAttribute || record.originalImage);
           if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
           else imageElement.removeAttribute("srcset");
           delete imageElement.dataset.ytmhDeArrowApplied;

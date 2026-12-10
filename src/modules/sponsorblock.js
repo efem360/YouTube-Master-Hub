@@ -87,10 +87,16 @@
     settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Topluluğa segment önerisi gönder",hint:"Varsayılan kapalıdır. Açılmadıkça öneri formu oluşturulmaz.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
     const CATEGORY_LABELS = {
       sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", exclusive_access: "Özel erişim",
-      interaction: "Etkileşim", intro: "Giriş", outro: "Çıkış", preview: "Önizleme",
+      interaction: "Etkileşim", intro: "Giriş", outro: "Bitiş", preview: "Önizleme",
       hook: "Kanca", filler: "Dolgu", music_offtopic: "Müzik dışı",
       poi_highlight: "Önemli an", chapter: "Bölüm"
     };
+    function getCategoryLabel(category, actionType = "skip") {
+      if (actionType === "full") return "Tam video";
+      if (actionType === "poi") return "Önemli an";
+      if (actionType === "chapter") return "Bölüm";
+      return CATEGORY_LABELS[category] || "Sponsor segmenti";
+    }
     for (const category of CATEGORIES.all) {
       settings.push({
         key: "category." + category, group:"Kategoriler",
@@ -144,6 +150,12 @@
       const notice = document.createElement("div");
       notice.className = "ytmh-sponsorblock-notice";
       notice.style.cssText = "position:absolute;z-index:2147483000;left:50%;bottom:74px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(90%,420px);padding:9px 11px;border:1px solid rgba(255,255,255,.24);border-radius:10px;background:rgba(16,22,38,.94);box-shadow:0 4px 18px rgba(0,0,0,.45);color:#fff;font:500 12px/1.35 Roboto,Arial,sans-serif;pointer-events:auto;";
+      if (voteSegment?.category) {
+        const categoryBadge = document.createElement("span");
+        categoryBadge.textContent = getCategoryLabel(voteSegment.category, voteSegment.actionType);
+        categoryBadge.style.cssText = "flex:0 0 auto;padding:5px 8px;border:1px solid " + (CATEGORY_COLORS[voteSegment.category] || "#8da7ff") + ";border-radius:7px;background:" + (CATEGORY_COLORS[voteSegment.category] || "#344b87") + "22;color:#fff;font:800 11px/1 Roboto,Arial,sans-serif;white-space:nowrap;";
+        notice.append(categoryBadge);
+      }
       const text = document.createElement("span");
       text.textContent = message;
       const button = document.createElement("button");
@@ -179,7 +191,7 @@
         for (const category of CATEGORIES.all) {
           const option = document.createElement("option");
           option.value = category;
-          option.textContent = category;
+          option.textContent = getCategoryLabel(category);
           categorySelect.append(option);
         }
         const categoryVote = document.createElement("button");
@@ -265,7 +277,7 @@
         const marker = document.createElement("span");
         marker.className = "ytmh-sponsorblock-segment";
         marker.dataset.category = segment.category;
-        marker.title = (segment.actionType === "chapter" ? "Bölüm" : segment.actionType === "poi" ? "Önemli an" : segment.actionType === "full" ? "Tam video" : segment.category) + " · " + segment.start.toFixed(1) + "s – " + (Number.isFinite(segment.end) ? segment.end.toFixed(1) : "son") + "s";
+        marker.title = getCategoryLabel(segment.category, segment.actionType) + " · " + segment.start.toFixed(1) + " sn – " + (Number.isFinite(segment.end) ? segment.end.toFixed(1) : "son") + " sn";
         marker.style.cssText = "position:absolute;top:0;bottom:0;left:" + left + "%;width:" + (right - left) + "%;background:" + (CATEGORY_COLORS[segment.category] || CATEGORY_COLORS.sponsor) + ";opacity:" + (previewbarOpacity * (CATEGORY_OPACITY[segment.category] ?? 0.8)) + ";";
         fragment.append(marker);
       }
@@ -692,7 +704,7 @@
       if (skipMode === "manual") {
         showActionNotice(
           "manual:" + segment.id,
-          "SponsorBlock segmenti: " + segment.category,
+          "Atlanacak bölüm: " + getCategoryLabel(segment.category, segment.actionType),
           "Atla",
           () => {
             skipped.add(segment.id);
@@ -716,7 +728,7 @@
       video.currentTime = Math.min(end + 0.05, Math.max(0, video.duration - 0.05));
       showActionNotice(
         "undo:" + segment.id,
-        "SponsorBlock segmenti atlandı",
+        getCategoryLabel(segment.category, segment.actionType) + " bölümü atlandı",
         "Geri al",
         () => {
           if (video && videoId === getVideoId()) {

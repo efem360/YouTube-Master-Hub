@@ -1,3 +1,10 @@
+## 0.1.0-dev.32
+- SponsorBlock zaman çizelgesi ipuçları ve atlama bildirimlerinde kategori adları ayrı gösterilir; Giriş ve Bitiş birbirinden ayırt edilir.
+- SponsorBlock bildirimlerine kategori rengini kullanan etiket eklendi.
+- DeArrow akış kartı seçicileri ve orijinal değer simgesinin satır içi konumu iyileştirildi; küçük resim hatasında özgün src/srcset geri yüklenir.
+- Master Hub modül ayarları daha görsel sekme/kart kontrollerine dönüştürüldü; ayar açıklamaları oluşturucu bilgi alanında gösterilir.
+- Diğer sekmesi ve abonelik işlemlerinin görsel hiyerarşisi iyileştirildi; izleme alanı kontrolü “İzleme Alanı Gizle-Kaldır” olarak adlandırıldı.
+
 # Değişiklik Günlüğü
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.

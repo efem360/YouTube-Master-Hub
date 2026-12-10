@@ -171,7 +171,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Belirlediğiniz izlenme yüzdesine ulaşıldığında videoyu bir kez beğenir.",
-      details: "Video, belirlediğin izlenme yüzdesine ulaştığında otomatik olarak beğenilir. Eşik konumu oynatıcı ilerleme çubuğunda kırmızı çizgiyle gösterilir. Her video yalnızca bir kez işlenir; toplam sayaç yanından sıfırlanabilir. Özelliği açtığında YouTube hesabında gerçek beğeni işlemi yapılır.",
+      details: "Beğeni eşiğini yüzde olarak belirle. Oynatıcı ilerleme çubuğunda eşik konumu işaretlenir; video bu noktaya ulaştığında YouTube hesabında bir kez gerçek beğeni yapılır. Toplam beğeni sayısını izleyebilir ve sayacı sıfırlayabilirsin. Beğeni işlemi için YouTube hesabında oturum açık olmalıdır.",
       defaultEnabled: false,
       settings,
       loadSettings,

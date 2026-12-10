@@ -1,3 +1,10 @@
+## 0.1.0-dev.32
+- SponsorBlock segment categories now use distinct readable labels in timeline tooltips and skip notices, including Intro and Outro.
+- SponsorBlock skip notices display a category-colored label.
+- DeArrow feed-card targeting and inline original-value control placement were tightened; thumbnail fallback now restores the original src/srcset.
+- Master Hub module controls use more visual tab/card controls; setting explanations are routed to the creator information area.
+- Improved the visual hierarchy of the Other tab and subscription actions; renamed the watch-area control to “İzleme Alanı Gizle-Kaldır”.
+
 # Changelog
 
 This file records user-visible changes and repository history. Newest entries appear first.

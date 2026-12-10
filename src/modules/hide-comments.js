@@ -93,7 +93,7 @@
 
     const module = {
       id: "hide-comments",
-      label: "İzleme Alanı Görünürlüğü",
+      label: "İzleme Alanı Gizle-Kaldır",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.20",
       description: "İzleme ekranını, yorumları ve önerilen videoları ayrı ayrı kaldırır veya yerlerini boş bırakarak gizler.",
