@@ -1,0 +1,248 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("YouTube ad response hooks stay dormant until the ad module is enabled", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const originalFetch = async () => ({ json: async () => ({ untouched: true }) });
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    fetch: originalFetch,
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener(type, callback) { if (listeners.get(type) === callback) listeners.delete(type); },
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  const sandbox = {
+    window: fakeWindow,
+    location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, Reflect, JSON, Promise, Array, String, Number
+  };
+  vm.runInNewContext(source, sandbox);
+  assert.equal(fakeWindow.fetch, originalFetch, "disabled module must not wrap fetch");
+
+  const payload = {
+    adPlacements: [{ ad: true }],
+    adSlots: [{ slot: true }],
+    playerAds: [{ playerAd: true }],
+    playerResponse: { adPlacements: [{ nested: true }], videoDetails: { videoId: "abcdefghijk" } },
+    videoDetails: { title: "Test video" }
+  };
+  const response = { json: async () => payload, text: async () => JSON.stringify(payload), clone() { return { ...this }; } };
+  const currentOriginalFetch = async input => String(input).includes("/youtubei/v1/player")
+    ? response
+    : { json: async () => ({ untouched: true }) };
+  fakeWindow.fetch = currentOriginalFetch;
+
+  listeners.get("message")({
+    source: fakeWindow,
+    origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: true }
+  });
+  assert.notEqual(fakeWindow.fetch, currentOriginalFetch, "enabled module should install the targeted fetch hook");
+
+  const filtered = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/player")).json();
+  assert.equal(Object.hasOwn(filtered, "adPlacements"), false);
+  assert.equal(Object.hasOwn(filtered, "adSlots"), false);
+  assert.equal(Object.hasOwn(filtered, "playerAds"), false);
+  assert.equal(Object.hasOwn(filtered.playerResponse, "adPlacements"), false);
+  assert.equal(filtered.videoDetails.title, "Test video");
+
+  const unmodified = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/browse")).json();
+  assert.equal(unmodified.untouched, true);
+
+  listeners.get("message")({
+    source: fakeWindow,
+    origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: false }
+  });
+  assert.equal(fakeWindow.fetch, currentOriginalFetch, "disabling module must restore fetch");
+});
+
+test("Shorts response filtering is limited to the ad marker on reel entries", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const responsePayload = {
+    entries: [
+      { command: { reelWatchEndpoint: { adClientParams: { isAd: true, keep: "x" } } } },
+      { command: { reelWatchEndpoint: { adClientParams: { isAd: false } } } }
+    ]
+  };
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/shorts/abcdefghijk", origin: "https://www.youtube.com" },
+    fetch: async () => ({ json: async () => responsePayload }),
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, Reflect, JSON, Promise, Array, String, Number
+  });
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: false, shortsAds: true }
+  });
+  const result = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/reel/reel_watch_sequence")).json();
+  assert.equal(Object.hasOwn(result.entries[0].command.reelWatchEndpoint.adClientParams, "isAd"), false);
+  assert.equal(result.entries[0].command.reelWatchEndpoint.adClientParams.keep, "x");
+  assert.equal(Object.hasOwn(result.entries[1].command.reelWatchEndpoint.adClientParams, "isAd"), false);
+});
+
+test("ad blocker module is opt-in and exposes independent settings", async () => {
+  const source = await read("src/modules/hide-feed-ads.js");
+  assert.match(source, /defaultEnabled: false/);
+  for (const key of ["videoAds", "shortsAds", "networkRules", "feedAds", "autoSkip"]) {
+    assert.match(source, new RegExp('key: "' + key + '"'));
+  }
+  assert.match(source, /sendPageConfig\(false\)/);
+  assert.match(source, /sendNetworkRules\(false\)/);
+  assert.match(source, /key: "stats"/);
+  assert.match(source, /ytmh-adblock-stats/);
+  assert.doesNotMatch(source, /setInterval\s*\(/);
+  assert.match(source, /if \(!active \|\| !autoSkip\) return;/);
+});
+
+test("both manifests load the dormant MAIN-world filter and declare DNR permission", async () => {
+  for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await read(path));
+    assert.ok(manifest.permissions.includes("declarativeNetRequest"), path);
+    assert.ok(manifest.content_scripts.some(script =>
+      script.world === "MAIN" && script.run_at === "document_start" &&
+      script.js.includes("src/page/youtube-ad-response-filter.js")
+    ), path);
+  }
+  const background = await read("src/background.js");
+  assert.match(background, /YTMH_ADBLOCK_RULES/);
+  assert.match(background, /updateDynamicRules/);
+  assert.match(background, /9301/);
+  assert.match(background, /9304/);
+  assert.match(background, /googlevideo\.com\/initplayback/);
+});
+
+test("ad protection settings render in the inline module control center", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /\["sponsorblock","dearrow","hide-feed-ads"\]/);
+  assert.match(panel, /videoAds: "YouTube oynatıcı yanıtlarındaki/);
+  assert.match(panel, /networkRules: "YouTube sayfasından gelen/);
+  assert.match(panel, /setting.type === "info"/);
+  assert.match(panel, /ytmh-adblock-stats/);
+  assert.match(panel, /selectedSetting/);
+});
+
+test("subscription export loads saved records even when its module is disabled", async () => {
+  const source = await read("src/modules/subscriptions-settings.js");
+  assert.match(source, /async function exportTxt\(\)\s*\{\s*if \(!records\.size\) await loadRecords\(\)/);
+  assert.match(source, /if \(key === "exportTxt"\) \{ await exportTxt\(\); return; \}/);
+});
+
+test("members-only video filter supports current YouTube badge classes and lockup wrappers", async () => {
+  const source = await read("src/modules/hide-members-only.js");
+  assert.match(source, /yt-badge-shape--membership/);
+  assert.match(source, /badge-style-type-members-only/);
+  assert.match(source, /badge-shape-wiz__text/);
+  assert.match(source, /yt-lockup-view-model--wrapper/);
+  assert.match(source, /:has\(/);
+  assert.match(source, /badge\.matches\(MEMBERSHIP_BADGE_MARKERS\)/);
+});
+
+test("ad auto-skip recognizes localized and modern skip buttons and avoids repeated clicks", async () => {
+  const source = await read("src/modules/hide-feed-ads.js");
+  assert.match(source, /button\[aria-label\*='skip' i\]/);
+  assert.match(source, /button\[aria-label\*='atla' i\]/);
+  assert.match(source, /ytp-ad-skip-button-slot button/);
+  assert.match(source, /ytmhAutoSkipped/);
+});
+
+test("player response pruning covers array-wrapped responses, nested prefetch responses and no_ads markers", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const payload = [
+    { playerResponse: { adPlacements: [1], playerAds: [2], no_ads: true, videoDetails: { title: "Keep" } } },
+    { endpoint: { watchEndpoint: { unserializedPrefetchData: { playerResponse: { adSlots: [3] } } } } }
+  ];
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    fetch: async () => ({ json: async () => payload }),
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, Reflect, JSON, Promise, Array, String, Number
+  });
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: false }
+  });
+  const result = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/player")).json();
+  assert.equal(Object.hasOwn(result[0].playerResponse, "adPlacements"), false);
+  assert.equal(Object.hasOwn(result[0].playerResponse, "playerAds"), false);
+  assert.equal(Object.hasOwn(result[0].playerResponse, "no_ads"), false);
+  assert.equal(result[0].playerResponse.videoDetails.title, "Keep");
+  assert.equal(Object.hasOwn(result[1].endpoint.watchEndpoint.unserializedPrefetchData.playerResponse, "adSlots"), false);
+});
+
+test("auto-skip clears its per-ad click marker when the player leaves ad-showing state", async () => {
+  const source = await read("src/modules/hide-feed-ads.js");
+  assert.match(source, /if \(!player\.classList\.contains\("ad-showing"\)\)/);
+  assert.match(source, /querySelectorAll\("\[data-ytmh-auto-skipped='true'\]"\)/);
+  assert.match(source, /delete button\.dataset\.ytmhAutoSkipped/);
+});
+
+test("get_watch responses use the current uBlock key-neutralization filters", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const raw = JSON.stringify({ adPlacements: [{ ad: true }], adSlots: [{ slot: true }], keep: true });
+  const response = {
+    text: async () => raw,
+    json: async () => JSON.parse(raw),
+    clone() { return { ...this }; }
+  };
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/", origin: "https://www.youtube.com" },
+    fetch: async () => response,
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, Reflect, JSON, Promise, Array, String, Number
+  });
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: false }
+  });
+  const result = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/get_watch")).json();
+  assert.equal(result.keep, true);
+  assert.ok(Object.hasOwn(result, "no_ads"));
+  assert.equal(Object.hasOwn(result, "adPlacements"), false);
+  assert.equal(Object.hasOwn(result, "adSlots"), false);
+});
+
+test("feed ad filtering hides the whole grid item so following videos reflow into the gap", async () => {
+  const source = await read("src/modules/hide-feed-ads.js");
+  assert.match(source, /ytd-rich-item-renderer:has\(> ytd-ad-slot-renderer\)/);
+  assert.match(source, /ytd-rich-item-renderer:has\(ytd-in-feed-ad-layout-renderer\)/);
+  assert.match(source, /ytd-rich-item-renderer:has\(ytd-promoted-sparkles-web-renderer\)/);
+});
+
+test("get_watch XHR JSON responses also apply the bounded key rewrite", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  assert.match(source, /url\.pathname === "\/youtubei\/v1\/get_watch"/);
+  assert.match(source, /JSON\.parse\(sanitizeJsonText\(JSON\.stringify\(value\), url\)\)/);
+  assert.match(source, /this\.responseType === "" \|\| this\.responseType === "text"/);
+});
