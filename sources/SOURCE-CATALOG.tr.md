@@ -4,7 +4,7 @@
 
 Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **23 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Kök arşivde dev.22 için eklenen iki bağımsız userscript ile toplam 30 JavaScript dosyası bulunur; sekiz ham girdi ayrıca `incoming/` altında korunur.
 
-Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur. Başlıklar ve proje sahibi beyanları yazarlık veya lisans durumunun kesin kanıtı değildir. İncelemede belirlenen üçüncü taraf kökenleri [docs/LICENSING.tr.md](../docs/LICENSING.tr.md), [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) ve [çözümlenmemiş köken listesinde](../docs/UNRESOLVED-SOURCES.tr.md) kayıtlıdır. Bu dosyalar referans girdileridir; WebExtension tarafından doğrudan yüklenmez.
+Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur. Başlıklar ve proje sahibi beyanları yazarlık veya lisans durumunun kesin kanıtı değildir. İncelemede belirlenen üçüncü taraf kökenleri [docs/LICENSING.tr.md](../docs/LICENSING.tr.md), [WebExtension bildirimlerinde](../THIRD-PARTY-NOTICES.md), [kaynak arşivi bildirimlerinde](THIRD-PARTY-NOTICES.md) ve [çözümlenmemiş köken listesinde](../docs/UNRESOLVED-SOURCES.tr.md) kayıtlıdır. Bu dosyalar referans girdileridir; WebExtension tarafından doğrudan yüklenmez.
 
 ## Ana kaynak envanteri
 
