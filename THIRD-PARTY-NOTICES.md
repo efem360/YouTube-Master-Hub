@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This file records third-party software and service/data dependencies identified in the repository review. It is not a complete inventory of every external service used by every feature. See [docs/LICENSING.md](docs/LICENSING.md) and [docs/UNRESOLVED-SOURCES.md](docs/UNRESOLVED-SOURCES.md).
+This file records third-party software and service/data dependencies identified in the repository review. It is not a complete inventory of every external service used by every feature. See [Licensing and source provenance](https://github.com/efem360/YouTube-Master-Hub/blob/main/docs/LICENSING.md) and [Unresolved source provenance](https://github.com/efem360/YouTube-Master-Hub/blob/main/docs/UNRESOLVED-SOURCES.md).
 
 ## Distributed WebExtension
 
