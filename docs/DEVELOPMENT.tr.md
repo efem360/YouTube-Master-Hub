@@ -1,10 +1,10 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.43` sürümündedir. [GitHub Actions CI #48609550235](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48609550235), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
+> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.43` sürümündedir. [GitHub Actions CI #48609973811](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48609973811), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
 
 ## Araç çubuğu, kalıcı sürüm işaretleri ve performans tanılaması — dev.43
 
-Araç çubuğu tıklaması content script hazır değilken kaybolmaz: istek sıraya alınır; runtime mesajına yanıt gelmezse sekmeye özel token ile `storage.onChanged` üzerinden yedek teslim yapılır; diğer YouTube sekmeleri isteği uygulamaz. İkon değiştirme işlemi çoklu çözünürlük haritasını dener, başarısız olursa 16 px dosyaya düşer ve hata görünür biçimde loglanır.
+Araç çubuğu ve panel-durum mesaj dinleyicileri background betiğinin başlangıcında, diğer alt sistemler başlatılmadan kaydedilir. Araç çubuğu tıklaması content script hazır değilken kaybolmaz: istek sıraya alınır; runtime mesajına yanıt gelmezse sekmeye özel token ile `storage.onChanged` üzerinden yedek teslim yapılır; diğer YouTube sekmeleri isteği uygulamaz. İkon değiştirme işlemi çoklu çözünürlük haritasını dener, başarısız olursa 16 px dosyaya düşer ve hata görünür biçimde loglanır.
 
 Sabitlenen modüller kaydedilirken eklenti güncellemesi eski content-script bağlamını geçersiz kılabilir. Türkçe normalize edilmiş hata artık beklenen bağlam-geçersizleşme durumu olarak ele alınır; eski bağlamın kalıcı depolamaya yazması mümkün değildir. Konsola hata basmak yerine panelde YouTube sekmesini yenileme uyarısı gösterilir.
 
