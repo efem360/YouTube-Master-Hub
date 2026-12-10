@@ -62,6 +62,7 @@ test("pinned-module persistence treats localized extension reload as invalidated
   const panel = await read("src/content/panel.js");
   assert.match(panel, /eklenti güncellendi\|yeniden yüklendi\|panel iletişimini yeniden kurmak/i);
   assert.match(panel, /const snapshot = \[\.\.\.state\.pinned\]/);
+  assert.match(panel, /Sabitleme değişikliği kaydedilemedi/);
   assert.match(panel, /if \(!isInvalidExtensionContext\(error\)\) console\.warn/);
 });
 
