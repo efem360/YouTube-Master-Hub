@@ -108,7 +108,7 @@ test("Other tab has four independent collapsible sections", async () => {
   for (const title of ["Hızlı Erişim", "SponsorBlock / DeArrow Kimlikleri", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
   assert.match(panel, /content\.hidden = !content\.hidden/);
   assert.match(panel, /aria-expanded/);
-  assert.match(panel, /about\.append\(shortcuts, identitySection, apiSection, backupSection\)/);
+  assert.match(panel, /about\.append\(shortcuts, identitySection, apiSection, backupSection, diagnosticsSection\)/);
   assert.match(panel, /layout-preview-column/);
   assert.doesNotMatch(panel, /layout-order-chip/);
 });
