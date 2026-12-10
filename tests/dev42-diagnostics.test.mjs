@@ -11,6 +11,7 @@ test("toolbar distinguishes unsupported tabs and clears stale visibility on navi
   assert.match(source, /tabSupported\.set\(tab\.id, isSupportedTabUrl\(tab\.url\)\)/);
   assert.match(source, /if \(changeInfo\?\.url \|\| changeInfo\?\.status === "complete"\) tabVisibility\.set\(tabId, false\)/);
   assert.match(source, /tabSupported\.delete\(tabId\)/);
+  assert.match(source, /tabSupported\.set\(tab\.id, isSupportedTabUrl\(tab\.url\)\);\s*if \(!tabSupported\.get\(tab\.id\)\)/);
 });
 
 test("automatic version upgrades never activate imported-setting badges", async () => {
