@@ -6,7 +6,8 @@
 - Tanılama raporunun kullanıcı tıklamasıyla panoya kopyalanabilmesi için Chrome ve Firefox manifestlerine `clipboardWrite` izni eklendi.
 - Kırmızı özellik işaretleri artık yedek içe aktarma durumuna bağlı değildir. Yalnızca modül/ayarın `introducedInVersion` veya `highlightedInVersion` değeri mevcut sürümle eşleşirse görünür; panel kapatılıp açıldığında silinmez. Eski yedeklerin işaretleri bu sürüm duyurusunu değiştirmez.
 - Performans ölçümü Diğer sekmesinde Ortak API Anahtarı gibi ayrı, açılır-kapanır bir başlığa taşındı.
-- Tanılama 10 saniyelik örnekleme raporu üretir: timer gecikmesi, kare aralıkları, uzun görevler, JS heap örnekleri, eklenti dünyasındaki MutationObserver sayaçları ve sekmeler arası ayar senkronizasyonu. Rapor JSON olarak kopyalanabilir.
+- Tanılama 10 saniyelik örnekleme raporu üretir: sıfırlanan timer gecikmesi örnekleri, kare aralıkları, en uzun beş long-task, başlangıç/bitiş/tepe JS heap örnekleri, eklenti dünyasındaki MutationObserver sayaçları ve sekmeler arası ayar senkronizasyonu. Rapor JSON olarak kopyalanabilir.
+- GitHub Actions CI #48609550235; statik kontrol, tüm Node testleri, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Canlı tarayıcı kabulü ayrıca gerekir.
 - Genel CPU yüzdesi ve YouTube sayfa dünyasının MutationObserver sayısı tarayıcı API'leriyle güvenilir biçimde alınamadığından raporlanmaz; kapsam sınırlamaları rapora dahil edilir.
 
 ## 0.1.0-dev.42 — toolbar, yedek farkları ve performans tanılaması
