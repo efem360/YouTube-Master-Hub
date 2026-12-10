@@ -93,7 +93,7 @@ test("toolbar state replies correctly and synchronizes every open tab", async ()
   assert.ok(background.includes("async function syncAllTabs()"));
   assert.ok(background.includes("extensionApi.tabs.query({})"));
   assert.ok(background.includes("void syncAllTabs()"));
-  assert.ok(entry.includes("sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true, ready: Boolean(panel) })"));
+  assert.ok(entry.includes("sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true, ready: Boolean(panel), tabToken: diagnosticsTabToken })"));
 });
 
 test("Other tab controls stay hidden in Features and imported modules reveal their category", async () => {
