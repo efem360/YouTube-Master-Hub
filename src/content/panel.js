@@ -1,10 +1,11 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.46", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.47", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
+    const focusedPanelInputs = new Set();
     const state = { pinned: [], seen: new Map(), selected: null, selectedSetting: null, controlGroups: new Map(), activeTab: "modules", expandedCategories: new Set(), active: initialActive !== false };
 
     const style = document.createElement("style");
@@ -825,7 +826,13 @@
       const tabs = document.createElement("nav");
       tabs.className = "module-control-tabs";
       const content = document.createElement("div");
-      const groupIcons = { "Atlama": "⏭️", "Kategoriler": "🎨", "Görünüm": "🖼️", "Öneri gönder": "📨", "Reklam koruması": "🛡️", "Oynatıcı": "▶️", "Durum": "📊" };
+      const groupIcons = {
+        "Atlama": "⏭️", "Kategoriler": "🎨", "Görünüm": "🖼️", "Öneri gönder": "📨",
+        "Reklam koruması": "🛡️", "Oynatıcı": "▶️", "Durum": "📊",
+        "Görünüm ve yerleşim": "🎨", "Öğe ve içerik filtreleri": "🧹",
+        "Video bilgileri": "ℹ️", "Oynatıcı ve video sayfası": "▶️",
+        "Diğer": "⚙️", "Gelişmiş": "🛠️"
+      };
       const groupDescriptions = {
         "Atlama": "SponsorBlock'un otomatik veya manuel atlama davranışını, bildirimlerini ve ses kapatma seçeneklerini yönetir.",
         "Kategoriler": "Hangi SponsorBlock segmentlerinin atlanacağını veya yalnızca zaman çizelgesinde gösterileceğini seçer.",
@@ -833,7 +840,13 @@
         "Öneri gönder": "Video segmenti önerisi göndermeyi açar veya kapatır. Kapalıyken katkı formu oluşturulmaz.",
         "Reklam koruması": "YouTube oynatıcı ve Shorts yanıtlarında hedefli reklam alanı filtrelerini yönetir.",
         "Oynatıcı": "Oynatıcı üzerindeki atlanabilir reklam düğmesinin otomatik geçilmesini yönetir.",
-        "Durum": "Bu sekmede reklam yanıtı filtrelemesinin ölçülen sayaçlarını gösterir."
+        "Durum": "Bu sekmede reklam yanıtı filtrelemesinin ölçülen sayaçlarını gösterir.",
+        "Görünüm ve yerleşim": "YouTube logosu, avatarlar, kenar çubuğu, ana sayfa ve genel sayfa yerleşimi seçeneklerini düzenler.",
+        "Öğe ve içerik filtreleri": "YouTube arayüzündeki düğmeleri, rafları, Shorts öğelerini, etiketleri ve istenmeyen içerik alanlarını gizler veya yönlendirir.",
+        "Video bilgileri": "Beğeni değerleri, abone ve görüntülenme sayıları, yorum görünümü ve video bilgi metinlerinin sunumunu değiştirir.",
+        "Oynatıcı ve video sayfası": "Video oynatıcısının boyutunu, tam ekran davranışını, video sayfası yerleşimini ve oynatma kontrollerini düzenler.",
+        "Diğer": "Ana sayfa, video sayfası ve küçük filtre çubuklarının ek görünüm seçeneklerini içerir.",
+        "Gelişmiş": "Yazı tipi ve Redux'un dahili/ileri düzey seçeneklerini içerir."
       };
       const renderGroup = group => {
         if (!groups.has(group)) return;
@@ -1005,7 +1018,7 @@
     function renderSettings(module) {
       settingsBox.replaceChildren();
       settingsBox.classList.toggle("auto-like-settings", module?.id === "auto-like-at-progress");
-      if(["sponsorblock","dearrow","hide-feed-ads"].includes(module?.id)&&module.settings?.length){renderModuleControlCenter(module);return;}
+      if(["sponsorblock","dearrow","hide-feed-ads","youtube-redux"].includes(module?.id)&&module.settings?.length){renderModuleControlCenter(module);return;}
       settingsBox.classList.toggle("subscription-settings", module?.id === "subscriptions-settings");
       if (!module?.settings?.length) return;
       for (const setting of module.settings) {

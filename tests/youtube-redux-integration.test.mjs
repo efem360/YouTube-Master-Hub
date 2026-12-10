@@ -81,3 +81,41 @@ test("viewer mode avoids broad document-wide aria-label/title scans and forced i
   assert.doesNotMatch(source, /el\.innerText/);
   assert.match(source, /ytd-masthead ytd-topbar-menu-button-renderer/);
 });
+
+
+test("dev.47 panel focus handling and Redux settings categories are registered", async () => {
+  const [panel, source] = await Promise.all([
+    read("src/content/panel.js"),
+    read("src/modules/youtube-redux.js")
+  ]);
+  assert.match(panel, /const focusedPanelInputs = new Set\(\)/);
+  assert.match(panel, /"youtube-redux"\]\.includes\(module\?\.id\)/);
+  assert.match(source, /label: "Eski YouTube Arayüzü"/);
+  assert.match(source, /const REDUX_SETTING_DESCRIPTIONS = \{/);
+  const settingsMatch = source.match(/const REDUX_SETTING_DEFS = (\[[^\n]*\]);/);
+  const descriptionsMatch = source.match(/const REDUX_SETTING_DESCRIPTIONS = \{([\s\S]*?)\n  \};/);
+  assert.ok(settingsMatch && descriptionsMatch);
+  const settings = JSON.parse(settingsMatch[1]);
+  for (const setting of settings) {
+    assert.ok(descriptionsMatch[1].includes(setting.key + ":"), "missing user-facing description for " + setting.key);
+  }
+});
+
+test("Redux and incompatible watch-layout modules reject simultaneous activation", async () => {
+  const [redux, tabbed, comments, visibility] = await Promise.all([
+    read("src/modules/youtube-redux.js"),
+    read("src/modules/tabbed-watch-layout.js"),
+    read("src/modules/comments-side.js"),
+    read("src/modules/hide-comments.js")
+  ]);
+  for (const marker of [
+    "ytmh-tabbed-watch-layout-enabled",
+    "ytmh-comments-side-active",
+    "ytmh-watch-layout-visibility-active"
+  ]) assert.ok(redux.includes(marker), "Redux must detect " + marker);
+  for (const source of [tabbed, comments, visibility]) {
+    assert.ok(source.includes("ytmh-youtube-redux-active"), "layout module must detect active Redux");
+  }
+  assert.ok(tabbed.includes("ytmh-tabbed-watch-layout-enabled"));
+  assert.ok(visibility.includes("ytmh-watch-layout-visibility-active"));
+});

@@ -1,3 +1,11 @@
+## 0.1.0-dev.47 — Redux uyumluluğu ve panel ayar menüsü
+
+- Paneldeki tanımsız `focusedPanelInputs` referansı tanımlandı; metin ve sayısal ayar alanlarının focus/blur olayları artık ReferenceError üretmez.
+- YouTube Redux modülünün görünen adı **Eski YouTube Arayüzü** olarak değiştirildi; dahili modül kimliği ve kayıtlı ayarlar korundu.
+- Eski YouTube Arayüzü; Sekmeli Görünüm, Video/Yorumlar/Öneriler Konumunu Değiştir ve İzleme Alanı Gizle-Kaldır modülleriyle aynı anda etkinleştirilemez. Her iki etkinleştirme yönünde de açıklayıcı uyumluluk hatası gösterilir.
+- Redux ayarları SponsorBlock benzeri kategori sekmelerine ayrıldı. Ayarların açıklamaları, her seçeneğin gerçek işlevini anlatacak şekilde genişletildi; etkisiz olabilecek eski simge ayarı ve harici RYD görünüm uyumluluğu açıkça belirtildi.
+- Bu sürümde fan/CPU sorununun tamamen giderildiği iddia edilmez. Yeni tanılama raporunda 3 long task / 946 ms toplam / 726 ms tepe ölçüldü; rapor görevlerin hangi betikten kaynaklandığını göstermiyor.
+
 ## 0.1.0-dev.46 — Redux başlatma hatası ve performans iyileştirmeleri
 
 - Redux depolama köprüsü, ilk çalıştırmada veya eksik/eski ayar kaydında tüm varsayılanları birleştirerek gerçek bir `reduxSettings` nesnesi döndürür. `completedSettingsTutorial` başlatma hatası giderildi.

@@ -50,6 +50,8 @@
     }
 
     function start() {
+      if (document.documentElement.classList.contains("ytmh-youtube-redux-active")) throw new Error("İzleme Alanı Gizle-Kaldır, Eski YouTube Arayüzü ile aynı anda kullanılamaz. Önce Eski YouTube Arayüzü modülünü kapatın.");
+      document.documentElement.classList.add("ytmh-watch-layout-visibility-active");
       if (!style?.isConnected) {
         style = document.createElement("style");
         style.id = STYLE_ID;
@@ -84,6 +86,7 @@
     }
 
     function stop() {
+      document.documentElement?.classList.remove("ytmh-watch-layout-visibility-active");
       style?.remove();
       style = null;
       for (const area of AREAS) {
