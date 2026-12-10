@@ -20,6 +20,7 @@ test("automatic version upgrades never activate imported-setting badges", async 
   assert.match(source, /importBadgePending = importBadgePending && importBadgeSource/);
   assert.match(source, /changes\["diagnostics\.syncProbe"\]\?\.newValue/);
   assert.match(source, /diagnostics\.syncAck\." \+ diagnosticsTabToken/);
+  assert.match(source, /manager\.syncExternalChanges\(changes\)\.then\(async \(\) => \{[\s\S]*diagnostics\.syncAck\./);
   assert.match(source, /setting\.isNew = importBadgePending === true &&\s*Boolean\(setting\.introducedInVersion\)/);
   assert.match(source, /setting\.isNew = importBadgePending &&\s*Boolean\(setting\.introducedInVersion\)/);
   assert.match(source, /module\.isNew = false/);
