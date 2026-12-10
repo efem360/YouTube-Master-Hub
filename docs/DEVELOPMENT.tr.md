@@ -1,23 +1,19 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.42` sürümündedir. [GitHub Actions CI #48604109502](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48604109502), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Bu, otomatik doğrulamadır; gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi henüz yapılmadı.
+> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.43` sürümüne yükseltiliyor. dev.43 CI sonucu henüz doğrulanmadı; dev.42 CI kaydı bu değişiklikler için test kanıtı değildir. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
 
-## Araç çubuğu, yedek farkı ve performans tanılaması — dev.42
+## Araç çubuğu, kalıcı sürüm işaretleri ve performans tanılaması — dev.43
 
-Araç çubuğu ikonu sekme bazında hesaplanır. Content script yalnızca manifestteki YouTube alanlarında çalıştığından, diğer alan adları pasif ikon alır. Sekme URL'si değiştiğinde eski belgenin görünür panel durumu sıfırlanır; yeni YouTube belgesi durumunu bildirdiğinde ikon yeniden görünür/kapalı durumuna geçer.
+Araç çubuğu tıklaması content script hazır değilken kaybolmaz: istek sıraya alınır; runtime mesajına yanıt gelmezse `storage.onChanged` üzerinden yedek teslim yapılır. İkon değiştirme işlemi çoklu çözünürlük haritasını dener, başarısız olursa 16 px dosyaya düşer ve hata görünür biçimde loglanır.
 
-İçe aktarma fark işaretleri yalnızca başarılı yedek içe aktarma işleminde etkinleşir. Sürüm yükseltmesi tek başına işaret oluşturmaz. Modül kartlarında fark işareti gösterilmez. Kırmızı işaret yalnızca kendi `introducedInVersion` alanı yedek sürümünden yeniyse ilgili ayarın yanında görünür.
+Sabitlenen modüller kaydedilirken eklenti güncellemesi eski content-script bağlamını geçersiz kılabilir. Türkçe normalize edilmiş hata artık beklenen bağlam-geçersizleşme durumu olarak ele alınır; eski bağlamın kalıcı depolamaya yazması mümkün değildir. Panelin geçici yerel görünümü korunur, kalıcı kayıt yeni bağlamla tekrar çalışır.
 
-Hızlı Erişim, Ortak API Anahtarı, Ayarları İçe-Dışa Aktar ve tanılama kartı Diğer sekmesinin içeriğidir. Özellikler sekmesi açıldığında bu içerik gizlenir.
+Kırmızı özellik işaretleri yalnızca `introducedInVersion` veya `highlightedInVersion` değeri çalışan sürümle eşleşen modül/ayar için görünür. Panelin kapatılması işaretleri temizlemez. Yeni sürümde metadata eşleşmediğinde önceki sürümün işaretleri kendiliğinden kaybolur. Yedek içe aktarma bu mekanizmadan ayrıdır.
 
-Tanılama kartı kullanıcı isteğiyle ölçüm alır; arka planda sürekli polling yapmaz:
-- MutationObserver sayacı, eklentinin izole content-script dünyasında oluşturulan ve hâlen gözlem yapan observer örneklerini sayar.
-- DOMMutationBus kök/abonelik sayaçları yalnızca ortak bus kullanımını sayar; bu iki değer native observer sayısından ayrı raporlanır.
-- PerformanceObserver destekliyorsa long-task sayısı, toplam süre ve en uzun görev ölçülür. Uzun görev oranı ana iş parçacığının uzun görevlerle meşgul olma oranı için yaklaşık bir göstergedir; CPU kullanım yüzdesi değildir.
-- `performance.memory` yalnızca uygulandığı Chromium sürümlerinde heap ölçümü sağlar. API yoksa bellek değeri uydurulmaz.
-- Sekmeler arası senkronizasyon ölçümü, açık YouTube sekmelerinde `storage.onChanged` olayından modül ayarlarının uygulanmasına kadar geçen süreyi ve sekme bazlı onayı örnekler. Yalnızca eklenti content script'inin yüklü olduğu YouTube sekmeleri ölçüme katılır; bu sonuç genel tarayıcı gecikmesi değildir.
+Tanılama bölümü Diğer sekmesinde ayrı bir accordion'dur. 10 saniyelik ölçüm timer gecikmesi, requestAnimationFrame aralıkları, long-task kayıtları, desteklenen tarayıcılarda JS heap örnekleri, eklenti content-script dünyasındaki MutationObserver sayıları ve sekmeler arası ayar senkronizasyonu gecikmesini raporlar. Rapor kopyalanabilir JSON'dur.
 
-MutationObserver sarmalayıcısı yerel native uygulamayı superclass olarak korur; yine de Chrome ve Firefox'ta modül başlatma/durdurma, yeniden gözlemleme ve cleanup kabulü yapılmalıdır. Otomatik testler gerçek tarayıcı CPU/heap değerini veya canlı YouTube performansını kanıtlamaz.
+CPU yüzdesi standart WebExtension API'leriyle güvenilir şekilde ölçülemez. MutationObserver sayaçları da YouTube'nun MAIN world kapsamını içermez. Arka plan sekmesi zamanlayıcı kısıtlaması nedeniyle ölçümü etkileyebilir; rapor bu kapsam ve sınırlamaları açıkça taşır.
+
 
 ## Yeni özellik ve Tampermonkey teslimat standardı
 
