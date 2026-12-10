@@ -86,6 +86,18 @@ Test candidate mechanisms without changing the current response filter:
 
 For each candidate, verify document-start timing, CSP behavior, message authenticity boundaries, duplicate prevention, cleanup and Firefox parity. Reject any approach that executes page-supplied code or grants trust based on page messages.
 
+### Gate C prototype — static MAIN-world injection
+
+The isolated browser harness now contains a first bridge candidate:
+
+- The WASM engine and filter evaluation remain in the isolated content-script world.
+- The isolated content script sends a fixed command to the extension background context; it does not send executable source text.
+- The background validates the extension sender, tab and test origin, then injects one packaged, fixed file through `scripting.executeScript({ world: "MAIN", files: [...] })`.
+- The MAIN-world probe verifies that it executes in the page world and that extension runtime APIs are not exposed there.
+- Chrome and Firefox use separate background implementations because their MV3 event APIs differ.
+
+This tests the trust boundary and static-file injection mechanism only. It does **not** yet execute adblock-rust's dynamically generated `injected_script` payload or uBlock scriptlets. Dynamic payload execution remains deliberately blocked until a design can avoid page-controlled code injection and be tested against page CSP. The production manifests and current response filter remain unchanged.
+
 ### Gate D — DNR translation
 
 Build a deliberately small translator for only the network rules that map exactly to DNR. Add round-trip/behavior tests for each supported filter form and explicit rejection tests for unsupported options, regex constructs, party/domain conditions and redirects. Compare resulting DNR behavior in both browsers. Do not translate cosmetic or scriptlet filters into network rules.
