@@ -4,7 +4,7 @@
 
 ## Current baseline on main — dev.41
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 - Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
 - The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.
@@ -19,7 +19,7 @@ The code-level defects identified during review have been corrected on the dev.4
 - The observer is bound to the watch page; it is not installed when all options are off, and cleanup disconnects it.
 - Audio switching requires an explicit `audioIsDefault` signal and a known current track. A later user-selected track is not overridden.
 
-Latest branch CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed 202/202 automated tests and both browser builds. The tests include source-level regression assertions; they are not a full simulated-DOM or live YouTube acceptance suite.
+Latest branch CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed 202/202 automated tests and both browser builds. The tests include source-level regression assertions; they are not a full simulated-DOM or live YouTube acceptance suite.
 
 Remaining acceptance gates:
 1. Verify all five options on current Chrome and Firefox against original and auto-translated metadata, chapter changes, thumbnail variants and multiple audio tracks.
@@ -172,14 +172,14 @@ A CI pass or archived source file alone does not make a feature complete.
 
 - Current `main`: `b2889564c8ed19dd3dc096cdf85d5bceda4230902c46202c54170699b104b3a5`; package version `0.1.0-dev.41`.
 - Open PRs: 0. PRs #8 and #9 are integrated in current main history.
-- Latest CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130): static checks, 203/203 tests, Chrome/Firefox builds and artifact uploads passed.
+- Latest CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400): static checks, 206/206 tests, Chrome/Firefox builds and artifact uploads passed.
 - GitHub Releases: none published. CI artifacts are not releases.
 - Repository has 159 files and 10 non-main branches. `dev-20-watch-layout-and-icons` is 45 commits behind main with no unique ahead commits. The other nine branches are divergent or contain ahead commits and must not be bulk-deleted. Connected GitHub actions do not expose branch deletion; none were deleted.
 - Four consecutive CI failures shared a stale `attributeFilter` assertion in `tests/manifests.test.mjs`. Later main commits updated the expectation; current CI passes.
 
 ## Priority order — 2026-12-10
 
-1. **P0 — Anti-Translate audio selection:** compare inverted `isDefault` flags, full track objects, per-video lifecycle and Shorts support against current upstream and fix as required.
+1. **P0 — Anti-Translate audio selection:** code changes and 206/206 automated tests are complete; live Chrome/Firefox acceptance must still cover inverted flags, Shorts, video navigation and manual user track changes.
 2. **P0 — live acceptance:** test Anti-Translate, members-only filtering, RYD, SponsorBlock/DeArrow, ad protection and panel behavior in Chrome/Firefox.
 3. **P1 — source parity:** locate Anti-Translate's original source and standalone userscript, or document an explicit exception.
 4. **P1 — feature parity:** finish subscription synchronization, subscription-only filtering, remaining SponsorBlock/DeArrow behavior and source-catalog mapping.

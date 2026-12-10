@@ -1,7 +1,7 @@
 # GitHub YouTube Eklenti Araştırması ve Master-Hub Entegrasyon Planı
 
 **Tarihsel araştırma:** 2026-12-09  
-**Güncel temel:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48570518130: 203/203 test ve iki tarayıcı derlemesi başarılı.  
+**Güncel temel:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48574363400: 206/206 test ve iki tarayıcı derlemesi başarılı.  
 **Hedef depo:** https://github.com/efem360/YouTube-Master-Hub  
 **Sürüm hareketleri:** [CHANGELOG.tr.md](../CHANGELOG.tr.md) · **Açık işler:** [ROADMAP.tr.md](ROADMAP.tr.md)
 
@@ -251,6 +251,6 @@ dev.29 kapsamında SponsorBlock ve DeArrow kaynaklarının entegrasyonla ilgili 
 
 YouTube-Enhancer 1.37.0/1.37.1 kaynaklarında `defaultToOriginalAudioTrack` için ters `isDefault` bayraklarını düzeltme, Shorts oynatıcısında çalışma ve tam track nesnesini `setAudioTrack` metoduna gönderme düzeltmeleri bulunuyor. Kaynaklar: [upstream changelog](https://github.com/YouTube-Enhancer/extension/blob/main/CHANGELOG.md), [özellik uygulaması](https://github.com/YouTube-Enhancer/extension/blob/main/src/features/defaultToOriginalAudioTrack/index.ts), [track çözümleyicisi](https://github.com/YouTube-Enhancer/extension/blob/main/src/features/defaultToOriginalAudioTrack/utils.ts). Depo MIT lisanslıdır; bu denetimde kaynak kodu kopyalanmadı, davranış farkı araştırma bulgusu olarak kaydedildi.
 
-Master-Hub'ın Anti-Translate kodu `audioIsDefault === true` arıyor, `setAudioTrack(track.id)` çağırıyor ve yalnızca `#movie_player` üzerinden ilerliyor. Ses seçimi eşitliği P0 inceleme/düzeltme işidir. YouTube player API'si doğrulanmalı; video başına kayıt, kullanıcının manuel değişikliğine saygı, Shorts ve cleanup için davranış testleri eklenmelidir.
+Master-Hub'da bu araştırma bulgularına karşı kod düzeltmesi uygulandı: nested descriptor çözümleme, ters varsayılan bayrak düzeltmesi, tam track nesnesi, Shorts player, video başına state ve manuel değişiklik koruması eklendi. CI 206/206 testi ve iki tarayıcı build'ini geçti. Canlı YouTube kabulü hâlâ gerekli.
 
-Return YouTube Dislike 4.1.7 sürümü 7 Kasım 2026'da yayımlandı. Firefox sürüm geçmişi Shorts ve gezinme düzeltmelerini de belgeliyor. Master-Hub'ın `return-dislike-display.js` kodu Shorts sayfasında boş video ID döndürüyor; bu nedenle Shorts kapsamı upstream ile aynı değildir. Kaynaklar: [Firefox sürüm geçmişi](https://addons.mozilla.org/en-US/firefox/addon/return-youtube-dislikes/versions/), [Chrome Web Store kaydı](https://chromewebstore.google.com/detail/return-youtube-dislike/gebbhagfogifgggkldgodflihgfeippi).
+Return YouTube Dislike 4.1.7 sürümü 7 Kasım 2026'da yayımlandı. Firefox sürüm geçmişi Shorts ve gezinme düzeltmelerini de belgeliyor. Master-Hub'ın `return-dislike-display.js` kodu Shorts sayfasında boş video ID döndürüyor; bu nedenle Shorts kapsamı upstream ile aynı değildir. Bu ayrı parity işi açık kalır. Kaynaklar: [Firefox sürüm geçmişi](https://addons.mozilla.org/en-US/firefox/addon/return-youtube-dislikes/versions/), [Chrome Web Store kaydı](https://chromewebstore.google.com/detail/return-youtube-dislike/gebbhagfogifgggkldgodflihgfeippi).

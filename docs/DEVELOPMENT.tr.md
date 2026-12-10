@@ -1,6 +1,6 @@
 # Geliştirme, Test ve CI
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) `npm run check`, 203/203 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## Yeni özellik ve Tampermonkey teslimat standardı
 
@@ -237,6 +237,8 @@ Yeni `dev22-feature-pack.test.mjs` dört modülün sözdizimini, kayıtlarını,
 
 ## dev.41 Anti-Translate incelemesi ve kabul sınırı
 
-Modül beş bağımsız varsayılan kapalı seçenek sunar: başlık, açıklama, bölümler, küçük resim ve ses. Mevcut otomatik testler kaynak kodundaki desenleri ve varsayılanları kontrol eder; örnek YouTube DOM'u çalıştırmaz ve canlı davranışı kanıtlamaz. Kabul öncesinde her seçenek ayrı ayrı, seçenek kapatıldığında geri yükleme, SPA gezinmesi, player değişimi, özgün metadata yokluğu, audio-track API yokluğu, modül stop/start ve observer/timer temizliği Chrome ve Firefox'ta test edilmelidir. Etkin observer izleme sayfası köküyle sınırlıdır; izleme kökünü bulmak için yalnızca kök henüz yokken geçici bir documentElement observer kullanılır. Tüm seçenekler kapalıyken observer kurulmaz. Canlı callback hacmi ve tarayıcı davranışı yine de ölçülmelidir. Bağımsız userscript/kaynak eşlemesi bulunmalı veya çift teslimat kuralının neden uygulanmadığı açıkça yazılmalıdır.
+Modül beş bağımsız varsayılan kapalı seçenek sunar: başlık, açıklama, bölümler, küçük resim ve ses. Ses çözümleyicisi doğrudan/iç içe track descriptor'larını ele alır, tekil üst düzey işaret varsa ters `isDefault` durumunu düzeltir, otomatik dublaj olmayan kanalı tercih eder ve tam track nesnesini kullanır. Shorts player, video kimliği kontrolü ve kullanıcının sonradan seçtiği kanala müdahale etmeyen geri yükleme eklendi. CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) 206/206 testi ve Chrome/Firefox derlemelerini geçti.
+
+Testler çözümleyici için odaklı birim kontrolleri ve diğer davranışlar için kaynak kontrolleri içerir; canlı YouTube DOM/oynatıcısını çalıştırmaz. Kabul öncesinde gerçek Chrome/Firefox'ta her seçenek, ters varsayılan işaretleri, Shorts, SPA video geçişi, eksik metadata, audio API yokluğu, modül stop/start ve observer/timer temizliği denenmelidir. Bağımsız userscript/kaynak eşlemesi hâlâ yoktur; özgün kaynak bulunmalı veya açık istisna kararı belgelenmelidir.
 
 Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) belgesine bakın.
