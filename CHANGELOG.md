@@ -76,6 +76,8 @@ The existing English and Turkish changelogs are the version record for dev.19–
 
 This file records user-visible changes and repository history. Newest entries appear first.
 
+> **Branch status (2026-12-10):** `main` still contains package `0.1.0-dev.19`. The `0.1.0-dev.41` implementation is on `feature/dev33-compact-ai-panel` and PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) is open, not merged. Its latest verified CI [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) passed 200/200 tests and both browser builds. The latest `main` CI [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) failed 17/85 tests; this is the older `main` code baseline and must not be represented as the dev.41 result.
+
 ## [Unreleased]
 
 ## 0.1.0-dev.31 — SponsorBlock and DeArrow controls integrated into Master Hub
