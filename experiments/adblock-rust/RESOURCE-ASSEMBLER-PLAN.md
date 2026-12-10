@@ -81,6 +81,10 @@ Trust mapping is explicit and conservative: uBO `requiresTrust: true` maps to ad
 
 The workflow fails closed for duplicate resource names, missing dependencies, unsupported function source shapes, missing required scriptlets, missing redirect resources, or incorrect trust behavior.
 
+### WASM runtime test finding
+
+The first attempt to execute the generated Node.js bindings exposed a module-format mismatch: the repository is configured as ESM, while `wasm-bindgen --target nodejs` emits CommonJS. The generated `pkg/` directory now receives its own `package.json` with `type: commonjs`, keeping the compatibility adjustment isolated to generated CI output. The actual WASM runtime test must pass in CI before this stage is considered complete.
+
 ## Implemented: isolated WASM adapter and target compilation
 
 The separate crate under `wasm-prototype/` wraps the same pinned `adblock = 0.13.6` engine behind a minimal `wasm-bindgen` API. Its input is explicit JSON: filter-list entries carry their own `permissionBits`, and resources are supplied as the generated `Resource[]` JSON. It exposes network checks and URL-specific cosmetic/scriptlet resources. It is not wired into either production extension.
