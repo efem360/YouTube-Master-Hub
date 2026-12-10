@@ -340,7 +340,7 @@
       }
       if (!rootObserver && document.documentElement) {
         rootObserver = new MutationObserver(() => {
-          if (document.querySelector("ytd-watch-flexy")) bindWatchObserver();
+          if (document.querySelector("ytd-watch-flexy, ytd-shorts, ytd-reel-video-renderer, #shorts-player")) bindWatchObserver();
         });
         rootObserver.observe(document.documentElement, { childList: true, subtree: true });
       }
