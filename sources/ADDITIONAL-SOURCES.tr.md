@@ -3,7 +3,7 @@
 **Güncel temel:** dev.41 · PR #8 açık/birleştirilmemiş. Bu dosya tarihsel ek kaynak envanterini korur; yeni Anti-Translate kaynak dosyası bu listede yoktur. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
 
 
-Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler.
+Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler. Sahiplik/lisans durumu, dosyayı sağlayan kişinin beyanı veya başlık metadata'sıyla doğrulanmış sayılmaz; [Çözümlenmemiş Kaynak Kökeni](../docs/UNRESOLVED-SOURCES.tr.md) listesine bakın.
 
 | Dosya | Başlık metadata'sı | Özellik ailesi | Aktarım notları |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunm
 
 ## Sahiplik ve metadata
 
-Proje sahibi tüm çalışma/kaynak materyalinin kendisine ait olduğunu ve lisans başlıklarını hayali olarak girdiğini belirtmiştir. Başlıklardaki yazar adları ve lisans etiketleri kaynak metadata'sı olarak korunur; bağımsız sahiplik kanıtı veya aktarım engeli sayılmaz. Bu kayıt proje sahibinin beyanıdır, bağımsız hukuki doğrulama değildir.
+Başlıklardaki yazar adları ve lisans etiketleri kaynak metadata'sı olarak korunur. Ne bu başlıklar ne de proje sahibi beyanı yazarlığı, izni veya lisans durumunu tek başına kanıtlar. Çözümlenmemiş Berumic, Nagomi, Nyvronis ve yazarı belirlenemeyen Ask/Özet girdileri [Çözümlenmemiş Kaynak Kökeni](../docs/UNRESOLVED-SOURCES.tr.md) içinde listelenmiştir. Köken ve lisans/izin belirlenmeden çözümlenmemiş üçüncü taraf girdilerini yeniden dağıtmayın.
 
 ## Teknik inceleme kuralları
 
