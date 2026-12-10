@@ -4,7 +4,7 @@
 - Read original title/description/thumbnail/chapter metadata from the YouTube player response `videoDetails`. Audio selection attempts the player's default/original audio-track API when available.
 - Do not guess when original metadata is unavailable. Live Chrome/Firefox YouTube acceptance has not been recorded.
 - Tests are static source assertions; they are not live YouTube acceptance or performance measurements.
-- Fix: disabling an individual option immediately restores only its own changes. Thumbnail `src`, `srcset` and `sizes` are preserved and restored. The observer is limited to the watch page and is not installed when all five options are off. Audio selection now requires an explicit `audioIsDefault` track and a known current track; later user track changes are not overridden.
+- Fix: disabling an individual option immediately restores only its own changes. The members-only filter also reacts to asynchronously added/removed membership badge classes and re-evaluates previously hidden cards. Thumbnail `src`, `srcset` and `sizes` are preserved and restored. The observer is limited to the watch page and is not installed when all five options are off. Audio selection now requires an explicit `audioIsDefault` track and a known current track; later user track changes are not overridden.
 - PR #8 targets `main` and is currently mergeable/clean, but remains open and unmerged. Latest CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed checks, 202/202 tests and Chrome/Firefox builds. This is automated verification only; live YouTube acceptance remains outstanding.
 
 ## 0.1.0-dev.40 — DeArrow thumbnail and ad-filter reliability
@@ -76,7 +76,7 @@ The existing English and Turkish changelogs are the version record for dev.19–
 
 This file records user-visible changes and repository history. Newest entries appear first.
 
-> **Current release baseline (2026-12-10):** `main` now contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 ## [Unreleased]
 

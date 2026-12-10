@@ -4,7 +4,7 @@
 
 ## Current baseline on main — dev.41
 
-> **Current release baseline (2026-12-10):** `main` now contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 - Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
 - The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.

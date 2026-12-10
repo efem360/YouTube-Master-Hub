@@ -4,7 +4,7 @@
 - Özgün başlık/açıklama/küçük resim/bölüm verileri YouTube oynatıcı yanıtındaki `videoDetails` alanından okunur. Ses seçimi, oynatıcı API'si varsayılan/orijinal ses kanalını sunuyorsa onu kullanmayı dener.
 - Özgün veri bulunamazsa tahmin yapılmaz. Modülün gerçek YouTube davranışı Chrome/Firefox üzerinde henüz kabul edilmemiştir.
 - Testler kaynak kodu üzerinde statik kontrollerdir; canlı YouTube kabulü veya performans ölçümü değildir.
-- Düzeltme: tekil seçenek kapatıldığında yalnızca o seçeneğin yaptığı değişiklik hemen geri yüklenir. Küçük resmin `src`, `srcset` ve `sizes` nitelikleri korunup geri yüklenir. Observer yalnızca izleme sayfasında çalışır; beş seçenek de kapalıysa kurulmaz. Ses seçimi yalnızca açık `audioIsDefault` işareti ve bilinen mevcut kanal varsa yapılır; kullanıcının sonradan değiştirdiği ses kanalı zorla değiştirilmez.
+- Düzeltme: tekil seçenek kapatıldığında yalnızca o seçeneğin yaptığı değişiklik hemen geri yüklenir. Katıl'a özel içerik filtresi sonradan eklenen/kaldırılan rozet sınıflarını algılar ve önceden gizlenen kartları yeniden değerlendirir. Küçük resmin `src`, `srcset` ve `sizes` nitelikleri korunup geri yüklenir. Observer yalnızca izleme sayfasında çalışır; beş seçenek de kapalıysa kurulmaz. Ses seçimi yalnızca açık `audioIsDefault` işareti ve bilinen mevcut kanal varsa yapılır; kullanıcının sonradan değiştirdiği ses kanalı zorla değiştirilmez.
 - PR #8 `main` dalını hedefler ve şu anda birleştirilebilir/çakışmasızdır; ancak henüz açık ve birleştirilmemiştir. Son CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) kontrolleri, 202/202 testi ve Chrome/Firefox derlemelerini geçti. Bu otomatik doğrulamadır; canlı YouTube kabulü hâlâ beklemektedir.
 
 ## 0.1.0-dev.34 — panel açıklığı ve abonelik kontrollerinin geri getirilmesi
@@ -116,7 +116,7 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
-> **Güncel yayın temeli (10.12.2026):** `main` artık [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## [Yayınlanmamış]
 

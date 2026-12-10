@@ -4,7 +4,7 @@
 
 ## Güncel temel — dev.41 (main)
 
-> **Güncel yayın temeli (10.12.2026):** `main` artık [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 - Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Testleri statik kaynak kontrolleridir; Chrome/Firefox canlı kabulü beklemektedir.
 - dev.21 toolbar/import işaretleri kullanıcı testinde başarısızdı; sonraki kod düzeltmelerinden sonra tekrar kabul edildiğine dair kanıt yoktur.

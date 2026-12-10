@@ -1,8 +1,8 @@
 # Feature Inventory and Implementation Status
 
-> **Current release baseline (2026-12-10):** `main` now contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
-**Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8, open and unmerged; base `main`, mergeable/clean. Live browser acceptance remains pending.
+**Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8 merged into `main`. CI: 203/203 tests and both browser builds passed; live browser acceptance remains pending.
 
 ## dev.23 performance hotfix status
 
