@@ -91,6 +91,11 @@
       hook: "Kanca", filler: "Dolgu", music_offtopic: "Müzik dışı",
       poi_highlight: "Önemli an", chapter: "Bölüm"
     };
+    const CATEGORY_ICONS = {
+      sponsor: "🟩", selfpromo: "📣", exclusive_access: "🔒", interaction: "🖱️",
+      intro: "🚀", outro: "🏁", preview: "👀", hook: "🪝", filler: "🧩",
+      music_offtopic: "🎵", poi_highlight: "⭐", chapter: "📑"
+    };
     function getCategoryLabel(category, actionType = "skip") {
       if (actionType === "full") return "Tam video";
       if (actionType === "poi") return "Önemli an";
@@ -152,7 +157,7 @@
       notice.style.cssText = "position:absolute;z-index:2147483000;left:50%;bottom:74px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:min(90%,420px);padding:9px 11px;border:1px solid rgba(255,255,255,.24);border-radius:10px;background:rgba(16,22,38,.94);box-shadow:0 4px 18px rgba(0,0,0,.45);color:#fff;font:500 12px/1.35 Roboto,Arial,sans-serif;pointer-events:auto;";
       if (voteSegment?.category) {
         const categoryBadge = document.createElement("span");
-        categoryBadge.textContent = getCategoryLabel(voteSegment.category, voteSegment.actionType);
+        categoryBadge.textContent = (CATEGORY_ICONS[voteSegment.category] || "⏭️") + " " + getCategoryLabel(voteSegment.category, voteSegment.actionType);
         categoryBadge.style.cssText = "flex:0 0 auto;padding:5px 8px;border:1px solid " + (CATEGORY_COLORS[voteSegment.category] || "#8da7ff") + ";border-radius:7px;background:" + (CATEGORY_COLORS[voteSegment.category] || "#344b87") + "22;color:#fff;font:800 11px/1 Roboto,Arial,sans-serif;white-space:nowrap;";
         notice.append(categoryBadge);
       }
