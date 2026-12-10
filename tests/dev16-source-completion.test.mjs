@@ -91,6 +91,7 @@ test("members-only filter detects badges whose membership class is hydrated afte
   const source = await read("src/modules/hide-members-only.js");
   assert.match(source, /attributeFilter: \["class", "aria-label"/);
   assert.match(source, /target\.matches\(BADGE_SELECTOR\) \|\| target\.closest\(BADGE_SELECTOR\)/);
+  assert.match(source, /card\?\.classList\.contains\(HIDDEN_CLASS\)/);
   assert.match(source, /record\.type === "characterData"/);
   new vm.Script(source);
 });
