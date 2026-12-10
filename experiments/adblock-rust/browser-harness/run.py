@@ -115,6 +115,7 @@ def run_chrome():
     options.add_argument(f"--disable-extensions-except={CHROME_EXT}")
     options.add_argument(f"--load-extension={CHROME_EXT}")
     options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
+    options.add_experimental_option("excludeSwitches", ["disable-extensions"])
     binary = (os.environ.get("CHROME_BIN") or os.environ.get("CHROME_PATH") or
               os.environ.get("GOOGLE_CHROME_BIN") or shutil.which("chrome") or
               shutil.which("chromium") or shutil.which("google-chrome"))
