@@ -1,6 +1,6 @@
 # Geliştirme, Test ve CI
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.42` sürümünü içeriyor. Son main CI'ı [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel geliştirme durumu (10.12.2026):** `main` üzerinde `0.1.0-dev.42` çalışması sürüyor. dev.42 değişiklikleri için GitHub Actions doğrulaması henüz tamamlanmadı; son başarılı dev.41 CI kaydı bu sürümün test kanıtı değildir. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü ayrıca yapılmalıdır.
 
 ## Araç çubuğu, yedek farkı ve performans tanılaması — dev.42
 
