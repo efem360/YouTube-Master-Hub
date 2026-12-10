@@ -81,6 +81,7 @@ def wait_result(driver, browser_name):
     except Exception as error:
         diagnostics["browser_version_error"] = str(error)
     try:
+        driver.set_page_load_timeout(8)
         driver.get("chrome://extensions")
         time.sleep(1)
         diagnostics["extensions_page_text"] = driver.execute_script("return document.body.innerText.slice(0, 12000)")
@@ -122,6 +123,7 @@ def run_chrome():
     if binary:
         options.binary_location = binary
     driver = webdriver.Chrome(options=options)
+    driver.set_page_load_timeout(30)
     try:
         driver.get(f"http://127.0.0.1:{PORT}/index.html")
         wait_result(driver, "Chrome")
