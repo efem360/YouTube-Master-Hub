@@ -116,9 +116,9 @@ test("Other tab has five independent collapsible sections", async () => {
 test("release feature markers persist across panel visibility changes", async () => {
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.match(entry, /isCurrentRelease\\(module\\.introducedInVersion\\)/);
-  assert.match(entry, /module\\.isNew = isCurrentRelease/);
-  assert.match(entry, /isCurrentRelease\\(setting\\.introducedInVersion\\)/);
+  assert.match(entry, /isCurrentRelease\(module\.introducedInVersion\)/);
+  assert.match(entry, /module\.isNew = isCurrentRelease/);
+  assert.match(entry, /isCurrentRelease\(setting\.introducedInVersion\)/);
   assert.match(entry, /setting\.isNew = module\.isNew \|\|/);
   assert.match(panel, /setting\.isNew === true/);
   assert.match(panel, /layout-preview-screen/);
