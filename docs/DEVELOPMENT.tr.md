@@ -6,7 +6,7 @@
 
 Araç çubuğu ikonu sekme bazında hesaplanır. Content script yalnızca manifestteki YouTube alanlarında çalıştığından, diğer alan adları pasif ikon alır. Sekme URL'si değiştiğinde eski belgenin görünür panel durumu sıfırlanır; yeni YouTube belgesi durumunu bildirdiğinde ikon yeniden görünür/kapalı durumuna geçer.
 
-İçe aktarma fark işaretleri yalnızca başarılı yedek içe aktarma işleminde etkinleşir. Sürüm yükseltmesi tek başına işaret oluşturmaz. Modül kartı işareti ile ayar işareti ayrıdır; ayar işareti yalnızca kendi `introducedInVersion` alanı yedek sürümünden yeniyse gösterilir. Bir modülün yeni olması içindeki tüm ayarları yeni olarak işaretlemez.
+İçe aktarma fark işaretleri yalnızca başarılı yedek içe aktarma işleminde etkinleşir. Sürüm yükseltmesi tek başına işaret oluşturmaz. Modül kartlarında fark işareti gösterilmez. Kırmızı işaret yalnızca kendi `introducedInVersion` alanı yedek sürümünden yeniyse ilgili ayarın yanında görünür.
 
 Hızlı Erişim, Ortak API Anahtarı, Ayarları İçe-Dışa Aktar ve tanılama kartı Diğer sekmesinin içeriğidir. Özellikler sekmesi açıldığında bu içerik gizlenir.
 
