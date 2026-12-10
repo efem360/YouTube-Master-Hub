@@ -81,6 +81,17 @@ Trust mapping is explicit and conservative: uBO `requiresTrust: true` maps to ad
 
 The workflow fails closed for duplicate resource names, missing dependencies, unsupported function source shapes, missing required scriptlets, missing redirect resources, or incorrect trust behavior.
 
+## Implemented: isolated WASM adapter and target compilation
+
+The separate crate under `wasm-prototype/` wraps the same pinned `adblock = 0.13.6` engine behind a minimal `wasm-bindgen` API. Its input is explicit JSON: filter-list entries carry their own `permissionBits`, and resources are supplied as the generated `Resource[]` JSON. It exposes network checks and URL-specific cosmetic/scriptlet resources. It is not wired into either production extension.
+
+GitHub Actions run [#15](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48636096097) completed successfully on 2026-12-10:
+- 3 native adapter integration tests passed.
+- The adapter compiled for `wasm32-unknown-unknown`.
+- Tests covered explicit trust permission handling, scriptlet injection and the narrow network rule that leaves normal `googlevideo.com/videoplayback` media unblocked.
+
+This milestone proves the adapter compiles for the WebAssembly target; the tests at this run exercised the same adapter natively. A subsequent CI step is now being added to generate the `wasm-bindgen` Node.js bindings and execute the actual WASM binary. Browser execution in Chrome/Firefox remains a separate gate.
+
 ## Remaining compatibility work
 
 1. Add negative tests for unsupported aliases/parameters, and scriptlets requiring trust semantics not implemented by the target runtime.
