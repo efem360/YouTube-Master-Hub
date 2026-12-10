@@ -1,23 +1,23 @@
 # Kaynak Arşivi
 
-> **Güncel temel:** dev.41 · dal `feature/dev33-compact-ai-panel` · PR #8 açık ve birleştirilmemiş. Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) dosyasına bakın.
+Bu klasör **çalışan eklenti kodu değildir**; geçmiş userscript kaynaklarını, bağımsız betik referanslarını ve kaynak inceleme kayıtlarını korur. Eklenti bu JavaScript dosyalarını yüklemez veya çalıştırmaz. Çalışan WebExtension kodu `src/` altındadır.
 
-Bu klasör, YouTube Master Hub için incelenen özgün userscript kaynaklarını ve bağımsız efem360 betiklerini korur. Eklenti bu dosyaları doğrudan çalıştırmaz; WebExtension kodu `src/` altındadır.
+## İçerik
 
-## Kaynak grupları
+- Klasör kökündeki JavaScript dosyaları: 23 dosyalık ana kaynak havuzu ve beş ek kaynak girdisi.
+- `incoming/`: Ayrı olarak sağlanan sekiz ham/orijinal JavaScript girdisi.
+- `SOURCE-CATALOG.tr.md`: Ana havuzdaki kaynakların envanteri ve karşılaştırmaları.
+- `ADDITIONAL-SOURCES.tr.md`: Ek kaynakların kökeni, tekrarları ve farkları.
+- İngilizce kataloglar aynı bilgilerin İngilizce kayıtlarıdır.
 
-- Ana kaynak havuzu: 23 dosya; [Türkçe katalog](SOURCE-CATALOG.tr.md) ve [English catalog](SOURCE-CATALOG.md).
-- Ek kaynak girdileri: [Türkçe ek kaynak kaydı](ADDITIONAL-SOURCES.tr.md) ve [English record](ADDITIONAL-SOURCES.md).
-- Ham girdiler: `incoming/` altında değiştirilmeden korunur.
+## Önemli ayrım
 
-## dev.41 Anti-Translate kaynak eşlemesi
+Arşivde bulunması bir betiğin güncel, güvenli, YouTube ile uyumlu veya bağımsız teslimat olarak tamamlanmış olduğu anlamına gelmez. Kaynak dosyaları topluca Tampermonkey'e kurmayın. Her dosyanın durumu ve aktarım farkları katalogda ve [özellik envanterinde](../docs/MODULES.tr.md) belirtilir.
 
-`src/modules/anti-translate.js` WebExtension modülü PR #8 içinde mevcut. Ancak PR'ın değişen dosya listesinde eşleşen `sources/incoming/` ham kaynak veya `sources/` kökünde bağımsız Tampermonkey betiği bulunmuyor. Kaynak kökeni doğrulanmalı ve çift teslimat açığı kapatılmalı ya da açık bir istisna kararı kaydedilmelidir.
+## Yeni kaynak ekleme
 
-## Koruma ve güvenlik
+Yeni sağlanan özgün dosyayı değiştirmeden `incoming/` altına koyun. Kaynak incelemesi, WebExtension modülü ve varsa bağımsız Tampermonkey teslimatı ayrı işlerdir. İzlenecek süreç: [Yeni Özellik Geliştirme ve Kaynak Taşıma](../docs/FEATURE-WORKFLOW.tr.md).
 
-Özgün kaynak dosyaları değiştirilmez. Harici istekler, API anahtarları, proxy'ler, depolama, izinler ve kimlik bilgisi akışı teknik olarak incelenir. Kaynağın arşivde bulunması güncel YouTube uyumluluğu veya canlı çalışma kanıtı değildir.
+## Koruma
 
-## Geliştirme akışı
-
-Ham kaynak `sources/incoming/` altına eklenir; kaynak davranışları çıkarılır; WebExtension modülü `src/modules/` içine, bağımsız userscript `sources/` köküne eklenir; Türkçe/İngilizce MD belgeleri ve test kayıtları güncellenir. Ayrıntılar: [Yeni Özellik Geliştirme ve Kaynak Taşıma](../docs/FEATURE-WORKFLOW.tr.md).
+Kaynak dosyaları, metadata ve köken bilgileri karşılaştırma/geriye dönük inceleme amacıyla korunur. Aynı kod gövdesine sahip veya metadata dışında farklılaşan kopyalar, ayrı sağlanmış girdilerin izini kaybetmemek için arşivde tutulabilir. Gereksiz oldukları kanıtlanmadan silinmezler.
