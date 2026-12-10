@@ -17,6 +17,7 @@
         "http://127.0.0.1/*"
       ],
       "js": [
+        "wasm/ytmh_adblock_wasm_prototype.js",
         "content.js"
       ],
       "run_at": "document_start",
