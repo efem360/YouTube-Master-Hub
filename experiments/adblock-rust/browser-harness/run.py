@@ -4,6 +4,8 @@ import shutil
 import sys
 import threading
 import time
+import tempfile
+import zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -102,7 +104,16 @@ def run_firefox():
     options.add_argument("-headless")
     driver = webdriver.Firefox(options=options)
     try:
-        driver.install_addon(str(FIREFOX_EXT), temporary=True)
+        with tempfile.NamedTemporaryFile(suffix=".xpi", delete=False) as package:
+            addon_path = Path(package.name)
+        try:
+            with zipfile.ZipFile(addon_path, "w", zipfile.ZIP_DEFLATED) as archive:
+                for file_path in FIREFOX_EXT.rglob("*"):
+                    if file_path.is_file():
+                        archive.write(file_path, file_path.relative_to(FIREFOX_EXT))
+            driver.install_addon(str(addon_path), temporary=True)
+        finally:
+            addon_path.unlink(missing_ok=True)
         driver.get(f"http://127.0.0.1:{PORT}/index.html")
         wait_result(driver, "Firefox")
     finally:
