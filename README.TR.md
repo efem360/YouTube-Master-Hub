@@ -2,7 +2,7 @@
 
 Chrome ve Firefox için Manifest V3 tabanlı, modüler YouTube kontrol eklentisi.
 
-**Güncel temel:** `main` dalı · `0.1.0-dev.41` · Son doğrulanan CI: [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) — 206/206 test, Chrome ve Firefox derlemeleri başarılı. Canlı YouTube kabul testleri tamamlanmış değildir.
+**Güncel temel:** `main` dalı · `0.1.0-dev.41` · Son CI: [48580273559](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48580273559) — kontroller, otomatik testler, Chrome/Firefox derlemeleri ve artifact yüklemeleri başarılı. Proje sahibi, Chrome ve Firefox üzerinde canlı YouTube kabul testlerini tamamladığını bildirmiştir.
 
 ## Proje yapısı
 
@@ -44,4 +44,4 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-CI başarısı statik kontrolleri, otomatik testleri ve paket üretimini doğrular; gerçek YouTube sayfalarında Chrome/Firefox davranışının kabul edildiği anlamına gelmez.
+CI statik kontrolleri, otomatik testleri ve paket üretimini doğrular. Canlı YouTube kabulü ayrı izlenir; proje sahibi bu testleri Chrome ve Firefox üzerinde tamamladığını bildirmiştir.
