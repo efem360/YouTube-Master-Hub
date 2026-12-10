@@ -72,6 +72,14 @@ def wait_result(driver, browser_name):
         diagnostics["browser_logs"] = driver.get_log("browser")[-80:]
     except Exception as error:
         diagnostics["browser_logs_error"] = str(error)
+    try:
+        diagnostics["cdp_targets"] = driver.execute_cdp_cmd("Target.getTargets", {}).get("targetInfos", [])
+    except Exception as error:
+        diagnostics["cdp_targets_error"] = str(error)
+    try:
+        diagnostics["browser_version"] = driver.execute_cdp_cmd("Browser.getVersion", {})
+    except Exception as error:
+        diagnostics["browser_version_error"] = str(error)
     raise TimeoutError(
         f"{browser_name} timed out waiting for extension result; last={last}; "
         f"diagnostics={json.dumps(diagnostics, default=str)}"
