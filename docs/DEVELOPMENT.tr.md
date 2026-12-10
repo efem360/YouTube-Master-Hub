@@ -4,13 +4,13 @@
 
 ## Araç çubuğu, kalıcı sürüm işaretleri ve performans tanılaması — dev.43
 
-Araç çubuğu tıklaması content script hazır değilken kaybolmaz: istek sıraya alınır; runtime mesajına yanıt gelmezse `storage.onChanged` üzerinden yedek teslim yapılır. İkon değiştirme işlemi çoklu çözünürlük haritasını dener, başarısız olursa 16 px dosyaya düşer ve hata görünür biçimde loglanır.
+Araç çubuğu tıklaması content script hazır değilken kaybolmaz: istek sıraya alınır; runtime mesajına yanıt gelmezse sekmeye özel token ile `storage.onChanged` üzerinden yedek teslim yapılır; diğer YouTube sekmeleri isteği uygulamaz. İkon değiştirme işlemi çoklu çözünürlük haritasını dener, başarısız olursa 16 px dosyaya düşer ve hata görünür biçimde loglanır.
 
-Sabitlenen modüller kaydedilirken eklenti güncellemesi eski content-script bağlamını geçersiz kılabilir. Türkçe normalize edilmiş hata artık beklenen bağlam-geçersizleşme durumu olarak ele alınır; eski bağlamın kalıcı depolamaya yazması mümkün değildir. Panelin geçici yerel görünümü korunur, kalıcı kayıt yeni bağlamla tekrar çalışır.
+Sabitlenen modüller kaydedilirken eklenti güncellemesi eski content-script bağlamını geçersiz kılabilir. Türkçe normalize edilmiş hata artık beklenen bağlam-geçersizleşme durumu olarak ele alınır; eski bağlamın kalıcı depolamaya yazması mümkün değildir. Konsola hata basmak yerine panelde YouTube sekmesini yenileme uyarısı gösterilir.
 
 Kırmızı özellik işaretleri yalnızca `introducedInVersion` veya `highlightedInVersion` değeri çalışan sürümle eşleşen modül/ayar için görünür. Panelin kapatılması işaretleri temizlemez. Yeni sürümde metadata eşleşmediğinde önceki sürümün işaretleri kendiliğinden kaybolur. Yedek içe aktarma bu mekanizmadan ayrıdır.
 
-Tanılama bölümü Diğer sekmesinde ayrı bir accordion'dur. 10 saniyelik ölçüm timer gecikmesi, requestAnimationFrame aralıkları, long-task kayıtları, desteklenen tarayıcılarda JS heap örnekleri, eklenti content-script dünyasındaki MutationObserver sayıları ve sekmeler arası ayar senkronizasyonu gecikmesini raporlar. Rapor kopyalanabilir JSON'dur.
+Tanılama bölümü Diğer sekmesinde ayrı bir accordion'dur. 10 saniyelik ölçüm timer gecikmesi, requestAnimationFrame aralıkları, long-task kayıtları, desteklenen tarayıcılarda JS heap örnekleri, eklenti content-script dünyasındaki MutationObserver sayıları ve sekmeler arası ayar senkronizasyonu gecikmesini raporlar. Rapor kopyalanabilir JSON'dur; bu kullanıcı tetiklemeli işlem için iki manifestte `clipboardWrite` izni bulunur.
 
 CPU yüzdesi standart WebExtension API'leriyle güvenilir şekilde ölçülemez. MutationObserver sayaçları da YouTube'nun MAIN world kapsamını içermez. Arka plan sekmesi zamanlayıcı kısıtlaması nedeniyle ölçümü etkileyebilir; rapor bu kapsam ve sınırlamaları açıkça taşır.
 
