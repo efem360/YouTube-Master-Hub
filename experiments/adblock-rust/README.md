@@ -9,21 +9,22 @@ This directory is deliberately isolated from the production extension.
 - An ordinary `googlevideo.com/videoplayback` media URL is not blocked by that rule.
 - A cosmetic selector can be returned for a YouTube page.
 - A small, pinned sample of upstream uAssets YouTube scriptlet filters can be ingested without treating ingestion as proof of scriptlet execution.
+- A separate Rust CLI uses adblock-rust's `resource-assembler` feature against a complete, commit-pinned uBlock Origin checkout and asserts that the `noop.js` resource and alias are assembled.
 
 ## What it does not verify
 
 - It does not run inside Chrome or Firefox.
 - It does not produce or install DNR rules.
 - It does not intercept browser network requests.
-- It does not execute uBlock Origin scriptlets or load the full uBO resource bundle.
+- It does not yet transform current uBlock Origin ES-module scriptlets into adblock-rust `Resource` values.
 - It does not prove that YouTube's server-side inserted video ads are removed.
 - It does not modify the current `src/` ad-protection implementation.
 
-The npm package `adblock-rs` is currently a Node.js native addon, not a browser-ready WASM package. This prototype therefore tests the parser/matcher API in Node only. A browser integration requires a separately built and validated WASM binding or a Rust-to-WASM adapter, plus explicit Chrome/Firefox request interception and DNR translation.
+The npm package `adblock-rs` is a Node.js native addon, not a browser-ready WASM package. The Rust CLI is a separate native experiment using crate `adblock = 0.13.6`. Browser integration requires a separately built and validated WASM binding or a Rust-to-WASM adapter, plus explicit Chrome/Firefox request interception and DNR translation.
 
-## Run
+## Run: existing Node prototype
 
-Requirements: Node.js 20+ and a working Rust toolchain. The npm package builds its native addon during installation.
+Requirements: Node.js 20+ and a working Rust toolchain for the npm native addon.
 
 ```sh
 npm install
@@ -31,26 +32,41 @@ npm test
 npm run check
 ```
 
-## uAssets fixture provenance
+## Run: Rust resource assembler
 
-`fixtures/uassets-youtube.txt` contains three selected scriptlet rules copied from:
+Requirements: Rust stable (Rust 1.85+; the pinned crate uses edition 2024) and a full checkout of the pinned uBlock Origin source.
 
-- Repository: https://github.com/uBlockOrigin/uAssets
-- File: `filters/quick-fixes.txt`
-- Pinned source commit: `fc08b28196e22052fe67565f6da193dddbf51e87`
-- License: GPL-3.0
-- License text already present in this repository: [../../sources/licenses/GPL-3.0.txt](../../sources/licenses/GPL-3.0.txt)
+```sh
+git clone https://github.com/gorhill/uBlock.git upstream/uBlock
+git -C upstream/uBlock checkout 7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500
+cargo run --manifest-path experiments/adblock-rust/resource-assembler/Cargo.toml -- \
+  upstream/uBlock/src/web_accessible_resources \
+  upstream/uBlock/src/js/redirect-resources.js
+```
 
-The first `json-prune` rule is conditional upstream: it is under `!#if !env_mv3`, `!#if !cap_html_filtering`, and `!#if env_firefox`. It must not be treated as a universal Chrome-and-Firefox rule. The other two rules use `trusted-edit-inbound-object`, which requires uBO-compatible trusted scriptlet behavior; parser acceptance alone is insufficient.
+The command assembles the redirect-resource map and verifies the `noop.js` resource, its `noopjs` alias, and decoded content. It intentionally does not claim that ES-module scriptlets have been assembled.
 
-## Engine provenance
+## Upstream pins and licensing
 
-- Project: https://github.com/brave/adblock-rust
-- npm package: https://www.npmjs.com/package/adblock-rs
-- Pinned npm version: `0.13.5`
-- License: MPL-2.0
-- The package's native Node binding is a development-only experiment and is not copied into either extension build.
+See [UPSTREAM-PINS.md](UPSTREAM-PINS.md) for exact revisions and licenses.
 
-## Next validation gate
+- uAssets filter fixture: `fc08b28196e22052fe67565f6da193dddbf51e87`, GPL-3.0.
+- uBlock Origin resources: `7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500`, GPL-3.0-or-later.
+- adblock-rust crate: `0.13.6`, MPL-2.0.
 
-Before any production integration, add a real WASM build, run the same fixture suite against that WASM artifact, validate resource/scriptlet assembly, and test DNR translation independently for Chrome and Firefox. Keep the current YouTube response filter active until those gates pass.
+No full uBlock Origin source tree is vendored. CI checks out the exact upstream commit and assembles resources directly from it.
+
+## Known assembler boundary
+
+The Rust assembler supports the current `export default new Map([...])` declaration in the pinned uBlock revision. It skips map entries with `params` and expects every other referenced file to exist. It parses the redirect-resource map and web-accessible resource files; it does not convert the current ES-module scriptlet tree under `src/js/resources/`.
+
+The old `assemble_scriptlet_resources()` API handles the deprecated pre-ES-module `scriptlets.js` format. It is not a valid substitute for a current ES-module dependency-aware bundler.
+
+## Validation gates
+
+1. Run the pinned resource-assembler CI job and inspect its actual output.
+2. Implement and test an ES-module-aware scriptlet resource converter, including dependency closure and permission/trust metadata.
+3. Load assembled resources into the engine and assert actual `injected_script` output for the pinned YouTube filters.
+4. Test missing resources, unsupported aliases/parameters and trusted-scriptlet restrictions.
+5. Only after native tests pass, build and test the WASM prototype.
+6. Keep the current YouTube response filter active until browser integration and live acceptance pass.
