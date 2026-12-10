@@ -4,55 +4,70 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("toolbar distinguishes unsupported tabs and clears stale visibility on navigation", async () => {
-  const source = await read("src/background.js");
-  assert.match(source, /const tabSupported = new Map\(\)/);
-  assert.match(source, /if \(tabSupported\.get\(tabId\) === false\) return "passive"/);
-  assert.match(source, /tabSupported\.set\(tab\.id, isSupportedTabUrl\(tab\.url\)\)/);
-  assert.match(source, /if \(changeInfo\?\.url \|\| changeInfo\?\.status === "complete"\) tabVisibility\.set\(tabId, false\)/);
-  assert.match(source, /tabSupported\.delete\(tabId\)/);
-  assert.match(source, /tabSupported\.set\(tab\.id, isSupportedTabUrl\(tab\.url\)\);\s*if \(!tabSupported\.get\(tab\.id\)\)/);
+test("toolbar click is acknowledged, queued during bootstrap, and has a storage fallback", async () => {
+  const background = await read("src/background.js");
+  const entry = await read("src/content/entry.js");
+  assert.match(background, /action\.onClicked\?\.addListener\(async tab =>/);
+  assert.match(background, /response\?\.ok === true \|\| response\?\.queued === true/);
+  assert.match(background, /panel\.toggleRequest/);
+  assert.match(entry, /pendingPanelToggle = !pendingPanelToggle/);
+  assert.match(entry, /sendResponse\?\.\(\{ ok: true, visible: panel\.isVisible\(\) \}\)/);
+  assert.match(entry, /if \(pendingPanelToggle\)[\s\S]*panel\.toggle\(\)/);
 });
 
-test("automatic version upgrades never activate imported-setting badges", async () => {
-  const source = await read("src/content/entry.js");
-  assert.doesNotMatch(source, /compareVersions\(BUILD_VERSION, settingsSourceVersion\) > 0/);
-  assert.match(source, /panel\.importBadgeSource/);
-  assert.match(source, /importBadgePending = importBadgePending && importBadgeSource/);
-  assert.match(source, /changes\["diagnostics\.syncProbe"\]\?\.newValue/);
-  assert.match(source, /diagnostics\.syncAck\." \+ diagnosticsTabToken/);
-  assert.match(source, /manager\.syncExternalChanges\(changes\)\.then\(async \(\) => \{[\s\S]*diagnostics\.syncAck\./);
-  assert.match(source, /setting\.isNew = importBadgePending === true &&\s*Boolean\(setting\.introducedInVersion\)/);
-  assert.match(source, /setting\.isNew = importBadgePending &&\s*Boolean\(setting\.introducedInVersion\)/);
-  assert.match(source, /module\.isNew = false/);
-  assert.doesNotMatch(source, /setting\.isNew = importBadgePending(?: === true)? && \(module\.isNew/);
+test("toolbar icons use per-tab state and a single-image fallback", async () => {
+  const background = await read("src/background.js");
+  assert.match(background, /visible: makeIcon\("active"\)/);
+  assert.match(background, /active: makeIcon\("closed"\)/);
+  assert.match(background, /passive: makeIcon\("passive"\)/);
+  assert.match(background, /action\.setIcon\(\{ tabId, path: ICONS\[state\] \}\)/);
+  assert.match(background, /panel-.*-16\.png/);
+  assert.match(background, /toolbar icon update failed/);
 });
 
-test("quick access, API key, backup and diagnostics controls belong only to the Other tab", async () => {
-  const source = await read("src/content/panel.js");
-  assert.match(source, /about\.append\(shortcuts, identitySection, apiSection, backupSection, diagnosticsSection\)/);
-  assert.match(source, /moduleView\.hidden = true; about\.hidden = false/);
-  assert.match(source, /moduleView\.hidden = false; about\.hidden = true/);
-  assert.match(source, /diagnosticsButton\.addEventListener\("click"/);
-});
-
-test("performance diagnostics expose observer, long-task and optional heap measurements without claiming CPU percentage", async () => {
-  const runtime = await read("src/shared/runtime.js");
+test("release markers are derived from exact current-release metadata and survive panel close", async () => {
+  const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.match(runtime, /class TrackedMutationObserver extends NativeMutationObserver/);
-  assert.match(runtime, /activeObservers\.size/);
-  assert.match(runtime, /supported\.includes\("longtask"\)/);
-  assert.match(runtime, /usedJSHeapSize/);
-  assert.match(panel, /Ana iş parçacığı uzun görev oranı: .*CPU yüzdesi değildir/);
-  assert.match(panel, /Sekmeler arası ayar senkronizasyonu/);
-  assert.match(panel, /diagnostics\.syncAck\./);
+  assert.match(entry, /const isCurrentRelease = value => typeof value === "string" && value === BUILD_VERSION/);
+  assert.match(entry, /module\.isNew = isCurrentRelease\(module\.introducedInVersion\)/);
+  assert.match(entry, /setting\.isNew = module\.isNew \|\|/);
+  assert.match(entry, /const handlePanelVisibility = visible => notifyToolbarState\(visible\)/);
+  assert.doesNotMatch(entry, /clearImportBadges/);
+  assert.match(panel, /setting\.isNew === true/);
+  assert.match(panel, /diagnosticsLabel\.append\(newDot\)/);
+  assert.doesNotMatch(panel, /panel\.importBadgePending/);
+});
+
+test("diagnostics are a collapsible Other section and produce a copyable 10-second report", async () => {
+  const panel = await read("src/content/panel.js");
+  const runtime = await read("src/shared/runtime.js");
+  assert.match(panel, /makeOtherAccordion\("Performans ve senkronizasyon ölçümü", diagnosticsContent\)/);
+  assert.match(panel, /10 sn ölçüm başlat/);
+  assert.match(panel, /Raporu kopyala/);
+  assert.match(panel, /YTMH-Diagnostics-v1/);
+  assert.match(panel, /navigator\.clipboard\.writeText/);
+  assert.match(runtime, /async function measure\(options = \{\}\)/);
+  assert.match(runtime, /timerLags/);
+  assert.match(runtime, /frameDeltas/);
+  assert.match(runtime, /longTaskObserver/);
+  assert.match(runtime, /cpuUsagePercent: null/);
+  assert.match(runtime, /scope: "Yalnızca eklentinin izole content-script JavaScript dünyası\."/);
+});
+
+test("pinned-module persistence treats localized extension reload as invalidated context", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /eklenti güncellendi\|yeniden yüklendi\|panel iletişimini yeniden kurmak/i);
+  assert.match(panel, /const snapshot = \[\.\.\.state\.pinned\]/);
+  assert.match(panel, /if \(!isInvalidExtensionContext\(error\)\) console\.warn/);
 });
 
 test("development version and changelog are aligned", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
+  const panel = await read("src/content/panel.js");
   const log = await read("CHANGELOG.tr.md");
-  assert.equal(pkg.version, "0.1.0-dev.42");
-  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.42"/);
-  assert.match(log, /^## 0\.1\.0-dev\.42/m);
+  assert.equal(pkg.version, "0.1.0-dev.43");
+  assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.43"/);
+  assert.match(panel, /version = "0\.1\.0-dev\.43"/);
+  assert.match(log, /^## 0\.1\.0-dev\.43/m);
 });
