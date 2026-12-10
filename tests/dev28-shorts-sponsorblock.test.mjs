@@ -111,7 +111,7 @@ test("dev.29 version is consistently declared", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.31");
+  assert.equal(pkg.version, "0.1.0-dev.32");
   assert.match(entry, /BUILD_VERSION = "0\.1\.0-dev\.31"/);
   assert.match(panel, /version = "0\.1\.0-dev\.31"/);
 });
@@ -173,7 +173,7 @@ test("SponsorBlock segment votes use the local service identity and validated ba
 
 test("DeArrow original restore control is inserted directly beside the title", async () => {
   const source = await read("src/modules/dearrow.js");
-  assert.match(source, /titleElement\.insertAdjacentElement\("afterend", button\)/);
+  assert.match(source, /titleLink\.insertAdjacentElement\("afterend", button\)/);
   assert.match(source, /ytmh-dearrow-original/);
   assert.match(source, /record\.originalShown/);
   new vm.Script(source);

@@ -234,6 +234,26 @@
         encodeURIComponent(id) + "&time=" + encodeURIComponent(String(timestamp));
     }
 
+    function restoreOriginalThumbnail(imageElement, record) {
+      if (!imageElement || !record.originalImage) return;
+      imageElement.setAttribute("src", record.originalImageAttribute || record.originalImage);
+      if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
+      else imageElement.removeAttribute("srcset");
+    }
+
+    function setCommunityThumbnail(imageElement, record) {
+      if (!imageElement || !record.customImage || record.customUnavailable) return;
+      imageElement.addEventListener("error", () => {
+        if (imageElement.src !== record.customImage) return;
+        record.customUnavailable = true;
+        record.originalShown = true;
+        restoreOriginalThumbnail(imageElement, record);
+        if (record.button) record.button.title = "DeArrow: özgün küçük resim kullanılıyor; topluluk görseli yüklenemedi";
+      }, { once: true });
+      imageElement.setAttribute("src", record.customImage);
+      imageElement.removeAttribute("srcset");
+    }
+
     function addOriginalToggle(parent, titleElement, imageElement, record) {
       if (!parent || record.button?.isConnected) return;
       const button = document.createElement("button");
@@ -247,21 +267,18 @@
         event.preventDefault();
         event.stopPropagation();
         record.originalShown = !record.originalShown;
-        if (titleElement && record.originalTitle !== null) titleElement.textContent =
-          record.originalShown ? record.originalTitle : record.customTitle;
-        if (imageElement && record.originalImage) {
-          if (record.originalShown) {
-            imageElement.setAttribute("src", record.originalImageAttribute || record.originalImage);
-            if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
-            else imageElement.removeAttribute("srcset");
-          } else {
-            imageElement.setAttribute("src", record.customImage);
-            imageElement.removeAttribute("srcset");
-          }
+        if (titleElement && record.originalTitle !== null) {
+          titleElement.textContent = record.originalShown ? record.originalTitle : record.customTitle;
         }
-        button.title = record.originalShown
-          ? "DeArrow: topluluk başlığı ve küçük resmini göster"
-          : "DeArrow: orijinal başlık ve küçük resmi göster";
+        if (imageElement && record.originalImage) {
+          if (record.originalShown) restoreOriginalThumbnail(imageElement, record);
+          else setCommunityThumbnail(imageElement, record);
+        }
+        button.title = record.customUnavailable
+          ? "DeArrow: özgün küçük resim kullanılıyor; topluluk görseli yüklenemedi"
+          : record.originalShown
+            ? "DeArrow: topluluk başlığı ve küçük resmini göster"
+            : "DeArrow: orijinal başlık ve küçük resmini göster";
       });
       const titleLink = titleElement?.matches?.("a[href]") ? titleElement : titleElement?.querySelector?.("a[href]");
       if (titleLink?.isConnected && typeof titleLink.insertAdjacentElement === "function") titleLink.insertAdjacentElement("afterend", button);
@@ -281,7 +298,7 @@
       if (!branding) return;
       const titleElement = card.querySelector(TITLE_SELECTOR);
       const imageElement = card.querySelector(IMAGE_SELECTOR);
-      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", button: null, originalShown: false };
+      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", button: null, originalShown: false, customUnavailable: false };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
@@ -303,15 +320,8 @@
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
           imageElement.dataset.ytmhDeArrowApplied = id;
-          imageElement.addEventListener("error", () => {
-            if (imageElement.src !== record.customImage) return;
-            imageElement.setAttribute("src", record.originalImageAttribute || record.originalImage);
-            if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
-            else imageElement.removeAttribute("srcset");
-            imageElement.dataset.ytmhDeArrowFallback = id;
-          }, { once: true });
-          imageElement.src = record.customImage;
-          imageElement.removeAttribute("srcset");
+          setCommunityThumbnail(imageElement, record);
+          imageElement.dataset.ytmhDeArrowFallback = "";
           changed = true;
         }
       }
