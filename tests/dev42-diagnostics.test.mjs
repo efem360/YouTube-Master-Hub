@@ -25,7 +25,7 @@ test("toolbar icons use per-tab state and a single-image fallback", async () => 
   assert.match(background, /active: makeIcon\("closed"\)/);
   assert.match(background, /passive: makeIcon\("passive"\)/);
   assert.match(background, /action\.setIcon\(\{ tabId, path: ICONS\[state\] \}\)/);
-  assert.match(background, /panel-.*-16\.png/);
+  assert.ok(background.includes('"-16.png"'));
   assert.match(background, /toolbar icon update failed/);
 });
 
