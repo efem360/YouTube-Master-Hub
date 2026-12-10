@@ -2,11 +2,13 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.42";
+  const BUILD_VERSION = "0.1.0-dev.43";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
   let manager = null;
+  let pendingPanelToggle = false;
+  let lastToggleRequestId = null;
   let hubActive = true;
   const diagnosticsTabToken = globalThis.crypto?.randomUUID?.() ||
     (Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -70,10 +72,25 @@
 
   extensionApi?.runtime?.onMessage?.addListener((message, sender, sendResponse) => {
     if (message?.type === "YTMH_GET_PANEL_STATE") {
-      sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true });
+      sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true, ready: Boolean(panel) });
       return false;
     }
-    if (message?.type === "YTMH_TOGGLE_PANEL") panel?.toggle();
+    if (message?.type === "YTMH_TOGGLE_PANEL") {
+      const requestId = typeof message.requestId === "string" ? message.requestId : null;
+      if (requestId && requestId === lastToggleRequestId) {
+        sendResponse?.({ ok: true, duplicate: true, visible: panel?.isVisible() === true });
+        return false;
+      }
+      if (requestId) lastToggleRequestId = requestId;
+      if (panel) {
+        panel.toggle();
+        sendResponse?.({ ok: true, visible: panel.isVisible() });
+      } else {
+        pendingPanelToggle = !pendingPanelToggle;
+        sendResponse?.({ queued: true, ready: false });
+      }
+      return false;
+    }
   });
 
   async function boot() {
@@ -81,19 +98,6 @@
       await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
     }
     hubActive = await storage.get("panel.active", true) !== false;
-    let settingsSourceVersion = await storage.get("panel.settingsSourceVersion", "0.1.0-dev.37");
-    let importBadgePending = await storage.get("panel.importBadgePending", false) === true;
-    let importBadgeOpened = await storage.get("panel.importBadgeOpened", false) === true;
-    let importBadgeSource = await storage.get("panel.importBadgeSource", "") === "backup-import-v1";
-    // Earlier dev builds also raised this flag during ordinary version upgrades.
-    // Only a marker written by the explicit import flow is trusted from now on.
-    if (importBadgePending && !importBadgeSource) {
-      importBadgePending = false;
-      importBadgeOpened = false;
-      await storage.set("panel.importBadgePending", false);
-      await storage.set("panel.importBadgeOpened", false);
-    }
-    let badgeStateWrite = Promise.resolve();
     const modules = [
       globalThis.YTMH.createPlaybackSpeedModule(storage),
       globalThis.YTMH.createSubscriptionsSettingsModule(storage),
@@ -123,46 +127,17 @@
       globalThis.YTMH.createHideCommunityPostsModule(),
       globalThis.YTMH.createHideFeedAdsModule(storage)
     ];
-    const compareVersions = (left, right) => {
-      const parse = value => {
-        const match = String(value || "0").match(/^(\d+(?:\.\d+)*)(?:-dev\.(\d+))?$/);
-        if (!match) return [0, 0, 0, 0];
-        return [...match[1].split(".").map(Number), match[2] == null ? Number.MAX_SAFE_INTEGER : Number(match[2])];
-      };
-      const a = parse(left), b = parse(right);
-      for (let i = 0; i < 4; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
-      return 0;
-    };
+    const isCurrentRelease = value => typeof value === "string" && value === BUILD_VERSION;
     for (const module of modules) {
-      module.isNew = false;
+      module.isNew = isCurrentRelease(module.introducedInVersion) ||
+        isCurrentRelease(module.highlightedInVersion);
       for (const setting of module.settings || []) {
-        setting.isNew = importBadgePending === true &&
-          Boolean(setting.introducedInVersion) &&
-          compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
+        setting.isNew = module.isNew ||
+          isCurrentRelease(setting.introducedInVersion) ||
+          isCurrentRelease(setting.highlightedInVersion);
       }
     }
-    const handlePanelVisibility = visible => {
-      notifyToolbarState(visible);
-      if (!importBadgePending) return;
-      if (visible && !importBadgeOpened) {
-        importBadgeOpened = true;
-        badgeStateWrite = badgeStateWrite
-          .then(() => storage.set("panel.importBadgeOpened", true))
-          .catch(() => {});
-      } else if (!visible && importBadgeOpened) {
-        importBadgePending = false;
-        importBadgeOpened = false;
-        panel?.clearImportBadges?.();
-        badgeStateWrite = badgeStateWrite
-          .then(async () => {
-            await storage.set("panel.importBadgePending", false);
-            await storage.set("panel.importBadgeOpened", false);
-            await storage.set("panel.importBadgeSource", false);
-            await storage.set("panel.settingsSourceVersion", BUILD_VERSION);
-          })
-          .catch(() => {});
-      }
-    };
+    const handlePanelVisibility = visible => notifyToolbarState(visible);
     manager = new globalThis.YTMH.ModuleManager(modules, storage);
     await manager.restore({ start: hubActive });
 
@@ -181,6 +156,10 @@
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     panel.setActive(hubActive);
+    if (pendingPanelToggle) {
+      pendingPanelToggle = false;
+      panel.toggle();
+    }
     manager.onChange(({ id, enabled, error }) => panel.setModuleState(id, enabled, error));
     document.addEventListener("ytmh-subscriptions-state", event => {
       panel.setPrerequisiteState(event.detail?.enabled === true, event.detail?.ready === true);
@@ -198,37 +177,12 @@
 
       panel?.syncStorageChanges?.(changes);
 
-      if (changes["panel.settingsSourceVersion"] || changes["panel.importBadgePending"] ||
-          changes["panel.importBadgeOpened"] || changes["panel.importBadgeSource"]) {
-        if (changes["panel.settingsSourceVersion"]) {
-          settingsSourceVersion = typeof changes["panel.settingsSourceVersion"].newValue === "string"
-            ? changes["panel.settingsSourceVersion"].newValue : BUILD_VERSION;
-        }
-        if (changes["panel.importBadgePending"]) {
-          importBadgePending = changes["panel.importBadgePending"].newValue === true;
-        }
-        if (changes["panel.importBadgeOpened"]) {
-          importBadgeOpened = changes["panel.importBadgeOpened"].newValue === true;
-        }
-        if (changes["panel.importBadgeSource"]) {
-          importBadgeSource = changes["panel.importBadgeSource"].newValue === "backup-import-v1";
-        }
-        importBadgePending = importBadgePending && importBadgeSource;
-        for (const module of modules) {
-          module.isNew = false;
-          for (const setting of module.settings || []) {
-            setting.isNew = importBadgePending &&
-              Boolean(setting.introducedInVersion) &&
-              compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0;
-          }
-        }
-        panel?.updateModules?.(manager.list());
-        if (importBadgePending && panel?.isVisible() && !importBadgeOpened) {
-          importBadgeOpened = true;
-          badgeStateWrite = badgeStateWrite
-            .then(() => storage.set("panel.importBadgeOpened", true))
-            .catch(() => {});
-        }
+      const toggleRequest = changes["panel.toggleRequest"]?.newValue;
+      if (toggleRequest && typeof toggleRequest.id === "string" &&
+          toggleRequest.id !== lastToggleRequestId) {
+        lastToggleRequestId = toggleRequest.id;
+        if (panel) panel.toggle();
+        else pendingPanelToggle = !pendingPanelToggle;
       }
 
       if (manager && typeof manager.syncExternalChanges === "function") {
