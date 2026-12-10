@@ -1270,8 +1270,12 @@
         return true;
       } catch (error) {
         // Extension reload invalidates the old content-script context. The UI
-        // remains usable for this document, but persistence resumes after reload.
-        if (!isInvalidExtensionContext(error)) console.warn("[YTMH] pinned modules save failed:", error);
+        // remains usable for this document, but this change cannot be persisted.
+        if (isInvalidExtensionContext(error)) {
+          setStatus("Eklenti güncellendi veya yeniden yüklendi. Sabitleme değişikliği kaydedilemedi; kalıcı kayıt için YouTube sekmesini yenileyin.");
+        } else {
+          console.warn("[YTMH] pinned modules save failed:", error);
+        }
         return false;
       }
     }
