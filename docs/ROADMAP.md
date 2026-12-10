@@ -168,40 +168,29 @@ A CI pass or archived source file alone does not make a feature complete.
 5. Keep Age Restriction Bypass excluded unless account/session credential forwarding can be removed entirely.
 
 
-## Repository and branch audit — 2026-12-10 / dev.41
+## Repository and branch audit — main-only workflow
 
-- Package version: `0.1.0-dev.41`; open PRs: 0; no GitHub Release has been published.
-- Latest completed CI: [48578388636](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48578388636). `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads passed.
-- There are 10 branches besides `main`. They do not slow down the extension or perform work by themselves; they only add clutter to GitHub's branch list.
-- PRs #2, #3, #8 and #9 were merged. Their source branches are obsolete from the workflow perspective and are deletion candidates.
-- PR #1 was closed without merging, but its head commit is identical to `dev-19-final-validation`; keeping both branches has no apparent benefit.
-- PRs #4, #5, #6 and #7 were closed without merging. `fix/dev24-stability` has no associated open PR. Review unique commits and file contents before deleting these branches.
-- The connected GitHub actions do not expose branch deletion, so no branch was deleted in this audit. The safe candidates above can be removed through GitHub's branch-management UI by an account with write access.
+- Current main commit: `9b89eecd01fb90641bf4eeb4899288af3d8dfd0e1c52bfa37446645e2b37a8e1`.
+- There are no open PRs. All 10 branches outside `main` were re-compared.
+- PRs #2, #3, #8 and #9 were merged. PR #1 has exactly the same head commit as merged PR #2.
+- All 11 changed paths in PR #4 are included in the merged file scope of PR #8.
+- Of the changed paths in PRs #5 and #6, 67/77 and 70/80 respectively are included in PR #8; the remaining 10 documentation paths are included in PR #9.
+- All 20 changed paths in PR #7 are included in PR #8.
+- All 11 changed paths in `dev/0.1.0-dev.20` and all 68 changed paths in `fix/dev24-stability` overlap the merged file scope of PR #8 or #9.
+- This establishes that no unique changed file path remains outside the merged main work; it does not claim byte-for-byte identity of every old line. The later merged implementations are authoritative.
+- Conclusion: all 10 non-main branches are safe deletion candidates; no unique file path requiring preservation was found. The connected GitHub tools do not expose branch deletion, so no branch was deleted in this session. They can be removed from the [GitHub Branches page](https://github.com/efem360/YouTube-Master-Hub/branches).
 
-## Priority order — 2026-12-10
+## Permanent development policy
 
-1. **P0 — Anti-Translate audio selection:** code changes and 206/206 automated tests are complete; live Chrome/Firefox acceptance must still cover inverted flags, Shorts, video navigation and manual user track changes.
-2. **P0 — live acceptance:** test Anti-Translate, members-only filtering, RYD, SponsorBlock/DeArrow, ad protection and panel behavior in Chrome/Firefox.
-3. **P1 — source parity:** locate Anti-Translate's original source and standalone userscript, or document an explicit exception.
-4. **P1 — feature parity:** finish subscription synchronization, subscription-only filtering, remaining SponsorBlock/DeArrow behavior and source-catalog mapping.
-5. **P1 — performance:** measure CPU, long tasks, heap and observers on Home/Watch/Search/Shorts with modules off and on.
-6. **P2 — branch cleanup:** delete only branches proven fully integrated or obsolete; preserve unique commits.
-7. **P2 — release:** do not publish a GitHub Release until live acceptance, checksums and user-facing packages are ready.
+- `main` is the only working branch; routine work is committed directly to `main`.
+- Create feature/fix branches or PRs only when technically necessary or explicitly requested.
+- Do not create new Markdown files by default. Update only the existing document affected by the change; do not duplicate the same information across documents.
+- A standalone Tampermonkey script is not a default deliverable; create one only when explicitly requested or clearly required by scope.
 
+## Priority order
 
-### Non-main branch comparison (2026-12-10)
-
-| Branch | Ahead of main | Behind main | Changed files | PR status |
-|---|---:|---:|---:|---|
-| `dev/0.1.0-dev.20` | 13 | 58 | 11 | #4 closed, not merged |
-| `dev-19-final-validation` | 30 | 71 | 26 | #2 merged |
-| `dev-19-settings-active-state` | 30 | 71 | 26 | #1 closed; same head commit as #2 |
-| `dev-20-watch-layout-and-icons` | 0 | 59 | 0 | #3 merged |
-| `docs/dev19-dev41-existing-md` | 3 | 46 | 24 | #9 merged |
-| `feature/dev30-full-parity` | 578 | 49 | 80 | #6 closed, not merged |
-| `feature/dev32-ui-and-segment-fixes` | 588 | 49 | 81 | #7 closed, not merged |
-| `feature/dev33-compact-ai-panel` | 1 | 27 | 79 | #8 merged |
-| `fix/dev20-stability` | 517 | 49 | 77 | #5 closed, not merged |
-| `fix/dev24-stability` | 335 | 49 | 68 | No open PR |
-
-Ahead/behind values are GitHub compare commit counts; they do not alone determine whether a branch is safe to delete. Merged-PR branches and the duplicate `dev-19-settings-active-state` head are the first cleanup candidates. Do not delete branches #4–#7 before reviewing their unique commits.
+1. **P0 — live acceptance:** test Anti-Translate, members-only filtering, RYD, SponsorBlock/DeArrow, ad protection and panel behavior in current Chrome/Firefox.
+2. **P1 — source parity:** locate the original Anti-Translate source or record an explicit exception.
+3. **P1 — feature parity:** finish subscription synchronization, subscriptions-only filtering and remaining SponsorBlock/DeArrow work against the existing inventory.
+4. **P1 — performance:** measure CPU, long tasks, heap and observers on Home/Watch/Search/Shorts.
+5. **P2 — release:** do not publish a GitHub Release until live acceptance, checksums and user-facing packages are ready.
