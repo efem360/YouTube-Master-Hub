@@ -1,0 +1,16 @@
+{
+  "name": "ytmh-adblock-rust-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Isolated Node.js compatibility prototype for Brave adblock-rust and selected uAssets YouTube filters.",
+  "scripts": {
+    "test": "node --test compatibility.test.mjs",
+    "check": "node run.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "adblock-rs": "0.13.5"
+  }
+}
