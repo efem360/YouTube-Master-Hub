@@ -110,6 +110,7 @@
     let longTaskCount = 0;
     let longTaskTotal = 0;
     let longTaskMax = 0;
+    const longTaskEntries = [];
     let longTaskObserver = null;
     let longTaskSupported = false;
 
@@ -122,6 +123,10 @@
               longTaskCount++;
               longTaskTotal += duration;
               longTaskMax = Math.max(longTaskMax, duration);
+              longTaskEntries.push({
+                startOffsetMs: Math.round((entry.startTime - started) * 10) / 10,
+                durationMs: Math.round(duration * 10) / 10
+              });
             }
           });
           longTaskObserver.observe({ type: "longtask" });
@@ -133,8 +138,7 @@
     intervalId = setInterval(() => {
       const current = now();
       timerLags.push(Math.max(0, current - timerExpected));
-      timerExpected += 100;
-      if (current - timerExpected > 1000) timerExpected = current + 100;
+      timerExpected = current + 100;
     }, 100);
 
     if (memorySupported) {
@@ -200,7 +204,8 @@
         supported: longTaskSupported,
         count: longTaskCount,
         totalMs: Math.round(longTaskTotal * 10) / 10,
-        maxMs: Math.round(longTaskMax * 10) / 10
+        maxMs: Math.round(longTaskMax * 10) / 10,
+        longest: longTaskEntries.sort((a, b) => b.durationMs - a.durationMs).slice(0, 5)
       },
       memory: {
         supported: memorySupported && memoryEnd !== null,
