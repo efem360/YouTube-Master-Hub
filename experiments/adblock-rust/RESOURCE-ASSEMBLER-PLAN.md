@@ -54,6 +54,25 @@ Important implementation boundaries in adblock-rust 0.13.6:
 - Every other referenced file must exist in `src/web_accessible_resources/`; missing files cause the assembler to panic.
 - The assembler converts redirect/web-accessible resources only. It does not parse the current ES-module scriptlet directory.
 
+## CI-verified: current ES-module scriptlet conversion and native injection test
+
+GitHub Actions run [#13](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48635361772) completed the pinned resource-assembly job successfully on 2026-12-10. The converter registered 153 resources from the pinned uBlock ESM graph: 54 helper functions and 99 scriptlets. The Rust engine loaded these alongside 50 redirect resources. The native test confirmed `json-prune` injection for untrusted filters, rejection of `trusted-edit-inbound-object` without trust permission, and successful injection when the explicit trust permission bit was granted. The exact job output was:
+
+```json
+{
+  "redirect_resource_count": 50,
+  "scriptlet_resource_count": 153,
+  "untrusted_json_prune": true,
+  "untrusted_trusted_scriptlet_blocked": true,
+  "trusted_inbound_object_injected": true,
+  "noop_js_aliases": ["noopjs", "abp-resource:blank-js"],
+  "noop_js_bytes": 38,
+  "result": "ok"
+}
+```
+
+This is native engine-level validation only. It does not yet establish browser execution or Chrome/Firefox policy enforcement.
+
 ## Implemented: current ES-module scriptlet conversion and native injection test
 
 `resource-assembler/convert-scriptlets.mjs` imports the pinned uBlock Origin `src/js/resources/scriptlets.js` entry point with Node's native ESM loader. The upstream module graph registers functions and metadata through `registerScriptlet`; the converter consumes that registration data rather than flattening source text. It validates unique canonical names, named-function syntax, dependency closure, and the presence of the two fixture-required scriptlets. Each helper is emitted as `fn/javascript`; injectable scriptlets are emitted as `application/javascript`. Canonical names, aliases and dependency edges are retained.
