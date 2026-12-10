@@ -73,8 +73,21 @@ jobs:
           rustc --version
           cargo --version
 
-      - name: Assemble pinned redirect resources
+      - name: Set up Node.js for upstream ES-module loading
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Convert pinned uBlock scriptlet module graph
+        run: |
+          node experiments/adblock-rust/resource-assembler/convert-scriptlets.mjs \
+            upstream/uBlock/src \
+            experiments/adblock-rust/resource-assembler/scriptlet-resources.json
+
+      - name: Assemble resources and test injected script permissions
         run: |
           cargo run --manifest-path experiments/adblock-rust/resource-assembler/Cargo.toml -- \
             upstream/uBlock/src/web_accessible_resources \
-            upstream/uBlock/src/js/redirect-resources.js
+            upstream/uBlock/src/js/redirect-resources.js \
+            experiments/adblock-rust/resource-assembler/scriptlet-resources.json \
+            experiments/adblock-rust/fixtures/uassets-youtube.txt
