@@ -162,6 +162,10 @@
         background:#151f34; color:#b2c1e2; font-size:10px; line-height:1.55; }
       .about-card[hidden] { display:none; }
       .api-title { color:#e8efff; font-size:11px; font-weight:800; }
+      .diagnostics-card { display:grid; gap:7px; padding:9px; border:1px solid #30415f; border-radius:9px; background:#141f34; }
+      .diagnostics-output { margin:0; padding:8px; border-radius:7px; background:#0d1524; color:#cbd8ef; font:9px/1.55 ui-monospace,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+      .diagnostics-button { justify-self:start; padding:6px 9px; border:1px solid #52698d; border-radius:7px; background:#26395e; color:#eef2ff; font-size:9px; font-weight:800; cursor:pointer; }
+      .diagnostics-button:disabled { opacity:.55; cursor:wait; }
       .shortcut-group { display:grid; gap:5px; }
       .shortcut-heading { color:#e8efff; font-size:11px; font-weight:800; }
       .shortcut-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
@@ -620,7 +624,59 @@
       showIdentityHelp();
       if (!identityContent.hidden) refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
     });
-    about.append(shortcuts, identitySection, apiSection, backupSection);
+    const diagnosticsSection = document.createElement("section");
+    diagnosticsSection.className = "diagnostics-card";
+    const diagnosticsTitle = document.createElement("strong");
+    diagnosticsTitle.className = "api-title";
+    diagnosticsTitle.textContent = "Performans ve senkronizasyon ölçümü";
+    const diagnosticsOutput = document.createElement("pre");
+    diagnosticsOutput.className = "diagnostics-output";
+    diagnosticsOutput.textContent = "Henüz ölçüm alınmadı.";
+    const diagnosticsButton = document.createElement("button");
+    diagnosticsButton.type = "button";
+    diagnosticsButton.className = "diagnostics-button";
+    diagnosticsButton.textContent = "Ölçümleri yenile";
+    diagnosticsButton.addEventListener("click", async () => {
+      diagnosticsButton.disabled = true;
+      diagnosticsButton.textContent = "Ölçülüyor…";
+      try {
+        const diagnostics = globalThis.YTMH?.Diagnostics?.snapshot?.() || {};
+        const formatBytes = value => Number.isFinite(value) ? (value / 1048576).toFixed(1) + " MB" : "Bu tarayıcıda sunulmuyor";
+        diagnosticsOutput.textContent = [
+          "MutationObserver (aktif / oluşturulan): " + (diagnostics.observerCount ?? "—") + " / " + (diagnostics.observerCreated ?? "—"),
+          "DOMMutationBus (kök / abonelik): " + (diagnostics.mutationBusRoots ?? "—") + " / " + (diagnostics.mutationBusSubscriptions ?? "—"),
+          "Uzun görev API'si: " + (diagnostics.longTaskSupported ? "destekleniyor" : "desteklenmiyor"),
+          "Uzun görev sayısı: " + (diagnostics.longTaskCount ?? "—"),
+          "Uzun görev toplamı / en uzunu: " + (diagnostics.longTaskTotalMs ?? "—") + " / " + (diagnostics.longTaskMaxMs ?? "—") + " ms",
+          "Ana iş parçacığı uzun görev oranı: " + (diagnostics.longTaskBusyRatio ?? "—") + "% (CPU yüzdesi değildir)",
+          "JS heap kullanımı / sınırı: " + formatBytes(diagnostics.memoryUsedBytes) + " / " + formatBytes(diagnostics.memoryLimitBytes)
+        ].join("\n");
+        const id = globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
+        const startedAt = Date.now();
+        await storage.set("diagnostics.syncProbe", { id, startedAt });
+        await new Promise(resolve => setTimeout(resolve, 1200));
+        const all = await storage.getAll();
+        const acknowledgements = Object.entries(all || {})
+          .filter(([key, value]) => key.startsWith("diagnostics.syncAck.") && value?.id === id && Number.isFinite(value.receivedAt))
+          .map(([, value]) => Math.max(0, value.receivedAt - startedAt));
+        const average = acknowledgements.length
+          ? (acknowledgements.reduce((sum, value) => sum + value, 0) / acknowledgements.length).toFixed(1)
+          : "—";
+        diagnosticsOutput.textContent += "\n\nSekmeler arası storage.onChanged: " +
+          acknowledgements.length + " YouTube sekmesi yanıtladı; min/ortalama/maks " +
+          (acknowledgements.length
+            ? Math.min(...acknowledgements) + " / " + average + " / " + Math.max(...acknowledgements) + " ms"
+            : "yanıt alınamadı");
+        diagnosticsOutput.textContent += "\nNot: Bu ölçüm, açık YouTube sekmelerindeki storage.onChanged teslimatını örnekler; tarayıcının genel CPU kullanımını ölçmez.";
+      } catch (error) {
+        diagnosticsOutput.textContent = "Ölçüm alınamadı: " + errorText(error, "Bilinmeyen hata");
+      } finally {
+        diagnosticsButton.disabled = false;
+        diagnosticsButton.textContent = "Ölçümleri yenile";
+      }
+    });
+    diagnosticsSection.append(diagnosticsTitle, diagnosticsButton, diagnosticsOutput);
+    about.append(shortcuts, identitySection, apiSection, backupSection, diagnosticsSection);
 
     const controls = new Map();
     const cards = new Map();
