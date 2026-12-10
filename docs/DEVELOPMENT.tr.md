@@ -1,6 +1,6 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.43` sürümüne yükseltiliyor. dev.43 CI sonucu henüz doğrulanmadı; dev.42 CI kaydı bu değişiklikler için test kanıtı değildir. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
+> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.43` sürümündedir. [GitHub Actions CI #48609550235](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48609550235), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
 
 ## Araç çubuğu, kalıcı sürüm işaretleri ve performans tanılaması — dev.43
 
@@ -10,7 +10,7 @@ Sabitlenen modüller kaydedilirken eklenti güncellemesi eski content-script ba�
 
 Kırmızı özellik işaretleri yalnızca `introducedInVersion` veya `highlightedInVersion` değeri çalışan sürümle eşleşen modül/ayar için görünür. Panelin kapatılması işaretleri temizlemez. Yeni sürümde metadata eşleşmediğinde önceki sürümün işaretleri kendiliğinden kaybolur. Yedek içe aktarma bu mekanizmadan ayrıdır.
 
-Tanılama bölümü Diğer sekmesinde ayrı bir accordion'dur. 10 saniyelik ölçüm timer gecikmesi, requestAnimationFrame aralıkları, long-task kayıtları, desteklenen tarayıcılarda JS heap örnekleri, eklenti content-script dünyasındaki MutationObserver sayıları ve sekmeler arası ayar senkronizasyonu gecikmesini raporlar. Rapor kopyalanabilir JSON'dur; bu kullanıcı tetiklemeli işlem için iki manifestte `clipboardWrite` izni bulunur.
+Tanılama bölümü Diğer sekmesinde ayrı bir accordion'dur. 10 saniyelik ölçüm timer gecikmesi (her örnekte yeniden baz alınır), requestAnimationFrame aralıkları, en uzun beş long-task kaydı, desteklenen tarayıcılarda başlangıç/bitiş/tepe JS heap örnekleri, eklenti content-script dünyasındaki MutationObserver sayıları ve sekmeler arası ayar senkronizasyonu gecikmesini raporlar. Rapor kopyalanabilir JSON'dur; bu kullanıcı tetiklemeli işlem için iki manifestte `clipboardWrite` izni bulunur.
 
 CPU yüzdesi standart WebExtension API'leriyle güvenilir şekilde ölçülemez. MutationObserver sayaçları da YouTube'nun MAIN world kapsamını içermez. Arka plan sekmesi zamanlayıcı kısıtlaması nedeniyle ölçümü etkileyebilir; rapor bu kapsam ve sınırlamaları açıkça taşır.
 
