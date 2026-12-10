@@ -8,6 +8,7 @@ The repository has two distinct scopes:
 
 1. **Distributed WebExtension:** built from `src/`, `icons/`, and generated manifests by `scripts/build.mjs`.
 2. **Source archive:** `sources/` and `sources/incoming/`. These are reference inputs and are not copied into the WebExtension package.
+3. **Development experiments:** `experiments/`. These are isolated prototypes and fixtures; they are not copied into the WebExtension package.
 
 A source header is evidence to inspect, not conclusive proof of ownership or licensing. A statement that a header is fictitious does not extinguish third-party copyright or license obligations. This audit does not select a blanket repository license. Do not add a root `LICENSE` until the items in [Unresolved Source Provenance](UNRESOLVED-SOURCES.md) are resolved and the project owner selects a license.
 
@@ -21,6 +22,11 @@ A source header is evidence to inspect, not conclusive proof of ownership or lic
 - `sources/incoming/efem360 YouTube Gelişmiş Kontrol Paneli.js`: contains Nova YouTube structures and is treated as a likely Apache-2.0-derived archive input pending exact upstream diff. Archived only.
 
 The current WebExtension source review did not identify direct SponsorBlock or DeArrow source-code copies in the corresponding modules. API/data terms are separate from software licenses. The archived inputs have a separate [source-archive notice register](../sources/THIRD-PARTY-NOTICES.md), including the GPL-3.0 text used by the archived RYD source.
+
+## Development-only experiment dependencies
+
+- `experiments/adblock-rust/` uses the `adblock-rs` npm package v0.13.5 for Node.js-only parser/matcher experiments. The package and upstream engine are MPL-2.0. It is not a production dependency and is not included in either browser build.
+- `experiments/adblock-rust/fixtures/uassets-youtube.txt` contains a small set of YouTube scriptlet filter lines copied from `uBlockOrigin/uAssets` `filters/quick-fixes.txt`, pinned to commit `fc08b28196e22052fe67565f6da193dddbf51e87`. The source repository is GPL-3.0; the corresponding license text is already present at `sources/licenses/GPL-3.0.txt`. The first fixture rule is conditional upstream and must not be treated as universally active.
 
 ## API and service attribution
 
