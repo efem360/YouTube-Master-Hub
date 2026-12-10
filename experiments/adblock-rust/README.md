@@ -38,8 +38,8 @@ npm run check
 - Repository: https://github.com/uBlockOrigin/uAssets
 - File: `filters/quick-fixes.txt`
 - Pinned source commit: `fc08b28196e22052fe67565f6da193dddbf51e87`
-- License: GPL-3.0-or-later
-- License text already present in this repository: [../../../sources/licenses/GPL-3.0.txt](../../../sources/licenses/GPL-3.0.txt)
+- License: GPL-3.0
+- License text already present in this repository: [../../sources/licenses/GPL-3.0.txt](../../sources/licenses/GPL-3.0.txt)
 
 The first `json-prune` rule is conditional upstream: it is under `!#if !env_mv3`, `!#if !cap_html_filtering`, and `!#if env_firefox`. It must not be treated as a universal Chrome-and-Firefox rule. The other two rules use `trusted-edit-inbound-object`, which requires uBO-compatible trusted scriptlet behavior; parser acceptance alone is insufficient.
 
