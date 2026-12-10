@@ -1,11 +1,9 @@
 (() => {
   "use strict";
   globalThis.YTMH = globalThis.YTMH || {};
-  globalThis.YTMH.version = "0.1.0-dev.1";
+  globalThis.YTMH.version = "0.1.0-dev.43";
 
-  // Instrument MutationObserver instances in the extension's isolated world.
-  // The native implementation remains the superclass and all observer methods
-  // retain their native behavior.
+  // Counts observers created in this extension content-script world only.
   const NativeMutationObserver = globalThis.MutationObserver;
   const observerStates = new WeakMap();
   const activeObservers = new Set();
@@ -35,8 +33,7 @@
   const longTasks = { supported: false, count: 0, totalDuration: 0, maxDuration: 0 };
   if (typeof PerformanceObserver === "function") {
     try {
-      const supported = PerformanceObserver.supportedEntryTypes || [];
-      if (supported.includes("longtask")) {
+      if ((PerformanceObserver.supportedEntryTypes || []).includes("longtask")) {
         const observer = new PerformanceObserver(list => {
           for (const entry of list.getEntries()) {
             const duration = Number(entry.duration) || 0;
@@ -52,15 +49,27 @@
   }
 
   const startedAt = globalThis.performance?.timeOrigin || Date.now();
-  function snapshot() {
-    const elapsed = Math.max(1, (globalThis.performance?.now?.() || 0));
-    const memory = globalThis.performance?.memory;
+  const now = () => globalThis.performance?.now?.() ?? Date.now();
+
+  function observerSnapshot() {
     const bus = globalThis.YTMH?.DOMMutationBus?.getStats?.() || { roots: 0, subscriptions: 0 };
     return {
-      observerCount: activeObservers.size,
-      observerCreated: createdObservers,
-      mutationBusRoots: bus.roots || 0,
-      mutationBusSubscriptions: bus.subscriptions || 0,
+      active: activeObservers.size,
+      created: createdObservers,
+      busRoots: Number(bus.roots) || 0,
+      busSubscriptions: Number(bus.subscriptions) || 0
+    };
+  }
+
+  function snapshot() {
+    const elapsed = Math.max(1, now());
+    const memory = globalThis.performance?.memory;
+    const observers = observerSnapshot();
+    return {
+      observerCount: observers.active,
+      observerCreated: observers.created,
+      mutationBusRoots: observers.busRoots,
+      mutationBusSubscriptions: observers.busSubscriptions,
       longTaskSupported: longTasks.supported,
       longTaskCount: longTasks.count,
       longTaskTotalMs: Math.round(longTasks.totalDuration * 10) / 10,
@@ -73,5 +82,149 @@
     };
   }
 
-  globalThis.YTMH.Diagnostics = Object.freeze({ snapshot });
+  const percentile = (values, fraction) => {
+    if (!values.length) return null;
+    const sorted = [...values].sort((a, b) => a - b);
+    return Math.round(sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * fraction))] * 10) / 10;
+  };
+
+  async function measure(options = {}) {
+    const requested = Number(options.durationMs);
+    const durationMs = Math.max(5000, Math.min(30000, Number.isFinite(requested) ? requested : 10000));
+    const started = now();
+    const wallStarted = Date.now();
+    const observerBefore = observerSnapshot();
+    const memory = globalThis.performance?.memory;
+    const memorySupported = Boolean(memory && Number.isFinite(memory.usedJSHeapSize));
+    const memoryStart = memorySupported ? memory.usedJSHeapSize : null;
+    let memoryPeak = memoryStart;
+    const timerLags = [];
+    const frameDeltas = [];
+    let droppedFrames = 0;
+    let previousFrame = null;
+    let stopped = false;
+    let rafId = 0;
+    let timerExpected = started + 100;
+    let intervalId = 0;
+    let memoryIntervalId = 0;
+    let longTaskCount = 0;
+    let longTaskTotal = 0;
+    let longTaskMax = 0;
+    let longTaskObserver = null;
+    let longTaskSupported = false;
+
+    if (typeof PerformanceObserver === "function") {
+      try {
+        if ((PerformanceObserver.supportedEntryTypes || []).includes("longtask")) {
+          longTaskObserver = new PerformanceObserver(list => {
+            for (const entry of list.getEntries()) {
+              const duration = Number(entry.duration) || 0;
+              longTaskCount++;
+              longTaskTotal += duration;
+              longTaskMax = Math.max(longTaskMax, duration);
+            }
+          });
+          longTaskObserver.observe({ type: "longtask" });
+          longTaskSupported = true;
+        }
+      } catch { longTaskObserver = null; }
+    }
+
+    intervalId = setInterval(() => {
+      const current = now();
+      timerLags.push(Math.max(0, current - timerExpected));
+      timerExpected += 100;
+      if (current - timerExpected > 1000) timerExpected = current + 100;
+    }, 100);
+
+    if (memorySupported) {
+      memoryIntervalId = setInterval(() => {
+        const used = globalThis.performance?.memory?.usedJSHeapSize;
+        if (Number.isFinite(used)) memoryPeak = Math.max(memoryPeak ?? used, used);
+      }, 250);
+    }
+
+    const frame = timestamp => {
+      if (stopped) return;
+      if (previousFrame !== null) {
+        const delta = timestamp - previousFrame;
+        frameDeltas.push(delta);
+        if (delta > 50) droppedFrames++;
+      }
+      previousFrame = timestamp;
+      rafId = requestAnimationFrame(frame);
+    };
+    if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(frame);
+
+    await new Promise(resolve => setTimeout(resolve, durationMs));
+    stopped = true;
+    clearInterval(intervalId);
+    clearInterval(memoryIntervalId);
+    if (rafId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(rafId);
+    if (longTaskObserver) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      try { longTaskObserver.disconnect(); } catch {}
+    }
+
+    const ended = now();
+    const elapsedMs = Math.max(1, ended - started);
+    const memoryEndValue = globalThis.performance?.memory?.usedJSHeapSize;
+    const memoryEnd = Number.isFinite(memoryEndValue) ? memoryEndValue : null;
+    const observerAfter = observerSnapshot();
+    const timerAverage = timerLags.length
+      ? timerLags.reduce((sum, value) => sum + value, 0) / timerLags.length
+      : null;
+    const frameAverage = frameDeltas.length
+      ? frameDeltas.reduce((sum, value) => sum + value, 0) / frameDeltas.length
+      : null;
+
+    return {
+      measuredAt: new Date(wallStarted).toISOString(),
+      requestedDurationMs: durationMs,
+      actualDurationMs: Math.round(elapsedMs),
+      visibilityState: document.visibilityState || "unknown",
+      timer: {
+        samples: timerLags.length,
+        averageLagMs: timerAverage === null ? null : Math.round(timerAverage * 10) / 10,
+        p95LagMs: percentile(timerLags, 0.95),
+        maxLagMs: timerLags.length ? Math.round(Math.max(...timerLags) * 10) / 10 : null
+      },
+      animationFrames: {
+        samples: frameDeltas.length,
+        averageFrameMs: frameAverage === null ? null : Math.round(frameAverage * 10) / 10,
+        p95FrameMs: percentile(frameDeltas, 0.95),
+        over50ms: droppedFrames
+      },
+      longTasks: {
+        supported: longTaskSupported,
+        count: longTaskCount,
+        totalMs: Math.round(longTaskTotal * 10) / 10,
+        maxMs: Math.round(longTaskMax * 10) / 10
+      },
+      memory: {
+        supported: memorySupported && memoryEnd !== null,
+        startBytes: memoryStart,
+        endBytes: memoryEnd,
+        peakBytes: memoryPeak
+      },
+      mutationObservers: {
+        activeAtStart: observerBefore.active,
+        activeAtEnd: observerAfter.active,
+        createdBefore: observerBefore.created,
+        createdDuring: Math.max(0, observerAfter.created - observerBefore.created),
+        createdTotal: observerAfter.created,
+        domMutationBusRoots: observerAfter.busRoots,
+        domMutationBusSubscriptions: observerAfter.busSubscriptions,
+        scope: "Yalnızca eklentinin izole content-script JavaScript dünyası."
+      },
+      cpuUsagePercent: null,
+      limitations: [
+        "WebExtension standartları genel CPU kullanım yüzdesini sağlamaz; timer gecikmesi ve kare süreleri yalnızca ana iş parçacığı tepkiselliği göstergeleridir.",
+        "performance.memory Chromium tabanlı tarayıcılarda bulunabilir; değerler yalnızca bu JavaScript heap alanını kapsar.",
+        "Sekme arka plandaysa tarayıcı zamanlayıcıları ve requestAnimationFrame kısıtlanabilir; visibilityState alanını dikkate alın."
+      ]
+    };
+  }
+
+  globalThis.YTMH.Diagnostics = Object.freeze({ snapshot, measure });
 })();
