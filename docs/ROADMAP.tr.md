@@ -177,6 +177,6 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 
 1. Dört dev.22 modülünü Chrome ve Firefox'ta canlı test et: kara liste eşleşmeleri/temizleme, sekmeli DOM taşıma ve geri yükleme, yerel görsel kalıcılığı ve RYD API CORS/DOM yerleşimi.
 2. Toolbar ikonları, içe aktarma fark işaretleri ve Diğer sekmesi yerleşimini dev.22 kod düzeltmelerinden sonra yeniden dene.
-3. Gelişmiş Panel denetimindeki 78 eklentiyi fayda, örtüşme, izin ve risk bakımından sınıflandır; yalnızca seçilenleri tek tek aktar.
+3. Mevcut [özellik envanterini](MODULES.tr.md) ve kaynak kataloğunu incele; yeni özellik seçmeden önce fayda, örtüşme, izin ve risk sınıflandırması yap ve yalnızca seçilenleri tek tek aktar.
 4. Her iki tarayıcıda yükseltme, depolama korunumu, cleanup ve performansı doğrula.
 5. Üçüncü tarafa hesap/oturum kimlik bilgisi aktarımı tamamen kaldırılmadıkça Yaş Sınırı Atlama'yı kapsam dışında tut.
