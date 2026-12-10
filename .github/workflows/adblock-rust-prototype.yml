@@ -145,7 +145,6 @@ jobs:
             cp experiments/adblock-rust/fixtures/engine-smoke.txt "experiments/adblock-rust/browser-harness/$browser/data/"
             cp experiments/adblock-rust/resource-assembler/scriptlet-resources.json "experiments/adblock-rust/browser-harness/$browser/data/"
             cp experiments/adblock-rust/browser-harness/content.js "experiments/adblock-rust/browser-harness/$browser/"
-            cp "experiments/adblock-rust/browser-harness/$browser/background.js" "experiments/adblock-rust/browser-harness/$browser/"
             cp experiments/adblock-rust/browser-harness/main-world-probe.js "experiments/adblock-rust/browser-harness/$browser/"
           done
 
