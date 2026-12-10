@@ -84,14 +84,14 @@ test("action row icons are appended safely and panel dragging avoids per-event l
   assert.match(source, /panel\.style\.left = finalPosition\.left/);
 });
 
-test("only newly introduced settings receive import difference badges", async () => {
+test("only settings and modules introduced in the current release receive persistent feature badges", async () => {
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const dearrow = await readFile(new URL("../src/modules/dearrow.js", import.meta.url), "utf8");
   const sponsorblock = await readFile(new URL("../src/modules/sponsorblock.js", import.meta.url), "utf8");
-  assert.match(entry, /panel\.settingsSourceVersion", "0\.1\.0-dev\.37"/);
+  assert.match(entry, /isCurrentRelease\(module\.introducedInVersion\)/);
   assert.match(entry, /module\.isNew = false/);
-  assert.match(entry, /setting\.introducedInVersion/);
-  assert.match(entry, /panel\.settingsSourceVersion", BUILD_VERSION/);
+  assert.match(entry, /isCurrentRelease\(setting\.introducedInVersion\)/);
+  assert.match(entry, /const handlePanelVisibility = visible => notifyToolbarState\(visible\)/);
   assert.match(dearrow, /highlightedInVersion: "0\.1\.0-dev\.40"/);
   assert.match(sponsorblock, /highlightedInVersion: "0\.1\.0-dev\.37"/);
 });
@@ -103,6 +103,7 @@ test("toolbar action uses three distinct per-tab icon states", async () => {
   assert.match(background, /passive: makeIcon\("passive"\)/);
   assert.match(background, /visible \? "visible" : "active"/);
   assert.match(background, /action\.setIcon\(\{ tabId, path: ICONS\[state\] \}\)/);
+  assert.match(background, /toolbar icon update failed/);
 });
 
 test("panel tabs have distinct active color systems and the pinned heading uses a pin glyph", () => {
