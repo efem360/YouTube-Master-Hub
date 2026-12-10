@@ -24,6 +24,8 @@
     const originalChapterText = new WeakMap();
     const originalImageAttributes = new WeakMap();
 
+    // Adapted audio-track parsing/default-flag strategy from YouTube-Enhancer (MIT).
+    // Copyright (c) 2023 Nathaniel Farley; full notice is recorded in the feature research document.
     function parseAudioTrack(value) {
       if (!value || typeof value !== "object" || Array.isArray(value)) return null;
       const isDescriptor = item =>

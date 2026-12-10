@@ -7,7 +7,7 @@
 - Retain per-option restoration, responsive thumbnail attributes and the watch/Shorts-scoped observer. No observer is installed when all options are off.
 - Add focused regression tests for inverted flags, nested descriptors, placeholders, non-dubbed fallback and Shorts integration.
 - CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads. Live YouTube acceptance remains outstanding; this is not a stable release.
-- The upstream YouTube-Enhancer project is MIT-licensed and was used as a behavioral research reference; no upstream source code was copied. The Anti-Translate original input and standalone Tampermonkey counterpart are still absent from the source archive.
+- The audio-track resolver adapts the parsing/default-flag strategy from the MIT-licensed YouTube-Enhancer project; attribution and the license notice are recorded in `docs/GITHUB-FEATURE-RESEARCH.tr.md`. The Anti-Translate original input and standalone Tampermonkey counterpart are still absent from the source archive.
 
 ## 0.1.0-dev.40 — DeArrow thumbnail and ad-filter reliability
 

@@ -7,7 +7,7 @@
 - Tekil seçenek geri yüklemesi, responsive küçük resim nitelikleri ve izleme/Shorts köküyle sınırlı observer korunur. Tüm seçenekler kapalıyken observer kurulmaz.
 - Ters işaretler, iç içe tanımlar, placeholder, dublajsız fallback ve Shorts entegrasyonu için regresyon testleri eklendi.
 - CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini geçti. Canlı YouTube kabulü bekliyor; bu kararlı sürüm değildir.
-- YouTube-Enhancer MIT lisanslı proje olarak davranış araştırmasında referans alındı; upstream kaynak kodu kopyalanmadı. Anti-Translate özgün girdisi ve bağımsız Tampermonkey karşılığı kaynak arşivinde hâlâ yoktur.
+- Ses kanalı çözümleyicisi, MIT lisanslı YouTube-Enhancer projesinin parsing/varsayılan işaret yaklaşımından uyarlanmıştır; atıf ve lisans bildirimi `docs/GITHUB-FEATURE-RESEARCH.tr.md` içinde kayıtlıdır. Anti-Translate özgün girdisi ve bağımsız Tampermonkey karşılığı kaynak arşivinde hâlâ yoktur.
 
 ## 0.1.0-dev.34 — panel açıklığı ve abonelik kontrollerinin geri getirilmesi
 

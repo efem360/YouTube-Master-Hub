@@ -254,3 +254,32 @@ YouTube-Enhancer 1.37.0/1.37.1 kaynaklarında `defaultToOriginalAudioTrack` içi
 Master-Hub'da bu araştırma bulgularına karşı kod düzeltmesi uygulandı: nested descriptor çözümleme, ters varsayılan bayrak düzeltmesi, tam track nesnesi, Shorts player, video başına state ve manuel değişiklik koruması eklendi. CI 206/206 testi ve iki tarayıcı build'ini geçti. Canlı YouTube kabulü hâlâ gerekli.
 
 Return YouTube Dislike 4.1.7 sürümü 7 Kasım 2026'da yayımlandı. Firefox sürüm geçmişi Shorts ve gezinme düzeltmelerini de belgeliyor. Master-Hub'ın `return-dislike-display.js` kodu Shorts sayfasında boş video ID döndürüyor; bu nedenle Shorts kapsamı upstream ile aynı değildir. Bu ayrı parity işi açık kalır. Kaynaklar: [Firefox sürüm geçmişi](https://addons.mozilla.org/en-US/firefox/addon/return-youtube-dislikes/versions/), [Chrome Web Store kaydı](https://chromewebstore.google.com/detail/return-youtube-dislike/gebbhagfogifgggkldgodflihgfeippi).
+
+
+### YouTube-Enhancer MIT lisans bildirimi
+
+Anti-Translate ses kanalı çözümleyicisindeki descriptor ayrıştırma ve varsayılan işaret düzeltme yaklaşımı, YouTube-Enhancer/extension projesinin `defaultToOriginalAudioTrack` yardımcılarından uyarlanmıştır. Upstream depo: https://github.com/YouTube-Enhancer/extension · Kaynak dosyalar: `src/features/defaultToOriginalAudioTrack/index.ts` ve `utils.ts`.
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2023 Nathaniel Farley
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
