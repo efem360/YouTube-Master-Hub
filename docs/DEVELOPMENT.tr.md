@@ -1,6 +1,6 @@
 # Geliştirme, Test ve CI
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## Yeni özellik ve Tampermonkey teslimat standardı
 
@@ -237,7 +237,7 @@ Yeni `dev22-feature-pack.test.mjs` dört modülün sözdizimini, kayıtlarını,
 
 ## dev.41 Anti-Translate incelemesi ve kabul sınırı
 
-Modül beş bağımsız varsayılan kapalı seçenek sunar: başlık, açıklama, bölümler, küçük resim ve ses. Ses çözümleyicisi doğrudan/iç içe track descriptor'larını ele alır, tekil üst düzey işaret varsa ters `isDefault` durumunu düzeltir, otomatik dublaj olmayan kanalı tercih eder ve tam track nesnesini kullanır. Shorts player, video kimliği kontrolü ve kullanıcının sonradan seçtiği kanala müdahale etmeyen geri yükleme eklendi. CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) 206/206 testi ve Chrome/Firefox derlemelerini geçti.
+Modül beş bağımsız varsayılan kapalı seçenek sunar: başlık, açıklama, bölümler, küçük resim ve ses. Ses çözümleyicisi doğrudan/iç içe track descriptor'larını ele alır, tekil üst düzey işaret varsa ters `isDefault` durumunu düzeltir, otomatik dublaj olmayan kanalı tercih eder ve tam track nesnesini kullanır. Shorts player, video kimliği kontrolü ve kullanıcının sonradan seçtiği kanala müdahale etmeyen geri yükleme eklendi. CI [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) 206/206 testi ve Chrome/Firefox derlemelerini geçti.
 
 Testler çözümleyici için odaklı birim kontrolleri ve diğer davranışlar için kaynak kontrolleri içerir; canlı YouTube DOM/oynatıcısını çalıştırmaz. Kabul öncesinde gerçek Chrome/Firefox'ta her seçenek, ters varsayılan işaretleri, Shorts, SPA video geçişi, eksik metadata, audio API yokluğu, modül stop/start ve observer/timer temizliği denenmelidir. Bağımsız userscript/kaynak eşlemesi hâlâ yoktur; özgün kaynak bulunmalı veya açık istisna kararı belgelenmelidir.
 
