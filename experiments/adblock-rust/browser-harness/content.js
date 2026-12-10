@@ -19,10 +19,12 @@
   report("starting");
   (async () => {
     try {
-      const moduleUrl = api.runtime.getURL("wasm/ytmh_adblock_wasm_prototype.js");
       const wasmUrl = api.runtime.getURL("wasm/ytmh_adblock_wasm_prototype_bg.wasm");
-      const [{ default: init, WasmEngine }, filters, smoke, resources] = await Promise.all([
-        import(moduleUrl),
+      if (typeof globalThis.wasm_bindgen !== "function") {
+        throw new Error("Static wasm-bindgen classic-script loader is unavailable.");
+      }
+      const [{ WasmEngine }, filters, smoke, resources] = await Promise.all([
+        globalThis.wasm_bindgen(wasmUrl),
         fetch(api.runtime.getURL("data/uassets-youtube.txt")).then(r => {
           if (!r.ok) throw new Error("uAssets fixture fetch failed: " + r.status);
           return r.text();
@@ -36,8 +38,6 @@
           return r.text();
         })
       ]);
-
-      await init(wasmUrl);
       const makeEngine = permissionBits => new WasmEngine(JSON.stringify([
         { text: filters, permissionBits },
         { text: smoke, permissionBits: 0 }
