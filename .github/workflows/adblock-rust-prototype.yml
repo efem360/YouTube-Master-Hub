@@ -115,6 +115,7 @@ jobs:
             --target nodejs \
             --out-dir experiments/adblock-rust/wasm-prototype/pkg \
             experiments/adblock-rust/wasm-prototype/target/wasm32-unknown-unknown/release/ytmh_adblock_wasm_prototype.wasm
+          printf '{"type":"commonjs"}\\n' > experiments/adblock-rust/wasm-prototype/pkg/package.json
 
       - name: Execute integration tests against actual WASM module
         run: node --test experiments/adblock-rust/wasm-prototype/wasm-node.test.mjs
