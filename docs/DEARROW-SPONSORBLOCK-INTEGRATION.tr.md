@@ -1,7 +1,7 @@
 # SponsorBlock ve DeArrow Kaynak İncelemesi / Master-Hub Eşleme
 
 **Tarihsel temel:** 0.1.0-dev.30  
-**Güncel temel:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48574363400: 206/206 test, iki tarayıcı derlemesi ve artifact yüklemeleri başarılı.  
+**Güncel temel:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48575074114: 206/206 test, iki tarayıcı derlemesi ve artifact yüklemeleri başarılı.  
 **Sürüm hareketleri:** [CHANGELOG.tr.md](../CHANGELOG.tr.md).  
 **Kaynaklar:** https://github.com/ajayyy/SponsorBlock, https://github.com/ajayyy/DeArrow, https://github.com/ajayyy/maze-utils
 

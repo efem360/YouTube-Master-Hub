@@ -1,7 +1,7 @@
 # GitHub YouTube Eklenti Araştırması ve Master-Hub Entegrasyon Planı
 
 **Tarihsel araştırma:** 2026-12-09  
-**Güncel temel:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48574363400: 206/206 test ve iki tarayıcı derlemesi başarılı.  
+**Güncel temel:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48575074114: 206/206 test ve iki tarayıcı derlemesi başarılı.  
 **Hedef depo:** https://github.com/efem360/YouTube-Master-Hub  
 **Sürüm hareketleri:** [CHANGELOG.tr.md](../CHANGELOG.tr.md) · **Açık işler:** [ROADMAP.tr.md](ROADMAP.tr.md)
 
