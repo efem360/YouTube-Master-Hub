@@ -15,7 +15,7 @@ Tanılama kartı kullanıcı isteğiyle ölçüm alır; arka planda sürekli pol
 - DOMMutationBus kök/abonelik sayaçları yalnızca ortak bus kullanımını sayar; bu iki değer native observer sayısından ayrı raporlanır.
 - PerformanceObserver destekliyorsa long-task sayısı, toplam süre ve en uzun görev ölçülür. Uzun görev oranı ana iş parçacığının uzun görevlerle meşgul olma oranı için yaklaşık bir göstergedir; CPU kullanım yüzdesi değildir.
 - `performance.memory` yalnızca uygulandığı Chromium sürümlerinde heap ölçümü sağlar. API yoksa bellek değeri uydurulmaz.
-- Sekmeler arası senkronizasyon ölçümü, açık YouTube sekmelerinde `storage.onChanged` olayının teslim edilmesini ve sekme bazlı onayı örnekler. Yalnızca eklenti content script'inin yüklü olduğu YouTube sekmeleri ölçüme katılır; bu sonuç genel tarayıcı gecikmesi değildir.
+- Sekmeler arası senkronizasyon ölçümü, açık YouTube sekmelerinde `storage.onChanged` olayından modül ayarlarının uygulanmasına kadar geçen süreyi ve sekme bazlı onayı örnekler. Yalnızca eklenti content script'inin yüklü olduğu YouTube sekmeleri ölçüme katılır; bu sonuç genel tarayıcı gecikmesi değildir.
 
 MutationObserver sarmalayıcısı yerel native uygulamayı superclass olarak korur; yine de Chrome ve Firefox'ta modül başlatma/durdurma, yeniden gözlemleme ve cleanup kabulü yapılmalıdır. Otomatik testler gerçek tarayıcı CPU/heap değerini veya canlı YouTube performansını kanıtlamaz.
 
