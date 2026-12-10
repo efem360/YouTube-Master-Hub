@@ -23,7 +23,7 @@
       if (typeof globalThis.wasm_bindgen !== "function") {
         throw new Error("Static wasm-bindgen classic-script loader is unavailable.");
       }
-      const [{ WasmEngine }, filters, smoke, resources] = await Promise.all([
+      const [, filters, smoke, resources] = await Promise.all([
         globalThis.wasm_bindgen(wasmUrl),
         fetch(api.runtime.getURL("data/uassets-youtube.txt")).then(r => {
           if (!r.ok) throw new Error("uAssets fixture fetch failed: " + r.status);
@@ -38,6 +38,10 @@
           return r.text();
         })
       ]);
+      const { WasmEngine } = globalThis.wasm_bindgen;
+      if (typeof WasmEngine !== "function") {
+        throw new Error("WASM initialization completed but WasmEngine export is unavailable.");
+      }
       const makeEngine = permissionBits => new WasmEngine(JSON.stringify([
         { text: filters, permissionBits },
         { text: smoke, permissionBits: 0 }
