@@ -84,12 +84,13 @@ test("action row icons are appended safely and panel dragging avoids per-event l
   assert.match(source, /panel\.style\.left = finalPosition\.left/);
 });
 
-test("new and updated modules receive version-aware red badges", async () => {
+test("only newly introduced settings receive import difference badges", async () => {
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const dearrow = await readFile(new URL("../src/modules/dearrow.js", import.meta.url), "utf8");
   const sponsorblock = await readFile(new URL("../src/modules/sponsorblock.js", import.meta.url), "utf8");
   assert.match(entry, /panel\.settingsSourceVersion", "0\.1\.0-dev\.37"/);
-  assert.match(entry, /module\.highlightedInVersion/);
+  assert.match(entry, /module\.isNew = false/);
+  assert.match(entry, /setting\.introducedInVersion/);
   assert.match(entry, /panel\.settingsSourceVersion", BUILD_VERSION/);
   assert.match(dearrow, /highlightedInVersion: "0\.1\.0-dev\.40"/);
   assert.match(sponsorblock, /highlightedInVersion: "0\.1\.0-dev\.37"/);
