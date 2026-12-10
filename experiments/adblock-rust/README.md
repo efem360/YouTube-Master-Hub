@@ -16,7 +16,7 @@ This directory is deliberately isolated from the production extension.
 - It does not run inside Chrome or Firefox.
 - It does not produce or install DNR rules.
 - It does not intercept browser network requests.
-- It does not yet transform current uBlock Origin ES-module scriptlets into adblock-rust `Resource` values.
+- It now loads the pinned uBlock Origin ES-module registration graph through Node's native ESM loader and converts registered scriptlets/helpers into adblock-rust `Resource` descriptors, preserving aliases, dependency edges and trust metadata. CI validates the resulting engine injection for the pinned YouTube fixture.
 - It does not prove that YouTube's server-side inserted video ads are removed.
 - It does not modify the current `src/` ad-protection implementation.
 
@@ -44,7 +44,7 @@ cargo run --manifest-path experiments/adblock-rust/resource-assembler/Cargo.toml
   upstream/uBlock/src/js/redirect-resources.js
 ```
 
-The command assembles the redirect-resource map and verifies the `noop.js` resource, its `noopjs` alias, and decoded content. It intentionally does not claim that ES-module scriptlets have been assembled.
+The workflow also runs `convert-scriptlets.mjs` against the same full pinned source tree. The converter imports uBO's `src/js/resources/scriptlets.js` entry point using Node's native ES-module loader, so the actual registration graph supplies each function, canonical name, alias, dependency edge and `requiresTrust` flag. It emits JSON `Resource` descriptors; it does not concatenate source files or infer dependency names from import text. The Rust CLI merges those descriptors with redirect resources, loads them into the real engine, and checks the pinned YouTube fixture twice: without trust permission, `json-prune` is injected but trusted inbound-object scriptlets are rejected; with the explicit trust bit, the trusted inbound-object scriptlet is injected.
 
 ## Upstream pins and licensing
 
