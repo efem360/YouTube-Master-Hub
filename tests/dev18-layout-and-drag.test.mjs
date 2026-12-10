@@ -117,7 +117,7 @@ test("import difference markers appear once and only for imported older settings
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
   assert.match(entry, /importBadgePending === true &&/);
-  assert.match(entry, /module\.introducedInVersion/);
+  assert.match(entry, /module\.isNew = false/);
   assert.match(entry, /setting\.introducedInVersion/);
   assert.match(entry, /setting\.isNew = importBadgePending === true/);
   assert.match(panel, /setting\.isNew === true/);
