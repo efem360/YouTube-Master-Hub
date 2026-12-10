@@ -97,19 +97,28 @@
           const target = record.target instanceof Element
             ? record.target : record.target.parentElement;
           if (!target) continue;
-          if (target.closest(BADGE_SELECTOR) || record.removedNodes.length ||
-              record.type === "attributes") {
-            cards.add(cardFor(target));
+          if (record.type === "attributes") {
+            if (target.matches(BADGE_SELECTOR) || target.closest(BADGE_SELECTOR)) {
+              cards.add(cardFor(target));
+              collectCards(target, cards);
+            }
+            continue;
           }
-          if (record.type === "attributes") collectCards(target, cards);
-          for (const node of record.addedNodes) collectCards(node, cards);
-          if (record.type === "characterData") cards.add(cardFor(target));
+          if (record.type === "characterData") {
+            const badge = target.closest(BADGE_SELECTOR);
+            if (badge) cards.add(cardFor(badge));
+            continue;
+          }
+          if (record.type === "childList") {
+            if (record.removedNodes.length) cards.add(cardFor(target));
+            for (const node of record.addedNodes) collectCards(node, cards);
+          }
         }
         updateCards(cards);
       });
       observer.observe(content, {
         childList: true, subtree: true, characterData: true,
-        attributes: true, attributeFilter: ["aria-label", "aria-description", "data-tooltip-text", "title", "hidden"]
+        attributes: true, attributeFilter: ["class", "aria-label", "aria-description", "data-tooltip-text", "title", "hidden"]
       });
       scanAll();
     }
