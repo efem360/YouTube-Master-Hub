@@ -11,6 +11,8 @@ test("toolbar click is acknowledged, queued during bootstrap, and has a storage 
   assert.match(background, /response\?\.ok === true \|\| response\?\.queued === true/);
   assert.match(background, /panel\.toggleRequest/);
   assert.match(entry, /pendingPanelToggle = !pendingPanelToggle/);
+  assert.match(entry, /tabToken: diagnosticsTabToken/);
+  assert.match(entry, /toggleRequest\\.tabToken === diagnosticsTabToken/);
   assert.match(entry, /sendResponse\?\.\(\{ ok: true, visible: panel\.isVisible\(\) \}\)/);
   assert.match(entry, /if \(pendingPanelToggle\)[\s\S]*panel\.toggle\(\)/);
 });
