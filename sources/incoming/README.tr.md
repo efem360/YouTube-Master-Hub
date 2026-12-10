@@ -28,4 +28,4 @@ Orijinaller değiştirilmeden korunur. Yaş Sınırı Atlama kaynağı, üçünc
 
 ## dev.41 kaynak kontrolü
 
-Anti-Translate WebExtension modülü `src/modules/anti-translate.js` içinde bulunuyor; ancak PR #8 değişen dosyalarında buna karşılık gelen ham/orijinal JS girdisi görünmüyor. Özgün kaynak sağlandığında bu klasöre ayrı dosya olarak eklenmeli; mevcut dosyaların üzerine yazılmamalı. Kaynak bulunana kadar Anti-Translate kaynak parity tamamlandı olarak işaretlenmemelidir.
+Anti-Translate WebExtension modülü `src/modules/anti-translate.js` içinde bulunuyor ve PR #8 ile `main` dalına birleştirildi. Buna karşılık gelen ham/orijinal JS girdisi ve bağımsız Tampermonkey betiği teslim edilmedi. Özgün kaynak sağlanana kadar kaynak kökeni ve çift teslimat eşitliği tamamlanmış sayılmamalıdır.

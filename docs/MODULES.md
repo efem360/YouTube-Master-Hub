@@ -1,6 +1,6 @@
 # Feature Inventory and Implementation Status
 
-> **Current branch status (2026-12-10):** `main` remains on package `0.1.0-dev.19`; dev.41 is on `feature/dev33-compact-ai-panel`. PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) targets `main`, includes the current `main` history, and GitHub reports it mergeable/clean; it remains open and unmerged. Latest verified branch CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. The latest `main` CI [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) failed 17/85 tests on the older dev.19 code baseline; this is not the dev.41 result.
+> **Current release baseline (2026-12-10):** `main` now contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 **Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8, open and unmerged; base `main`, mergeable/clean. Live browser acceptance remains pending.
 
@@ -29,7 +29,7 @@ The user's reported blacklist, keyboard, dislike latency and overall CPU/fan iss
 
 ## dev.21 release and acceptance status
 
-The current branch is `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) targets `main` and has not been merged.
+Historical dev.21 acceptance context: branch `fix/dev20-stability`; PR [#5](https://github.com/efem360/YouTube-Master-Hub/pull/5) was closed without merging.
 
 CI run [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed `npm run check`, 77/77 tests, Chrome build and Firefox build. Both ZIP artifacts were inspected: 51 files per package, 21 PNG icons, all manifest icon references present and all seven icon dimensions present. Artifact checksums are recorded in the README and release notes.
 
@@ -44,7 +44,7 @@ CI run [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/
 | Import-difference red markers | **Owner-tested fail** | Markers did not appear after importing an older backup. |
 | Quick Access / Shared API Key / Settings Import placement | **Owner-tested fail** | These controls were also visible in Features; they must exist only in Other. |
 
-Do not describe dev.21 as live-accepted. Do not merge PR #5 until the three failures above are fixed and retested in Chrome and Firefox.
+Do not describe dev.21 as live-accepted. PR #5 is closed; the owner-reported toolbar/import placement failures have not been confirmed as retested on the current main build.
 
 ## Panel feature inventory
 

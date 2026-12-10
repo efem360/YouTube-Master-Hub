@@ -116,7 +116,7 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
-> **Güncel dal durumu (10.12.2026):** `main` hâlâ `0.1.0-dev.19` paketindedir; dev.41 `feature/dev33-compact-ai-panel` dalındadır. [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) `main` hedefindedir, güncel `main` geçmişini içerir ve GitHub tarafından birleştirilebilir/çakışmasız gösterilmektedir; PR henüz açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. `main` dalının son CI'ı [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) eski dev.19 kod temelinde 85 testin 17'sinde başarısız oldu; bu dev.41 sonucu değildir.
+> **Güncel yayın temeli (10.12.2026):** `main` artık [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## [Yayınlanmamış]
 

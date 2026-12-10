@@ -2,9 +2,9 @@
 
 **Last reconciled:** 2026-12-10. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-## Current branch under review — dev.41
+## Current baseline on main — dev.41
 
-> **Current branch status (2026-12-10):** `main` remains on package `0.1.0-dev.19`; dev.41 is on `feature/dev33-compact-ai-panel`. PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) targets `main`, includes the current `main` history, and GitHub reports it mergeable/clean; it remains open and unmerged. Latest verified branch CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. The latest `main` CI [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) failed 17/85 tests on the older dev.19 code baseline; this is not the dev.41 result.
+> **Current release baseline (2026-12-10):** `main` now contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) passed `npm run check`, 202/202 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 - Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
 - The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.

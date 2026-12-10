@@ -1,6 +1,6 @@
 # Advanced Control Panel — Audit of 78 Source Plugins
 
-**Current project baseline:** dev.41 · PR #8 open/unmerged. This remains a historical static source audit, not live compatibility proof. See [CHANGELOG.md](../CHANGELOG.md).
+**Current project baseline:** dev.41 on `main`; PR #8 merged on 2026-12-10. This remains a historical static source audit, not live compatibility proof. This remains a historical static source audit, not live compatibility proof. See [CHANGELOG.md](../CHANGELOG.md).
 
 
 > Audit date: 2026-12-06. This inventory statically records source entries, `_runtime` functions and declared page scopes. It is not evidence that the plugins currently work on YouTube.

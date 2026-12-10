@@ -1,7 +1,7 @@
 # Harici Proje Araştırması ve dev.24 Kararlılık Planı
 
 **Tarihsel inceleme:** 2026-12-06 · temel sürüm dev.23/dev.24.  
-**Güncel proje temeli:** dev.41 · `feature/dev33-compact-ai-panel` · PR #8 açık/birleştirilmemiş.  
+**Güncel proje temeli:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi.  
 **Durum:** Bu belge tarihsel mimari araştırmasını korur; dev.41 kabulü veya güncel CPU profilinin tamamlandığını iddia etmez. Güncel açık işler [ROADMAP.tr.md](ROADMAP.tr.md), sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içindedir.
 
 ## 1. Araştırma ölçütü

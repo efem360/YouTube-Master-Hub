@@ -1,6 +1,6 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel dal durumu (10.12.2026):** `main` hâlâ `0.1.0-dev.19` paketindedir; dev.41 `feature/dev33-compact-ai-panel` dalındadır. [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) `main` hedefindedir, güncel `main` geçmişini içerir ve GitHub tarafından birleştirilebilir/çakışmasız gösterilmektedir; PR henüz açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. `main` dalının son CI'ı [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) eski dev.19 kod temelinde 85 testin 17'sinde başarısız oldu; bu dev.41 sonucu değildir.
+> **Güncel yayın temeli (10.12.2026):** `main` artık [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48568701501](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48568701501) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## dev.23 performans hotfix durumu
 
@@ -27,7 +27,7 @@
 
 ## dev.21 sürüm ve kabul durumu
 
-Güncel dal `fix/dev20-stability`; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) `main` dalına açıktır ve henüz birleştirilmemiştir.
+Tarihsel dev.21 kabul kaydı: `fix/dev20-stability` dalı; [#5 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/5) birleştirilmeden kapatılmıştır.
 
 [47572762068 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) `npm run check`, 77/77 test, Chrome ve Firefox derlemelerini başarıyla tamamladı. İki ZIP artifact incelendi: paket başına 51 dosya, 21 PNG ikon, tüm manifest ikon referansları ve yedi ikon boyutu mevcut. SHA-256 değerleri README ve yayın belgesinde kayıtlıdır.
 
@@ -42,7 +42,7 @@ Güncel dal `fix/dev20-stability`; [#5 numaralı PR](https://github.com/efem360/
 | İçe aktarma farkı kırmızı işaretleri | **Kullanıcı testinde başarısız** | Eski yedek içe aktarıldığında işaretler görünmedi. |
 | Hızlı Erişim / Ortak API Anahtarı / Ayarları İçe Aktar yerleşimi | **Kullanıcı testinde başarısız** | Kontroller Özellikler alanında da görünüyordu; yalnızca Diğer sekmesinde bulunmalılar. |
 
-dev.21 canlı kabul edilmiş olarak tanımlanamaz. Yukarıdaki üç hata Chrome ve Firefox'ta düzeltilip yeniden test edilmeden PR #5 birleştirilmemelidir.
+dev.21 canlı kabul edilmiş olarak tanımlanamaz. PR #5 kapalıdır; kullanıcı tarafından bildirilen toolbar/içe aktarma yerleşim sorunlarının güncel main sürümünde yeniden test edildiğine dair kanıt yoktur.
 
 ## Panel özellik envanteri
 
