@@ -1,6 +1,23 @@
 # Geliştirme, Test ve CI
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.42` sürümünü içeriyor. Son main CI'ı [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+
+## Araç çubuğu, yedek farkı ve performans tanılaması — dev.42
+
+Araç çubuğu ikonu sekme bazında hesaplanır. Content script yalnızca manifestteki YouTube alanlarında çalıştığından, diğer alan adları pasif ikon alır. Sekme URL'si değiştiğinde eski belgenin görünür panel durumu sıfırlanır; yeni YouTube belgesi durumunu bildirdiğinde ikon yeniden görünür/kapalı durumuna geçer.
+
+İçe aktarma fark işaretleri yalnızca başarılı yedek içe aktarma işleminde etkinleşir. Sürüm yükseltmesi tek başına işaret oluşturmaz. Modül kartı işareti ile ayar işareti ayrıdır; ayar işareti yalnızca kendi `introducedInVersion` alanı yedek sürümünden yeniyse gösterilir. Bir modülün yeni olması içindeki tüm ayarları yeni olarak işaretlemez.
+
+Hızlı Erişim, Ortak API Anahtarı, Ayarları İçe-Dışa Aktar ve tanılama kartı Diğer sekmesinin içeriğidir. Özellikler sekmesi açıldığında bu içerik gizlenir.
+
+Tanılama kartı kullanıcı isteğiyle ölçüm alır; arka planda sürekli polling yapmaz:
+- MutationObserver sayacı, eklentinin izole content-script dünyasında oluşturulan ve hâlen gözlem yapan observer örneklerini sayar.
+- DOMMutationBus kök/abonelik sayaçları yalnızca ortak bus kullanımını sayar; bu iki değer native observer sayısından ayrı raporlanır.
+- PerformanceObserver destekliyorsa long-task sayısı, toplam süre ve en uzun görev ölçülür. Uzun görev oranı ana iş parçacığının uzun görevlerle meşgul olma oranı için yaklaşık bir göstergedir; CPU kullanım yüzdesi değildir.
+- `performance.memory` yalnızca uygulandığı Chromium sürümlerinde heap ölçümü sağlar. API yoksa bellek değeri uydurulmaz.
+- Sekmeler arası senkronizasyon ölçümü, açık YouTube sekmelerinde `storage.onChanged` olayının teslim edilmesini ve sekme bazlı onayı örnekler. Yalnızca eklenti content script'inin yüklü olduğu YouTube sekmeleri ölçüme katılır; bu sonuç genel tarayıcı gecikmesi değildir.
+
+MutationObserver sarmalayıcısı yerel native uygulamayı superclass olarak korur; yine de Chrome ve Firefox'ta modül başlatma/durdurma, yeniden gözlemleme ve cleanup kabulü yapılmalıdır. Otomatik testler gerçek tarayıcı CPU/heap değerini veya canlı YouTube performansını kanıtlamaz.
 
 ## Yeni özellik ve Tampermonkey teslimat standardı
 
