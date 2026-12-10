@@ -25,6 +25,51 @@
   const tabTokens = new Map();
   const isSupportedTabUrl = value => /^https:\/\/(?:www|m)\.youtube\.com\//i.test(String(value || ""));
 
+  // Register the toolbar click handler before the rest of the service-worker
+  // initialization. A later subsystem failure must not disable the main button.
+  async function handleActionClick(tab) {
+    if (tab?.id == null) return;
+    tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
+    if (!tabSupported.get(tab.id)) {
+      tabVisibility.set(tab.id, false);
+      await applyTabState(tab.id);
+      return;
+    }
+
+    const requestId = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    try {
+      const response = await extensionApi.tabs.sendMessage(tab.id, {
+        type: "YTMH_TOGGLE_PANEL",
+        requestId
+      });
+      if (response?.ok === true || response?.queued === true) {
+        await syncTabState(tab.id);
+        return;
+      }
+    } catch (error) {
+      console.debug("[YTMH] toolbar toggle message unavailable; using storage fallback:", error);
+    }
+
+    const tabToken = tabTokens.get(tab.id);
+    if (tabToken) {
+      try {
+        await extensionApi.storage.local.set({
+          "panel.toggleRequest": { id: requestId, tabToken, requestedAt: Date.now() }
+        });
+      } catch (error) {
+        console.error("[YTMH] toolbar toggle fallback failed:", error);
+      }
+    } else {
+      console.warn("[YTMH] toolbar toggle could not be delivered: no registered tab token.", tab.id);
+    }
+    await syncTabState(tab.id);
+  }
+  action.onClicked?.addListener(handleActionClick);
+
+  // Keep panel state reporting independent from the larger API-message router.
+  extensionApi.runtime.onMessage?.addListener((message, sender) => {
+  });
+
   // Cross-origin API requests must originate in the extension context, not
   // from a YouTube content script. Content-script fetch is subject to page
   // origin CORS rules even when the extension has host_permissions.
@@ -696,43 +741,4 @@
     void syncTabState(addedTabId);
   });
 
-  action.onClicked?.addListener(async tab => {
-    if (tab?.id == null) return;
-    tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
-    if (!tabSupported.get(tab.id)) {
-      tabVisibility.set(tab.id, false);
-      await applyTabState(tab.id);
-      return;
-    }
-
-    const requestId = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
-    try {
-      const response = await extensionApi.tabs.sendMessage(tab.id, {
-        type: "YTMH_TOGGLE_PANEL",
-        requestId
-      });
-      if (response?.ok === true || response?.queued === true) {
-        await syncTabState(tab.id);
-        return;
-      }
-    } catch (error) {
-      console.debug("[YTMH] toolbar toggle message unavailable; using storage fallback:", error);
-    }
-
-    // A storage event is a second delivery path for tabs whose content script
-    // is still booting or whose runtime message channel was interrupted.
-    const tabToken = tabTokens.get(tab.id);
-    if (tabToken) {
-      try {
-        await extensionApi.storage.local.set({
-          "panel.toggleRequest": { id: requestId, tabToken, requestedAt: Date.now() }
-        });
-      } catch (error) {
-        console.error("[YTMH] toolbar toggle fallback failed:", error);
-      }
-    } else {
-      console.warn("[YTMH] toolbar toggle could not be delivered: no registered tab token.", tab.id);
-    }
-    await syncTabState(tab.id);
-  });
 })();
