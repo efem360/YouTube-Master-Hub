@@ -22,6 +22,8 @@ test("Disabling one option restores only that option immediately", async () => {
   assert.match(source, /async function setSetting\(key, value\)/);
   assert.match(source, /if \(!preferences\[key\]\) await restoreType\(key\)/);
   assert.match(source, /function restoreType\(key\)/);
+  assert.match(source, /async function restoreAll\(\)/);
+  assert.match(source, /async function stop\(\)/);
   assert.match(source, /originalMarkup\.delete\(element\)/);
   assert.match(source, /originalChapterText\.delete\(element\)/);
 });

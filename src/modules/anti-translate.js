@@ -314,8 +314,8 @@
       else if (key === "audio") return restoreAudio();
     }
 
-    function restoreAll() {
-      for (const item of TYPES) restoreType(item.key);
+    async function restoreAll() {
+      for (const item of TYPES) await restoreType(item.key);
     }
 
     function disconnectObservers() {
@@ -389,10 +389,10 @@
 
     function start() {
       if (!routeHandler) {
-        routeHandler = () => {
+        routeHandler = async () => {
           audioGeneration++;
           audioPendingKey = "";
-          restoreAll();
+          await restoreAll();
           original = null;
           disconnectObservers();
           syncLifecycle();
@@ -402,7 +402,7 @@
       syncLifecycle();
     }
 
-    function stop() {
+    async function stop() {
       if (routeHandler) document.removeEventListener("yt-navigate-finish", routeHandler);
       routeHandler = null;
       audioGeneration++;
@@ -410,7 +410,7 @@
       disconnectObservers();
       if (timer !== null) clearTimeout(timer);
       timer = null;
-      restoreAll();
+      await restoreAll();
       original = null;
     }
 
