@@ -1,8 +1,9 @@
 ## 0.1.0-dev.43 — araç çubuğu, kalıcı sürüm işaretleri ve ölçümlü tanılama
 
-- Araç çubuğu tıklaması artık içerik betiğinin hazır olmasını bekleyen onaylı mesaj kullanır; panel henüz oluşturulmadıysa tıklama sıraya alınır. Mesaj yanıtı alınamazsa storage olayı üzerinden ikinci teslim yolu denenir.
+- Araç çubuğu tıklaması artık içerik betiğinin hazır olmasını bekleyen onaylı mesaj kullanır; panel henüz oluşturulmadıysa tıklama sıraya alınır. Mesaj yanıtı alınamazsa sekmeye özel token ile storage olayı üzerinden ikinci teslim yolu denenir; diğer YouTube sekmeleri etkilenmez.
 - Sekme ikonları çoklu çözünürlüklü dosya haritasıyla güncellenir; tarayıcı haritayı reddederse 16 px tek dosya yedeği kullanılır. İkon güncelleme hataları sessizce yutulmaz.
-- Sabitlenen modül kaydında Türkçe bağlam-geçersizleşme mesajı doğru tanınır; eklenti güncellemesi sırasında beklenen geçici hata konsol uyarısı üretmez.
+- Sabitlenen modül kaydında Türkçe bağlam-geçersizleşme mesajı doğru tanınır. Kalıcı kayıt yapılamazsa konsola sahte hata basmak yerine panelde yenileme uyarısı gösterilir.
+- Tanılama raporunun kullanıcı tıklamasıyla panoya kopyalanabilmesi için Chrome ve Firefox manifestlerine `clipboardWrite` izni eklendi.
 - Kırmızı özellik işaretleri artık yedek içe aktarma durumuna bağlı değildir. Yalnızca modül/ayarın `introducedInVersion` veya `highlightedInVersion` değeri mevcut sürümle eşleşirse görünür; panel kapatılıp açıldığında silinmez. Eski yedeklerin işaretleri bu sürüm duyurusunu değiştirmez.
 - Performans ölçümü Diğer sekmesinde Ortak API Anahtarı gibi ayrı, açılır-kapanır bir başlığa taşındı.
 - Tanılama 10 saniyelik örnekleme raporu üretir: timer gecikmesi, kare aralıkları, uzun görevler, JS heap örnekleri, eklenti dünyasındaki MutationObserver sayaçları ve sekmeler arası ayar senkronizasyonu. Rapor JSON olarak kopyalanabilir.
