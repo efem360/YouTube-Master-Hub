@@ -170,6 +170,7 @@
     const elapsedMs = Math.max(1, ended - started);
     const memoryEndValue = globalThis.performance?.memory?.usedJSHeapSize;
     const memoryEnd = Number.isFinite(memoryEndValue) ? memoryEndValue : null;
+    if (memoryEnd !== null) memoryPeak = Math.max(memoryPeak ?? memoryEnd, memoryEnd);
     const observerAfter = observerSnapshot();
     const timerAverage = timerLags.length
       ? timerLags.reduce((sum, value) => sum + value, 0) / timerLags.length
