@@ -487,8 +487,6 @@
         if (parsed && parsed.format === "youtube-master-hub-settings" && parsed.schemaVersion === 1 &&
             parsed.settings && typeof parsed.settings === "object" && !Array.isArray(parsed.settings)) {
           importedSettings = parsed.settings;
-          if (typeof parsed.appVersion === "string" && /^\d+\.\d+\.\d+(?:-dev\.\d+)?$/.test(parsed.appVersion)) {
-          }
         } else if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
                    !("format" in parsed) && !("settings" in parsed)) {
           importedSettings = parsed;
