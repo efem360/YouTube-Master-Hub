@@ -12,8 +12,9 @@ test("Anti-Translate is opt-in and content types have independent defaults", asy
     assert.match(source, new RegExp('key: "' + key + '"'));
   }
   assert.match(source, /antiTranslate\.contentTypes/);
-  assert.match(source, /audioIsDefault === true/);
-  assert.doesNotMatch(source, /audioIsDefault === true[^;]*\|\|[^;]*isDefault === true/);
+  assert.match(source, /function findOriginalAudioTrack\(tracks\)/);
+  assert.match(source, /isAutoDubbed/);
+  assert.match(source, /audioIsDefault/);
 });
 
 test("Disabling one option restores only that option immediately", async () => {
@@ -39,4 +40,44 @@ test("Thumbnail attributes and user audio changes are preserved", async () => {
   assert.match(source, /sizes: image\.getAttribute\("sizes"\)/);
   assert.match(source, /current\?\.id !== appliedAudioTrack\.get\(player\)/);
   assert.match(source, /if \(applied && current\?\.id === applied && previous/);
+});
+
+test("audio-track resolver handles nested non-enumerable descriptors and inverted default flags", async () => {
+  const vm = await import("node:vm");
+  const source = await read("src/modules/anti-translate.js");
+  const sandbox = { YTMH: {} };
+  vm.runInNewContext(source, sandbox);
+  const makeTrack = (id, name, isDefault, isAutoDubbed, actualDefault, captions = []) => {
+    const item = { D: actualDefault, captionTracks: captions };
+    Object.defineProperty(item, "Ro", { value: { id, name, isDefault, isAutoDubbed }, enumerable: false });
+    return item;
+  };
+  const dubbed = makeTrack("en-dub", "English (United States)", true, true, false);
+  const original = makeTrack("ja-original", "Japanese", false, false, true, [{ languageCode: "ja" }]);
+  const selected = sandbox.YTMH.findOriginalAudioTrack([dubbed, original]);
+  assert.equal(selected.id, "ja-original");
+  assert.equal(selected.track, original);
+});
+
+test("audio-track resolver excludes placeholders and falls back only to non-dubbed tracks", async () => {
+  const vm = await import("node:vm");
+  const source = await read("src/modules/anti-translate.js");
+  const sandbox = { YTMH: {} };
+  vm.runInNewContext(source, sandbox);
+  const make = (id, name, isDefault, isAutoDubbed) => ({ id, name, isDefault, isAutoDubbed });
+  const selected = sandbox.YTMH.findOriginalAudioTrack([
+    make("und", "Default", true, false),
+    make("en-auto", "English", false, true),
+    make("fr-native", "French", false, false)
+  ]);
+  assert.equal(selected.id, "fr-native");
+});
+
+test("Anti-Translate supports Shorts audio players and passes complete track objects", async () => {
+  const source = await read("src/modules/anti-translate.js");
+  assert.match(source, /location\.pathname\.startsWith\("\/shorts\/"\)/);
+  assert.match(source, /document\.querySelector\("#shorts-player"\)/);
+  assert.match(source, /setAudioTrack\(target\.track\)/);
+  assert.match(source, /getVideoData\(\)/);
+  assert.match(source, /audioGeneration/);
 });
