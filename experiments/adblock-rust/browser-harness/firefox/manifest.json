@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "YTMH WASM Browser Harness (Firefox)",
+  "version": "0.0.1",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "ytmh-wasm-harness@efem360.github.io",
+      "strict_min_version": "140.0"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "wasm/*.js",
+        "wasm/*.wasm",
+        "data/*.txt",
+        "data/*.json"
+      ],
+      "matches": [
+        "http://127.0.0.1/*"
+      ]
+    }
+  ]
+}
