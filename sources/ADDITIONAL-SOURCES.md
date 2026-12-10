@@ -7,10 +7,10 @@ These five files were supplied separately and are preserved beside the 23 main-p
 | File | Header metadata | Feature family | Migration notes |
 |---|---|---|---|
 | Master-Hub.js | 2.2.0 / Kemal Kalender | Additional Master Hub snapshot | JavaScript body is byte-identical to efem360 Master-Hub.js; only the metadata header differs. |
-| Youtube Music Control paneli.js | 7.0.0 / header lists Berumic | YouTube Music control suite | Project owner states the work is theirs. Compare its unique playback, EQ, theme, floating UI and cache functions with the main Music source before merging. |
-| Youtube Otomatik Soru Sordur.js | 0.19 / author field not established from inspected header | Auto Summarize / Ask automation | Project owner states the work is theirs. Compare prompts, playlist handling, chat controls, queue actions and hotkeys with the main Auto Summarizer source. |
-| Youtube Abone Kontrolü yap.js | 36.19 / header lists nagomi | Subscription checker and synchronizer | Project owner states the work is theirs. Compare API pagination, iframe fallback, sync schedule and pruning behavior with the highlighter source. |
-| YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js | 3.0 / header lists Nyvronis | Subscriptions-only recommendation filter | Project owner states the work is theirs. Compare transliteration, name matching, page coverage and subscription payload extraction with the main filter source. |
+| Youtube Music Control paneli.js | 7.0.0 / header lists Berumic | YouTube Music control suite | Provenance and license/permission remain unresolved; see the register. Compare playback, EQ, theme, floating UI and cache functions with the main Music source before merging. |
+| Youtube Otomatik Soru Sordur.js | 0.19 / author field not established from inspected header | Auto Summarize / Ask automation | Author and provenance are not established; see the register. Compare prompts, playlist handling, chat controls, queue actions and hotkeys with the main Auto Summarizer source. |
+| Youtube Abone Kontrolü yap.js | 36.19 / header lists nagomi | Subscription checker and synchronizer | Provenance and license/permission remain unresolved; see the register. Compare API pagination, iframe fallback, sync schedule and pruning behavior with the highlighter source. |
+| YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js | 3.0 / header lists Nyvronis | Subscriptions-only recommendation filter | Provenance and license/permission remain unresolved; see the register. Compare transliteration, name matching, page coverage and subscription payload extraction with the main filter source. |
 
 ## Ownership and metadata
 
