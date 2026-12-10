@@ -23,12 +23,10 @@
     const applyOrder = () => {
       if (!current?.columns) return;
       const parts = order.split("-");
-      const rank = Object.fromEntries(parts.map((name, index) => [name, index + 1]));
-      current.columns.style.setProperty("--ytmh-comments-order", String(rank.comments || 1));
-      current.columns.style.setProperty("--ytmh-video-order", String(rank.video || 2));
-      current.columns.style.setProperty("--ytmh-recommendations-order", String(rank.recommendations || 3));
-
       const visibleParts = parts.filter(name => !isRemoved(name));
+      // Explicit grid areas are deterministic even when YouTube changes the
+      // DOM order or adds extra wrappers around the primary/secondary columns.
+      current.columns.style.setProperty("--ytmh-grid-template-areas", '"' + (visibleParts.length ? visibleParts.join(" ") : ".") + '"');
       const hasVideo = visibleParts.includes("video");
       const tracks = visibleParts.map(name => {
         if (name === "video") return "minmax(420px, 1fr)";
@@ -45,9 +43,7 @@
         placeholder.remove();
       }
       wrapper?.remove();
-      current?.columns?.style.removeProperty("--ytmh-comments-order");
-      current?.columns?.style.removeProperty("--ytmh-video-order");
-      current?.columns?.style.removeProperty("--ytmh-recommendations-order");
+      current?.columns?.style.removeProperty("--ytmh-grid-template-areas");
       current?.columns?.style.removeProperty("--ytmh-grid-template-columns");
       current = null;
     }
@@ -92,7 +88,9 @@
     }
 
     async function start() {
+      if (document.documentElement.classList.contains("ytmh-tabbed-watch-layout-active")) throw new Error("Yorumları Video Yanına Taşı, Sekmeli Görünüm ile aynı anda kullanılamaz.");
       if (style?.isConnected) return;
+      document.documentElement.classList.add("ytmh-comments-side-active");
       order = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;
       if (!ORDER_OPTIONS.some(option => option.value === order)) order = DEFAULT_ORDER;
       style = document.createElement("style");
@@ -107,6 +105,7 @@
           ytd-watch-flexy #columns {
             display: grid !important;
             grid-template-columns: var(--ytmh-grid-template-columns, var(--comment-column-width) minmax(420px, 1fr) var(--right-column-width)) !important;
+            grid-template-areas: var(--ytmh-grid-template-areas, "comments video recommendations") !important;
             grid-auto-flow: row !important;
             align-items: start !important;
             gap: var(--column-spacing) !important;
@@ -115,7 +114,7 @@
           }
           ytd-watch-flexy #columns #primary {
             position: relative !important;
-            order: var(--ytmh-video-order, 2) !important;
+            grid-area: video !important;
             z-index: 3 !important;
             isolation: isolate !important;
             min-width: 0 !important;
@@ -147,7 +146,7 @@
             max-width: 100% !important;
           }
           ytd-watch-flexy #columns #secondary {
-            order: var(--ytmh-recommendations-order, 3) !important;
+            grid-area: recommendations !important;
             width: auto !important;
             min-width: 0 !important;
             max-width: none !important;
@@ -163,7 +162,7 @@
             z-index: 1 !important;
           }
           ytd-watch-flexy #columns #ytmh-comments-column {
-            order: var(--ytmh-comments-order, 1) !important;
+            grid-area: comments !important;
             width: auto !important;
             min-width: 0 !important;
             max-width: none !important;
@@ -245,6 +244,7 @@
     }
 
     function stop() {
+      document.documentElement.classList.remove("ytmh-comments-side-active");
       observer?.disconnect();
       observer = null;
       document.removeEventListener("yt-navigate-finish", queueSync);
@@ -257,16 +257,17 @@
 
     const module = {
       id: "comments-side",
+      storageKeys: ["commentsSide.order"],
       label: "Video, Yorumlar, Öneriler Konumunu Değiştir",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.15",
-      settingsIntroducedInVersion: "0.1.0-dev.20",
       description: "Yorumları, videoyu ve önerileri üç sütunda istediğin sıraya yerleştirir.",
       details: "Geniş ekranlarda yorumlar, video ve öneriler ayrı sütunlarda gösterilir. Altı görsel yerleşim arasından seçim yapabilirsin. Sütun genişlikleri ekran alanına göre dengelenir; yorumlar ve öneriler bağımsız kaydırılır. İzleme Alanı Görünürlüğü ayarlarıyla alanları kaldırabilir veya boşluklarını koruyarak gizleyebilirsin.",
       defaultEnabled: false,
       settings: [{
         key: "order",
         label: "Yerleşim düzeni",
+        introducedInVersion: "0.1.0-dev.20",
         type: "layout-order",
         value: order,
         options: ORDER_OPTIONS

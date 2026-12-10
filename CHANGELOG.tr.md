@@ -4,8 +4,8 @@
 - Özgün başlık/açıklama/küçük resim/bölüm verileri YouTube oynatıcı yanıtındaki `videoDetails` alanından okunur. Ses seçimi, oynatıcı API'si varsayılan/orijinal ses kanalını sunuyorsa onu kullanmayı dener.
 - Özgün veri bulunamazsa tahmin yapılmaz. Modülün gerçek YouTube davranışı Chrome/Firefox üzerinde henüz kabul edilmemiştir.
 - Testler kaynak kodu üzerinde statik kontrollerdir; canlı YouTube kabulü veya performans ölçümü değildir.
-- İnceleme notu: tekil alt ayarı kapatınca ilgili DOM değerinin anında geri yüklenmesi ve tüm belgeyi gözlemleyen observer kapsamı ayrıca ele alınmalıdır.
-- PR #8 açık ve birleştirilmemiştir. [48556026596 numaralı CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596) `npm run check`, `npm test` (200/200), Chrome ve Firefox derlemelerini geçti. Chrome paketi [16409128860](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596/artifacts/16409128860), SHA-256 `371abb8d7fd41297cc0dceea6bb42b308d7663dfb5d7cef9dc895b8fd4263f7e`; Firefox paketi [16410911633](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596/artifacts/16410911633), SHA-256 `a778b568804995972dc25fe74f7ef47dc8a7cdc03f8a7396a2421b6caed8226b`. Bu otomatik kontrol/paket doğrulamasıdır; canlı YouTube kabulü değildir.
+- Düzeltme: tekil seçenek kapatıldığında yalnızca o seçeneğin yaptığı değişiklik hemen geri yüklenir. Küçük resmin `src`, `srcset` ve `sizes` nitelikleri korunup geri yüklenir. Observer yalnızca izleme sayfasında çalışır; beş seçenek de kapalıysa kurulmaz. Ses seçimi yalnızca açık `audioIsDefault` işareti ve bilinen mevcut kanal varsa yapılır; kullanıcının sonradan değiştirdiği ses kanalı zorla değiştirilmez.
+- PR #8 `main` dalını hedefler ve şu anda birleştirilebilir/çakışmasızdır; ancak henüz açık ve birleştirilmemiştir. Son CI [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) kontrolleri, 202/202 testi ve Chrome/Firefox derlemelerini geçti. Bu otomatik doğrulamadır; canlı YouTube kabulü hâlâ beklemektedir.
 
 ## 0.1.0-dev.34 — panel açıklığı ve abonelik kontrollerinin geri getirilmesi
 
@@ -116,7 +116,7 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
-> **Durum (10.12.2026):** `main` dalındaki paket hâlâ `0.1.0-dev.19`. `0.1.0-dev.41` uygulaması `feature/dev33-compact-ai-panel` dalındadır; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) 200/200 testi ve iki tarayıcı derlemesini geçti. `main` dalının son CI'ı [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) 85 testin 17'sinde başarısız oldu; bu eski `main` kod temelinin sonucudur, dev.41 sonucu olarak gösterilmemelidir.
+> **Güncel dal durumu (10.12.2026):** `main` hâlâ `0.1.0-dev.19` paketindedir; dev.41 `feature/dev33-compact-ai-panel` dalındadır. [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) `main` hedefindedir, güncel `main` geçmişini içerir ve GitHub tarafından birleştirilebilir/çakışmasız gösterilmektedir; PR henüz açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48566967369](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48566967369) `npm run check`, 202/202 test ve Chrome/Firefox derlemelerini geçti. `main` dalının son CI'ı [48564345173](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48564345173) eski dev.19 kod temelinde 85 testin 17'sinde başarısız oldu; bu dev.41 sonucu değildir.
 
 ## [Yayınlanmamış]
 

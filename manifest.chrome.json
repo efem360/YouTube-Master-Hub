@@ -3,17 +3,33 @@
   "name": "YouTube Master Hub",
   "version": "0.1.0",
   "description": "A modular YouTube control center for Chrome and Firefox.",
+  "icons": {
+    "16": "icons/panel-active-16.png",
+    "24": "icons/panel-active-24.png",
+    "32": "icons/panel-active-32.png",
+    "64": "icons/panel-active-64.png",
+    "128": "icons/panel-active-128.png",
+    "256": "icons/panel-active-256.png",
+    "512": "icons/panel-active-512.png"
+  },
   "permissions": [
     "storage",
-    "clipboardRead"
+    "clipboardRead",
+    "declarativeNetRequest"
   ],
   "background": {
     "service_worker": "src/background.js"
   },
   "action": {
-    "default_title": "YouTube Master Hub panelini aç/kapat",
+    "default_title": "YouTube Master Hub",
     "default_icon": {
-      "32": "icons/panel-closed-32.png"
+      "16": "icons/panel-active-16.png",
+      "24": "icons/panel-active-24.png",
+      "32": "icons/panel-active-32.png",
+      "64": "icons/panel-active-64.png",
+      "128": "icons/panel-active-128.png",
+      "256": "icons/panel-active-256.png",
+      "512": "icons/panel-active-512.png"
     }
   },
   "content_scripts": [
@@ -24,7 +40,9 @@
       ],
       "js": [
         "src/shared/runtime.js",
+        "src/shared/dom-mutation-bus.js",
         "src/shared/storage.js",
+        "src/shared/service-identity.js",
         "src/shared/module-manager.js",
         "src/modules/playback-speed.js",
         "src/modules/subscriptions-settings.js",
@@ -45,13 +63,37 @@
         "src/modules/auto-like-at-progress.js",
         "src/modules/hide-shorts.js",
         "src/modules/comments-side.js",
+        "src/modules/tabbed-watch-layout.js",
+        "src/modules/custom-wallpaper.js",
+        "src/modules/blacklist-manager.js",
+        "src/modules/return-dislike-display.js",
+        "src/modules/sponsorblock.js",
+        "src/modules/dearrow.js",
+        "src/modules/anti-translate.js",
         "src/modules/hide-community-posts.js",
         "src/modules/hide-feed-ads.js",
         "src/content/panel.js",
         "src/content/entry.js"
       ],
-      "run_at": "document_idle",
+      "run_at": "document_start",
       "all_frames": false
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "src/page/youtube-ad-response-filter.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": false,
+      "world": "MAIN"
     }
+  ],
+  "host_permissions": [
+    "https://returnyoutubedislikeapi.com/*",
+    "https://sponsor.ajay.app/*",
+    "https://dearrow-thumb.ajay.app/*"
   ]
 }

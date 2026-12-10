@@ -7,7 +7,7 @@
     async function loadSettings(){settings[0].value=await storage.get("preference.youtube.language","tr");}
     function stop(){}
     async function setSetting(key,value){if(key!=="language"||!OPTIONS.some(x=>x[0]===value))throw Error("Geçersiz dil.");settings[0].value=value;await storage.set("preference.youtube.language",value);cookie(value);const u=new URL(location.href);u.searchParams.set("hl",value);location.assign(u.href);}
-    return {id:"youtube-language",label:"YouTube Dilini Değiştir",category:"Kişiselleştirme",isNew:true,description:"YouTube arayüz dilini panelden seçer.",details:"YouTube menülerinin ve sayfa yazılarının dilini seçtiğin dile çevirir. Değişiklik için sayfa yenilenir. Google hesabının diğer hizmetlerdeki dilini değiştirmez.",defaultEnabled:false,settings,loadSettings,start(){},stop(){},setSetting};
+    return {id:"youtube-language",label:"YouTube Dilini Değiştir",category:"Kişiselleştirme",introducedInVersion:"0.1.0-dev.18",isNew:true,description:"YouTube arayüz dilini panelden seçer.",details:"YouTube menülerinin ve sayfa yazılarının dilini seçtiğin dile çevirir. Değişiklik için sayfa yenilenir. Google hesabının diğer hizmetlerdeki dilini değiştirmez.",defaultEnabled:false,settings,loadSettings,start(){},stop(){},setSetting};
   }
   globalThis.YTMH.createYouTubeLanguageModule=createYouTubeLanguageModule;
 })();

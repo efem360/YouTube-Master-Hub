@@ -1,57 +1,660 @@
 (() => {
   "use strict";
   const extensionApi = globalThis.browser || globalThis.chrome;
-  const action = extensionApi?.action;
-  if (!action?.onClicked) return;
+  const action = extensionApi?.action || extensionApi?.browserAction;
+  if (!extensionApi?.runtime || !action) return;
 
+  const makeIcon = state => Object.fromEntries([16, 24, 32, 64, 128, 256, 512].map(size => [
+    size,
+    `icons/panel-${state}-${size}.png`
+  ]));
   const ICONS = {
-    activeVisible: { 16: "icons/panel-active-16.png", 32: "icons/panel-active-32.png" },
-    activeHidden: { 16: "icons/panel-closed-16.png", 32: "icons/panel-closed-32.png" },
-    passive: { 16: "icons/panel-passive-16.png", 32: "icons/panel-passive-32.png" }
+    visible: makeIcon("active"),
+    active: makeIcon("closed"),
+    passive: makeIcon("passive")
+  };
+  const TITLES = {
+    visible: "YouTube Master Hub — Panel Görünür",
+    active: "YouTube Master Hub — Panel Etkin, Gizli",
+    passive: "YouTube Master Hub — Panel Pasif"
   };
 
-  async function applyActionState(active, visible) {
-    const passive = active === false;
-    const iconKey = passive ? "passive" : (visible ? "activeVisible" : "activeHidden");
-    const title = passive
-      ? "YouTube Master Hub pasif — paneli aç"
-      : (visible ? "YouTube Master Hub paneli açık" : "YouTube Master Hub paneli kapalı — açmak için tıklayın");
-    try { await action.setTitle({ title }); } catch {}
-    try { await action.setIcon({ path: ICONS[iconKey] }); }
-    catch (error) { console.warn("[YTMH] toolbar icon could not be updated:", error); }
-  }
+  let hubActive = true;
+  const tabVisibility = new Map();
 
-  let toolbarState = { active: true, visible: false };
-  async function loadToolbarState() {
+  // Cross-origin API requests must originate in the extension context, not
+  // from a YouTube content script. Content-script fetch is subject to page
+  // origin CORS rules even when the extension has host_permissions.
+  const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+  const RYD_API_BASE = "https://returnyoutubedislikeapi.com";
+
+  async function handleReturnDislikeRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId)) {
+      return { ok: false, error: "Invalid YouTube video ID." };
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const values = await extensionApi.storage.local.get(["panel.active"]);
-      toolbarState.active = values?.["panel.active"] !== false;
-    } catch {}
-    await applyActionState(toolbarState.active, toolbarState.visible);
+      const response = await fetch(
+        RYD_API_BASE + "/votes?videoId=" + encodeURIComponent(videoId),
+        {
+          method: "GET",
+          credentials: "omit",
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        }
+      );
+      if (!response.ok) {
+        return { ok: false, error: "Return YouTube Dislike API HTTP " + response.status };
+      }
+      const data = await response.json();
+      if (!data || typeof data.dislikes !== "number" ||
+          !Number.isFinite(data.dislikes) || data.dislikes < 0) {
+        return { ok: false, error: "Invalid API response." };
+      }
+      return {
+        ok: true,
+        videoId,
+        dislikes: data.dislikes,
+        likes: Number.isFinite(data.likes) && data.likes >= 0 ? data.likes : null
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error?.name === "AbortError"
+          ? "Return YouTube Dislike API request timed out."
+          : (error?.message || "Return YouTube Dislike API request failed.")
+      };
+    } finally {
+      clearTimeout(timeout);
+    }
   }
-  void loadToolbarState();
 
-  extensionApi?.runtime?.onMessage?.addListener(message => {
+  const SPONSORBLOCK_CATEGORIES = new Set([
+    "sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro",
+    "preview", "hook", "music_offtopic", "filler", "poi_highlight", "chapter"
+  ]);
+
+  async function handleSponsorBlockVote(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const uuid = message?.uuid;
+    const vote = message?.vote;
+    const category = message?.category;
+    const localUserId = message?.localUserId;
+    const validVote = [0, 1].includes(vote);
+    const validCategoryVote = typeof category === "string" && SPONSORBLOCK_CATEGORIES.has(category);
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof uuid !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(uuid) ||
+        (!validVote && !validCategoryVote) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
+      return { ok: false, error: "Invalid SponsorBlock vote request." };
+    }
+    const publicUserId = await getPublicUserId(localUserId);
+    const queryValues = { UUID: uuid, videoID: videoId, userID: publicUserId };
+    if (validCategoryVote) queryValues.category = category;
+    else queryValues.type = String(vote);
+    const query = new URLSearchParams(queryValues);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/voteOnSponsorTime?" + query, {
+        method: "POST",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      return { ok: true, status: response.status };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "SponsorBlock vote timed out." : (error?.message || "SponsorBlock vote failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function handleSponsorBlockSubmit(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const localUserId = message?.localUserId;
+    const duration = Number(message?.videoDuration);
+    const segments = message?.segments;
+    const categories = SPONSORBLOCK_CATEGORIES;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId) ||
+        !Number.isFinite(duration) || duration <= 0 || !Array.isArray(segments) ||
+        segments.length < 1 || segments.length > 20) {
+      return { ok: false, error: "Invalid SponsorBlock submission." };
+    }
+    const valid = segments.every(item =>
+      item && typeof item.UUID === "string" && /^[A-Za-z0-9]{36}$/.test(item.UUID) &&
+      Array.isArray(item.segment) && item.segment.length === (item.actionType === "poi" ? 1 : 2) &&
+      Number.isFinite(item.segment[0]) && (item.segment.length === 1 || Number.isFinite(item.segment[1])) &&
+      item.segment[0] >= 0 && (item.segment.length === 1 || item.segment[1] > item.segment[0]) &&
+      (item.segment.length === 1 || item.segment[1] <= duration + 0.25) &&
+      categories.has(item.category) && ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType)
+    );
+    if (!valid) return { ok: false, error: "Invalid SponsorBlock segment data." };
+    const publicUserId = await getPublicUserId(localUserId);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/skipSegments", {
+        method: "POST",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          videoID: videoId, userID: publicUserId,
+          segments, videoDuration: duration,
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.35"
+        }),
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      let data = null;
+      try { data = responseText ? JSON.parse(responseText) : null; } catch {}
+      return { ok: true, status: response.status, segments: Array.isArray(data) ? data : [] };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "SponsorBlock submission timed out." : (error?.message || "SponsorBlock submission failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function handleSponsorBlockRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const categories = message?.categories;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        !Array.isArray(categories) || !categories.length ||
+        categories.some(category => !SPONSORBLOCK_CATEGORIES.has(category))) {
+      return { ok: false, error: "Invalid SponsorBlock request." };
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(videoId));
+      const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      const allowedActionTypes = new Set(["skip", "mute", "full", "poi", "chapter"]);
+      const actionTypes = Array.isArray(message?.actionTypes) && message.actionTypes.length
+        ? [...new Set(message.actionTypes)]
+        : ["skip"];
+      if (actionTypes.some(type => !allowedActionTypes.has(type))) {
+        return { ok: false, error: "Invalid SponsorBlock action type." };
+      }
+      const query = new URLSearchParams({
+        categories: JSON.stringify([...new Set(categories)]),
+        actionTypes: JSON.stringify(actionTypes),
+        trimUUIDs: "5"
+      });
+      const response = await fetch("https://sponsor.ajay.app/api/skipSegments/" + hash.slice(0, 5) + "?" + query, {
+        method: "GET",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+        signal: controller.signal
+      });
+      if (response.status === 404) return { ok: true, videoId, segments: [] };
+      if (!response.ok) return { ok: false, error: "SponsorBlock API HTTP " + response.status };
+      const data = await response.json();
+      if (!Array.isArray(data)) return { ok: false, error: "Invalid SponsorBlock API response." };
+      const record = data.find(item => item && item.videoID === videoId);
+      const segments = Array.isArray(record?.segments) ? record.segments : [];
+      return { ok: true, videoId, segments };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error?.name === "AbortError" ? "SponsorBlock request timed out." : (error?.message || "SponsorBlock request failed.")
+      };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  const publicIdentityCache = new Map();
+
+  async function getPublicUserId(localUserId) {
+    const cached = publicIdentityCache.get(localUserId);
+    if (cached) return cached;
+    let value = localUserId;
+    const encoder = new TextEncoder();
+    for (let i = 0; i < 5000; i++) {
+      const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+      value = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+    publicIdentityCache.set(localUserId, value);
+    if (publicIdentityCache.size > 100) publicIdentityCache.delete(publicIdentityCache.keys().next().value);
+    return value;
+  }
+
+  async function handlePublicIdentityHash(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const localUserId = message?.localUserId;
+    if (typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
+      return { ok: false, error: "Invalid local identity." };
+    }
+    try {
+      const publicUserId = await getPublicUserId(localUserId);
+      return { ok: true, publicUserId };
+    } catch (error) {
+      return { ok: false, error: error?.message || "Public identity hashing failed." };
+    }
+  }
+
+  const deArrowCache = new Map();
+  const deArrowPending = new Map();
+  const deArrowHashCache = new Map();
+
+  async function getDeArrowVideoHash(videoId) {
+    const cached = deArrowHashCache.get(videoId);
+    if (cached) return cached;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(videoId));
+    const hashHex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    if (deArrowHashCache.size >= 1000) {
+      const oldest = deArrowHashCache.keys().next().value;
+      if (oldest) deArrowHashCache.delete(oldest);
+    }
+    deArrowHashCache.set(videoId, hashHex);
+    return hashHex;
+  }
+
+  async function handleDeArrowSubmit(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) return { ok: false, error: "Unauthorized request origin." };
+    const videoId = message?.videoId;
+    const localUserId = message?.localUserId;
+    const title = message?.title;
+    const thumbnail = message?.thumbnail;
+    const duration = Number(message?.videoDuration);
+    const downvote = message?.downvote === true;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId) ||
+        !Number.isFinite(duration) || duration <= 0 ||
+        (title !== null && (!title || typeof title.title !== "string" || !title.title.trim() || title.title.length > 200 || typeof title.original !== "boolean")) ||
+        (thumbnail !== null && (!thumbnail || typeof thumbnail.original !== "boolean" ||
+          (!thumbnail.original && (!Number.isFinite(thumbnail.timestamp) || thumbnail.timestamp < 0 || thumbnail.timestamp >= duration))))) {
+      return { ok: false, error: "Invalid DeArrow submission." };
+    }
+    if (title === null && thumbnail === null) return { ok: false, error: "A title or thumbnail submission is required." };
+    const publicUserId = await getPublicUserId(localUserId);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/branding", {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userID: publicUserId, videoID: videoId, title, thumbnail, downvote,
+          autoLock: false, videoDuration: duration, wasWarned: false, casualMode: false,
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.35"
+        }),
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      return { ok: true, status: response.status };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "DeArrow submission timed out." : (error?.message || "DeArrow submission failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function handleDeArrowCasualVote(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const localUserId = message?.localUserId;
+    const categories = message?.categories;
+    const downvote = message?.downvote === true;
+    const title = typeof message?.title === "string" ? message.title.trim() : "";
+    const allowed = new Set(["funny", "creative", "clever", "descriptive", "other"]);
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId) ||
+        !Array.isArray(categories) || categories.length < 1 || categories.length > 5 ||
+        categories.some(category => !allowed.has(category)) ||
+        new Set(categories).size !== categories.length || !title || title.length > 200) {
+      return { ok: false, error: "Invalid DeArrow casual vote." };
+    }
+    const publicUserId = await getPublicUserId(localUserId);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch("https://sponsor.ajay.app/api/casual", {
+        method: "POST", credentials: "omit", cache: "no-store",
+        headers: { Accept: "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userID: publicUserId, videoID: videoId, categories, downvote, title,
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.35"
+        }),
+        signal: controller.signal
+      });
+      const responseText = await response.text();
+      if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      deArrowCache.delete(videoId);
+      return { ok: true, status: response.status };
+    } catch (error) {
+      return { ok: false, error: error?.name === "AbortError" ? "DeArrow casual vote timed out." : (error?.message || "DeArrow casual vote failed.") };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function handleDeArrowBrandingRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId)) {
+      return { ok: false, error: "Invalid DeArrow video ID." };
+    }
+    const cached = deArrowCache.get(videoId);
+    if (cached && Date.now() - cached.time < 1800000) {
+      return { ok: true, videoId, branding: cached.branding };
+    }
+    if (deArrowPending.has(videoId)) return await deArrowPending.get(videoId);
+
+    const request = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 6500);
+      try {
+        // Match DeArrow/maze-utils fetchBranding(): getHash(videoId, 1).
+        const hash = await getDeArrowVideoHash(videoId);
+        const url = "https://sponsor.ajay.app/api/branding/" + hash.slice(0, 4) + "?fetchAll=true";
+        const response = await fetch(url, {
+          method: "GET",
+          credentials: "omit",
+          headers: { Accept: "application/json" },
+          signal: controller.signal
+        });
+        if (response.status === 404) {
+          const empty = { titles: [], thumbnails: [], randomTime: null, videoDuration: null, casualVotes: [] };
+          deArrowCache.set(videoId, { time: Date.now(), branding: empty });
+          return { ok: true, videoId, branding: empty };
+        }
+        if (!response.ok) return { ok: false, error: "DeArrow API HTTP " + response.status };
+        const data = await response.json();
+        const branding = data && typeof data === "object" ? data[videoId] : null;
+        const normalized = branding && typeof branding === "object" ? {
+          titles: Array.isArray(branding.titles) ? branding.titles : [],
+          thumbnails: Array.isArray(branding.thumbnails) ? branding.thumbnails : [],
+          randomTime: Number.isFinite(branding.randomTime) ? branding.randomTime : null,
+          videoDuration: Number.isFinite(branding.videoDuration) ? branding.videoDuration : null,
+          casualVotes: Array.isArray(branding.casualVotes) ? branding.casualVotes : []
+        } : { titles: [], thumbnails: [], randomTime: null, videoDuration: null, casualVotes: [] };
+        deArrowCache.set(videoId, { time: Date.now(), branding: normalized });
+        if (deArrowCache.size > 600) deArrowCache.delete(deArrowCache.keys().next().value);
+        return { ok: true, videoId, branding: normalized };
+      } catch (error) {
+        return {
+          ok: false,
+          error: error?.name === "AbortError" ? "DeArrow request timed out." : (error?.message || "DeArrow request failed.")
+        };
+      } finally {
+        clearTimeout(timeout);
+        deArrowPending.delete(videoId);
+      }
+    })();
+    deArrowPending.set(videoId, request);
+    return await request;
+  }
+
+  async function refreshActiveState() {
+    try {
+      const stored = await extensionApi.storage.local.get("panel.active");
+      hubActive = stored?.["panel.active"] !== false;
+    } catch {}
+    return hubActive;
+  }
+
+  function stateForTab(tabId) {
+    const visible = tabVisibility.get(tabId) === true;
+    return hubActive ? (visible ? "visible" : "active") : "passive";
+  }
+
+  async function applyTabState(tabId) {
+    if (tabId == null) return;
+    const state = stateForTab(tabId);
+    try {
+      await action.setIcon({ tabId, path: ICONS[state] });
+      await action.setTitle({ tabId, title: TITLES[state] });
+    } catch (error) {
+      if (!/tab|closed|invalid/i.test(String(error?.message || error))) {
+        console.warn("[YTMH] toolbar state update failed:", error);
+      }
+    }
+  }
+
+  async function syncAllTabs() {
+    try {
+      const tabs = await extensionApi.tabs.query({});
+      await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => syncTabState(tab.id)));
+    } catch (error) {
+      console.warn("[YTMH] toolbar tabs synchronization failed:", error);
+    }
+  }
+
+  async function syncTabState(tabId) {
+    if (tabId == null) return;
+    await refreshActiveState();
+    try {
+      const panelState = await extensionApi.tabs.sendMessage(tabId, { type: "YTMH_GET_PANEL_STATE" });
+      if (panelState && typeof panelState.visible === "boolean") {
+        tabVisibility.set(tabId, panelState.visible);
+      }
+    } catch {
+      tabVisibility.set(tabId, false);
+    }
+    await applyTabState(tabId);
+  }
+
+  async function syncActiveTab() {
+    try {
+      const tabs = await extensionApi.tabs.query({ active: true, lastFocusedWindow: true });
+      if (tabs?.[0]?.id != null) await syncTabState(tabs[0].id);
+    } catch {}
+  }
+
+  void refreshActiveState().then(async () => {
+    const defaultState = hubActive ? "active" : "passive";
+    try {
+      await action.setIcon({ path: ICONS[defaultState] });
+      await action.setTitle({ title: TITLES[defaultState] });
+    } catch {}
+    await syncAllTabs();
+  });
+
+  const ADBLOCK_RULE_IDS = [9301, 9302, 9303, 9304];
+  const ADBLOCK_RULES = [
+    {
+      id: 9301,
+      priority: 1,
+      action: { type: "block" },
+      condition: {
+        urlFilter: "||youtube.com/pagead/",
+        initiatorDomains: ["youtube.com"],
+        resourceTypes: ["xmlhttprequest", "script", "image", "sub_frame"]
+      }
+    },
+    {
+      id: 9302,
+      priority: 1,
+      action: { type: "block" },
+      condition: {
+        urlFilter: "||googleads.g.doubleclick.net/pagead/",
+        initiatorDomains: ["youtube.com"],
+        resourceTypes: ["xmlhttprequest", "script", "image", "sub_frame"]
+      }
+    },
+    {
+      id: 9303,
+      priority: 1,
+      action: { type: "block" },
+      condition: {
+        urlFilter: "||www.google.com/pagead/1p-user-list/",
+        initiatorDomains: ["youtube.com"],
+        resourceTypes: ["xmlhttprequest"]
+      }
+    },
+    {
+      id: 9304,
+      priority: 1,
+      action: { type: "block" },
+      condition: {
+        urlFilter: "||googlevideo.com/initplayback?source=youtube&*c=TVHTML5&*oad=",
+        initiatorDomains: ["youtube.com"],
+        resourceTypes: ["xmlhttprequest"]
+      }
+    }
+  ];
+  let adBlockRuleQueue = Promise.resolve();
+
+  async function updateAdBlockRules(shouldEnable) {
+    const dnr = extensionApi.declarativeNetRequest;
+    if (!dnr?.updateDynamicRules) {
+      return { ok: false, error: "Bu tarayıcı dinamik ağ filtrelerini desteklemiyor." };
+    }
+    const addRules = shouldEnable ? ADBLOCK_RULES : [];
+    const update = adBlockRuleQueue.catch(() => {}).then(() =>
+      dnr.updateDynamicRules({ removeRuleIds: ADBLOCK_RULE_IDS, addRules })
+    );
+    adBlockRuleQueue = update;
+    try {
+      await update;
+      return { ok: true, enabled: shouldEnable, rules: addRules.length };
+    } catch (error) {
+      return { ok: false, error: error?.message || "Dinamik reklam filtreleri güncellenemedi." };
+    }
+  }
+
+  async function handleAdBlockRules(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized ad-filter request origin." };
+    }
+    return updateAdBlockRules(message?.enabled === true && message?.network === true);
+  }
+
+  async function syncStoredAdBlockRules() {
+    try {
+      const state = await extensionApi.storage.local.get([
+        "panel.active", "module.hide-feed-ads.enabled", "youtubeAdBlock.networkRules"
+      ]);
+      const shouldEnable = state["panel.active"] !== false &&
+        state["module.hide-feed-ads.enabled"] === true &&
+        state["youtubeAdBlock.networkRules"] !== false;
+      const result = await updateAdBlockRules(shouldEnable);
+      if (!result.ok && !/desteklemiyor/.test(result.error || "")) {
+        console.warn("[YTMH] stored ad-filter rules could not be synchronized:", result.error);
+      }
+    } catch (error) {
+      console.warn("[YTMH] stored ad-filter state could not be read:", error);
+    }
+  }
+
+  void syncStoredAdBlockRules();
+
+  extensionApi.runtime.onMessage?.addListener((message, sender, sendResponse) => {
+    if (message?.type === "YTMH_ADBLOCK_RULES") {
+      handleAdBlockRules(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_RETURN_DISLIKE_FETCH") {
+      handleReturnDislikeRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SPONSORBLOCK_FETCH") {
+      handleSponsorBlockRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SPONSORBLOCK_VOTE") {
+      handleSponsorBlockVote(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SPONSORBLOCK_SUBMIT") {
+      handleSponsorBlockSubmit(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SERVICE_IDENTITY_HASH") {
+      handlePublicIdentityHash(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_BRANDING_FETCH") {
+      handleDeArrowBrandingRequest(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_BRANDING_SUBMIT") {
+      handleDeArrowSubmit(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_CASUAL_VOTE") {
+      handleDeArrowCasualVote(message, sender).then(sendResponse);
+      return true;
+    }
     if (message?.type !== "YTMH_PANEL_STATE") return;
-    toolbarState = {
-      active: message.active !== false,
-      visible: message.visible === true
-    };
-    void applyActionState(toolbarState.active, toolbarState.visible);
+    const tabId = sender?.tab?.id;
+    if (tabId == null) return;
+    tabVisibility.set(tabId, message.visible === true);
+    if (typeof message.active === "boolean") hubActive = message.active;
+    void applyTabState(tabId);
   });
 
-  extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
-    if (areaName !== "local" || !changes["panel.active"]) return;
-    toolbarState.active = changes["panel.active"].newValue !== false;
-    void applyActionState(toolbarState.active, toolbarState.visible);
+  extensionApi.storage?.onChanged?.addListener((changes, areaName) => {
+    if (areaName !== "local") return;
+    if (changes["panel.active"]) {
+      hubActive = changes["panel.active"].newValue !== false;
+      void syncAllTabs();
+    }
+    if (changes["panel.active"] || changes["module.hide-feed-ads.enabled"] || changes["youtubeAdBlock.networkRules"]) {
+      void syncStoredAdBlockRules();
+    }
   });
 
-  // Toolbar action only opens/closes the panel. Active/passive is controlled inside the panel.
-  action.onClicked.addListener(tab => {
+  extensionApi.tabs?.onActivated?.addListener(({ tabId }) => {
+    void syncTabState(tabId);
+  });
+
+  extensionApi.tabs?.onUpdated?.addListener((tabId, changeInfo) => {
+    if (changeInfo?.status === "complete") void syncTabState(tabId);
+  });
+
+  extensionApi.tabs?.onRemoved?.addListener(tabId => tabVisibility.delete(tabId));
+  extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => { tabVisibility.delete(removedTabId); void syncTabState(addedTabId); });
+
+  action.onClicked?.addListener(tab => {
     if (tab?.id == null) return;
-    const result = extensionApi.tabs.sendMessage(tab.id, { type: "YTMH_TOGGLE_PANEL" });
-    if (result && typeof result.catch === "function") {
-      result.catch(error => console.debug("[YTMH] panel message unavailable:", error));
+    try {
+      const pending = extensionApi.tabs.sendMessage(tab.id, { type: "YTMH_TOGGLE_PANEL" });
+      pending?.then?.(() => syncTabState(tab.id)).catch?.(error => console.debug("[YTMH] panel toggle message unavailable:", error));
+    } catch (error) {
+      console.debug("[YTMH] panel toggle message unavailable:", error);
     }
   });
 })();

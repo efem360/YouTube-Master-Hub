@@ -33,11 +33,12 @@ test("automatic like threshold marker is reversible and settings stay compact wi
   new vm.Script(source);
 });
 
-test("Shorts progress HUD uses source threshold colors and is removed on stop", async () => {
+test("Shorts progress HUD uses black percentage text and the İlerleme label, then cleans up on stop", async () => {
   const source = await read("src/modules/shorts-auto-skip.js");
   assert.match(source, /ytmh-shorts-progress/);
-  assert.match(source, /progress >= 95/);
-  assert.match(source, /progress >= 98/);
+  assert.match(source, /color:#000/);
+  assert.match(source, /label.textContent = "İlerleme"/);
+  assert.match(source, /ytmh-shorts-progress-value/);
   assert.match(source, /hud\?\.remove\(\)/);
   new vm.Script(source);
 });

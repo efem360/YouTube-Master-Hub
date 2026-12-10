@@ -2,20 +2,39 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.19";
+  const BUILD_VERSION = "0.1.0-dev.41";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
   let manager = null;
   let hubActive = true;
 
+  // Register before YouTube's page scripts. Closed Shadow DOM retargets keyboard
+  // events to the host, so the page sees them as keystrokes on a DIV and triggers
+  // player shortcuts. Forward keydown into the focused panel control, then stop
+  // the original event before it reaches YouTube's listeners.
+  const isolatePanelKeyboard = event => {
+    if (!event.isTrusted) return;
+    const path = event.composedPath?.() || [];
+    if (event.target?.id !== "ytmh-panel-host" &&
+        !path.some(node => node?.id === "ytmh-panel-host")) return;
+    if (event.type === "keydown") panel?.handleKeydown?.(event);
+    event.stopImmediatePropagation();
+  };
+  for (const type of ["keydown", "keyup", "keypress"]) {
+    window.addEventListener(type, isolatePanelKeyboard, true);
+  }
+
   function notifyToolbarState(visible = false) {
     try {
-      extensionApi?.runtime?.sendMessage({
+      const runtime = extensionApi?.runtime;
+      if (!runtime?.id || typeof runtime.sendMessage !== "function") return;
+      const result = runtime.sendMessage({
         type: "YTMH_PANEL_STATE",
         active: hubActive,
         visible: Boolean(visible)
-      }).catch?.(() => {});
+      });
+      result?.catch?.(() => {});
     } catch {}
   }
 
@@ -47,15 +66,23 @@
     notifyToolbarState(panel?.isVisible() === true);
   }
 
-  extensionApi?.runtime?.onMessage?.addListener(message => {
-    if (message?.type === "YTMH_TOGGLE_PANEL") {
-      panel?.toggle();
+  extensionApi?.runtime?.onMessage?.addListener((message, sender, sendResponse) => {
+    if (message?.type === "YTMH_GET_PANEL_STATE") {
+      sendResponse?.({ active: hubActive, visible: panel?.isVisible() === true });
+      return false;
     }
+    if (message?.type === "YTMH_TOGGLE_PANEL") panel?.toggle();
   });
 
   async function boot() {
+    if (document.readyState === "loading") {
+      await new Promise(resolve => document.addEventListener("DOMContentLoaded", resolve, { once: true }));
+    }
     hubActive = await storage.get("panel.active", true) !== false;
-    const settingsSourceVersion = await storage.get("panel.settingsSourceVersion", BUILD_VERSION);
+    let settingsSourceVersion = await storage.get("panel.settingsSourceVersion", "0.1.0-dev.37");
+    let importBadgePending = await storage.get("panel.importBadgePending", false) === true;
+    let importBadgeOpened = await storage.get("panel.importBadgeOpened", false) === true;
+    let badgeStateWrite = Promise.resolve();
     const modules = [
       globalThis.YTMH.createPlaybackSpeedModule(storage),
       globalThis.YTMH.createSubscriptionsSettingsModule(storage),
@@ -69,14 +96,21 @@
       globalThis.YTMH.createYouTubeLanguageModule(storage),
       globalThis.YTMH.createYouTubeRegionModule(storage),
       globalThis.YTMH.createViewerModeModule(),
-      globalThis.YTMH.createHideCommentsModule(),
+      globalThis.YTMH.createHideCommentsModule(storage),
       globalThis.YTMH.createHideMastheadModule(),
       globalThis.YTMH.createShortsAutoSkipModule(storage),
       globalThis.YTMH.createAutoLikeAtProgressModule(storage),
       globalThis.YTMH.createHideShortsModule(),
       globalThis.YTMH.createCommentsSideModule(storage),
+      globalThis.YTMH.createTabbedWatchLayoutModule(storage),
+      globalThis.YTMH.createCustomWallpaperModule(storage),
+      globalThis.YTMH.createBlacklistManagerModule(storage),
+      globalThis.YTMH.createReturnDislikeDisplayModule(),
+      globalThis.YTMH.createSponsorBlockModule(storage),
+      globalThis.YTMH.createDeArrowModule(storage),
+      globalThis.YTMH.createAntiTranslateModule(storage),
       globalThis.YTMH.createHideCommunityPostsModule(),
-      globalThis.YTMH.createHideFeedAdsModule()
+      globalThis.YTMH.createHideFeedAdsModule(storage)
     ];
     const compareVersions = (left, right) => {
       const parse = value => {
@@ -88,11 +122,43 @@
       for (let i = 0; i < 4; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
       return 0;
     };
-    for (const module of modules) {
-      module.isNew = module.isNew === true ||
-        (module.introducedInVersion && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
-        (module.settingsIntroducedInVersion && compareVersions(module.settingsIntroducedInVersion, settingsSourceVersion) > 0);
+    if (compareVersions(BUILD_VERSION, settingsSourceVersion) > 0) {
+      importBadgePending = true;
+      importBadgeOpened = false;
+      await storage.set("panel.importBadgePending", true);
+      await storage.set("panel.importBadgeOpened", false);
     }
+    for (const module of modules) {
+      module.isNew = importBadgePending === true && (
+        (Boolean(module.introducedInVersion) && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
+        (Boolean(module.highlightedInVersion) && compareVersions(module.highlightedInVersion, settingsSourceVersion) > 0)
+      );
+      for (const setting of module.settings || []) {
+        setting.isNew = importBadgePending === true && (module.isNew === true ||
+          (Boolean(setting.introducedInVersion) && compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0));
+      }
+    }
+    const handlePanelVisibility = visible => {
+      notifyToolbarState(visible);
+      if (!importBadgePending) return;
+      if (visible && !importBadgeOpened) {
+        importBadgeOpened = true;
+        badgeStateWrite = badgeStateWrite
+          .then(() => storage.set("panel.importBadgeOpened", true))
+          .catch(() => {});
+      } else if (!visible && importBadgeOpened) {
+        importBadgePending = false;
+        importBadgeOpened = false;
+        panel?.clearImportBadges?.();
+        badgeStateWrite = badgeStateWrite
+          .then(async () => {
+            await storage.set("panel.importBadgePending", false);
+            await storage.set("panel.importBadgeOpened", false);
+            await storage.set("panel.settingsSourceVersion", BUILD_VERSION);
+          })
+          .catch(() => {});
+      }
+    };
     manager = new globalThis.YTMH.ModuleManager(modules, storage);
     await manager.restore({ start: hubActive });
 
@@ -100,11 +166,14 @@
       manager.list(),
       (id, enabled) => manager.setEnabled(id, enabled),
       storage,
-      (id, key, value) => manager.configure(id, key, value),
+      async (id, key, value) => {
+        await manager.configure(id, key, value);
+        panel?.updateModules?.(manager.list());
+      },
       BUILD_VERSION,
       applyHubState,
       hubActive,
-      visible => notifyToolbarState(visible)
+      handlePanelVisibility
     );
     for (const module of manager.list()) panel.setModuleState(module.id, module.enabled);
     panel.setActive(hubActive);
@@ -114,15 +183,58 @@
     });
 
     extensionApi?.storage?.onChanged?.addListener((changes, areaName) => {
-      if (areaName !== "local" || !changes["panel.active"]) return;
-      const next = changes["panel.active"].newValue !== false;
-      if (next === hubActive) return;
-      applyHubState(next).catch(error => console.error("[YTMH] external active-state change failed:", error));
+      if (areaName !== "local") return;
+      if (changes["panel.active"]) {
+        const next = changes["panel.active"].newValue !== false;
+        if (next !== hubActive) {
+          applyHubState(next).catch(error => console.error("[YTMH] external active-state change failed:", error));
+        }
+      }
+
+      panel?.syncStorageChanges?.(changes);
+
+      if (changes["panel.settingsSourceVersion"] || changes["panel.importBadgePending"] ||
+          changes["panel.importBadgeOpened"]) {
+        if (changes["panel.settingsSourceVersion"]) {
+          settingsSourceVersion = typeof changes["panel.settingsSourceVersion"].newValue === "string"
+            ? changes["panel.settingsSourceVersion"].newValue : BUILD_VERSION;
+        }
+        if (changes["panel.importBadgePending"]) {
+          importBadgePending = changes["panel.importBadgePending"].newValue === true;
+        }
+        if (changes["panel.importBadgeOpened"]) {
+          importBadgeOpened = changes["panel.importBadgeOpened"].newValue === true;
+        }
+        for (const module of modules) {
+          module.isNew = importBadgePending && (
+            (Boolean(module.introducedInVersion) && compareVersions(module.introducedInVersion, settingsSourceVersion) > 0) ||
+            (Boolean(module.highlightedInVersion) && compareVersions(module.highlightedInVersion, settingsSourceVersion) > 0)
+          );
+          for (const setting of module.settings || []) {
+            setting.isNew = importBadgePending && (module.isNew === true ||
+              (Boolean(setting.introducedInVersion) && compareVersions(setting.introducedInVersion, settingsSourceVersion) > 0));
+          }
+        }
+        panel?.updateModules?.(manager.list());
+        if (importBadgePending && panel?.isVisible() && !importBadgeOpened) {
+          importBadgeOpened = true;
+          badgeStateWrite = badgeStateWrite
+            .then(() => storage.set("panel.importBadgeOpened", true))
+            .catch(() => {});
+        }
+      }
+
+      if (manager && typeof manager.syncExternalChanges === "function") {
+        manager.syncExternalChanges(changes).then(() => {
+          panel?.updateModules?.(manager.list());
+        }).catch(error => console.error("[YTMH] cross-tab settings synchronization failed:", error));
+      }
     });
 
     document.addEventListener("keydown", event => {
       if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
-          event.code === "KeyY" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) {
+          event.code === "KeyY" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "") &&
+          !event.composedPath?.().some(node => node?.id === "ytmh-panel-host")) {
         event.preventDefault();
         event.stopPropagation();
         panel.toggle();
