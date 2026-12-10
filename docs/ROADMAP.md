@@ -4,7 +4,7 @@
 
 ## Current baseline on main — dev.41
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48578388636](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48578388636) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 - Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
 - The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.
@@ -19,7 +19,7 @@ The code-level defects identified during review have been corrected on the dev.4
 - The observer is bound to the watch page; it is not installed when all options are off, and cleanup disconnects it.
 - Audio switching requires an explicit `audioIsDefault` signal and a known current track. A later user-selected track is not overridden.
 
-Latest branch CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed 202/202 automated tests and both browser builds. The tests include source-level regression assertions; they are not a full simulated-DOM or live YouTube acceptance suite.
+Latest branch CI [48578388636](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48578388636) passed 202/202 automated tests and both browser builds. The tests include source-level regression assertions; they are not a full simulated-DOM or live YouTube acceptance suite.
 
 Remaining acceptance gates:
 1. Verify all five options on current Chrome and Firefox against original and auto-translated metadata, chapter changes, thumbnail variants and multiple audio tracks.
@@ -168,14 +168,15 @@ A CI pass or archived source file alone does not make a feature complete.
 5. Keep Age Restriction Bypass excluded unless account/session credential forwarding can be removed entirely.
 
 
-## Repository audit — 2026-12-10 / dev.41
+## Repository and branch audit — 2026-12-10 / dev.41
 
-- Current `main`: code baseline commit `6ddde31c5995a709bad269cdd32d1ab5918ca0e7bbda0ad4f68eaed9b0013624`; package version `0.1.0-dev.41`.
-- Open PRs: 0. PRs #8 and #9 are integrated in current main history.
-- Latest CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114): static checks, 206/206 tests, Chrome/Firefox builds and artifact uploads passed.
-- GitHub Releases: none published. CI artifacts are not releases.
-- Repository has 159 files and 10 non-main branches. `dev-20-watch-layout-and-icons` is 55 commits behind main with no unique ahead commits. The other nine branches are divergent or contain ahead commits and must not be bulk-deleted. Connected GitHub actions do not expose branch deletion; none were deleted.
-- Four consecutive CI failures shared a stale `attributeFilter` assertion in `tests/manifests.test.mjs`. Later main commits updated the expectation; current CI passes.
+- Package version: `0.1.0-dev.41`; open PRs: 0; no GitHub Release has been published.
+- Latest completed CI: [48578388636](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48578388636). `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads passed.
+- There are 10 branches besides `main`. They do not slow down the extension or perform work by themselves; they only add clutter to GitHub's branch list.
+- PRs #2, #3, #8 and #9 were merged. Their source branches are obsolete from the workflow perspective and are deletion candidates.
+- PR #1 was closed without merging, but its head commit is identical to `dev-19-final-validation`; keeping both branches has no apparent benefit.
+- PRs #4, #5, #6 and #7 were closed without merging. `fix/dev24-stability` has no associated open PR. Review unique commits and file contents before deleting these branches.
+- The connected GitHub actions do not expose branch deletion, so no branch was deleted in this audit. The safe candidates above can be removed through GitHub's branch-management UI by an account with write access.
 
 ## Priority order — 2026-12-10
 
@@ -190,17 +191,17 @@ A CI pass or archived source file alone does not make a feature complete.
 
 ### Non-main branch comparison (2026-12-10)
 
-| Branch | Ahead of main | Behind main | Changed files |
-|---|---:|---:|---:|
-| `dev/0.1.0-dev.20` | 13 | 54 | 11 |
-| `dev-19-final-validation` | 30 | 65 | 26 |
-| `dev-19-settings-active-state` | 30 | 65 | 26 |
-| `dev-20-watch-layout-and-icons` | 0 | 55 | 0 |
-| `docs/dev19-dev41-existing-md` | 3 | 40 | 24 |
-| `feature/dev30-full-parity` | 578 | 45 | 80 |
-| `feature/dev32-ui-and-segment-fixes` | 588 | 45 | 81 |
-| `feature/dev33-compact-ai-panel` | 1 | 21 | 79 |
-| `fix/dev20-stability` | 517 | 45 | 77 |
-| `fix/dev24-stability` | 335 | 45 | 68 |
+| Branch | Ahead of main | Behind main | Changed files | PR status |
+|---|---:|---:|---:|---|
+| `dev/0.1.0-dev.20` | 13 | 58 | 11 | #4 closed, not merged |
+| `dev-19-final-validation` | 30 | 71 | 26 | #2 merged |
+| `dev-19-settings-active-state` | 30 | 71 | 26 | #1 closed; same head commit as #2 |
+| `dev-20-watch-layout-and-icons` | 0 | 59 | 0 | #3 merged |
+| `docs/dev19-dev41-existing-md` | 3 | 46 | 24 | #9 merged |
+| `feature/dev30-full-parity` | 578 | 49 | 80 | #6 closed, not merged |
+| `feature/dev32-ui-and-segment-fixes` | 588 | 49 | 81 | #7 closed, not merged |
+| `feature/dev33-compact-ai-panel` | 1 | 27 | 79 | #8 merged |
+| `fix/dev20-stability` | 517 | 49 | 77 | #5 closed, not merged |
+| `fix/dev24-stability` | 335 | 49 | 68 | No open PR |
 
-Ahead/behind values are GitHub compare commit counts; a large ahead count alone does not prove all code is absent from main. Do not delete a branch until its unique commits and file changes have been reviewed.
+Ahead/behind values are GitHub compare commit counts; they do not alone determine whether a branch is safe to delete. Merged-PR branches and the duplicate `dev-19-settings-active-state` head are the first cleanup candidates. Do not delete branches #4–#7 before reviewing their unique commits.

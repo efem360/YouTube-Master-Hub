@@ -196,14 +196,15 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 5. Üçüncü tarafa hesap/oturum kimlik bilgisi aktarımı tamamen kaldırılmadıkça Yaş Sınırı Atlama'yı kapsam dışında tut.
 
 
-## 2026-12-10 depo denetimi — dev.41
+## 2026-12-10 depo ve dal denetimi — dev.41
 
-- Güncel `main`: kod baseline commit `6ddde31c5995a709bad269cdd32d1ab5918ca0e7bbda0ad4f68eaed9b0013624`; paket sürümü `0.1.0-dev.41`.
-- Açık PR: 0. PR #8 ve #9 mevcut main geçmişine birleştirilmiştir.
-- Son CI [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433): statik kontrol, 206/206 test, Chrome/Firefox build ve artifact yüklemeleri başarılı.
-- GitHub Releases: henüz yayın yok. CI artifact'i GitHub Release değildir.
-- Depo 159 dosya ve main dışı 10 branch içeriyor. `dev-20-watch-layout-and-icons` main'in 55 commit gerisinde ve ileri commit taşımıyor. Diğer dokuz branch ayrışmış veya ileri commit içeriyor; topluca silinmemelidir. Bağlı GitHub işlemleri branch silmeyi desteklemediğinden hiçbir branch silinmedi.
-- Dört ardışık CI başarısızlığının ortak nedeni `tests/manifests.test.mjs` içindeki eski `attributeFilter` beklentisiydi. Sonraki main commit'leri beklentiyi güncelledi; son CI başarılıdır.
+- Paket sürümü: `0.1.0-dev.41`; açık PR sayısı: 0; GitHub Release henüz yayımlanmadı.
+- Son tamamlanan CI: [48578388636](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48578388636). `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi başarılı.
+- Depoda `main` dışında 10 dal var. Bunlar eklentinin çalışmasını yavaşlatmaz ve kendiliğinden iş yapmaz; yalnızca GitHub dal listesini kalabalıklaştırır.
+- PR #2, #3, #8 ve #9 birleştirildi. Bu PR'ların dalları artık iş akışı açısından gereksizdir ve silinmeye adaydır.
+- `dev-19-settings-active-state` PR #1 kapalı/birleştirilmemiştir ancak başı `dev-19-final-validation` dalıyla aynı commit'tir; ayrı tutulmasının görünür bir faydası yoktur.
+- PR #4, #5, #6 ve #7 kapatılmış ancak birleştirilmemiştir. `fix/dev24-stability` için açık PR yoktur. Bu dallar silinmeden önce benzersiz commit ve dosya içerikleri son kez incelenmelidir.
+- Bağlı GitHub işlemleri dal silme eylemi sunmadığından bu denetimde hiçbir dal silinmedi. Silme yetkisi olan GitHub arayüzünden aşağıdaki güvenli adaylar kaldırılabilir.
 
 ## 2026-12-10 öncelik sırası
 
@@ -218,17 +219,17 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 
 ### Main dışı branch karşılaştırması (10.12.2026)
 
-| Branch | Main'e göre ileri | Main'e göre geri | Değişen dosya |
-|---|---:|---:|---:|
-| `dev/0.1.0-dev.20` | 13 | 54 | 11 |
-| `dev-19-final-validation` | 30 | 65 | 26 |
-| `dev-19-settings-active-state` | 30 | 65 | 26 |
-| `dev-20-watch-layout-and-icons` | 0 | 55 | 0 |
-| `docs/dev19-dev41-existing-md` | 3 | 40 | 24 |
-| `feature/dev30-full-parity` | 578 | 45 | 80 |
-| `feature/dev32-ui-and-segment-fixes` | 588 | 45 | 81 |
-| `feature/dev33-compact-ai-panel` | 1 | 21 | 79 |
-| `fix/dev20-stability` | 517 | 45 | 77 |
-| `fix/dev24-stability` | 335 | 45 | 68 |
+| Branch | Main'e göre ileri | Main'e göre geri | Değişen dosya | PR durumu |
+|---|---:|---:|---:|---|
+| `dev/0.1.0-dev.20` | 13 | 58 | 11 | #4 kapalı, birleştirilmedi |
+| `dev-19-final-validation` | 30 | 71 | 26 | #2 birleştirildi |
+| `dev-19-settings-active-state` | 30 | 71 | 26 | #1 kapalı; #2 ile aynı commit |
+| `dev-20-watch-layout-and-icons` | 0 | 59 | 0 | #3 birleştirildi |
+| `docs/dev19-dev41-existing-md` | 3 | 46 | 24 | #9 birleştirildi |
+| `feature/dev30-full-parity` | 578 | 49 | 80 | #6 kapalı, birleştirilmedi |
+| `feature/dev32-ui-and-segment-fixes` | 588 | 49 | 81 | #7 kapalı, birleştirilmedi |
+| `feature/dev33-compact-ai-panel` | 1 | 27 | 79 | #8 birleştirildi |
+| `fix/dev20-stability` | 517 | 49 | 77 | #5 kapalı, birleştirilmedi |
+| `fix/dev24-stability` | 335 | 49 | 68 | Açık PR yok |
 
-İleri/geri değerleri GitHub compare sonucu commit farklarıdır; büyük ileri sayılar tek başına tüm kodun main'e eklenmediği anlamına gelmez. Dosya farkları ve commit içerikleri branch bazında incelenmeden silme yapılmamalıdır.
+İleri/geri sayıları GitHub compare commit farklarıdır; tek başına dalın silinip silinemeyeceğini göstermez. Birleştirilmiş PR dalları ve aynı commit'i gösteren `dev-19-settings-active-state` ilk temizlik adaylarıdır. Birleştirilmemiş #4–#7 dalları için benzersiz commit denetimi yapılmadan silme kararı verilmemelidir.
