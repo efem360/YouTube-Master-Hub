@@ -63,14 +63,14 @@ test("active/passive and per-tab toolbar state update without reload", async () 
   new vm.Script(panel);
 });
 
-test("settings backup exports all local settings and imports older versions with new-feature markers", async () => {
+test("settings backup imports supported versions without altering release feature markers", async () => {
   const panel = await read("src/content/panel.js");
   const storage = await read("src/shared/storage.js");
   assert.match(panel, /Ayarları İçe-Dışa Aktar/);
   assert.match(panel, /youtube-master-hub-settings/);
   assert.match(panel, /storage\.getAll\(\)/);
   assert.match(panel, /storage\.replaceAll\(replacement\)/);
-  assert.match(panel, /panel\.settingsSourceVersion/);
+  assert.match(panel, /delete replacement\["panel\.settingsSourceVersion"\]/);
   assert.match(panel, /location\.reload\(\)/);
   assert.match(panel, /Mevcut tüm Master Hub ayarları/);
   assert.match(storage, /async function getAll\(\)/);
@@ -83,7 +83,7 @@ test("dev.34 build version is synchronized and Other tab label is updated", asyn
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.42");
+  assert.equal(pkg.version, "0.1.0-dev.43");
   assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.42"'));
   assert.ok(panel.includes('version = "0.1.0-dev.42"'));
   assert.match(panel, /aboutTab\.textContent = "Diğer"/);
@@ -101,11 +101,11 @@ test("toolbar icons are packaged in both browser builds", async () => {
 });
 
 
-test("Other tab has four independent collapsible sections", async () => {
+test("Other tab has five independent collapsible sections", async () => {
   const panel = await read("src/content/panel.js");
   assert.match(panel, /makeOtherAccordion/);
   assert.ok(panel.indexOf("const makeOtherAccordion") < panel.indexOf('makeOtherAccordion("Ortak API Anahtarı"'), "accordion factory must be initialized before use");
-  for (const title of ["Hızlı Erişim", "SponsorBlock / DeArrow Kimlikleri", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar"]) assert.ok(panel.includes(title), title);
+  for (const title of ["Hızlı Erişim", "SponsorBlock / DeArrow Kimlikleri", "Ortak API Anahtarı", "Ayarları İçe-Dışa Aktar", "Performans ve senkronizasyon ölçümü"]) assert.ok(panel.includes(title), title);
   assert.match(panel, /content\.hidden = !content\.hidden/);
   assert.match(panel, /aria-expanded/);
   assert.match(panel, /about\.append\(shortcuts, identitySection, apiSection, backupSection, diagnosticsSection\)/);
@@ -113,23 +113,23 @@ test("Other tab has four independent collapsible sections", async () => {
   assert.doesNotMatch(panel, /layout-order-chip/);
 });
 
-test("import difference markers appear once and only for imported older settings", async () => {
+test("release feature markers persist across panel visibility changes", async () => {
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.match(entry, /importBadgePending === true &&/);
+  assert.match(entry, /isCurrentRelease\(value\)/);
   assert.match(entry, /module\.isNew = false/);
   assert.match(entry, /setting\.introducedInVersion/);
-  assert.match(entry, /setting\.isNew = importBadgePending === true/);
+  assert.match(entry, /setting\.isNew = module\.isNew \|\|/);
   assert.match(panel, /setting\.isNew === true/);
   assert.match(panel, /layout-preview-screen/);
   assert.match(panel, /layout-preview-recommendation/);
   assert.match(panel, /about\.className = "about-sections"/);
   assert.match(panel, /other-accordion \{[^}]*border:0/);
-  assert.match(entry, /panel\.importBadgeOpened/);
-  assert.match(entry, /panel\?\.clearImportBadges\?\.\(\)/);
+  assert.match(entry, /const handlePanelVisibility = visible => notifyToolbarState\(visible\)/);
+  assert.doesNotMatch(entry, /clearImportBadges/);
   assert.match(panel, /module\.isNew !== true/);
   assert.doesNotMatch(panel, /markSeen\(/);
-  assert.match(panel, /panel\.importBadgePending/);
+  assert.match(panel, /diagnosticsSection = makeOtherAccordion/);
 });
 
 test("invalidated extension context errors are normalized to a refresh instruction", async () => {
