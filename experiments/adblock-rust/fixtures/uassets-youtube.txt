@@ -1,0 +1,8 @@
+! Source: https://github.com/uBlockOrigin/uAssets/blob/fc08b28196e22052fe67565f6da193dddbf51e87/filters/quick-fixes.txt
+! Source license: GPL-3.0-or-later; see ../../../sources/licenses/GPL-3.0.txt
+! These are a small compatibility sample, not a complete filter-list mirror.
+! The first rule is conditionally included upstream for Firefox when !cap_html_filtering.
+youtube.com##+js(json-prune, playerResponse.adPlacements playerResponse.playerAds playerResponse.adSlots adPlacements playerAds adSlots legacyImportant)
+! These trusted inbound-object rules are present in the same upstream quick-fixes list.
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="channel"].context.client[?.clientName=="WEB"]+={"clientScreen":"CHANNEL"})
+www.youtube.com##+js(trusted-edit-inbound-object, JSON.stringify, 0, [?.attestationRequest][?.context.client.userAgent*="oaeb"]+={"params":"oAEBogYBLg"})
