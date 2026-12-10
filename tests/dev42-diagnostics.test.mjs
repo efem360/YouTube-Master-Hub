@@ -7,7 +7,7 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 test("toolbar click is acknowledged, queued during bootstrap, and has a storage fallback", async () => {
   const background = await read("src/background.js");
   const entry = await read("src/content/entry.js");
-  assert.match(background, /action\\.onClicked\\?\\.addListener\\(handleActionClick\\)/);
+  assert.ok(background.includes("action.onClicked?.addListener(handleActionClick)"));
   assert.match(background, /response\?\.ok === true \|\| response\?\.queued === true/);
   assert.match(background, /panel\.toggleRequest/);
   assert.ok(background.includes("tabTokens.set(tabId, panelState.tabToken)"));
