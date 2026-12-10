@@ -1,6 +1,6 @@
 # Main Source Catalog — efem360 YouTube Control Panel
 
-> **Current baseline (2026-12-10):** `0.1.0-dev.41`, branch `main`; PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) merged. Latest CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed 203/203 tests and both browser builds. Anti-Translate is a default-off WebExtension module; its original source mapping and standalone userscript counterpart are still missing from the source archive. See [Version History](../CHANGELOG.md).
+> **Current baseline (2026-12-10):** `0.1.0-dev.41`, branch `main`; PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) merged. Latest CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed 206/206 tests and both browser builds. Anti-Translate is a default-off WebExtension module; its original source mapping and standalone userscript counterpart are still missing from the source archive. See [Version History](../CHANGELOG.md).
 
 This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The root archive now contains 30 JavaScript files, including two new standalone dev.22 scripts; eight raw inputs are separately preserved in `incoming/`.
 
