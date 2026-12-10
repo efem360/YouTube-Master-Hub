@@ -66,7 +66,7 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 
 test("new markers are restricted to exact current-release feature metadata", async () => {
   assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.43"'));
-  assert.match(entry, /module\\.isNew = isCurrentRelease\\(module\\.introducedInVersion\\)/);
+  assert.match(entry, /module\.isNew = isCurrentRelease\(module\.introducedInVersion\)/);
   assert.match(entry, /setting\.isNew = module\.isNew \|\|/);
   assert.match(entry, /isCurrentRelease\(setting\.introducedInVersion\)/);
   assert.doesNotMatch(entry, /module\.isNew = module\.isNew === true/);
