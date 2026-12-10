@@ -54,13 +54,18 @@ Important implementation boundaries in adblock-rust 0.13.6:
 - Every other referenced file must exist in `src/web_accessible_resources/`; missing files cause the assembler to panic.
 - The assembler converts redirect/web-accessible resources only. It does not parse the current ES-module scriptlet directory.
 
+## Implemented: current ES-module scriptlet conversion and native injection test
+
+`resource-assembler/convert-scriptlets.mjs` imports the pinned uBlock Origin `src/js/resources/scriptlets.js` entry point with Node's native ESM loader. The upstream module graph registers functions and metadata through `registerScriptlet`; the converter consumes that registration data rather than flattening source text. It validates unique canonical names, named-function syntax, dependency closure, and the presence of the two fixture-required scriptlets. Each helper is emitted as `fn/javascript`; injectable scriptlets are emitted as `application/javascript`. Canonical names, aliases and dependency edges are retained.
+
+Trust mapping is explicit and conservative: uBO `requiresTrust: true` maps to adblock-rust `PermissionMask` bit 0 (value 1). The Rust test parses the same pinned fixture with and without that permission. The untrusted engine must inject `json-prune` while excluding `trusted-edit-inbound-object`; the trusted engine must inject both. This is a native engine authorization test, not proof that the browser runtime enforces an equivalent policy.
+
+The workflow fails closed for duplicate resource names, missing dependencies, unsupported function source shapes, missing required scriptlets, missing redirect resources, or incorrect trust behavior.
+
 ## Remaining compatibility work
 
-1. Add a JavaScript-side converter for current ES-module scriptlets under `src/js/resources/`. It must resolve static imports, collect the registered scriptlet implementation and helper dependency closure, and produce the `Resource` descriptors expected by adblock-rust. Do not concatenate source files blindly.
-2. Preserve uBO scriptlet names, aliases, argument templates and trust requirements. Verify how the Rust `PermissionMask` maps to uBO's `requiresTrust` semantics before enabling trusted filters.
-3. Use the actual pinned YouTube filter fixture to request scriptlet resources from the engine and assert non-empty, expected `injected_script` output for supported cases.
-4. Add negative tests for missing dependencies, unsupported aliases/parameters, and scriptlets requiring trusted execution semantics not implemented by the target runtime.
-5. After native tests pass, exercise the same descriptors and filters through a browser-compatible WASM binding.
+1. Add negative tests for unsupported aliases/parameters, and scriptlets requiring trust semantics not implemented by the target runtime.
+2. After native tests pass, exercise the same descriptors and filters through a browser-compatible WASM binding.
 
 ## Runtime boundary
 
