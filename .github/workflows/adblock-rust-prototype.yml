@@ -12,7 +12,7 @@ on:
       - ".github/workflows/adblock-rust-prototype.yml"
 
 concurrency:
-  group: adblock-rust-prototype-${{ github.ref }}
+  group: adblock-rust-prototype-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
       - name: Checkout Master Hub
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
