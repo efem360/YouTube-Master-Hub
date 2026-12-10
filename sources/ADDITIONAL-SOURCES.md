@@ -2,7 +2,7 @@
 
 > **Current baseline (2026-12-10):** `0.1.0-dev.41`, branch `feature/dev33-compact-ai-panel`, PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) open/unmerged. Workflow [48546058182](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) succeeded; no verified test count was exposed. Anti-Translate is a new default-off WebExtension module, but its original source mapping and standalone userscript counterpart are not present in PR #8's changed-file list. See [CHANGELOG.md](../CHANGELOG.md).
 
-These five files were supplied separately and are preserved beside the 23 main-pool files. They are additional inputs, not replacements for similarly named source files.
+These five files were supplied separately and are preserved beside the 23 main-pool files. They are additional inputs, not replacements for similarly named source files. Their ownership/license status is not established by the submitter's statement or header metadata; see [Unresolved Source Provenance](../docs/UNRESOLVED-SOURCES.md).
 
 | File | Header metadata | Feature family | Migration notes |
 |---|---|---|---|
@@ -14,7 +14,7 @@ These five files were supplied separately and are preserved beside the 23 main-p
 
 ## Ownership and metadata
 
-The project owner states that all work/source material is theirs and that license headers were entered fictitiously. Header author strings and license labels are preserved as source metadata, but are not treated as independent proof of ownership or as migration gates. This records the owner's statement; it is not independent legal verification.
+Header author strings and license labels are preserved as source metadata. Neither those headers nor a project-owner statement independently establishes authorship, permission, or license status. The unresolved Berumic, Nagomi, Nyvronis, and unattributed Ask/Summarize inputs are listed in [Unresolved Source Provenance](../docs/UNRESOLVED-SOURCES.md). Do not redistribute an unresolved third-party-derived input until its origin and license/permission are established.
 
 ## Technical review rules
 
