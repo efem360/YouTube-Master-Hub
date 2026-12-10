@@ -497,7 +497,7 @@
         }
         if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
         if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
-        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion, "panel.importBadgePending": true, "panel.importBadgeOpened": false };
+        const replacement = { ...importedSettings, "panel.settingsSourceVersion": sourceVersion, "panel.importBadgePending": true, "panel.importBadgeOpened": false, "panel.importBadgeSource": "backup-import-v1" };
         await storage.replaceAll(replacement);
         setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
         location.reload();
