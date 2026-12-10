@@ -1,7 +1,7 @@
 # Harici Proje Araştırması ve dev.24 Kararlılık Planı
 
 **Tarihsel inceleme:** 2026-12-06 · temel sürüm dev.23/dev.24.  
-**Güncel proje temeli:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48569835239: 203/203 test ve iki tarayıcı derlemesi başarılı.  
+**Güncel proje temeli:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48570518130: 203/203 test, Chrome/Firefox derlemeleri ve artifact yüklemeleri başarılı.  
 **Durum:** Bu belge tarihsel mimari araştırmasını korur; dev.41 kabulü veya güncel CPU profilinin tamamlandığını iddia etmez. Güncel açık işler [ROADMAP.tr.md](ROADMAP.tr.md), sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içindedir.
 
 ## 1. Araştırma ölçütü
