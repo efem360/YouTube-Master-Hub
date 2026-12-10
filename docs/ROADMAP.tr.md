@@ -2,15 +2,13 @@
 
 **Son eşitleme:** 2026-12-10. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-## Güncel temel — dev.41
+## İncelenen geliştirme dalı — dev.41
 
-- Paket: `0.1.0-dev.41`; dal: `feature/dev33-compact-ai-panel`.
-- [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir; tabanı dev.32 dalıdır.
-- Dal başlığı workflow'u [48546058182](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) başarılıdır; doğrulanmış test adedi gösterilmedi.
+> **Durum (10.12.2026):** `main` dalındaki paket hâlâ `0.1.0-dev.19`. `0.1.0-dev.41` uygulaması `feature/dev33-compact-ai-panel` dalındadır; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) 200/200 testi ve iki tarayıcı derlemesini geçti. `main` dalının son CI'ı [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) 85 testin 17'sinde başarısız oldu; bu eski `main` kod temelinin sonucudur, dev.41 sonucu değildir.
+
 - Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Testleri statik kaynak kontrolleridir; Chrome/Firefox canlı kabulü beklemektedir.
 - dev.21 toolbar/import işaretleri kullanıcı testinde başarısızdı; sonraki kod düzeltmelerinden sonra tekrar kabul edildiğine dair kanıt yoktur.
 - Açık işler bu yol haritasında izlenir. Sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde kayıtlıdır.
-
 Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olarak korunur.
 
 ## Öncelik 0 — dev.41 Anti-Translate kabulü ve düzeltmeleri
