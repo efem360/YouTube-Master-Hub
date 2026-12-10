@@ -24,7 +24,8 @@ Chrome ve Firefox için Manifest V3 tabanlı, modüler YouTube kontrol eklentisi
 4. [Yeni özellik ve kaynak taşıma akışı](docs/FEATURE-WORKFLOW.tr.md)
 5. [Yol haritası ve açık işler](docs/ROADMAP.tr.md)
 6. [Sürümleme ve yayın kapıları](docs/RELEASE.tr.md)
-7. [Kaynak arşivi rehberi](sources/README.tr.md)
+7. [Gizlilik politikası](PRIVACY.tr.md) · [Privacy policy in English](PRIVACY.md)
+8. [Kaynak arşivi rehberi](sources/README.tr.md)
 
 Değişiklik geçmişi yalnızca [CHANGELOG.tr.md](CHANGELOG.tr.md) içinde tutulur. Bu README geçmiş sürümlerin günlük kaydı değildir.
 
