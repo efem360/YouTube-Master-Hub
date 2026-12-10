@@ -479,7 +479,10 @@
       for (const tab of tabs || []) {
         if (tab?.id == null) continue;
         tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
-        if (!tabSupported.get(tab.id)) tabVisibility.set(tab.id, false);
+        if (!tabSupported.get(tab.id)) {
+          tabVisibility.set(tab.id, false);
+          tabTokens.delete(tab.id);
+        }
       }
       await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => syncTabState(tab.id)));
     } catch (error) {
@@ -673,6 +676,7 @@
     if (changeInfo?.url || changeInfo?.status === "complete") {
       const url = tab?.url || changeInfo?.url || "";
       tabSupported.set(tabId, isSupportedTabUrl(url));
+      if (changeInfo?.url) tabTokens.delete(tabId);
       // A navigation starts with a closed panel state; never carry a stale
       // visible state from the previous document into the new page.
       if (changeInfo?.url || changeInfo?.status === "complete") tabVisibility.set(tabId, false);
