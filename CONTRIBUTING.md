@@ -14,12 +14,12 @@ Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik g
 
 ## Geliştirme akışı
 
-1. `feature/<kısa-ad>` veya `fix/<kısa-ad>` dalı oluştur.
-2. Tek sorumluluğa sahip, küçük ve gözden geçirilebilir değişiklik yap.
-3. Davranış değişikliğiyle birlikte otomatik test ekle.
+1. Önce `main` üzerindeki mevcut kodu ve ilgili belgeleri incele.
+2. Değişikliği doğrudan `main` üzerinde, küçük ve odaklı commit'lerle yap. Normal geliştirmede feature/fix dalı veya PR açma.
+3. Davranış değişikliğine karşılık gelen regresyon testini ekle veya güncelle.
 4. `npm run check`, `npm test`, `npm run build:chrome` ve `npm run build:firefox` komutlarını çalıştır.
-5. Modül envanterini ve changelog'u güncelle.
-6. PR açıklamasında amaç, kullanıcı etkisi, izin değişikliği, test kanıtı ve bilinen riskleri belirt.
+5. Yalnızca etkilenen mevcut belgeyi güncelle; aynı bilgiyi birden fazla yerde çoğaltma.
+6. Dal/PR ancak teknik bir zorunluluk veya açık kullanıcı talebi varsa kullanılır.
 
 ## Kod beklentileri
 
@@ -34,6 +34,6 @@ Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik g
 
 `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `build:` ve `security:` gibi kısa Conventional Commit önekleri kullan.
 
-## New feature delivery
+## Teslimat kapsamı
 
-Every accepted feature has two deliverables: a standalone Tampermonkey script in `sources/` and a WebExtension module under `src/modules/`. Keep the original source unchanged under `sources/incoming/`. Do not port third-party account/session credentials to external services. See [Feature Workflow](docs/FEATURE-WORKFLOW.tr.md) and the [Advanced Panel Audit](docs/ADVANCED-PANEL-AUDIT.md).
+Varsayılan teslimat, `src/` altındaki WebExtension kodudur. Bağımsız Tampermonkey betiği yalnızca kullanıcı ayrıca istediğinde veya özellik kapsamı bunu açıkça gerektirdiğinde hazırlanır. Özgün kaynak sağlanmışsa `sources/incoming/` altında değiştirilmeden korunur; kaynak yoksa dosya adı veya kaynak eşlemesi uydurulmaz. Ayrıntılar için [özellik iş akışına](docs/FEATURE-WORKFLOW.tr.md) bakın.
