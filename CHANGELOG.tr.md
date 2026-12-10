@@ -1,13 +1,13 @@
 ## 0.1.0-dev.43 — araç çubuğu, kalıcı sürüm işaretleri ve ölçümlü tanılama
 
-- Araç çubuğu tıklaması artık içerik betiğinin hazır olmasını bekleyen onaylı mesaj kullanır; panel henüz oluşturulmadıysa tıklama sıraya alınır. Mesaj yanıtı alınamazsa sekmeye özel token ile storage olayı üzerinden ikinci teslim yolu denenir; diğer YouTube sekmeleri etkilenmez.
+- Araç çubuğu ve panel-durum dinleyicileri background başlangıcında diğer alt sistemlerden önce kaydedilir. Araç çubuğu tıklaması artık içerik betiğinin hazır olmasını bekleyen onaylı mesaj kullanır; panel henüz oluşturulmadıysa tıklama sıraya alınır. Mesaj yanıtı alınamazsa sekmeye özel token ile storage olayı üzerinden ikinci teslim yolu denenir; diğer YouTube sekmeleri etkilenmez.
 - Sekme ikonları çoklu çözünürlüklü dosya haritasıyla güncellenir; tarayıcı haritayı reddederse 16 px tek dosya yedeği kullanılır. İkon güncelleme hataları sessizce yutulmaz.
 - Sabitlenen modül kaydında Türkçe bağlam-geçersizleşme mesajı doğru tanınır. Kalıcı kayıt yapılamazsa konsola sahte hata basmak yerine panelde yenileme uyarısı gösterilir.
 - Tanılama raporunun kullanıcı tıklamasıyla panoya kopyalanabilmesi için Chrome ve Firefox manifestlerine `clipboardWrite` izni eklendi.
 - Kırmızı özellik işaretleri artık yedek içe aktarma durumuna bağlı değildir. Yalnızca modül/ayarın `introducedInVersion` veya `highlightedInVersion` değeri mevcut sürümle eşleşirse görünür; panel kapatılıp açıldığında silinmez. Eski yedeklerin işaretleri bu sürüm duyurusunu değiştirmez.
 - Performans ölçümü Diğer sekmesinde Ortak API Anahtarı gibi ayrı, açılır-kapanır bir başlığa taşındı.
 - Tanılama 10 saniyelik örnekleme raporu üretir: sıfırlanan timer gecikmesi örnekleri, kare aralıkları, en uzun beş long-task, başlangıç/bitiş/tepe JS heap örnekleri, eklenti dünyasındaki MutationObserver sayaçları ve sekmeler arası ayar senkronizasyonu. Rapor JSON olarak kopyalanabilir.
-- GitHub Actions CI #48609550235; statik kontrol, tüm Node testleri, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Canlı tarayıcı kabulü ayrıca gerekir.
+- GitHub Actions CI #48609973811; statik kontrol, tüm Node testleri, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Canlı tarayıcı kabulü ayrıca gerekir.
 - Genel CPU yüzdesi ve YouTube sayfa dünyasının MutationObserver sayısı tarayıcı API'leriyle güvenilir biçimde alınamadığından raporlanmaz; kapsam sınırlamaları rapora dahil edilir.
 
 ## 0.1.0-dev.42 — toolbar, yedek farkları ve performans tanılaması
