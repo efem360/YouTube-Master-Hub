@@ -1,6 +1,6 @@
 # YouTube Master Hub
 
-> **Güncel temel (2026-12-10):** dev.41 · dal `feature/dev33-compact-ai-panel` · PR #8 açık/birleştirilmemiş. Sürüm kayıtları [CHANGELOG.tr.md](CHANGELOG.tr.md), açık işler [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içindedir. Canlı Chrome/Firefox kabulü tamamlanmış değildir.
+> **Durum (10.12.2026):** `main` dalındaki paket hâlâ `0.1.0-dev.19`. `0.1.0-dev.41` uygulaması `feature/dev33-compact-ai-panel` dalındadır; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. Son doğrulanmış dal CI'ı [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) 200/200 testi ve iki tarayıcı derlemesini geçti. `main` dalının son CI'ı [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) 85 testin 17'sinde başarısız oldu; bu eski `main` kod temelinin sonucudur, dev.41 sonucu değildir.
 
 
 Chrome ve Firefox (Manifest V3) için geliştirilen kompakt ve modüler YouTube tarayıcı eklentisi.
