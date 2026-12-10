@@ -11,7 +11,8 @@ test("SponsorBlock labels each segment category instead of calling every segment
   assert.match(source, /function getCategoryLabel\(/);
   assert.match(source, /getCategoryLabel\(segment\.category, segment\.actionType\)/);
   assert.match(source, /Atlanacak bölüm:/);
-  assert.match(source, /categoryBadge\.textContent = getCategoryLabel/);
+  assert.match(source, /CATEGORY_ICONS/);
+  assert.match(source, /categoryBadge\.textContent = \(CATEGORY_ICONS\[voteSegment\.category\]/);
 });
 
 test("DeArrow includes current home-feed cards and keeps original control inline", async () => {
