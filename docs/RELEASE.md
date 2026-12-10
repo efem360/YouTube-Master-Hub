@@ -1,6 +1,6 @@
 # Versioning and Release Process
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48580273559](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48580273559) passed checks, automated tests, Chrome/Firefox builds and artifact uploads. This remains a development prerelease. The project owner reports live YouTube acceptance completed in Chrome and Firefox; CI does not independently reproduce that manual acceptance.
 
 ## Semantic versioning
 
@@ -73,7 +73,7 @@ CI run [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/
 
 PR #8 is merged into `main`. The latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads.
 
-The Anti-Translate audio implementation now resolves nested track descriptors, handles inverted default flags when the player exposes a unique top-level marker, passes the full track object, supports Shorts and keeps per-video restore state. Automated regression coverage passes. Live YouTube acceptance in current Chrome/Firefox remains outstanding, and the original source plus standalone Tampermonkey counterpart are still missing.
+The Anti-Translate audio implementation now resolves nested track descriptors, handles inverted default flags when the player exposes a unique top-level marker, passes the full track object, supports Shorts and keeps per-video restore state. Automated regression coverage passes. The project owner reports live YouTube acceptance completed in current Chrome/Firefox; this is an owner-reported manual result, not a CI assertion. The original source plus standalone Tampermonkey counterpart are still missing.
 
 No GitHub Release is published for dev.41. Do not label it stable or release-ready from CI success alone.
 
