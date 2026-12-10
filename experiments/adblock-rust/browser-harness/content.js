@@ -52,7 +52,15 @@
         "https://www.youtube.com/watch?v=abcdefghijk"
       ));
 
+      const bridgeResult = await api.runtime.sendMessage({
+        type: "YTMH_RUN_STATIC_MAIN_WORLD_PROBE"
+      });
+      const root = document.documentElement;
       const checks = {
+        staticMainWorldInjection: bridgeResult?.ok === true &&
+          root?.dataset.ytmhMainWorldProbe === "executed" &&
+          root?.dataset.ytmhMainWorldProbeCount === "1",
+        mainWorldHasNoExtensionRuntime: root?.dataset.ytmhMainWorldApiIsolation === "true",
         adRequestBlocked: untrusted.check(
           "https://www.youtube.com/pagead/ads?sample=1",
           "https://www.youtube.com/watch?v=abcdefghijk",
