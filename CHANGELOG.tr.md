@@ -1,7 +1,7 @@
 ## 0.1.0-dev.42 — toolbar, yedek farkları ve performans tanılaması
 
 - Araç çubuğu durumu sekme URL'sine göre ayrıştırıldı. Eklentinin içerik betiğinin çalışmadığı sayfalarda pasif ikon gösterilir; gezinmede önceki belgenin görünürlük durumu sıfırlanır.
-- Yedek içe aktarımı dışında sürüm yükseltmesi artık fark rozeti üretmez. Kırmızı ayar işareti yalnızca `introducedInVersion` değeri içe aktarılan yedek sürümünden yeni olan ayarlara uygulanır; modülün yeni olması bütün ayarlarını yeni olarak işaretlemez.
+- Yedek içe aktarımı dışında sürüm yükseltmesi artık fark rozeti üretmez. Kırmızı işaret yalnızca `introducedInVersion` değeri yedek sürümünden yeni olan ayarlara uygulanır; modül kartlarında fark işareti gösterilmez.
 - Hızlı Erişim, Ortak API Anahtarı ve yedek kontrolleri yalnızca Diğer sekmesindeki içerikte tutulur.
 - Diğer sekmesine isteğe bağlı tanılama eklendi: açık YouTube sekmelerinde `storage.onChanged` teslimat gecikmesi örneklenir; aktif MutationObserver sayısı, DOMMutationBus abonelikleri, uzun görev ölçümleri ve tarayıcı destekliyorsa JS heap bilgisi gösterilir.
 - Uzun görev oranı CPU yüzdesi olarak sunulmaz. `performance.memory` desteklenmeyen tarayıcılarda bellek ölçümü açıkça kullanılamaz olarak gösterilir.
