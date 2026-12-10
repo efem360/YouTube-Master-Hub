@@ -80,6 +80,25 @@ def wait_result(driver, browser_name):
         diagnostics["browser_version"] = driver.execute_cdp_cmd("Browser.getVersion", {})
     except Exception as error:
         diagnostics["browser_version_error"] = str(error)
+    try:
+        driver.get("chrome://extensions")
+        time.sleep(1)
+        diagnostics["extensions_page_text"] = driver.execute_script("return document.body.innerText.slice(0, 12000)")
+        diagnostics["extension_cards"] = driver.execute_script("""
+          const cards = [...document.querySelectorAll('extensions-manager')];
+          const walk = root => [...(root?.querySelectorAll?.('*') || [])].flatMap(el => {
+            const own = [];
+            if (el.shadowRoot) own.push(...walk(el.shadowRoot));
+            if (el.id === 'detailView' || el.tagName?.toLowerCase().includes('item')) {
+              const text = (el.innerText || '').trim();
+              if (text) own.push(text.slice(0, 3000));
+            }
+            return own;
+          });
+          return cards.flatMap(card => walk(card.shadowRoot));
+        """)
+    except Exception as error:
+        diagnostics["extensions_page_error"] = str(error)
     raise TimeoutError(
         f"{browser_name} timed out waiting for extension result; last={last}; "
         f"diagnostics={json.dumps(diagnostics, default=str)}"
@@ -90,6 +109,9 @@ def run_chrome():
     options = ChromeOptions()
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--no-first-run")
+    options.add_argument("--disable-default-apps")
+    options.add_argument("--enable-logging=stderr")
     options.add_argument(f"--disable-extensions-except={CHROME_EXT}")
     options.add_argument(f"--load-extension={CHROME_EXT}")
     options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
