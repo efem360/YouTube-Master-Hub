@@ -1,3 +1,13 @@
+## 0.1.0-dev.43 — araç çubuğu, kalıcı sürüm işaretleri ve ölçümlü tanılama
+
+- Araç çubuğu tıklaması artık içerik betiğinin hazır olmasını bekleyen onaylı mesaj kullanır; panel henüz oluşturulmadıysa tıklama sıraya alınır. Mesaj yanıtı alınamazsa storage olayı üzerinden ikinci teslim yolu denenir.
+- Sekme ikonları çoklu çözünürlüklü dosya haritasıyla güncellenir; tarayıcı haritayı reddederse 16 px tek dosya yedeği kullanılır. İkon güncelleme hataları sessizce yutulmaz.
+- Sabitlenen modül kaydında Türkçe bağlam-geçersizleşme mesajı doğru tanınır; eklenti güncellemesi sırasında beklenen geçici hata konsol uyarısı üretmez.
+- Kırmızı özellik işaretleri artık yedek içe aktarma durumuna bağlı değildir. Yalnızca modül/ayarın `introducedInVersion` veya `highlightedInVersion` değeri mevcut sürümle eşleşirse görünür; panel kapatılıp açıldığında silinmez. Eski yedeklerin işaretleri bu sürüm duyurusunu değiştirmez.
+- Performans ölçümü Diğer sekmesinde Ortak API Anahtarı gibi ayrı, açılır-kapanır bir başlığa taşındı.
+- Tanılama 10 saniyelik örnekleme raporu üretir: timer gecikmesi, kare aralıkları, uzun görevler, JS heap örnekleri, eklenti dünyasındaki MutationObserver sayaçları ve sekmeler arası ayar senkronizasyonu. Rapor JSON olarak kopyalanabilir.
+- Genel CPU yüzdesi ve YouTube sayfa dünyasının MutationObserver sayısı tarayıcı API'leriyle güvenilir biçimde alınamadığından raporlanmaz; kapsam sınırlamaları rapora dahil edilir.
+
 ## 0.1.0-dev.42 — toolbar, yedek farkları ve performans tanılaması
 
 - Araç çubuğu durumu sekme URL'sine göre ayrıştırıldı. Eklentinin içerik betiğinin çalışmadığı sayfalarda pasif ikon gösterilir; gezinmede önceki belgenin görünürlük durumu sıfırlanır.
