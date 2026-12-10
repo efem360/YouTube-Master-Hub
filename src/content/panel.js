@@ -173,7 +173,7 @@
       .module-control-card:hover,.module-control-card:focus-within{border-color:#83a5ed;background:linear-gradient(145deg,#263e63,#1a2b45);transform:translateY(-1px)}
       .module-control-card.full{grid-column:1/-1}
       .module-control-label{color:#edf4ff;font-size:10px;font-weight:850;line-height:1.4}
-      .module-control-hint{display:none}
+.module-control-hint,.custom-setting-hint{display:none!important}
       .module-control-card select,.module-control-card input[type=color]{width:100%;min-width:0;min-height:30px;padding:6px 8px;border:1px solid #52698d;border-radius:7px;background:#101a2d;color:#edf3ff;font-size:10px}
       .module-control-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px;color:#c6d5ef;font-size:9px;font-weight:750;cursor:pointer}
       .module-control-toggle input{appearance:none;position:relative;width:34px;height:19px;flex:0 0 34px;margin:0;border:1px solid #60718d;border-radius:20px;background:#35445d;cursor:pointer;transition:.18s}
@@ -640,7 +640,7 @@
     }
     function showSettingInfo(setting, module) {
       detailTitle.textContent = setting.label || module.label;
-      detailText.textContent = setting.description || setting.hint || (setting.label + " ayarı, seçili modülün davranışını belirler.");
+      detailText.textContent = setting.description || setting.hint || module.details || (setting.label + " ayarı, seçili modülün davranışını belirler.");
     }
 
     function renderModuleControlCenter(module) {
@@ -764,6 +764,9 @@
       if (!module?.settings?.length) return;
       for (const setting of module.settings) {
         const row = document.createElement("label"); row.className = "setting-row";
+        row.addEventListener("mouseenter", () => showSettingInfo(setting, module));
+        row.addEventListener("focusin", () => showSettingInfo(setting, module));
+        row.addEventListener("click", event => { if (!event.target.closest("input,select,button,textarea")) showSettingInfo(setting, module); });
         const caption = document.createElement("span"); caption.textContent = setting.label;
         if (setting.isNew === true) {
           const settingDot = document.createElement("i");
