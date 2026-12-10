@@ -12,10 +12,13 @@ for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
   });
 }
 
-test("Firefox manifest declares an extension ID and no-data collection state", async () => {
+test("Firefox manifest declares an extension ID and the data categories used by network features", async () => {
   const manifest = JSON.parse(await readFile(new URL("../manifest.firefox.json", import.meta.url), "utf8"));
   assert.ok(manifest.browser_specific_settings.gecko.id);
-  assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions.required, ["none"]);
+  assert.deepEqual(
+    manifest.browser_specific_settings.gecko.data_collection_permissions.required,
+    ["browsingActivity", "websiteContent", "websiteActivity", "personallyIdentifyingInfo"]
+  );
 });
 
 test("subscription modules are included in both browser manifests", async () => {
