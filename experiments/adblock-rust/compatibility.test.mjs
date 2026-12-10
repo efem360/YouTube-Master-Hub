@@ -65,7 +65,13 @@ test("selected upstream uAssets scriptlet rules are loaded as input but not clai
   // Parsing a +js filter is not proof that its uBO scriptlet implementation
   // and required resources are present. Those need a separate runtime test.
   const engine = await createEngine();
-  assert.doesNotThrow(() =>
-    engine.urlCosmeticResources("https://www.youtube.com/watch?v=abcdefghijk")
+  const resources = engine.urlCosmeticResources(
+    "https://www.youtube.com/watch?v=abcdefghijk"
+  );
+  assert.equal(typeof resources.injected_script, "string");
+  assert.equal(
+    resources.injected_script,
+    "",
+    "without the uBO resource bundle, parsing +js rules must not be mistaken for executable scriptlets"
   );
 });
