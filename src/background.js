@@ -21,6 +21,8 @@
 
   let hubActive = true;
   const tabVisibility = new Map();
+  const tabSupported = new Map();
+  const isSupportedTabUrl = value => /^https:\/\/(?:www|m)\.youtube\.com\//i.test(String(value || ""));
 
   // Cross-origin API requests must originate in the extension context, not
   // from a YouTube content script. Content-script fetch is subject to page
@@ -435,6 +437,9 @@
   }
 
   function stateForTab(tabId) {
+    // The content script only runs on www.youtube.com and m.youtube.com.
+    // Other tabs must not look like an active-but-closed YouTube panel.
+    if (tabSupported.get(tabId) === false) return "passive";
     const visible = tabVisibility.get(tabId) === true;
     return hubActive ? (visible ? "visible" : "active") : "passive";
   }
@@ -455,6 +460,11 @@
   async function syncAllTabs() {
     try {
       const tabs = await extensionApi.tabs.query({});
+      for (const tab of tabs || []) {
+        if (tab?.id == null) continue;
+        tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
+        if (!tabSupported.get(tab.id)) tabVisibility.set(tab.id, false);
+      }
       await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => syncTabState(tab.id)));
     } catch (error) {
       console.warn("[YTMH] toolbar tabs synchronization failed:", error);
@@ -641,12 +651,26 @@
     void syncTabState(tabId);
   });
 
-  extensionApi.tabs?.onUpdated?.addListener((tabId, changeInfo) => {
-    if (changeInfo?.status === "complete") void syncTabState(tabId);
+  extensionApi.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
+    if (changeInfo?.url || changeInfo?.status === "complete") {
+      const url = tab?.url || changeInfo?.url || "";
+      tabSupported.set(tabId, isSupportedTabUrl(url));
+      // A navigation starts with a closed panel state; never carry a stale
+      // visible state from the previous document into the new page.
+      if (changeInfo?.url || changeInfo?.status === "complete") tabVisibility.set(tabId, false);
+      void syncTabState(tabId);
+    }
   });
 
-  extensionApi.tabs?.onRemoved?.addListener(tabId => tabVisibility.delete(tabId));
-  extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => { tabVisibility.delete(removedTabId); void syncTabState(addedTabId); });
+  extensionApi.tabs?.onRemoved?.addListener(tabId => {
+    tabVisibility.delete(tabId);
+    tabSupported.delete(tabId);
+  });
+  extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => {
+    tabVisibility.delete(removedTabId);
+    tabSupported.delete(removedTabId);
+    void syncTabState(addedTabId);
+  });
 
   action.onClicked?.addListener(tab => {
     if (tab?.id == null) return;
