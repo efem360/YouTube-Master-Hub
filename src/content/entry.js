@@ -8,19 +8,8 @@
   let panel = null;
   let manager = null;
   let hubActive = true;
-  const diagnosticsTabToken = (() => {
-    try {
-      const key = "ytmh-diagnostics-tab-token";
-      let token = sessionStorage.getItem(key);
-      if (!token) {
-        token = globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
-        sessionStorage.setItem(key, token);
-      }
-      return token;
-    } catch {
-      return globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2));
-    }
-  })();
+  const diagnosticsTabToken = globalThis.crypto?.randomUUID?.() ||
+    (Date.now().toString(36) + Math.random().toString(36).slice(2));
 
   // Register before YouTube's page scripts. Closed Shadow DOM retargets keyboard
   // events to the host, so the page sees them as keystrokes on a DIV and triggers
