@@ -2,6 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
+test("both browser manifests allow user-triggered diagnostics report copying", async () => {
+  for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
+    const manifest = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
+    assert.ok(manifest.permissions.includes("clipboardWrite"), file);
+  }
+});
+
 for (const file of ["manifest.chrome.json", "manifest.firefox.json"]) {
   test(`${file} is a valid Manifest V3 document`, async () => {
     const manifest = JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), "utf8"));
