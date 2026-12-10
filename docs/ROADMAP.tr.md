@@ -13,6 +13,18 @@
 
 Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olarak korunur.
 
+## Öncelik 0 — dev.41 Anti-Translate kabulü ve düzeltmeleri
+
+1. Seçenek bazlı geri alma uygula: başlık, açıklama, bölümler, küçük resim veya ses kapatıldığında yalnızca o özelliğin yakalanmış önceki durumunu hemen geri yükle. Küçük resimde yalnızca `src` değil, özgün `srcset` dâhil tüm ilgili nitelikleri koru.
+2. Snapshot'ları video kimliğine göre ayır. YouTube SPA geçişlerinde aynı DOM/oynatıcı düğümlerini kullansa bile her video ID değişiminde başlık, açıklama, bölüm ve ses başlangıç durumunu yeniden yakala; ilk videonun WeakMap kaydını sonraki videoya taşıma.
+3. Observer kapsamını izleme sayfasındaki başlık/açıklama, bölüm etiketi ve oynatıcı küçük resim/ses alanlarıyla sınırla. Beş seçenek de kapalıyken observer kurma; modülün kendi DOM değişikliklerini yok say ve stop sırasında observer/listener/timer kaynaklarını temizle.
+4. Ses kanalının anlamını doğrula. `audioIsDefault` veya `isDefault` işareti yalnızca varsayılan kanal sinyalidir; özgün dildeki ses olduğunu tek başına kanıtlamaz. Oynatıcı özgün kanalı güvenilir biçimde belirleyemiyorsa sese müdahale etme.
+5. Regex tabanlı kaynak kontrollerini davranış testleriyle tamamla: her seçeneğin açma/kapama geri alması, eksik metadata, SPA video geçişi, player değişimi, ses kanalı bulunmaması, responsive küçük resim geri yüklemesi ve cleanup.
+6. Güncel Chrome ve Firefox'ta canlı kabul testi yap: özgün/otomatik çevrilmiş başlık-açıklama, bölümler, küçük resim ve dublaj; oturum açık/kapalı, bölümsüz video, çoklu ses kanalı, tam yenilemesiz navigasyon ve modül/seçenek açma-kapama senaryolarını dene.
+7. Teslimat eşitliğini karara bağla: Anti-Translate bilinçli olarak yalnızca WebExtension modülü mü kalacak, yoksa arşivlenmiş kaynak ve bağımsız userscript karşılığı da mı olacak? Bu karar belgelenmeden özellik kabul edilmiş sayılmamalı.
+
+Dev.41 dalı CI açısından başarılıdır (200/200 test ve iki tarayıcı derlemesi); ancak yukarıdaki yedi madde doğrulanana kadar açık kalır.\n
+
 ## Öncelik 0 — dev.24 düzeltmelerinin kabulü
 
 İlk kod düzeltmeleri yapıldı; CI 102/102 test ve iki tarayıcı derlemesini geçti. Gerçek YouTube kabulü ve CPU profili bekleniyor.
