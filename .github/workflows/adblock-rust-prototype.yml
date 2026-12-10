@@ -93,3 +93,15 @@ jobs:
             upstream/uBlock/src/js/redirect-resources.js \
             experiments/adblock-rust/resource-assembler/scriptlet-resources.json \
             experiments/adblock-rust/fixtures/uassets-youtube.txt
+
+      - name: Run WASM adapter native integration tests
+        run: |
+          cargo test --manifest-path experiments/adblock-rust/wasm-prototype/Cargo.toml --test engine
+
+      - name: Install wasm32 target
+        run: rustup target add wasm32-unknown-unknown
+
+      - name: Compile browser-targeted WASM adapter
+        run: |
+          cargo build --manifest-path experiments/adblock-rust/wasm-prototype/Cargo.toml \
+            --target wasm32-unknown-unknown --release
