@@ -16,6 +16,26 @@ See [UPSTREAM-PINS.md](UPSTREAM-PINS.md) for provenance and licensing.
 - `gorhill/uBlock` supplies the scriptlet and redirect resource implementations consumed by those rules.
 - The `resource-assembler` feature belongs to Brave's `adblock` Rust crate, not to uAssets.
 
+## Implemented and CI-verified: redirect-resource assembly prototype
+
+GitHub Actions run [#10](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48633418239) completed successfully on 2026-12-10. The Rust assembler compiled and ran against the pinned upstream checkout.
+
+Observed output:
+
+```json
+{
+  "assembler": "adblock 0.13.6 resource-assembler",
+  "resource_count": 50,
+  "noop_js_aliases": ["noopjs", "abp-resource:blank-js"],
+  "noop_js_bytes": 38,
+  "result": "ok"
+}
+```
+
+The separate Node native-binding job also passed all four compatibility tests and `npm run check`. The root project CI passed `npm run check`, `npm test`, Chrome build and Firefox build after excluding the isolated prototype test from root test discovery.
+
+This verifies the pinned redirect-resource assembly path and smoke tests only. It does not verify ES-module scriptlet conversion, `injected_script` generation for the selected uAssets rules, trusted-scriptlet permissions, or browser execution.
+
 ## Implemented: redirect-resource assembly prototype
 
 `resource-assembler/src/main.rs` calls `assemble_web_accessible_resources()` against the complete pinned uBlock checkout. It verifies that:
