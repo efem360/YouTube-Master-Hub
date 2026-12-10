@@ -22,6 +22,7 @@
   let hubActive = true;
   const tabVisibility = new Map();
   const tabSupported = new Map();
+  const tabTokens = new Map();
   const isSupportedTabUrl = value => /^https:\/\/(?:www|m)\.youtube\.com\//i.test(String(value || ""));
 
   // Cross-origin API requests must originate in the extension context, not
@@ -493,6 +494,7 @@
       const panelState = await extensionApi.tabs.sendMessage(tabId, { type: "YTMH_GET_PANEL_STATE" });
       if (panelState && typeof panelState.visible === "boolean") {
         tabVisibility.set(tabId, panelState.visible);
+        if (typeof panelState.tabToken === "string") tabTokens.set(tabId, panelState.tabToken);
       }
     } catch {
       tabVisibility.set(tabId, false);
@@ -647,6 +649,7 @@
     const tabId = sender?.tab?.id;
     if (tabId == null) return;
     tabVisibility.set(tabId, message.visible === true);
+    if (typeof message.tabToken === "string") tabTokens.set(tabId, message.tabToken);
     if (typeof message.active === "boolean") hubActive = message.active;
     void applyTabState(tabId);
   });
@@ -680,10 +683,12 @@
   extensionApi.tabs?.onRemoved?.addListener(tabId => {
     tabVisibility.delete(tabId);
     tabSupported.delete(tabId);
+    tabTokens.delete(tabId);
   });
   extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => {
     tabVisibility.delete(removedTabId);
     tabSupported.delete(removedTabId);
+    tabTokens.delete(removedTabId);
     void syncTabState(addedTabId);
   });
 
@@ -712,12 +717,17 @@
 
     // A storage event is a second delivery path for tabs whose content script
     // is still booting or whose runtime message channel was interrupted.
-    try {
-      await extensionApi.storage.local.set({
-        "panel.toggleRequest": { id: requestId, requestedAt: Date.now() }
-      });
-    } catch (error) {
-      console.error("[YTMH] toolbar toggle fallback failed:", error);
+    const tabToken = tabTokens.get(tab.id);
+    if (tabToken) {
+      try {
+        await extensionApi.storage.local.set({
+          "panel.toggleRequest": { id: requestId, tabToken, requestedAt: Date.now() }
+        });
+      } catch (error) {
+        console.error("[YTMH] toolbar toggle fallback failed:", error);
+      }
+    } else {
+      console.warn("[YTMH] toolbar toggle could not be delivered: no registered tab token.", tab.id);
     }
     await syncTabState(tab.id);
   });
