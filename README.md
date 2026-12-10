@@ -1,6 +1,6 @@
 # YouTube Master Hub
 
-> **Current baseline (2026-12-10):** `0.1.0-dev.41` on `feature/dev33-compact-ai-panel`; PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) is open and unmerged. Last completed code workflow [48546058182](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) succeeded for the pre-documentation code commit `1c937475d906b4ebc57b573a203ae573e64c85f39805f9bebb8d2cc91434e02d`. Documentation commit workflow [48554873142](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48554873142) was in progress at last check; no verified test count is claimed. Anti-Translate has five default-off options and only static source assertions are recorded; live browser acceptance is pending. Version history and scope notes are maintained in [CHANGELOG.md](CHANGELOG.md). The older dev.24/dev.23 notes in this README are retained as historical snapshots.
+> **Branch status (2026-12-10):** `main` still contains package `0.1.0-dev.19`. The `0.1.0-dev.41` implementation is on `feature/dev33-compact-ai-panel`; PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) is open and unmerged. Its latest verified CI [48559770509](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48559770509) passed 200/200 tests and both browser builds. Latest `main` CI [48563884816](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48563884816) failed 17/85 tests on the older main code baseline; this is not the dev.41 result.
 
 A compact, modular YouTube browser extension for Chrome and Firefox (Manifest V3).
 
