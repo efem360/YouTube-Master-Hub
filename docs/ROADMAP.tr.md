@@ -222,3 +222,21 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 3. **P1 — özellik eşitliği:** abonelik senkronizasyonu, yalnızca abonelik filtresi ve SponsorBlock/DeArrow eksiklerini mevcut envantere göre tamamla.
 4. **P1 — performans:** Home/Watch/Search/Shorts üzerinde CPU, long-task, heap ve observer ölçümü yap.
 5. **P2 — yayın:** canlı kabul, checksum ve kullanıcıya dönük paketler tamamlanmadan GitHub Release oluşturma.
+
+
+## Kullanıcı tarafından belirlenen uygulama sırası
+
+Öncelik 0 — YouTube Redux 3.12.0'ı bağımsız modül olarak eksiksiz entegre et; tüm özelleştirmeleri modül ayar menüsüne taşı ve mevcut Master Hub işlevlerini koru. Ardından aşağıdaki sırayı değiştirmeden uygula:
+
+1. DeArrow düzeltmesi — mevcut kararsızlığın kök nedenini bul ve SPA/thumbnail yaşam döngüsünü doğrula.
+2. Anti-Translate doğrulaması — yaptığı işlemleri, desteklediği metadata türlerini ve gerçek çalışma oranını testlerle netleştir.
+3. SponsorBlock geliştirmeleri — kategori, kanal istisnaları, zaman çizelgesi ve atlama davranışlarını genişlet.
+4. Kanal bazlı hız ve ses — kanal başına bağımsız varsayılan hız ve ses seviyesi.
+5. Otomatik kalite — tercih edilen video çözünürlüğünü oynatıcıya uygula.
+6. A-B Loop ve ekran görüntüsü — oynatıcıda döngü aralığı ve kare yakalama kontrolleri.
+7. Anahtar kelime/Regex filtreleri — başlık, kanal ve içerik metni için kullanıcı tanımlı filtreler.
+8. İzleme geçmişi ve yer imleri — yerel geçmiş araçları ve zaman damgalı işaretler.
+9. Mini oynatıcı ve dinamik ızgara — görünüm ve liste yoğunluğu kontrolleri.
+10. AI ve Playables filtreleri — yeni YouTube yüzeyleri için hedefli gizleme seçenekleri.
+
+Her aşamada önce mevcut davranış ve testler sabitlenir; yeni özellik mevcut modüllerle çakışma ve performans regresyonu açısından doğrulanmadan ana dala alınmaz.
