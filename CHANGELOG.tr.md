@@ -1,3 +1,12 @@
+## 0.1.0-dev.42 — toolbar, yedek farkları ve performans tanılaması
+
+- Araç çubuğu durumu sekme URL'sine göre ayrıştırıldı. Eklentinin içerik betiğinin çalışmadığı sayfalarda pasif ikon gösterilir; gezinmede önceki belgenin görünürlük durumu sıfırlanır.
+- Yedek içe aktarımı dışında sürüm yükseltmesi artık fark rozeti üretmez. Kırmızı ayar işareti yalnızca `introducedInVersion` değeri içe aktarılan yedek sürümünden yeni olan ayarlara uygulanır; modülün yeni olması bütün ayarlarını yeni olarak işaretlemez.
+- Hızlı Erişim, Ortak API Anahtarı ve yedek kontrolleri yalnızca Diğer sekmesindeki içerikte tutulur.
+- Diğer sekmesine isteğe bağlı tanılama eklendi: açık YouTube sekmelerinde `storage.onChanged` teslimat gecikmesi örneklenir; aktif MutationObserver sayısı, DOMMutationBus abonelikleri, uzun görev ölçümleri ve tarayıcı destekliyorsa JS heap bilgisi gösterilir.
+- Uzun görev oranı CPU yüzdesi olarak sunulmaz. `performance.memory` desteklenmeyen tarayıcılarda bellek ölçümü açıkça kullanılamaz olarak gösterilir.
+- Bu sürüm otomatik test ve paketleme ile doğrulanmalıdır; canlı Chrome/Firefox kabulü ayrıca gerekir.
+
 ## 0.1.0-dev.41 — Anti-Translate / özgün içeriği koruma
 
 - `anti-translate` modülü eklendi. Başlık, açıklama, video bölümleri, küçük resim ve ses/otomatik dublaj için beş bağımsız seçenek bulunur; modül ve seçenekler varsayılan olarak kapalıdır.
