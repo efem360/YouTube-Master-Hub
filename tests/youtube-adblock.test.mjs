@@ -152,7 +152,7 @@ test("both manifests load the dormant MAIN-world filter and declare DNR permissi
 
 test("ad protection settings render in the inline module control center", async () => {
   const panel = await read("src/content/panel.js");
-  assert.match(panel, /\["sponsorblock","dearrow","hide-feed-ads"\]/);
+  assert.match(panel, /\["sponsorblock","dearrow","hide-feed-ads","youtube-redux"\]/);
   assert.match(panel, /videoAds: "YouTube oynatıcı yanıtlarındaki/);
   assert.match(panel, /networkRules: "YouTube sayfasından gelen/);
   assert.match(panel, /setting.type === "info"/);
