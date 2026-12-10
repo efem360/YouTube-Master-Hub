@@ -106,7 +106,6 @@ test("compact panel has branded inline search, selectable details, categories an
   const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
   const manager = await readFile(new URL("../src/shared/module-manager.js", import.meta.url), "utf8");
   assert.match(panel, /creatorName\.textContent = "by Robot efem360"/);
-  assert.match(panel, /creatorName\\.textContent = "by Robot efem360"/);
   assert.match(panel, /creatorTop\.append\(creatorName, search\)/);
   assert.match(panel, /updateDetail\(module\)/);
   assert.match(panel, /module\.details/);
