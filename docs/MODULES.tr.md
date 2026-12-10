@@ -1,6 +1,6 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## dev.23 performans hotfix durumu
 
@@ -156,9 +156,9 @@ Bunlar kaynak-modül eşlemesi ve statik bulgulardır. dev.22 CI, kodu ve paketl
 ## dev.41 yeni modül — Anti-Translate
 
 - `anti-translate`: varsayılan kapalıdır. Başlık, açıklama, bölümler, küçük resim ve ses/otomatik dublaj için beş bağımsız seçenek sunar. Özgün metadata `ytInitialPlayerResponse.videoDetails` alanından okunur; modülün kendisi ağ isteği yapmaz.
-- **Kabul:** Güncel CI 203/203 testi ve iki tarayıcı derlemesini geçti. Otomatik testler canlı YouTube DOM'unu/oynatıcısını çalıştırmaz; Chrome/Firefox canlı kabul kaydı bulunmuyor.
-- **Mevcut kod düzeltmeleri:** Tekil seçenek kapatıldığında yalnızca o seçeneğin değişiklikleri geri yüklenir; küçük resmin `src`, `srcset` ve `sizes` nitelikleri korunur; etkin observer izleme sayfasıyla sınırlandırılmıştır ve tüm seçenekler kapalıyken kurulmaz.
-- **Açık ses eşitliği riski:** Mevcut kod yalnızca `audioIsDefault === true` olan kanalı seçiyor, `setAudioTrack` metoduna `track.id` gönderiyor ve Shorts oynatıcısını çözümlemiyor. Güncel YouTube-Enhancer upstream'inde (MIT, 1.37.0/1.37.1) ters işaretlenmiş varsayılan kanal ve Shorts için düzeltmeler bulunuyor; tam kanal nesnesi kullanılıyor. Kabulden önce player API doğrulanmalı ve davranış testleri eklenmelidir.
+- **Otomatik kabul:** CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) 206/206 testi ve iki tarayıcı derlemesini geçti. Chrome/Firefox canlı YouTube kabul kaydı yoktur.
+- **Ses uygulaması:** iç içe/non-enumerable track tanımları çözülür; tekil üst düzey varsayılan işareti ters descriptor işaretlerini düzeltebilir; otomatik dublaj olmayan kanal tercih edilir; `setAudioTrack` tam kanal nesnesi alır; Shorts için `#shorts-player` kullanılır; durum video kimliğine bağlıdır ve kullanıcı sonradan kanal değiştirirse geri yükleme müdahale etmez.
+- **Observer ve geri yükleme:** tekil seçenekler kendi değişikliklerini geri alır; küçük resmin `src`, `srcset`, `sizes` nitelikleri korunur; observer izleme/Shorts kökleriyle sınırlıdır ve tüm seçenekler kapalıyken kurulmaz.
 - **Teslimat eşitliği:** Güncel kaynak envanterinde `sources/incoming/` altında eşleşen ham girdi veya bağımsız userscript yoktur. Kaynak kökeni ve çift teslimat durumu açıktır.
 
 Dev.19–dev.41 ekleme, kaldırma, erteleme ve geri alma kayıtları [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde tutulur.

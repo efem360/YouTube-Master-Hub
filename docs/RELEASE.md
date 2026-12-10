@@ -1,6 +1,6 @@
 # Versioning and Release Process
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
 ## Semantic versioning
 
@@ -71,9 +71,9 @@ CI run [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/
 
 ## dev.41 release gate
 
-PR #8 is merged into `main`. The latest main CI run [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, Chrome and Firefox builds, and both artifact uploads. This is automated verification only; no live YouTube acceptance in current Chrome/Firefox is recorded.
+PR #8 is merged into `main`. The latest main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads.
 
-Anti-Translate remains a default-off development feature. Its automated tests are source-level assertions and do not execute YouTube's live player. The original source and standalone Tampermonkey counterpart are still missing from the source archive. Upstream research identified an audio-track parity risk: the current implementation assumes a single `audioIsDefault` flag, passes a track ID to `setAudioTrack`, and does not support Shorts. Review this against the current YouTube player API before acceptance.
+The Anti-Translate audio implementation now resolves nested track descriptors, handles inverted default flags when the player exposes a unique top-level marker, passes the full track object, supports Shorts and keeps per-video restore state. Automated regression coverage passes. Live YouTube acceptance in current Chrome/Firefox remains outstanding, and the original source plus standalone Tampermonkey counterpart are still missing.
 
 No GitHub Release is published for dev.41. Do not label it stable or release-ready from CI success alone.
 

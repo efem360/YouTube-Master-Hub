@@ -1,8 +1,8 @@
 # Feature Inventory and Implementation Status
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
 
-**Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8 merged into `main`. CI: 203/203 tests and both browser builds passed; live browser acceptance remains pending.
+**Last reconciled:** 2026-12-10 · **Build:** 0.1.0-dev.41 · **PR:** #8 merged into `main`. CI: 206/206 tests and both browser builds passed; live browser acceptance remains pending.
 
 ## dev.23 performance hotfix status
 
@@ -145,9 +145,9 @@ These are source-to-module mappings and static findings. The dev.22 CI validates
 ## dev.41 module addition — Anti-Translate
 
 - `anti-translate`: default disabled; independent default-off options for title, description, chapters, thumbnail and audio/auto-dubbing. Original metadata is read from `ytInitialPlayerResponse.videoDetails`; the module itself makes no network request.
-- **Acceptance:** current CI passed 203/203 tests and both browser builds. Automated tests do not execute the live YouTube DOM/player; live Chrome/Firefox acceptance remains unrecorded.
-- **Code fixes present:** disabling an individual option restores only that option's changes; thumbnail `src`, `srcset` and `sizes` are restored; the active observer is scoped to the watch page and is not installed when all options are off.
-- **Open audio parity risk:** current code selects only a track with `audioIsDefault === true`, passes `track.id` to `setAudioTrack`, and does not resolve the Shorts player. Current YouTube-Enhancer upstream (MIT, release 1.37.0/1.37.1) contains fixes for inverted default flags and Shorts and passes the complete track object. Validate the current player API and add behavioral tests before acceptance.
+- **Automated acceptance:** CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) passed 206/206 tests and both browser builds. Live Chrome/Firefox YouTube acceptance remains unrecorded.
+- **Audio implementation:** nested/non-enumerable descriptors are resolved; unique top-level default markers can correct inverted descriptor flags; non-auto-dubbed tracks are preferred; `setAudioTrack` receives the full track object; Shorts uses `#shorts-player`; state is scoped to the current video and restoration does not override a later user track change.
+- **Observer and restoration:** individual options restore their own changes; thumbnail `src`, `srcset` and `sizes` are restored; observer is scoped to watch/Shorts roots and not installed when all options are off.
 - **Delivery parity:** no matching raw input under `sources/incoming/` or standalone userscript exists in the current source inventory. Source provenance and dual-delivery status remain open.
 
 See [CHANGELOG.md](../CHANGELOG.md) for the dev.19–dev.41 additions, removals, deferrals and reversions.

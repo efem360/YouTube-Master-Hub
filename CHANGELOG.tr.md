@@ -1,11 +1,13 @@
 ## 0.1.0-dev.41 — Anti-Translate / özgün içeriği koruma
 
-- Yeni `anti-translate` modülü eklendi. Başlık, açıklama, video bölümleri, küçük resim ve ses/otomatik dublaj için beş bağımsız seçenek bulunur; modül ve seçenekler varsayılan olarak kapalıdır.
-- Özgün başlık/açıklama/küçük resim/bölüm verileri YouTube oynatıcı yanıtındaki `videoDetails` alanından okunur. Ses seçimi, oynatıcı API'si varsayılan/orijinal ses kanalını sunuyorsa onu kullanmayı dener.
-- Özgün veri bulunamazsa tahmin yapılmaz. Modülün gerçek YouTube davranışı Chrome/Firefox üzerinde henüz kabul edilmemiştir.
-- Testler kaynak kodu üzerinde statik kontrollerdir; canlı YouTube kabulü veya performans ölçümü değildir.
-- Düzeltme: tekil seçenek kapatıldığında yalnızca o seçeneğin yaptığı değişiklik hemen geri yüklenir. Katıl'a özel içerik filtresi sonradan eklenen/kaldırılan rozet sınıflarını algılar ve önceden gizlenen kartları yeniden değerlendirir. Küçük resmin `src`, `srcset` ve `sizes` nitelikleri korunup geri yüklenir. Observer yalnızca izleme sayfasında çalışır; beş seçenek de kapalıysa kurulmaz. Ses seçimi yalnızca açık `audioIsDefault` işareti ve bilinen mevcut kanal varsa yapılır; kullanıcının sonradan değiştirdiği ses kanalı zorla değiştirilmez.
-- PR #8 `main` dalına birleştirilmiştir. Son main CI [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) kontrolleri, 203/203 testi, Chrome/Firefox derlemelerini ve artifact yüklemelerini geçti. Bu otomatik doğrulamadır; canlı YouTube kabulü hâlâ beklemektedir. GitHub Release henüz yayımlanmamıştır.
+- `anti-translate` modülü eklendi. Başlık, açıklama, video bölümleri, küçük resim ve ses/otomatik dublaj için beş bağımsız seçenek bulunur; modül ve seçenekler varsayılan olarak kapalıdır.
+- Özgün başlık/açıklama/küçük resim/bölüm verileri YouTube oynatıcı yanıtındaki `videoDetails` alanından okunur. Özgün veri bulunamazsa tahmin yapılmaz.
+- Upstream karşılaştırması sonrası ses seçimi iyileştirildi: doğrudan ve iç içe/non-enumerable track tanımları çözülür; tekil üst düzey işaret gerçek varsayılan kanalı belirliyorsa ters `isDefault` işaretleri düzeltilir; otomatik dublaj olmayan kanal tercih edilir ve `setAudioTrack` metoduna tam kanal nesnesi gönderilir.
+- Shorts oynatıcısı, video başına ses durumu, eski asenkron işlemleri engelleyen generation kontrolü eklendi. Önceki kanal yalnızca mevcut kanal hâlâ modülün seçtiği kanalsa geri yüklenir.
+- Tekil seçenek geri yüklemesi, responsive küçük resim nitelikleri ve izleme/Shorts köküyle sınırlı observer korunur. Tüm seçenekler kapalıyken observer kurulmaz.
+- Ters işaretler, iç içe tanımlar, placeholder, dublajsız fallback ve Shorts entegrasyonu için regresyon testleri eklendi.
+- CI [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini geçti. Canlı YouTube kabulü bekliyor; bu kararlı sürüm değildir.
+- YouTube-Enhancer MIT lisanslı proje olarak davranış araştırmasında referans alındı; upstream kaynak kodu kopyalanmadı. Anti-Translate özgün girdisi ve bağımsız Tampermonkey karşılığı kaynak arşivinde hâlâ yoktur.
 
 ## 0.1.0-dev.34 — panel açıklığı ve abonelik kontrollerinin geri getirilmesi
 
@@ -116,7 +118,7 @@
 
 Bu dosyada her geliştirme sürümünün kapsamını, kullanıcıya yansıyan değişiklikleri ve doğrulama durumunu kaydediyorum. Sürümler yeni tarihten eskiye doğru sıralanır. Bir sürümde değişiklik yoksa ilgili başlığı eklemiyorum; kaldırılan veya sonraki sürüme ertelenen özellikleri ayrıca belirtiyorum.
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48570518130](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48570518130) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48574363400](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48574363400) `npm run check`, 206/206 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
 
 ## [Yayınlanmamış]
 
