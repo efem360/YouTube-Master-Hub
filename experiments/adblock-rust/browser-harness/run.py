@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import sys
 import threading
 import time
@@ -58,7 +59,21 @@ def wait_result(driver, browser_name):
         except Exception:
             raise
         time.sleep(0.25)
-    raise TimeoutError(f"{browser_name} timed out waiting for extension result; last={last}")
+    diagnostics = {
+        "url": driver.current_url,
+        "capabilities": driver.capabilities,
+        "chrome_binary_env": {
+            key: os.environ.get(key) for key in ("CHROME_BIN", "CHROME_PATH", "GOOGLE_CHROME_BIN")
+        },
+    }
+    try:
+        diagnostics["browser_logs"] = driver.get_log("browser")[-80:]
+    except Exception as error:
+        diagnostics["browser_logs_error"] = str(error)
+    raise TimeoutError(
+        f"{browser_name} timed out waiting for extension result; last={last}; "
+        f"diagnostics={json.dumps(diagnostics, default=str)}"
+    )
 
 
 def run_chrome():
@@ -66,7 +81,14 @@ def run_chrome():
     options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
+    options.add_argument(f"--disable-extensions-except={CHROME_EXT}")
     options.add_argument(f"--load-extension={CHROME_EXT}")
+    options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
+    binary = (os.environ.get("CHROME_BIN") or os.environ.get("CHROME_PATH") or
+              os.environ.get("GOOGLE_CHROME_BIN") or shutil.which("chrome") or
+              shutil.which("chromium") or shutil.which("google-chrome"))
+    if binary:
+        options.binary_location = binary
     driver = webdriver.Chrome(options=options)
     try:
         driver.get(f"http://127.0.0.1:{PORT}/index.html")
