@@ -20,7 +20,7 @@ test("Anti-Translate is opt-in and content types have independent defaults", asy
 test("Disabling one option restores only that option immediately", async () => {
   const source = await read("src/modules/anti-translate.js");
   assert.match(source, /async function setSetting\(key, value\)/);
-  assert.match(source, /if \(!preferences\[key\]\) restoreType\(key\)/);
+  assert.match(source, /if \(!preferences\[key\]\) await restoreType\(key\)/);
   assert.match(source, /function restoreType\(key\)/);
   assert.match(source, /originalMarkup\.delete\(element\)/);
   assert.match(source, /originalChapterText\.delete\(element\)/);
@@ -28,7 +28,7 @@ test("Disabling one option restores only that option immediately", async () => {
 
 test("Anti-Translate scopes its active observer to the watch player", async () => {
   const source = await read("src/modules/anti-translate.js");
-  assert.match(source, /document\.querySelector\("ytd-watch-flexy"\)/);
+  assert.match(source, /document\.querySelector\("ytd-watch-flexy,[^"]*#shorts-player"\)/);
   assert.match(source, /observer\.observe\(root, \{ childList: true, subtree: true \}\)/);
   assert.match(source, /rootObserver\.observe\(document\.documentElement, \{ childList: true, subtree: true \}\)/);
   assert.match(source, /if \(!hasActiveOption\(\) \|\| !videoId\(\)\)/);
@@ -38,8 +38,8 @@ test("Thumbnail attributes and user audio changes are preserved", async () => {
   const source = await read("src/modules/anti-translate.js");
   assert.match(source, /srcset: image\.getAttribute\("srcset"\)/);
   assert.match(source, /sizes: image\.getAttribute\("sizes"\)/);
-  assert.match(source, /current\?\.id !== appliedAudioTrack\.get\(player\)/);
-  assert.match(source, /if \(applied && current\?\.id === applied && previous/);
+  assert.match(source, /current\.id !== audioState\.appliedTrackId/);
+  assert.match(source, /setAudioTrack\(state\.originalTrack\)/);
 });
 
 test("audio-track resolver handles nested non-enumerable descriptors and inverted default flags", async () => {
@@ -47,6 +47,7 @@ test("audio-track resolver handles nested non-enumerable descriptors and inverte
   const source = await read("src/modules/anti-translate.js");
   const sandbox = { YTMH: {} };
   vm.runInNewContext(source, sandbox);
+  sandbox.YTMH.createAntiTranslateModule({});
   const makeTrack = (id, name, isDefault, isAutoDubbed, actualDefault, captions = []) => {
     const item = { D: actualDefault, captionTracks: captions };
     Object.defineProperty(item, "Ro", { value: { id, name, isDefault, isAutoDubbed }, enumerable: false });
@@ -64,6 +65,7 @@ test("audio-track resolver excludes placeholders and falls back only to non-dubb
   const source = await read("src/modules/anti-translate.js");
   const sandbox = { YTMH: {} };
   vm.runInNewContext(source, sandbox);
+  sandbox.YTMH.createAntiTranslateModule({});
   const make = (id, name, isDefault, isAutoDubbed) => ({ id, name, isDefault, isAutoDubbed });
   const selected = sandbox.YTMH.findOriginalAudioTrack([
     make("und", "Default", true, false),

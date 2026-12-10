@@ -83,6 +83,8 @@
       return fallback;
     }
 
+    globalThis.YTMH.findOriginalAudioTrack = findOriginalAudioTrack;
+
     function getAudioPlayer() {
       return location.pathname.startsWith("/shorts/")
         ? document.querySelector("#shorts-player")
@@ -420,6 +422,5 @@
       defaultEnabled: false, settings, storageKeys: [STORAGE_KEY], loadSettings, setSetting, start, stop
     };
   }
-  globalThis.YTMH.findOriginalAudioTrack = findOriginalAudioTrack;
   globalThis.YTMH.createAntiTranslateModule = createAntiTranslateModule;
 })();
