@@ -1,6 +1,6 @@
 # Ana Kaynak Kataloğu — efem360 YouTube Kontrol Paneli
 
-> **Güncel temel (2026-12-10):** `0.1.0-dev.41`, `feature/dev33-compact-ai-panel` dalı, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık/birleştirilmemiş. [48546058182 numaralı workflow](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) başarılı; doğrulanmış test adedi gösterilmedi. Anti-Translate yeni, varsayılan kapalı WebExtension modülüdür; özgün kaynak eşlemesi ve bağımsız userscript PR #8 değişen dosya listesinde bulunmuyor. [Sürüm Geçmişi](../docs/VERSION-HISTORY.tr.md).
+> **Güncel temel (2026-12-10):** `0.1.0-dev.41`, `feature/dev33-compact-ai-panel` dalı, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık/birleştirilmemiş. [48546058182 numaralı workflow](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) başarılı; doğrulanmış test adedi gösterilmedi. Anti-Translate yeni, varsayılan kapalı WebExtension modülüdür; özgün kaynak eşlemesi ve bağımsız userscript PR #8 değişen dosya listesinde bulunmuyor. [Sürüm Geçmişi](../CHANGELOG.tr.md).
 
 Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **23 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Kök arşivde dev.22 için eklenen iki bağımsız userscript ile toplam 30 JavaScript dosyası bulunur; sekiz ham girdi ayrıca `incoming/` altında korunur.
 
