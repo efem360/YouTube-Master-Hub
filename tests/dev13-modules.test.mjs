@@ -66,7 +66,7 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 
 test("new marker is restricted to imported backup differences", async () => {
   assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.42"'));
-  assert.match(entry, /module\.isNew = importBadgePending === true &&/);
+  assert.match(entry, /module\.isNew = false/);
   assert.match(entry, /setting\.isNew = importBadgePending === true/);
   assert.doesNotMatch(entry, /module\.isNew = module\.isNew === true/);
   assert.match(entry, /panel\.importBadgePending/);
