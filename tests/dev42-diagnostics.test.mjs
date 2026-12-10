@@ -42,7 +42,7 @@ test("performance diagnostics expose observer, long-task and optional heap measu
   assert.match(runtime, /supported\.includes\("longtask"\)/);
   assert.match(runtime, /usedJSHeapSize/);
   assert.match(panel, /Ana iş parçacığı uzun görev oranı: .*CPU yüzdesi değildir/);
-  assert.match(panel, /Sekmeler arası storage\.onChanged/);
+  assert.match(panel, /Sekmeler arası ayar senkronizasyonu/);
   assert.match(panel, /diagnostics\.syncAck\./);
 });
 
