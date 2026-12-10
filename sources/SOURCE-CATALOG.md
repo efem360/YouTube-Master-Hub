@@ -4,7 +4,7 @@
 
 This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The root archive now contains 30 JavaScript files, including two new standalone dev.22 scripts; eight raw inputs are separately preserved in `incoming/`.
 
-Each JavaScript file retains its original userscript metadata header. Headers and owner statements are not conclusive proof of authorship or license status. Third-party provenance identified during review is recorded in [docs/LICENSING.md](../docs/LICENSING.md), [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md), and the [unresolved provenance register](../docs/UNRESOLVED-SOURCES.md). These files are reference inputs and are not loaded by the WebExtension.
+Each JavaScript file retains its original userscript metadata header. Headers and owner statements are not conclusive proof of authorship or license status. Third-party provenance identified during review is recorded in [docs/LICENSING.md](../docs/LICENSING.md), the [WebExtension notices](../THIRD-PARTY-NOTICES.md), the [source-archive notices](THIRD-PARTY-NOTICES.md), and the [unresolved provenance register](../docs/UNRESOLVED-SOURCES.md). These files are reference inputs and are not loaded by the WebExtension.
 
 ## Main source inventory
 
