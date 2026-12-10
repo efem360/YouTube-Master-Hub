@@ -5,7 +5,7 @@
 - Hızlı Erişim, Ortak API Anahtarı ve yedek kontrolleri yalnızca Diğer sekmesindeki içerikte tutulur.
 - Diğer sekmesine isteğe bağlı tanılama eklendi: açık YouTube sekmelerinde `storage.onChanged` olayından modül ayarlarının uygulanmasına kadar geçen süre örneklenir; aktif MutationObserver sayısı, DOMMutationBus abonelikleri, uzun görev ölçümleri ve tarayıcı destekliyorsa JS heap bilgisi gösterilir.
 - Uzun görev oranı CPU yüzdesi olarak sunulmaz. `performance.memory` desteklenmeyen tarayıcılarda bellek ölçümü açıkça kullanılamaz olarak gösterilir.
-- Bu sürüm otomatik test ve paketleme ile doğrulanmalıdır; canlı Chrome/Firefox kabulü ayrıca gerekir.
+- GitHub Actions CI #48604109502; statik kontrol, tüm Node testleri, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Canlı Chrome/Firefox kabulü ayrıca gerekir.
 
 ## 0.1.0-dev.41 — Anti-Translate / özgün içeriği koruma
 
