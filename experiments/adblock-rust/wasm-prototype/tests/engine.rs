@@ -32,7 +32,7 @@ fn wasm_adapter_injects_untrusted_json_prune_but_not_trusted_scriptlets() {
 
 #[test]
 fn wasm_adapter_requires_explicit_trust_permission_for_trusted_scriptlets() {
-    let (lists, resources) = inputs();
+    let (_, resources) = inputs();
     let fixture = fs::read_to_string(format!(
         "{}/../fixtures/uassets-youtube.txt",
         env!("CARGO_MANIFEST_DIR")
@@ -54,7 +54,6 @@ fn wasm_adapter_requires_explicit_trust_permission_for_trusted_scriptlets() {
     let script = value["injected_script"].as_str().expect("injected_script string");
     assert!(script.contains("jsonPrune("));
     assert!(script.contains("trustedEditInboundObject("));
-    let _ = lists;
 }
 
 #[test]
