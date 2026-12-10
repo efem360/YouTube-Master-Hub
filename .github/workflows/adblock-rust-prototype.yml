@@ -73,6 +73,6 @@ jobs:
 
       - name: Assemble pinned redirect resources
         run: |
-          cargo run --locked --manifest-path experiments/adblock-rust/resource-assembler/Cargo.toml -- \
+          cargo run --manifest-path experiments/adblock-rust/resource-assembler/Cargo.toml -- \
             upstream/uBlock/src/web_accessible_resources \
             upstream/uBlock/src/js/redirect-resources.js
