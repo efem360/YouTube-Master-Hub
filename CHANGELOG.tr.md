@@ -1,3 +1,12 @@
+## 0.1.0-dev.45 — YouTube Redux 3.12.0 entegrasyonu
+
+- MIT lisanslı YouTube Redux 3.12.0 motoru Master Hub'a bağımsız `youtube-redux` modülü olarak eklendi.
+- Özgün Redux ayarları modül menüsünde 78 seçenek olarak sunulur; yapılandırma Master Hub yerel eklenti depolamasında tutulur.
+- Redux logo, favicon, beğeni simgesi ve oynatıcı yeniden boyutlandırma kaynakları vendored olarak eklendi.
+- Ayar değişikliği ve modül kapatma, upstream motorun temizleme API'si bulunmadığından YouTube sekmesini yeniler.
+- Harici Return YouTube Dislike uyumluluğu varsayılan kapalıdır; Master Hub'ın ayrı beğenmeme modülüyle etkileşim önlenir.
+- Entegrasyon Chrome/Firefox manifestlerine kaydedildi. Otomatik test ve canlı YouTube kabulü bu dalda ayrıca doğrulanmalıdır.
+
 ## 0.1.0-dev.44 — Firefox araç çubuğu ikon yolu düzeltmesi
 
 - `action.setIcon()` için dinamik ikon yolları `/icons/...` biçiminde eklenti köküne sabitlendi. Firefox'ta `src/background.js` içinden verilen göreli `icons/...` yolu `/src/icons/...` olarak çözümlenebildiğinden dosya bulunamıyor ve `Failed to fetch` hatası üretiyordu.
