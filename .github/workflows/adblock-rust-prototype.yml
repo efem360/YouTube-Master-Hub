@@ -57,6 +57,8 @@ jobs:
     steps:
       - name: Checkout Master Hub
         uses: actions/checkout@v7
+        with:
+          ref: main
 
       - name: Checkout pinned uBlock Origin source
         uses: actions/checkout@v7
