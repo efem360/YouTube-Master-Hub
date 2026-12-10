@@ -20,7 +20,7 @@ A source header is evidence to inspect, not conclusive proof of ownership or lic
 - `sources/incoming/efem360 YouTube Beğenmeme Sayacı.js`: contains code matching Return YouTube Dislike 3.2.2 and its GPL-3.0 lineage. Archived only; not in the current build.
 - `sources/incoming/efem360 YouTube Gelişmiş Kontrol Paneli.js`: contains Nova YouTube structures and is treated as a likely Apache-2.0-derived archive input pending exact upstream diff. Archived only.
 
-The current WebExtension source review did not identify direct SponsorBlock or DeArrow source-code copies in the corresponding modules. API/data terms are separate from software licenses.
+The current WebExtension source review did not identify direct SponsorBlock or DeArrow source-code copies in the corresponding modules. API/data terms are separate from software licenses. The archived inputs have a separate [source-archive notice register](../sources/THIRD-PARTY-NOTICES.md), including the GPL-3.0 text used by the archived RYD source.
 
 ## API and service attribution
 
