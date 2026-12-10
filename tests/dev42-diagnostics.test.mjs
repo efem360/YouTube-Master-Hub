@@ -7,10 +7,11 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 test("toolbar click is acknowledged, queued during bootstrap, and has a storage fallback", async () => {
   const background = await read("src/background.js");
   const entry = await read("src/content/entry.js");
-  assert.match(background, /action\.onClicked\?\.addListener\(async tab =>/);
+  assert.match(background, /action\\.onClicked\\?\\.addListener\\(handleActionClick\\)/);
   assert.match(background, /response\?\.ok === true \|\| response\?\.queued === true/);
   assert.match(background, /panel\.toggleRequest/);
   assert.ok(background.includes("tabTokens.set(tabId, panelState.tabToken)"));
+  assert.ok(background.indexOf("action.onClicked?.addListener(handleActionClick)") < background.indexOf("void syncStoredAdBlockRules"));
   assert.ok(background.includes("const tabToken = tabTokens.get(tab.id)"));
   assert.match(background, /if \(changeInfo\?\.url\) tabTokens\.delete\(tabId\)/);
   assert.match(entry, /pendingPanelToggle = !pendingPanelToggle/);
