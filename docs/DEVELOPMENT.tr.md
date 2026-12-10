@@ -1,5 +1,13 @@
 # Geliştirme, Test ve CI
 
+> **Güncel temel (2026-12-10):** `0.1.0-dev.41`, `feature/dev33-compact-ai-panel` dalında; [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) açık ve birleştirilmemiştir. [48546058182 numaralı workflow](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) başarılı tamamlandı; incelenen kayıtta doğrulanmış test adedi yok. Anti-Translate beş varsayılan kapalı seçeneğe sahiptir; yalnızca statik kaynak testleri kayıtlıdır, canlı tarayıcı kabulü bekler. Sürümler arası hareketler [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde kayıtlıdır. README içindeki dev.24/dev.23 notları tarihsel kayıt olarak korunmuştur.
+
+## Yeni özellik ve Tampermonkey teslimat standardı
+
+Her yeni özellik iki ayrı hedefte hazırlanır: panelin yönettiği WebExtension modülü ve bağımsız Tampermonkey betiği. Ham/orijinal JS girdisi `sources/incoming/` altına eklenir; tamamlanmış efem360 userscript `sources/` köküne, eklenti modülü `src/modules/` altına yerleştirilir. Ham kaynak değiştirilmeden korunur. Tampermonkey betiği WebExtension API'lerine bağımlı olamaz.
+
+Uygulama sırası, test zorunlulukları ve dosya adlandırma standardı için [Yeni Özellik Geliştirme ve Kaynak Taşıma](FEATURE-WORKFLOW.tr.md) belgesini esas alın.
+
 ## Gereksinimler
 
 - Node.js LTS
@@ -17,6 +25,16 @@ npm run build:firefox
 ```
 
 Komutların gerçek çıktısı alınmadan başarılı oldukları varsayılmaz. Derleme çıktıları `.gitignore` kapsamındaki `dist/chrome/` ve `dist/firefox/` klasörlerinde oluşturulur.
+
+## Eklenti bağlamının yaşam döngüsü
+
+Eklenti güncellendiğinde veya yeniden yüklendiğinde açık YouTube sekmelerindeki eski content script yürütme bağlamı geçersizleşebilir. Geçersizleşmiş bir script, eklenti API bağlantılarını veya runtime listener'larını kendi başına yeniden kuramaz. Depolama hataları tek bir kurtarma mesajına dönüştürülür; yeni content script'in yüklenmesi için etkilenen YouTube sekmesi yenilenmelidir. Kalıcı olarak geçersizleşmiş bağlam üzerinde tekrar deneme döngüsü kurulmaz.
+
+Panel durum mesajları sekme kapsamındadır: content script görünürlük ve aktiflik bilgisini gönderen sekmenin kimliğiyle bildirir; background worker ilgili sekmenin araç çubuğu ikonunu/başlığını günceller. Sekme değişiminde başka sekmenin görünürlük durumu kullanılmamalıdır. Background worker başladığında, sekme etkinleştiğinde veya gezinme tamamlandığında varsayılan ikonu varsaymak yerine ilgili sekmenin gerçek panel durumunu ister. Eklenti depolaması sekmeler arasında ortaktır: modül anahtarı değişiklikleri her sekmenin modül yöneticisine uygulanır. Modüller harici ayar anahtarlarını `storageKeys` ile bildirir; yalnızca etkilenen modüller ayarlarını yeniden yükler ve gerekiyorsa yeniden başlatılır. Panel konumu, sabitlenen modüller, ortak API anahtarı ve içe aktarma farkı işaretlerinin durumu da açık diğer sekmelere aktarılır.
+
+## İçe aktarma farkı işaretleri
+
+Yeni özellik işaretleri genel sürüm rozetleri değildir. Yalnızca başarılı ayar içe aktarma işleminde ve içe aktarılan yedeğin uygulama sürümünden daha sonra eklenmiş modül/ayarlar için etkinleştirilir. İçe aktarma sonrasındaki ilk panel oturumu boyunca görünür; o oturumda panel kapatıldığında temizlenir. Normal sürüm yükseltmesi veya sıradan panel/kart tıklamaları bu işaretleri oluşturmamalı ya da tüketmemelidir.
 
 ## Yeni özellik taşıma süreci
 
@@ -78,18 +96,15 @@ Bu depo 64 karakterli SHA-256 commit/tree kimlikleri kullanır. GitHub bunu publ
 
 Referans: [GitHub SHA-256 repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories).
 
-
 ## Kullanıcı tarafından bildirilen kabul testi — 2026-12-03
 
 Kullanıcı, 3 Aralık 2026 tarihinde Chrome paketinde panel erişimi, kısayol/toolbar davranışı, abonelik sayfasına yönlendirme, kırmızı kanal vurgusu, abonelik filtresi, filtre kapatıldığında kartların geri gelmesi, SPA gezinmesi, ayar kalıcılığı ve 0.5x–5.0x hız kontrolü gibi kontrollerin başarılı olduğunu bildirdi. Bu kayıt kullanıcı beyanıdır; asistan tarafından yapılmış test değildir. Bu rapor Firefox kabulünü kanıtlamaz.
 
 Daha sonraki dev.14/dev.15 test geri bildiriminde Katıl'a özel video filtresinin çalışmadığı bildirildi. Bu nedenle üyelik filtresi başarılı kabul edilmiş sayılmaz; dev.16'da olası aria-hidden yanlış negatif nedeni düzeltildi, canlı kabul hâlâ bekleniyor.
 
-
 ## Panel görsel yenilemesi — 0.1.0-dev.4 (önceki tasarım)
 
 Paneli, kendi efem360 Google Control Panel çalışmasındaki lacivert/mor başlık, altın vurgulu bilgilendirme kartı, koyu kart yüzeyleri, sekmeli gezinme, kompakt tipografi ve yuvarlatılmış köşe diline göre yeniden tasarlandı. İşlevsel modül yönetimi ve toolbar/kısayol erişimi korundu. Kaynak tasarım: https://github.com/efem360/Tampermonkey-Scripts/tree/main/efem360-Google-ControlPanel
-
 
 ## Panel düzeni — 0.1.0-dev.5
 
@@ -102,8 +117,8 @@ Her anlamlı proje etkileşiminde verilen yeni talimatlar, geri bildirimler, kar
 Her çalışma sonunda, değişikliğin kapsamına göre aşağıdaki belgeler aynı çalışma kapsamında güncellenir:
 
 - `CHANGELOG.tr.md`: Eklenen, değiştirilen, kaldırılan ve ertelenen işler; kendi testlerim ve kararlarımla yaptığım düzeltmeler; doğrulama sonucu.
-- `docs/ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
-- `docs/MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
+- `ROADMAP.md`: Tamamlanma durumu, öncelik sırası, yeni gereksinimler ve açık işler.
+- `MODULES.md`: Etkilenen modülün kaynak kökeni, davranışı, ayarları, sınırları, bağımlılıkları ve taşıma/doğrulama durumu.
 - `docs/DEVELOPMENT.md`: Süreç, mimari karar, test yöntemi veya geliştirme kuralı değiştiğinde ilgili kalıcı kural.
 
 Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydalar, maliyetler/dezavantajlar, bilinen riskler ve henüz çözülmemiş noktalar kaydedilir. Kendi tarayıcı testlerimi CI ve otomatik test sonuçlarından ayrı kaydederim; her doğrulama türünü gerçek kanıtına göre belirtirim. Yapılmamış iş tamamlandı olarak işaretlenmez.
@@ -111,7 +126,6 @@ Her yeni özellik veya önemli tasarım kararı için gerekçe, beklenen faydala
 Bir talimat mevcut davranışı değiştirmiyorsa bile kararın kendisi ve neden uygulanmadığı/ertelendiği, ilgili dokümanda izlenebilir olmalıdır. Her proje yanıtında önceki kaydı güncellemek veya yeni kaydı eklemek kontrol edilir; dokümantasyon güncellemesi yapılmadıysa bu eksiklik teslim notunda açıkça belirtilir.
 
 Bu kuralın amacı karar kaybını önlemek, artı/eksi ve kapsam bilgisini korumak, yeni oturumlarda aynı gereksinimleri tekrar toplama ihtiyacını azaltmak ve kod ile proje kayıtlarının tutarlı kalmasını sağlamaktır.
-
 
 ## Panel arama alanı ve YouTube kısayolları
 
@@ -121,11 +135,9 @@ Panelin Shadow DOM içindeki arama alanı YouTube sayfasının parçası olarak 
 
 Yeni Katıl'a özel içerik filtresi, canlı sohbet gizleme ve otomatik oynatmayı kapatma özellikleri statik test ve paketleme kapsamına eklenmiştir. YouTube'un güncel DOM yapısına bağlı olduklarından Chrome ve Firefox üzerinde gerçek kabul testi yapılmadan doğrulanmış sayılmazlar. Üyelik filtresi görünen rozet metinlerini kullandığı için dil/etiket varyasyonları ayrıca test edilmelidir.
 
-
 ## 0.1.0-dev.6 CI sonucu
 
 GitHub Actions [47145879241](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47145879241) commit `b7b951a53c19317099ac853c20d69baabe579e20d337fba0b109633628d85077` için başarılıdır. Statik kontrol, 20 otomatik test, Chrome paketi, Firefox paketi ve her iki artifact yüklemesi tamamlandı. Bu CI sonucu canlı YouTube sayfasında klavye, sohbet, üyelik rozeti veya autoplay davranışının tarayıcıda test edildiği anlamına gelmez.
-
 
 ## Dev.7 performans ve kabul kaydı
 
@@ -152,13 +164,11 @@ CI sonucu gerçek YouTube davranışını veya fan/CPU tüketimini kanıtlamaz. 
 - Özellikler kapatıldığında observer, listener, style ve işaretler temizlenmeli.
 - Canlı sohbet ve otomatik oynatma aktif manifestte bulunmamalı.
 
-
 ## 0.1.0-dev.10 doğrulama sınırları
 
 Ortak API anahtarı panelin “Kısayollar ve bilgi” sekmesinden yönetilir ve `settings.apiKey` altında saklanır. Eklenti depolaması anahtarı şifrelemez. API kullanan her modül anahtarı yalnızca ortak `YTMH.storage.apiKey.get()` arayüzünden almalıdır; kaynak koduna sabit anahtar yazılmamalıdır.
 
 Otomatik Özetleyici kaynak betiğinde Türkçe etiket algılama ve Türkçe istem düzeltmesi yaptım. Bu aşamada kaynak betik üzerinde sözdizimi ve statik kontroller yapılabilir; YouTube'un canlı DOM/Ask paneli davranışı yalnızca gerçek oturumda doğrulanabilir. Bu doğrulama tamamlanana kadar modülü eklentiye kaydetmiyorum.
-
 
 ## Sürüm kapsamlı yeni özellik göstergesi
 
@@ -171,7 +181,6 @@ Yeni bir özellik eklerken modül nesnesine `introducedInVersion: BUILD_VERSION`
 - Shorts geçişinin yalnızca `/shorts/` rotasında, `timeupdate`/`ended` olaylarıyla çalışması; gecikme ayarı ve listener temizliği.
 - Otomatik beğeninin eşik, video başına tek işlem, beğenmeme düğmesini dışlama ve yerel sayaç davranışı.
 - Her iki manifestte dosya sırası ve entry kayıtları.
-
 
 ## 0.1.0-dev.15 doğrulama kapsamı
 
@@ -190,11 +199,9 @@ dev.15 otomatik testleri:
 
 Otomatik test/CI sonucu YouTube canlı DOM davranışını doğrulamaz. Dört yeni özellik için Chrome ve Firefox canlı kabulü beklenir.
 
-
 ### dev.15 CI sonucu
 
 GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124), commit `5451a988f9d7bfe60525f6f3f76257aa405ee8a6d0df28b72905b3eac8cf2e1d` için başarılıdır. `npm run check`, 56/56 otomatik test, Chrome ve Firefox paketlemeleri ve her iki artifact yüklemesi geçti. Bu sonuç YouTube üzerindeki canlı kabulün yerine geçmez; dev.15 özelliklerinin gerçek tarayıcı kabulü bekleniyor.
-
 
 ## Kaynak tamamlama kuralı — dev.16
 
@@ -202,11 +209,9 @@ Geliştirme sırası iki fazlıdır. Önce kısmen taşınmış özelliklerin ka
 
 dev.16 abonelik taraması mevcut kayıtları birleştirir ve silmez. Bu, kaynakta bulunan InnerTube continuation/iframe senkronizasyonunun tam aktarımı değildir. API pagination, iframe yedeği, kesin doğrulanmış kayıt temizliği ve zamanlanmış senkronizasyon açık iş olarak kalır.
 
-
 ### dev.16 CI sonucu
 
 Kod commit'i `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26`, GitHub Actions [47280632833](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47280632833) çalışmasında başarılıdır. `npm run check`, 63/63 otomatik test, Chrome ve Firefox paketlemeleri ve iki artifact yüklemesi geçti. Chrome artifact: [15815910426](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15815910426/zip). Firefox artifact: [15815975252](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15815975252/zip). Bu CI sonucu canlı YouTube kabulü değildir; dev.15 ve dev.16'nın Chrome/Firefox canlı testleri beklenmektedir.
-
 
 ## dev.16 kullanıcı kabul kaydı
 
@@ -225,3 +230,13 @@ Proje sahibi dev.16'yı test ettiğini, panel açma/kapatma veya görsel kullan�
 Atlanamayan pre-roll reklamları engellendi olarak kabul edilmez. DNR ağ katmanı engellemesi ayrı tasarım, dar kurallar ve Chrome/Firefox testleri gerektirir; geniş kapsamlı YouTube engellemesi oynatımı bozabilir. Abonelik DOM taraması mevcut kayıtları silmez; InnerTube continuation, iframe yedeği ve zamanlanmış senkronizasyon hâlâ 1. Faz işidir.
 
 CI 47542325710 kod commit'i `40fa3d29e814c7c764fe8e7848cd7d4d0b22970f8583e00f324ef8ec6444f5a4` için başarılıdır: `npm run check`, 66/66 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesi. Chrome artifact [15941817616](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941817616/zip); Firefox artifact [15941982500](https://api.github.com/repos/efem360/YouTube-Master-Hub/actions/artifacts/15941982500/zip). Canlı kabul bekliyor.
+
+## dev.22 test kapsamı
+
+Yeni `dev22-feature-pack.test.mjs` dört modülün sözdizimini, kayıtlarını, manifest girdilerini, yerel görsel depolamasını, API'nin salt-okunur kullanımını ve kategori sunumunu kontrol eder. Bu testler YouTube DOM davranışını canlı olarak kanıtlamaz. CI bu commit için henüz çalıştırılmadı.
+
+## dev.41 Anti-Translate incelemesi ve kabul sınırı
+
+Modül beş bağımsız varsayılan kapalı seçenek sunar: başlık, açıklama, bölümler, küçük resim ve ses. Mevcut otomatik testler kaynak kodundaki desenleri ve varsayılanları kontrol eder; örnek YouTube DOM'u çalıştırmaz ve canlı davranışı kanıtlamaz. Kabul öncesinde her seçenek ayrı ayrı, seçenek kapatıldığında geri yükleme, SPA gezinmesi, player değişimi, özgün metadata yokluğu, audio-track API yokluğu, modül stop/start ve observer/timer temizliği Chrome ve Firefox'ta test edilmelidir. Mevcut observer tüm belge alt ağacını izliyor; callback hacmi ölçülmeli, mümkünse kök/filtre daraltılmalıdır. Bağımsız userscript/kaynak eşlemesi bulunmalı veya çift teslimat kuralının neden uygulanmadığı açıkça yazılmalıdır.
+
+Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) belgesine bakın.

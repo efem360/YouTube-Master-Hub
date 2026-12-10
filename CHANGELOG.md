@@ -1,8 +1,278 @@
+## 0.1.0-dev.41 — Anti-Translate / preserve original content
+
+- Add the `anti-translate` module with five independent options: title, description, chapters, thumbnail and audio/auto-dubbing. The module and every option default to off.
+- Read original title/description/thumbnail/chapter metadata from the YouTube player response `videoDetails`. Audio selection attempts the player's default/original audio-track API when available.
+- Do not guess when original metadata is unavailable. Live Chrome/Firefox YouTube acceptance has not been recorded.
+- Tests are static source assertions; they are not live YouTube acceptance or performance measurements.
+- Review note: immediate restoration when an individual option is switched off and the module-wide document observer remain open issues for review.
+- PR #8 remains open and unmerged. CI run [48556026596](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596) passed `npm run check`, `npm test` (200/200), Chrome build and Firefox build. Chrome artifact [16409128860](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596/artifacts/16409128860), SHA-256 `371abb8d7fd41297cc0dceea6bb42b308d7663dfb5d7cef9dc895b8fd4263f7e`; Firefox artifact [16410911633](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48556026596/artifacts/16410911633), SHA-256 `a778b568804995972dc25fe74f7ef47dc8a7cdc03f8a7396a2421b6caed8226b`. This validates automated checks and packaging, not live YouTube acceptance.
+
+## 0.1.0-dev.40 — DeArrow thumbnail and ad-filter reliability
+
+- Validate DeArrow thumbnail cache responses before applying them: require HTTP 200, an image MIME type, non-empty binary data and a matching timestamp header. HTTP 204 is treated as pending, not as an image.
+- Add bounded retries, preserve the original thumbnail when generation fails, prefer YouTube's lazy-loaded `currentSrc`, and prevent stale requests from overwriting newer results. Expand selectors for current rich-grid, movie and playlist cards.
+- Capture initial `ytInitialPlayerResponse` and `ytInitialData` assignments before YouTube consumes them; prune known nested player and feed ad renderers without hiding generic player ad controls.
+- Compact subscription action cards and add regression coverage for initial response interception, cache validation and companion ad containers.
+- CI passed 198/198 tests and Chrome/Firefox builds. Live YouTube ad and thumbnail acceptance remains outstanding.
+
+## 0.1.0-dev.39 — bounded ad filtering and queued thumbnail work
+
+- Restore the compact module-card row; keep pin, active/passive switch and pinned ordering controls together. Keep Subscription Settings collapsed by default and move its actions into the selected module's settings.
+- Wrap SponsorBlock in-player controls on narrow layouts. Bound ad-response traversal by depth/node count and remove nested pre-roll/mid-roll markers from targeted responses.
+- Queue DeArrow thumbnail generation for off-screen cards; prioritize the currently watched video. Retry transient cache responses at bounded intervals and observe lazy-load URL changes.
+- CI passed 192/192 tests and Chrome/Firefox builds. Browser acceptance is still required.
+
+## 0.1.0-dev.38 — subscription controls, DOM repair and drag performance
+
+- Keep the four subscription actions inside the Subscription Settings card, including when pinned. Correct setting-row DOM insertion to avoid the reported `NotFoundError` during module updates and cross-tab synchronization.
+- Align DeArrow thumbnail selectors with upstream maze-utils, add companion/sidebar ad selectors, and install the targeted ad-filter hooks before YouTube's first player request when enabled.
+- Clarify that the ad counter measures modified responses, not ad impressions. Coalesce panel dragging with `requestAnimationFrame` and persist position only at drag end.
+- CI passed 185/185 tests and Chrome/Firefox builds; real YouTube acceptance remains required.
+
+## 0.1.0-dev.37 — contribution handling, toolbar states and response filtering
+
+- Prevent SponsorBlock Shadow DOM form clicks from triggering the parent setting card. Restore visible Subscription Settings actions.
+- Update DeArrow selectors and upstream hash generation; hide the enclosing feed grid item for ad cards. Add targeted `get_watch` response neutralization for known ad-placement fields.
+- Add three toolbar states: panel visible, panel active but hidden, and panel passive. Update feature badges on version changes.
+- Automated checks and Chrome/Firefox builds passed; live browser acceptance is still pending.
+
+## 0.1.0-dev.36 — persistent settings navigation and current YouTube selectors
+
+- Preserve the selected settings group and explanation when module cards refresh; restore the Subscription Settings label and valid action-row markup.
+- Add separate descriptions for SponsorBlock and ad-protection groups. Expand DeArrow selectors for current YouTube lockup layouts and recognize localized skip buttons.
+- Extend targeted player-response cleanup to known nested response objects and add an initplayback ad-request rule.
+
+## 0.1.0-dev.35 — opt-in ad protection and compact panel
+
+- Add optional, endpoint-scoped player/get_watch/resolve_url/Shorts ad-response filtering and conditional declarative network rules. No network hook is started while the module is disabled.
+- Refine SponsorBlock/DeArrow explanations, subscription controls, members-only badge selectors and compact panel layout. This is not a guarantee that every video ad is blocked.
+
+## 0.1.0-dev.34 — panel clarity and subscription-control restoration
+
+- Close all module categories by default, widen the panel and improve setting/category descriptions. Restore visible Subscription Settings labels and action controls.
+- Improve SponsorBlock control typography and descriptions; remove hover-only setting explanations so the information remains accessible through the panel's creator-information area.
+- Update the runtime and service user-agent version identifiers. This release is primarily a panel usability and consistency pass.
+
+## 0.1.0-dev.33 — compact module controls and contribution-flow repair
+
+- Introduce compact AI-style module controls, keep Subscription Settings expanded by default and tighten category chips to a three-column layout.
+- Move SponsorBlock and DeArrow contribution controls inline, clarify their descriptions, and prevent an end marker from being submitted before a start marker.
+- Add DeArrow thumbnail generation parameters and use the shared SponsorBlock category list for submission validation. Update service user-agent identifiers.
+
+## Version-history note
+
+The existing English and Turkish changelogs are the version record for dev.19–dev.41. Entries describe changes supported by repository history; they do not imply live browser acceptance unless explicitly stated.
+
+---
+
+## 0.1.0-dev.32
+- SponsorBlock segment categories now use distinct readable labels in timeline tooltips and skip notices, including Intro and Outro.
+- SponsorBlock skip notices display a category-colored label.
+- DeArrow feed-card targeting and inline original-value control placement were tightened; thumbnail fallback now restores the original src/srcset.
+- Master Hub module controls use more visual tab/card controls; setting explanations are routed to the creator information area.
+- Improved the visual hierarchy of the Other tab and subscription actions; renamed the watch-area control to “İzleme Alanı Gizle-Kaldır”.
+
 # Changelog
 
 This file records user-visible changes and repository history. Newest entries appear first.
 
 ## [Unreleased]
+
+## 0.1.0-dev.31 — SponsorBlock and DeArrow controls integrated into Master Hub
+
+- Integrate the SponsorBlock and DeArrow modules into the central panel, including their grouped settings and opt-in contribution controls.
+- Add service-specific local/public identity management for SponsorBlock and DeArrow, with background hashing and storage-backed caching.
+- Expand the panel's visual setting controls and previews for watch-layout, tabbed-view and wallpaper options.
+- Extend module-manager restoration and cross-tab synchronization so settings load before dependent modules start and external storage changes are reconciled.
+- Add regression coverage for SponsorBlock observer behavior, DeArrow queued lookups, opt-in contribution controls and shared module state. Automated CI does not constitute live YouTube acceptance.
+
+## 0.1.0-dev.30 — SponsorBlock / DeArrow parity work
+
+- Add category-colored SponsorBlock timeline markers, hover time details, per-category colors/opacities and individual category skip toggles.
+- Add SponsorBlock mute segments and restore the previous audio state when the module stops.
+- Add positive/negative segment voting and player controls to mark a segment's start/end and submit it to the SponsorBlock API. Basic full-video, POI and chapter submission action types are included.
+- DeArrow random-thumbnail fallback avoids timestamps covered by SponsorBlock skip segments when segment data is available.
+- Place the DeArrow original-restore control immediately after the title.
+- Shorts progress uses black percentage text with an "İlerleme" caption.
+- Move Blacklist to Content Control and remove the empty Security & Privacy category.
+- This is not complete upstream parity: segment editing/withdrawal, category voting, advanced profiles/rules, complete upstream POI/chapter/full-video workflows, DeArrow contribution/voting and local thumbnail capture remain outstanding.
+
+
+## 0.1.0-dev.30 — SponsorBlock timeline preview foundation
+
+- Add category-colored SponsorBlock markers to the native YouTube player timeline.
+- Show segment category and exact time range on hover; add timeline visibility and opacity controls.
+- Preserve the existing automatic/manual skip, five-second undo, request validation and hash-prefix transport.
+- First dev.30 parity tranche only; full SponsorBlock and DeArrow feature parity is not complete.
+
+
+## 0.1.0-dev.29 — DeArrow, SponsorBlock expansion and Shorts Remix replacement
+
+### Added
+- Integrate DeArrow community-approved titles and thumbnails on common YouTube video cards and watch metadata. A per-card ↺ control restores the original title and thumbnail.
+- Title and thumbnail replacement are independent settings. When no submitted thumbnail exists, users can choose a random-time fallback or keep the original thumbnail.
+- Add SponsorBlock manual skip and a five-second undo notice after automatic skips; include the hook and music_offtopic skip categories.
+- Add separate SponsorBlock and DeArrow identity management to the Other tab. Each service's Public User ID can be viewed/copied; its private local ID can be imported or regenerated. Each service uses the upstream 36-character local ID and 5,000-round SHA-256 public hash model. Hashing runs in the extension background only when the identity accordion is opened, and is cached rather than running on the YouTube page thread.
+
+### Fixed and optimized
+- Move SponsorBlock lookups from raw video-ID query parameters to the upstream single-round SHA-256 prefix endpoint.
+- Route DeArrow branding lookups through the extension background; deduplicate concurrent requests per video, cache for 30 minutes and bound cache size.
+- Process added DeArrow card subtrees incrementally instead of rescanning the entire page for each mutation.
+- Stop trying to inject the Shorts percentage inside Remix. Replace Remix in the same DOM slot with a disabled progress control; restore the original Remix control when the Shorts module stops.
+- Keep the replacement progress control disabled and non-interactive.
+
+### Not yet implemented
+- SponsorBlock voting, segment submission, mute/full/POI/chapter action types and advanced skip profiles.
+- DeArrow submissions, voting, casual voting, channel override profiles and all upstream page types.
+- Public User ID management is present, but read-only segment/branding requests do not send the user ID; vote/submission flows are not included in this version.
+- See docs/DEARROW-SPONSORBLOCK-INTEGRATION.tr.md for the upstream mapping and remaining parity list.
+
+### Verification
+- Add regression coverage for DeArrow, the separate service identity manager, SponsorBlock manual/automatic skip, and the Shorts progress replacement.
+- GitHub Actions Run #943 passed: npm run check, npm test, Chrome/Firefox builds and both artifact uploads completed successfully.
+- Live Chrome/Firefox acceptance for Remix placement, DeArrow title/thumbnail replacement, and SponsorBlock manual/undo behavior has not been performed.
+- No CPU/Long Task/heap profile has been recorded; code-level performance measures are not presented as measured gains.
+- PR #5 remains open and must not be merged into main.
+
+
+## 0.1.0-dev.28 — Shorts lifecycle, SponsorBlock and native typography
+
+### Fixed
+- Move the Shorts progress percentage into the Remix control's `.ytSpecTouchFeedbackShapeStroke` area; the overlay is non-interactive and does not intercept Remix clicks.
+- Remove Return YouTube Dislike from Shorts entirely: Shorts IDs are not sent to the RYD API and no dislike count is injected into the Shorts action bar.
+- Rebind the Shorts module on YouTube SPA lifecycle events and video changes inside the Shorts player subtree.
+- Reset media state on `loadedmetadata`, `durationchange`, `emptied`, and `loadstart` when YouTube reuses the same video element for a new Short.
+- Prevent the previous video's 98%+ progress state from repeatedly triggering skips; each media identity is advanced at most once.
+- Throttle the Shorts HUD so it avoids redundant DOM writes on every `timeupdate` event and remove its continuous visual effects.
+- Bound Return YouTube Dislike fallback button polling from 100×200 ms to 20×250 ms while retaining the scoped watch/Shorts MutationObserver.
+- Apply YouTube's `ytSpecButtonShapeNextButtonTextContent ytSpecButtonShapeNextElevatedContent` classes to the dislike count and inherit native button typography.
+
+### New feature
+- Add a SponsorBlock module that skips community-submitted segments. Users can select sponsor-only or all supported categories; responses are cached for 10 minutes per video/category.
+- Fetch SponsorBlock data through the extension background after validating the YouTube sender, video ID and category list. Omit credentials and enforce a six-second timeout.
+- The integration only skips segments; it does not vote or submit reports.
+
+### Verification
+- Add regression coverage for Shorts media lifecycle, SponsorBlock registration/background transport and native dislike typography.
+- GitHub Actions [Run #892](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492) passed: `npm run check`, `npm test`, Chrome/Firefox builds and both artifact uploads. Chrome artifact [16329559142](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329559142), SHA-256 `6e2f74d7bae672dfcb5f3fd2ec6ab136151dc7764f8b28aa0d1619e1ab55a1b8`; Firefox artifact [16329324137](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48394779492/artifacts/16329324137), SHA-256 `33c9cd9fdd4a6ad06b3b6be429a30970b1f43990c1347d804ee7b54303ed31e0`.
+- No live YouTube Chrome/Firefox acceptance test or CPU profile has been performed.
+- PR #5 remains open and must not be merged into main.
+
+
+## 0.1.0-dev.27 — Startup initialization optimization
+
+- Load independent module settings concurrently during restore, then start modules in their existing registration order so module dependencies remain deterministic.
+- Add a regression test verifying concurrent settings reads and that no module starts before all settings have loaded.
+- CI validates checks, tests, and Chrome/Firefox builds. This is a startup sequencing optimization; no live browser startup-time benchmark is claimed.
+
+## 0.1.0-dev.26 — Dislike API transport and Shorts display
+
+### Fixed
+- Move Return YouTube Dislike API requests out of the page content script and into the extension background context to avoid page-origin CORS restrictions.
+- Validate YouTube sender origin and 11-character video IDs; omit credentials and enforce an 8-second timeout.
+- Bind responses to the requested video ID and request generation so stale SPA-navigation responses are ignored.
+- Add a disabled, display-only dislike count control on desktop Shorts when YouTube exposes no native dislike control. It does not submit votes.
+
+### Verification
+- Added tests for background API transport, absence of direct content-script fetch, stale-response rejection, and Shorts display wiring.
+- Live Chrome/Firefox YouTube acceptance, API reachability, and Shorts layout still require browser verification.
+
+## 0.1.0-dev.25 — Shared DOM Mutation Bus and first module migration
+
+### Added
+- Shared MutationObserver subscription infrastructure for a common DOM root.
+- Migrated subscription highlighting and subscription-only feed modules to the shared bus.
+- Added unsubscribe, attribute-filtering, and observer-cleanup coverage.
+
+
+## [0.1.0-dev.24] — Stability and DOM processing fixes
+
+### Fixed
+- Match the blacklist CSS selector to the empty-valued marker attribute created by JavaScript. Add exact UC channel-ID matching; reprocess late href/channel-ID hydration and prefer the stable channel ID for quick-add.
+- Subscription-only filtering and subscription highlighting now process added card/link subtrees in their MutationObserver callbacks instead of scheduling full-page scans; relevant href/channel identity changes re-evaluate the affected item.
+- Premium-style logo application no longer depends on transient avatar/account DOM state and is reapplied when YouTube reuses the same SVG or navigates.
+- Reapply the wallpaper after YouTube SPA navigation and reattach the dislike badge when YouTube replaces its native button, using a scoped watch/Shorts observer.
+- Live chat no longer overwrites its collapsed-by-default preference with YouTube's initial expanded state; manual user expansion/collapse is preserved across SPA navigation.
+- Move panel keyboard isolation to an early window-capture listener, forward keydown to the focused panel control, use `document_start`, and defer module startup until DOMContentLoaded.
+
+### Research
+- Reviewed YouTube Enhancer, FilterTube, BlockTube, SponsorBlock, ImprovedTube, Return YouTube Dislike and YouTube Live Chat Filter.
+- Prioritized a shared DOM Mutation Bus, stable UC channel identity/video mapping, and a common video/player lifecycle manager.
+
+
+### Verification
+- GitHub Actions [47602002277](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277) passed: `npm run check`, 103/103 tests, Chrome and Firefox builds.
+- Chrome artifact [15966764721](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15966927813); Firefox artifact [15967735275](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47602002277/artifacts/15967117786).
+- This CI result is not live YouTube acceptance or a measured CPU improvement. Live Chrome/Firefox testing and CPU profiling remain outstanding.
+
+
+## [0.1.0-dev.23] — Performance and interaction hotfix
+
+### Fixed
+- Blacklist filtering now processes newly inserted renderer subtrees instead of rescanning the entire page; quick-add prefers the channel handle.
+- Subscription highlighting and subscribed-only filtering process newly inserted links/cards incrementally.
+- Premium-style logo handling processes newly inserted logo subtrees rather than rescanning the document after every mutation.
+- Removed the redundant document-wide observer from the members-only filter and scoped the live-chat observer to the watch layout.
+- Storage synchronization reloads only modules that declare the changed storage key.
+- Panel keyboard events are stopped at the host boundary after panel controls process them; the global panel shortcut ignores events originating inside the panel.
+- Dislike count lookup follows YouTube page-data events, has a 7-second request timeout and bounded native-button discovery.
+
+### Verification
+- GitHub Actions [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed: 101/101 tests, Chrome and Firefox builds.
+- Chrome artifact [15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867); Firefox artifact [15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
+- CI does not measure live YouTube CPU usage. Browser profiling and owner acceptance remain outstanding; complete performance resolution is not claimed.
+
+## [0.1.0-dev.22] — Blacklist, tabbed view, local wallpaper and dislike counts
+
+- Added the Blacklist Manager with blacklist/whitelist, wildcard matching, quick-add buttons, comment/Shorts controls and direct-watch owner handling.
+- Added Tabbed View for description, comments and related videos, with six tab-order previews. It is mutually exclusive with Comments Beside Video.
+- Added local custom wallpaper upload. Images are resized/compressed and stored in extension-local storage; no remote image host is used.
+- Added read-only Return YouTube Dislike count display. It reads the public votes endpoint and does not submit votes.
+- Added a static audit of all 78 Advanced Control Panel source plugins.
+- Age-restriction bypass was not integrated: the supplied source forwards captured Google authorization headers to a third-party account proxy.
+- CI run [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094) passed `npm run check`, 90/90 tests, Chrome build and Firefox build. The workflow now uses `actions/upload-artifact@v7.0.2`, removing the Node 20 / `punycode` / `url.parse()` deprecation warnings. Artifacts: [Chrome 15963132797](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963132797), SHA-256 `ca72f95f162f23f1e6dfbf3074127da35f09a73716348c52813c4ed84ffa8218`; [Firefox 15963212592](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47592540094/artifacts/15963212592), SHA-256 `8f229a535c46ce25bc9d30f83b7d6e1a2f6e8eb8d2d0cde2a6f916525b264a9b`. Live YouTube acceptance remains pending.
+
+## [0.1.0-dev.21]
+
+### Live acceptance follow-up — 2026-12-06
+
+The owner tested the dev.21 package after the CI run. Cross-tab module/setting synchronization passed (with variable propagation delay); the three independent Other-tab sections passed; and all six visual watch-layout previews passed. Toolbar icon states failed in live use, import-difference red markers did not appear, and Quick Access / Shared API Key / Settings Import controls were also visible in Features instead of only in Other. These were open defects at the time of the dev.21 test. Code-level corrections are included in dev.22; the owner must retest them in Chrome and Firefox before PR #5 is merged.
+ — Cross-tab synchronization and visual settings feedback
+
+### Fixed
+- Correct backup-version parsing so imported app versions are compared as semantic version strings rather than falling back to `0.0.0`.
+- Separate module-introduction markers from setting-introduction markers; each red marker now belongs only to the module or setting introduced after the imported backup.
+- Reconcile the toolbar icon from the active tab's actual panel visibility when the background worker starts, a tab becomes active, or navigation completes.
+- Synchronize module enablement, stored module settings, panel position, pinned modules, the shared API key and import-difference marker state across open YouTube tabs.
+
+### Changed
+- Replace text chips in the six watch-layout choices with miniature visual column previews.
+- Remove the shared card/bubble treatment from the three independent Other-tab sections.
+- Keep the supplied 21 toolbar PNG assets and seven size variants.
+
+### Verification
+- GitHub Actions [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed: `npm run check`, 77/77 tests, Chrome build and Firefox build.
+- Chrome artifact [15954728526](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954728526) — SHA-256 `5b1cb3128ef760181f4ba983de7004dc541ee61b3e8fc8f348d0e2466fa01285`.
+- Firefox artifact [15954991346](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068/artifacts/15954991346) — SHA-256 `db2db0b8afdeb35691a4329711cce4422960e3612b41d5854d418c6df6abb84b`.
+- Both ZIPs inspected: 51 files each, 21 PNG icons, all manifest icon paths present, and all seven icon dimensions valid. Live Chrome and Firefox acceptance is still required.
+
+## [0.1.0-dev.20] — Panel communication, Other accordions and import-diff feedback
+
+### Fixed
+- Normalize the `Extension context invalidated` storage failure into a single actionable message. When an extension update/reload invalidates an existing content-script context, the affected YouTube tab must be refreshed; an invalidated context cannot re-register its listeners by itself.
+- Vertically center the active/passive control alongside the panel header buttons.
+- Replace click-count-based red markers with one-time import-difference markers.
+
+### Changed
+- The Other tab now has three independent collapsible sections: Quick Access, Shared API Key, and Settings Import/Export.
+- Red markers are generated only after importing a backup, and only for modules/settings introduced after that backup's recorded app version. They remain visible for the first panel session and are permanently cleared when that session closes.
+- Keep per-tab toolbar icon state and all seven supplied icon sizes in both browser manifests.
+
+### Verification
+- GitHub Actions [47565002839](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839) passed: `npm run check`, 76/76 tests, Chrome build and Firefox build.
+- Chrome artifact [15952110352](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15952110352) — SHA-256 `ae4c4b756d88798fd41c49e691a02446134a977797e16dc8110d570ded3fb098`.
+- Firefox artifact [15951801291](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47565002839/artifacts/15951801291) — SHA-256 `67c5608c50840cf2ccb6a2c5486334c89987b6235212d681c951e497ab28b2d9`.
+- Both ZIPs inspected: 51 entries each, 21 PNG icons, all referenced icon files present and all seven icon dimensions valid. Live Chrome/Firefox YouTube acceptance remains unperformed.
 
 ## [0.1.0-dev.19] — Active/passive lifecycle, column ordering and settings backup
 
@@ -229,3 +499,16 @@ This file records user-visible changes and repository history. Newest entries ap
 ## Version history note
 
 The repository history did not contain a separate dev.3 version increment. No dev.3 changes are invented or listed.
+
+
+## [0.1.0-dev.25] — Shared DOM Mutation Bus foundation
+
+### Added
+- Added `YTMH.DOMMutationBus`, sharing one MutationObserver per DOM root.
+- Added selector subscriptions, unioned attribute filters, shallow-by-default matching, opt-in `deep: true`, callback error isolation, and unsubscribe/cleanup.
+- Registered the shared bus in Chrome and Firefox content-script manifests.
+- Migrated Subscribed Channel Highlighter and Subscriptions-only Feed to the shared bus, replacing their independent observers with subscription/unsubscribe lifecycle management.
+- Added tests for observer sharing, attribute filtering, shallow/deep matching, and subscription cleanup.
+
+### Scope note
+- Other feature modules have not yet migrated; further migrations will be incremental and separately regression-tested.

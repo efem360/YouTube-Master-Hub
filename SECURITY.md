@@ -1,5 +1,8 @@
 # Güvenlik Politikası
 
+> **Güncel temel (2026-12-10):** dev.41 · dal `feature/dev33-compact-ai-panel` · PR #8 açık/birleştirilmemiş. Sürüm kayıtları [CHANGELOG.tr.md](CHANGELOG.tr.md), açık güvenlik işleri [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içindedir. Canlı Chrome/Firefox kabulü tamamlanmış değildir.
+
+
 ## Desteklenen sürümler
 
 Güvenlik düzeltmeleri en güncel geliştirme dalını ve yayımlanmış en güncel kararlı sürümü hedefler. Henüz kararlı sürüm yayımlanmamıştır.
@@ -20,4 +23,12 @@ Açık ayrıntılarını herkese açık issue içinde yayımlamayın. Depoda Git
 
 ## Bilinen inceleme alanları
 
+Dev.41 Anti-Translate için kaynak kökeni/bağımsız userscript eşlemesi, seçenek bazlı DOM geri yükleme ve document-wide observer maliyeti hâlâ incelenmelidir. Ayrıntılar: [CHANGELOG.tr.md](CHANGELOG.tr.md) ve [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içinde izlenir.
+
 Kaynak seviyesindeki riskler ve taşıma engelleri [Modül envanteri](docs/MODULES.md) ile [Lisans incelemesi](docs/LICENSING.md) içinde tutulur.
+
+## Current data-flow notes
+
+- Custom wallpaper images are compressed and stored in extension-local storage; the feature does not upload them to an image host.
+- Return YouTube Dislike makes read-only requests to `returnyoutubedislikeapi.com`; it does not submit votes.
+- The supplied age-restriction bypass source captures Google authorization headers and sends them to a third-party account proxy. That behavior is excluded from the extension until a privacy-safe design is available.
