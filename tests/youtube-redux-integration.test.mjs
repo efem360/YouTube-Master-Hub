@@ -119,3 +119,19 @@ test("Redux and incompatible watch-layout modules reject simultaneous activation
   assert.ok(tabbed.includes("ytmh-tabbed-watch-layout-enabled"));
   assert.ok(visibility.includes("ytmh-watch-layout-visibility-active"));
 });
+
+
+test("Redux DOM waits are event-driven and short polling loops are reduced", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  const waitStart = source.indexOf("function waitForElement(");
+  const waitEnd = source.indexOf("\nfunction alignItems()", waitStart);
+  assert.ok(waitStart >= 0 && waitEnd > waitStart);
+  const waitBlock = source.slice(waitStart, waitEnd);
+  assert.match(waitBlock, /new MutationObserver\(check\)/);
+  assert.match(waitBlock, /attributeFilter: \["aria-label", "hidden", "page-subtype"\]/);
+  assert.doesNotMatch(waitBlock, /setInterval\(\(\) => \{/);
+  assert.match(source, /const retryInterval = 50/);
+  assert.match(source, /fixLikes\(\);\s*\}, 100\)/);
+  assert.doesNotMatch(source, /setInterval\(addOldAutoplay,\s*10\)/);
+  assert.match(source, /function clearStoredIntervals\(\)[\s\S]*?typeof pending === "function"/);
+});

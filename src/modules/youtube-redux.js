@@ -3308,34 +3308,62 @@ function confirmIt() {
 }
 
 function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000) {
-	let wait = setInterval(() => {
-		let element = document.querySelector(selector);
+	let observer = null;
+	let fallbackInterval = null;
+	let timeoutId = null;
+	let active = true;
 
-		if (element != null) {
-			stopInterval(wait);
-			callback();
-		}
-	}, interval);
-
-	let stopInterval = (interval) => {
-		clearInterval(interval);
-		wait = undefined;
-		let index = intervalsArray.indexOf(interval); //get index of and remove the previously added interval from array when it's cleared
-		if (index !== -1) {
-			intervalsArray.splice(index, 1);
-		}
+	const cleanup = () => {
+		if (!active) return;
+		active = false;
+		observer?.disconnect();
+		if (fallbackInterval !== null) clearInterval(fallbackInterval);
+		if (timeoutId !== null) clearTimeout(timeoutId);
+		const index = intervalsArray.indexOf(cleanup);
+		if (index !== -1) intervalsArray.splice(index, 1);
 	};
 
-	if (timeout) {
-		setTimeout(() => {
-			if (wait) {
-				stopInterval(wait);
-				log(`Did not find ${selector} after ${timeout}ms (${callback.name})`);
-			}
-		}, timeout);
+	const check = () => {
+		if (!active) return false;
+		let element = null;
+		try {
+			element = document.querySelector(selector);
+		} catch (error) {
+			cleanup();
+			log(`Invalid selector in waitForElement (${callback.name}): ${error}`);
+			return false;
+		}
+		if (!element) return false;
+		cleanup();
+		callback();
+		return true;
+	};
+
+	// Check synchronously first, then wait for DOM changes instead of polling
+	// every 10 ms. Attribute observation is limited to attributes used by the
+	// selectors that depend on visibility, labels or YouTube page subtype.
+	if (check()) return;
+	const root = document.documentElement || document;
+	if (typeof MutationObserver === "function" && root) {
+		observer = new MutationObserver(check);
+		observer.observe(root, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["aria-label", "hidden", "page-subtype"]
+		});
+	} else {
+		fallbackInterval = setInterval(check, Math.max(250, Number(interval) || 250));
 	}
 
-	intervalsArray.push(wait); //add current interval to array
+	if (timeout > 0) {
+		timeoutId = setTimeout(() => {
+			if (!active) return;
+			cleanup();
+			log(`Did not find ${selector} after ${timeout}ms (${callback.name})`);
+		}, timeout);
+	}
+	intervalsArray.push(cleanup);
 }
 
 function alignItems() {
@@ -3399,7 +3427,7 @@ function changeLikesCounter() {
 
 	const loop = setInterval(() => {
 		fixLikes();
-	}, 20);
+	}, 100);
 
 	setTimeout(() => {
 		if (loop != undefined) {
@@ -3492,7 +3520,7 @@ function recalculateVideoSize() {
 		let checkingTimeout;
 		let retryTimeout = 2500; 
 		let retryCount = 0;
-		let retryInterval = 10;
+		const retryInterval = 50;
 		let checkingVideo = setInterval(() => { //check in loop for X seconds if player size is correct; reset checking if it's not; applied to fix initial page elements load
 			let progressBar = document.querySelector('ytd-watch-flexy #movie_player:not(.ytp-delhi-modern) .ytp-chrome-bottom');
 			let leftEdgeDistancePlayer = document.querySelector('#player-container-outer').getBoundingClientRect().x;
@@ -3765,7 +3793,9 @@ function addMissingVideoPageElements() {
 
 function clearStoredIntervals() {
 	while (intervalsArray.length) {
-		clearInterval(intervalsArray.pop());
+		const pending = intervalsArray.pop();
+		if (typeof pending === "function") pending();
+		else clearInterval(pending);
 	}
 }
 
@@ -3953,10 +3983,10 @@ function hideThanks() {
 }
 
 function moveAutoplay() {
-	let autoInterval = setInterval(addOldAutoplay, 10);
-	setTimeout(() => {
-		clearInterval(autoInterval);
-	}, 10000);
+	addOldAutoplay();
+	if (!document.querySelector('[data-tooltip-target-id="ytp-autonav-toggle-button"]')) {
+		waitForElement('[data-tooltip-target-id="ytp-autonav-toggle-button"]', 250, addOldAutoplay, 10000);
+	}
 }
 
 function addOldAutoplay() {
@@ -3972,6 +4002,7 @@ function addOldAutoplay() {
 	if (window.location.href.includes('&list') || reduxAutoplay || !document.querySelector('[data-tooltip-target-id="ytp-autonav-toggle-button"]')) return;
 
 	const relatedContainer = document.querySelector('#secondary-inner.ytd-watch-flexy #related #items ytd-item-section-renderer #contents') || document.querySelector('#secondary-inner.ytd-watch-flexy #related #items');
+	if (!relatedContainer) return;
 	const relatedContainerParent = relatedContainer.parentElement;
 	const originalAutoplay = document.querySelector('[data-tooltip-target-id="ytp-autonav-toggle-button"]');
 	const upNext = document.querySelector('.ytp-autonav-endscreen-upnext-header');

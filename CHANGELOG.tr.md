@@ -1,3 +1,11 @@
+## 0.1.0-dev.48 — Redux DOM bekleme ve kısa aralıklı döngü optimizasyonu
+
+- Redux `waitForElement()` artık 10 ms aralıklarla sürekli `querySelector` çalıştırmak yerine MutationObserver ile DOM değişikliklerini bekler. Bekleme zaman aşımı ve modül gezinme temizliği korunur.
+- Gözlemci beklemeleri, `clearStoredIntervals()` üzerinden kapatılabilir ve zaman aşımı gerçekleştiğinde temizlenir.
+- Otomatik oynatma taşıma özelliğindeki 10 ms / 10 saniyelik polling kaldırıldı; gerekli düğme DOM'a eklendiğinde işlem tetiklenir.
+- Beğeni metni düzeltme aralığı 20 ms'den 100 ms'ye, oynatıcı yeniden boyutlandırma kontrol aralığı 10 ms'den 50 ms'ye çıkarıldı.
+- Bu düzenlemeler Redux kaynak kodundaki kısa aralıklı DOM sorgularını azaltmayı hedefler. Gerçek fan/CPU etkisi kullanıcı tarayıcısında yeniden ölçülmelidir.
+
 ## 0.1.0-dev.47 — Redux uyumluluğu ve panel ayar menüsü
 
 - Paneldeki tanımsız `focusedPanelInputs` referansı tanımlandı; metin ve sayısal ayar alanlarının focus/blur olayları artık ReferenceError üretmez.
