@@ -55,6 +55,10 @@ The archived inputs above are not copied by `scripts/build.mjs`. This notice is 
 
 The isolated prototype under `experiments/adblock-rust/` uses the `adblock-rs` npm package v0.13.5 for Node.js-only parser and matcher tests. Upstream: https://github.com/brave/adblock-rust. License: MPL-2.0. This package is not a production dependency and is not copied into Chrome or Firefox builds.
 
+### uBlock Origin scriptlet implementation sources — GPL-3.0-or-later
+
+The isolated CI converter imports the pinned uBlock Origin scriptlet ES-module graph at commit `7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500` and creates temporary adblock-rust resource descriptors for native tests. Generated source is not committed or included in browser packages. Any future distribution of generated implementations requires a separate GPL compatibility and notice review. Upstream: https://github.com/gorhill/uBlock
+
 ### uBlock Origin uAssets filter fixtures — GPL-3.0
 
 `experiments/adblock-rust/fixtures/uassets-youtube.txt` contains a small compatibility sample copied from `uBlockOrigin/uAssets/filters/quick-fixes.txt`, pinned to commit `fc08b28196e22052fe67565f6da193dddbf51e87`. Upstream: https://github.com/uBlockOrigin/uAssets. License: GPL-3.0. The license text is available in `sources/licenses/GPL-3.0.txt`. These fixtures are not included in the extension build.
