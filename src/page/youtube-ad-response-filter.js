@@ -166,8 +166,8 @@
     // response-text layer. This is a bounded, endpoint-only equivalent.
     if (url.pathname === "/youtubei/v1/get_watch") {
       const rewritten = text
-        .replace(/"adPlacements"\\s*:/g, '"no_ads":')
-        .replace(/"adSlots"\\s*:/g, '"no_ads":');
+        .replace(/"adPlacements"\s*:/g, '"no_ads":')
+        .replace(/"adSlots"\s*:/g, '"no_ads":');
       if (rewritten !== text) {
         notifyFilteredResponse(url);
         return rewritten;
