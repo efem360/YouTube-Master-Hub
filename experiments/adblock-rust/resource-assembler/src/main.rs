@@ -27,6 +27,7 @@ fn main() {
     }
 
     let scriptlet_count = scriptlet_resources.len();
+    let redirect_resource_count = resources.len();
     resources.extend(scriptlet_resources);
     assert!(!resources.is_empty(), "resource assembly returned no resources");
 
@@ -38,6 +39,8 @@ fn main() {
         .expect("assembled noop.js content must be valid base64");
     let decoded_text = String::from_utf8(decoded)
         .expect("assembled noop.js content must be UTF-8");
+    let noop_aliases = noop.aliases.clone();
+    let noop_bytes = decoded_text.len();
     assert!(decoded_text.contains("(function()"),
         "assembled noop.js content does not match the pinned source file");
 
@@ -74,10 +77,10 @@ fn main() {
 
     println!(
         "{{\"redirect_resource_count\":{},\"scriptlet_resource_count\":{},\"untrusted_json_prune\":true,\"untrusted_trusted_scriptlet_blocked\":true,\"trusted_inbound_object_injected\":true,\"noop_js_aliases\":{:?},\"noop_js_bytes\":{},\"result\":\"ok\"}}",
-        resources.len() - scriptlet_count,
+        redirect_resource_count,
         scriptlet_count,
-        noop.aliases,
-        decoded_text.len()
+        noop_aliases,
+        noop_bytes
     );
 }
 
