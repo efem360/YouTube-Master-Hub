@@ -7,3 +7,4 @@ publish = false
 [dependencies]
 adblock = { version = "=0.13.6", features = ["resource-assembler"] }
 base64 = "0.23"
+serde_json = "1"
