@@ -1,6 +1,10 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.43` sürümündedir. [GitHub Actions CI #48609973811](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48609973811), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
+> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.44` sürümündedir. [GitHub Actions CI #48609973811](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48609973811), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
+
+## Araç çubuğu ikon yolu düzeltmesi — dev.44
+
+Firefox'ta background betiği `src/background.js` konumunda çalışırken `action.setIcon()` çağrısına verilen `icons/...` göreli yolu bazı Firefox çözümleme davranışlarında `src/icons/...` konumuna göre yorumlanabilir. Dosyalar ise eklenti kökündeki `icons/` klasöründedir. Dinamik ikon haritası ve 16 px yedek yol bu nedenle `/icons/...` biçiminde kök dizine sabitlendi. Bu hata, dosyanın depoda bulunmasına rağmen yüklenememesiyle uyumludur. Otomatik test yol biçimini denetler; canlı tarayıcı kabulü ayrıca yapılmalıdır.
 
 ## Araç çubuğu, kalıcı sürüm işaretleri ve performans tanılaması — dev.43
 
