@@ -17,6 +17,7 @@ test("toolbar click is acknowledged, queued during bootstrap, and has a storage 
   assert.match(entry, /pendingPanelToggle = !pendingPanelToggle/);
   assert.match(entry, /tabToken: diagnosticsTabToken/);
   assert.ok(entry.includes("toggleRequest.tabToken === diagnosticsTabToken"));
+  assert.match(entry, /sendResponse\?\.\(\{ active: hubActive, visible: panel\?\.isVisible\(\) === true, ready: Boolean\(panel\), tabToken: diagnosticsTabToken \}\)/);
   assert.match(entry, /sendResponse\?\.\(\{ ok: true, visible: panel\.isVisible\(\) \}\)/);
   assert.match(entry, /if \(pendingPanelToggle\)[\s\S]*panel\.toggle\(\)/);
 });
@@ -26,10 +27,14 @@ test("toolbar icons use per-tab state and a single-image fallback", async () => 
   assert.match(background, /visible: makeIcon\("active"\)/);
   assert.match(background, /active: makeIcon\("closed"\)/);
   assert.match(background, /passive: makeIcon\("passive"\)/);
-  assert.ok(background.includes("`/icons/panel-${state}-${size}.png`"));
-  assert.ok(background.includes('"/icons/panel-" +'));
+  assert.match(background, /extensionApi\.runtime\.getURL\(`icons\/panel-\$\{state\}-\$\{size\}\.png`\)/);
+  assert.match(background, /extensionApi\.runtime\.getURL\("icons\/panel-" \+/);
   assert.match(background, /action\.setIcon\(\{ tabId, path: ICONS\[state\] \}\)/);
   assert.ok(background.includes('"-16.png"'));
+  assert.match(background, /const tabUrl = typeof tab\.url === "string" \? tab\.url : ""/);
+  assert.match(background, /tabSupported\.delete\(tab\.id\)/);
+  assert.match(background, /tabSupported\.set\(tab\.id, true\)/);
+  assert.match(background, /extensionApi\.tabs\.get\(tab\.id\)/);
   assert.match(background, /toolbar icon update failed/);
 });
 
