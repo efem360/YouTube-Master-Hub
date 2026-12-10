@@ -4,7 +4,7 @@
 
 Bu katalog, **efem360 YouTube Kontrol Paneli** projesinin ana kaynak havuzundan alınan **23 JavaScript dosyasını** açıklar. Ayrıca sağlanan beş dosya da aynı `sources/` klasöründe bulunur; bunların köken bilgisi [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md) içindedir. Kök arşivde dev.22 için eklenen iki bağımsız userscript ile toplam 30 JavaScript dosyası bulunur; sekiz ham girdi ayrıca `incoming/` altında korunur.
 
-Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur. Proje sahibi lisans başlıklarının hayali olduğunu ve çalışmanın kendisine ait olduğunu belirtmiştir; aşağıdaki MIT/GPL ifadeleri yalnızca dosya başlıklarında yazan metni tanımlar, gerçek lisans beyanı veya aktarım engeli değildir. Bu dosyalar referans kaynağıdır; YouTube Master Hub WebExtension tarafından doğrudan yüklenmez.
+Her JavaScript dosyasının özgün userscript metadata başlığı korunmuştur. Başlıklar ve proje sahibi beyanları yazarlık veya lisans durumunun kesin kanıtı değildir. İncelemede belirlenen üçüncü taraf kökenleri [docs/LICENSING.tr.md](../docs/LICENSING.tr.md), [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) ve [çözümlenmemiş köken listesinde](../docs/UNRESOLVED-SOURCES.tr.md) kayıtlıdır. Bu dosyalar referans girdileridir; WebExtension tarafından doğrudan yüklenmez.
 
 ## Ana kaynak envanteri
 
@@ -67,7 +67,7 @@ Aşağıdaki bilgiler eski Tampermonkey-Scripts projesinin bağlamını açıkla
 - Yorum Sütunu ve Temizlik Düzeni, mevcut Yorumları Yana Taşı CSS'siyle örtüşüyordu.
 - YouTube Music Kontrol Merkezi `music.youtube.com` alanını hedefliyordu.
 
-Mevcut WebExtension taşıma durumu [docs/MODULES.md](../docs/MODULES.md) içinde tutulur.
+Mevcut WebExtension taşıma durumu [docs/MODULES.md](../docs/MODULES.md) içinde tutulur. Lisans ve kaynak kökeni konuları ayrıca [docs/LICENSING.tr.md](../docs/LICENSING.tr.md) ve [docs/UNRESOLVED-SOURCES.tr.md](../docs/UNRESOLVED-SOURCES.tr.md) içinde izlenir.
 
 ## Teknik notlar
 
@@ -99,7 +99,7 @@ Bu dört dosya kaynak arşivine eklendi. Çalışan WebExtension karşılıklar�
 
 ## 0.1.0-dev.15 kaynak taşıma kaydı
 
-başlığında MIT yazan ancak proje sahibi tarafından hayali olduğu belirtilen `efem360 Master-Hub.js` v2.2.0 kaynağından dört ayrı CSS özelliği yeniden yazıldı: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Özgün kaynak değiştirilmedi. Bu özelliklerin YouTube üzerindeki canlı kabul testleri bekleniyor. Başlığında GPL-3.0 yazan ayrı Yorum Sütunu ve Temizlik Düzeni kaynağı kopyalanmadı; bu başlık proje sahibi beyanına göre gerçek lisans bilgisi değildir.
+`efem360 Master-Hub.js` v2.2.0 kaynağından çeşitli CSS davranışları yeniden uygulandı. Özgün dosyanın başlığı korunur ancak sahiplik/lisans kanıtı olarak kabul edilmez. Ayrıntılar için [özellik envanteri](../docs/MODULES.tr.md), [lisans kaydı](../docs/LICENSING.tr.md) ve [çözümlenmemiş köken listesine](../docs/UNRESOLVED-SOURCES.tr.md) bakın.
 
 ## dev.16 ve dev.17 kaynak aktarım notları
 
