@@ -662,12 +662,12 @@
         const average = acknowledgements.length
           ? (acknowledgements.reduce((sum, value) => sum + value, 0) / acknowledgements.length).toFixed(1)
           : "—";
-        diagnosticsOutput.textContent += "\n\nSekmeler arası storage.onChanged: " +
+        diagnosticsOutput.textContent += "\n\nSekmeler arası ayar senkronizasyonu: " +
           acknowledgements.length + " YouTube sekmesi yanıtladı; min/ortalama/maks " +
           (acknowledgements.length
             ? Math.min(...acknowledgements) + " / " + average + " / " + Math.max(...acknowledgements) + " ms"
             : "yanıt alınamadı");
-        diagnosticsOutput.textContent += "\nNot: Bu ölçüm, açık YouTube sekmelerindeki storage.onChanged teslimatını örnekler; tarayıcının genel CPU kullanımını ölçmez.";
+        diagnosticsOutput.textContent += "\nNot: Bu ölçüm, açık YouTube sekmelerinde storage.onChanged olayından modül ayarlarının uygulanmasına kadar geçen süreyi örnekler; tarayıcının genel CPU kullanımını ölçmez.";
       } catch (error) {
         diagnosticsOutput.textContent = "Ölçüm alınamadı: " + errorText(error, "Bilinmeyen hata");
       } finally {
