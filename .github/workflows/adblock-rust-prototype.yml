@@ -156,7 +156,7 @@ jobs:
           done
 
       - name: Install Chrome and Firefox
-        uses: browser-actions/setup-chrome@v1
+        uses: browser-actions/setup-chrome@v2
 
       - name: Install Firefox
         uses: browser-actions/setup-firefox@v1
