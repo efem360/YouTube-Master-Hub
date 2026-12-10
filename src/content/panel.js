@@ -902,6 +902,49 @@
                 setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
               } finally { input.disabled = false; }
             });
+          } else if (setting.type === "number" || setting.type === "text") {
+            const wrap = document.createElement("div");
+            wrap.className = "setting-control";
+            const control = document.createElement("input");
+            control.type = setting.type === "number" ? "number" : "text";
+            control.className = "setting-number";
+            control.value = String(setting.value ?? "");
+            control.setAttribute("aria-label", setting.label);
+            if (setting.type === "number") {
+              control.min = String(setting.min ?? 1);
+              control.max = String(setting.max ?? 100);
+              control.step = String(setting.step ?? 1);
+            } else {
+              control.maxLength = Number(setting.maxLength || 80);
+              control.placeholder = setting.placeholder || "Değer girin";
+            }
+            const apply = document.createElement("button");
+            apply.type = "button";
+            apply.className = "setting-apply";
+            apply.textContent = "Onayla";
+            const save = async () => {
+              const raw = control.value.trim();
+              const numeric = setting.type === "number" ? Number(raw) : null;
+              if (!raw || (setting.type === "number" && (!Number.isFinite(numeric) || numeric < Number(control.min) || numeric > Number(control.max)))) {
+                setStatus(setting.label + ": geçerli bir değer girin."); return;
+              }
+              if (setting.type === "text" && raw.length > control.maxLength) {
+                setStatus(setting.label + ": metin çok uzun."); return;
+              }
+              control.disabled = apply.disabled = true;
+              try {
+                await onConfigure(module.id, setting.key, raw);
+                setting.value = raw;
+                setStatus(setting.label + " kaydedildi.");
+              } catch (error) {
+                control.value = String(setting.value ?? "");
+                setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
+              } finally { control.disabled = apply.disabled = false; }
+            };
+            apply.addEventListener("click", save);
+            control.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); save(); } });
+            wrap.append(control, apply);
+            card.append(wrap);
           } else {
             const isBoolean = (setting.options || []).length === 2 && setting.options.some(option => option.value === "on") && setting.options.some(option => option.value === "off");
             let control;
