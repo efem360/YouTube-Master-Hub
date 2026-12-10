@@ -41,8 +41,19 @@ def wait_result(driver, browser_name):
                 checks = details.get("checks", {})
                 if not checks or not all(value is True for value in checks.values()):
                     raise RuntimeError(f"{browser_name} reported incomplete checks: {details}")
+                driver.execute_script(
+                    "window.postMessage({type: 'YTMH_RUN_STATIC_MAIN_WORLD_PROBE'}, '*'); "
+                    "document.dispatchEvent(new CustomEvent('YTMH_RUN_STATIC_MAIN_WORLD_PROBE'));"
+                )
+                time.sleep(0.25)
+                spoof_count = driver.execute_script(
+                    "return document.documentElement.dataset.ytmhMainWorldProbeCount || '';"
+                )
+                if spoof_count != "1":
+                    raise RuntimeError(f"{browser_name} page-origin spoof changed bridge state: {spoof_count!r}")
                 print(json.dumps({"browser": browser_name, "version": driver.capabilities.get("browserVersion"),
-                                  "status": last["status"], "checks": checks}, sort_keys=True))
+                                  "status": last["status"], "checks": checks,
+                                  "page_spoof_rejected": True}, sort_keys=True))
                 return
         except Exception:
             raise
