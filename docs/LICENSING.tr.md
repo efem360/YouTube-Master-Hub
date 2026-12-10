@@ -20,7 +20,7 @@ Kaynak başlığı incelenmesi gereken bir delildir; tek başına sahiplik veya 
 - `sources/incoming/efem360 YouTube Beğenmeme Sayacı.js`: Return YouTube Dislike 3.2.2 ile eşleşen kod ve GPL-3.0 kökeni içerir. Yalnızca arşivdedir; mevcut derlemeye girmez.
 - `sources/incoming/efem360 YouTube Gelişmiş Kontrol Paneli.js`: Nova YouTube yapıları içerir; kesin upstream diff'i tamamlanana kadar muhtemel Apache-2.0 türevi arşiv girdisi olarak ele alınır. Yalnızca arşivdedir.
 
-WebExtension kaynak incelemesinde ilgili modüllerde SponsorBlock veya DeArrow kaynak kodunun doğrudan kopyalandığı tespit edilmedi. API/veri koşulları yazılım lisanslarından ayrıdır.
+WebExtension kaynak incelemesinde ilgili modüllerde SponsorBlock veya DeArrow kaynak kodunun doğrudan kopyalandığı tespit edilmedi. API/veri koşulları yazılım lisanslarından ayrıdır. Arşiv girdileri için [ayrı kaynak arşivi bildirim kaydı](../sources/THIRD-PARTY-NOTICES.md) ve RYD kaynağının kullandığı GPL-3.0 metni eklenmiştir.
 
 ## API ve servis atıfları
 
