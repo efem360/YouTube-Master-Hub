@@ -8,10 +8,10 @@ Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunm
 | Dosya | Başlık metadata'sı | Özellik ailesi | Aktarım notları |
 |---|---|---|---|
 | Master-Hub.js | 2.2.0 / Kemal Kalender | Ek Master Hub görüntüsü | JavaScript gövdesi efem360 Master-Hub.js ile birebir aynıdır; yalnızca metadata başlığı farklıdır. |
-| Youtube Music Control paneli.js | 7.0.0 / başlıkta Berumic yazıyor | YouTube Music kontrol paketi | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. Birleştirmeden önce benzersiz oynatma, EQ, tema, yüzen arayüz ve önbellek işlevlerini ana Music kaynağıyla karşılaştır. |
-| Youtube Otomatik Soru Sordur.js | 0.19 / incelenen başlıkta yazar alanı belirlenemedi | Otomatik Özet / Ask otomasyonu | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. İstemleri, oynatma listesi yönetimini, sohbet kontrollerini, kuyruk eylemlerini ve kısayolları ana Özetleyici kaynağıyla karşılaştır. |
-| Youtube Abone Kontrolü yap.js | 36.19 / başlıkta nagomi yazıyor | Abonelik kontrolü ve senkronizasyonu | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. API sayfalamasını, iframe yedeğini, senkronizasyon zamanlamasını ve kayıt temizliğini vurgulayıcı kaynakla karşılaştır. |
-| YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js | 3.0 / başlıkta Nyvronis yazıyor | Yalnızca abonelik öneri filtresi | Proje sahibi çalışmanın kendisine ait olduğunu belirtmiştir. Transliterasyonu, ad eşleşmesini, sayfa kapsamını ve abonelik payload çıkarımını ana filtre kaynağıyla karşılaştır. |
+| Youtube Music Control paneli.js | 7.0.0 / başlıkta Berumic yazıyor | YouTube Music kontrol paketi | Köken ve lisans/izin çözümlenmemiştir; ayrı köken listesine bakın. Birleştirmeden önce oynatma, EQ, tema, yüzen arayüz ve önbellek işlevlerini ana Music kaynağıyla karşılaştır. |
+| Youtube Otomatik Soru Sordur.js | 0.19 / incelenen başlıkta yazar alanı belirlenemedi | Otomatik Özet / Ask otomasyonu | Yazar ve kaynak kökeni belirlenmemiştir; ayrı köken listesine bakın. İstemleri, oynatma listesi yönetimini, sohbet kontrollerini, kuyruk eylemlerini ve kısayolları ana Özetleyici kaynağıyla karşılaştır. |
+| Youtube Abone Kontrolü yap.js | 36.19 / başlıkta nagomi yazıyor | Abonelik kontrolü ve senkronizasyonu | Köken ve lisans/izin çözümlenmemiştir; ayrı köken listesine bakın. API sayfalamasını, iframe yedeğini, senkronizasyon zamanlamasını ve kayıt temizliğini vurgulayıcı kaynakla karşılaştır. |
+| YouTube önerilerini yalnızca abone olunan kanallarla sınırlandırın.js | 3.0 / başlıkta Nyvronis yazıyor | Yalnızca abonelik öneri filtresi | Köken ve lisans/izin çözümlenmemiştir; ayrı köken listesine bakın. Transliterasyonu, ad eşleşmesini, sayfa kapsamını ve abonelik payload çıkarımını ana filtre kaynağıyla karşılaştır. |
 
 ## Sahiplik ve metadata
 
