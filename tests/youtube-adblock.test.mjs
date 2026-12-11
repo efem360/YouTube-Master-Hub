@@ -130,7 +130,7 @@ test("ad blocker is enabled by default and exposes independent settings", async 
   assert.match(source, /networkRulesActive/);
   assert.match(source, /ytd-companion-slot-renderer/);
   assert.match(source, /ytd-companion-ad-renderer/);
-  assert.match(source, /İşlenen yanıtlar \(reklam adedi değildir\)/);
+  assert.match(source, /Filtre durumu ve işlenen yanıtlar/);
   assert.doesNotMatch(source, /setInterval\s*\(/);
   assert.match(source, /if \(!active \|\| !autoSkip\) return;/);
 });
