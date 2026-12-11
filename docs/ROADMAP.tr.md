@@ -4,7 +4,7 @@
 
 ## Güncel temel — dev.56 / main
 
-dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
+dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48901454544](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901454544) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
 
 Tamamlanan kaynak kodu düzeltmeleri:
 - Premium logosunun yanlışlıkla varsayılan YouTube logosu olarak algılanmasına neden olan ortak oynat simgesi kontrolü değiştirildi. Artık Premium yazı işareti aranıyor; eski Premium betiğinin kullandığı logo hedefi de kapsanıyor.
