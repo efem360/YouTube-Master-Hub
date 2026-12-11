@@ -1,3 +1,13 @@
+## 0.1.0-dev.49 — Ayar kartı davranışı, rehber ve YouTube DOM hata düzeltmeleri
+
+- Eski YouTube Arayüzü ayar kartına tıklamak artık ayarı değiştirmez; yalnızca açıklamasını gösterir. Ayar yalnızca kendi anahtarına/seçim alanına müdahale edildiğinde değişir.
+- Ayar değişiklikleri otomatik sayfa yenilemesi yapmaz. Kaydedilen seçeneklerin uygulanması için gerekiyorsa kullanıcı sayfayı kendisi yeniler.
+- Depolama senkronizasyonu, Eski YouTube Arayüzü'nü ayar değişiminde durdurup yeniden başlatmaz.
+- Kurulum Rehberi düğmesi gerçek bir rehber içeriği açar; dahili kurulum bayrağı kullanıcı ayarlarından kaldırılmıştır.
+- Kullanıcıya görünen Redux adlandırmaları Eski YouTube Arayüzü olarak güncellendi.
+- Video metadata tooltip'i bulunmadığında null `innerText` hatası oluşmaz; video bilgi alanları mevcut değilse işlem güvenli biçimde ertelenir.
+- `alignItems()` player/video öğelerini null kontrolünden önce okumaz; eksik YouTube DOM öğelerini olay tabanlı bekler.
+
 ## 0.1.0-dev.48 — Redux DOM bekleme ve kısa aralıklı döngü optimizasyonu
 
 - Redux `waitForElement()` artık 10 ms aralıklarla sürekli `querySelector` çalıştırmak yerine MutationObserver ile DOM değişikliklerini bekler. Bekleme zaman aşımı ve modül gezinme temizliği korunur.
