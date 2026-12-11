@@ -46,7 +46,7 @@ test("SponsorBlock contribution form is inline, compact and rejects an end marke
 
 test("DeArrow thumbnail cache requests can generate a feed thumbnail and contribution form is inline", async () => {
   const source = await read("src/modules/dearrow.js");
-  assert.ok(source.includes('&generateNow=" + String(isCurrentWatchVideo)'));
+  assert.ok(source.includes("generateNow: String(isCurrentWatchVideo)"));
   assert.match(source, /retryDelays = \[0, 1800, 4000, 8000, 14000\]/);
   assert.match(source, /container\.append\(panel\)/);
   assert.doesNotMatch(source, /container\.append\(launcher,panel\)/);

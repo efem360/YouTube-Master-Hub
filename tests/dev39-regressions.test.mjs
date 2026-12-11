@@ -8,7 +8,7 @@ const sponsorblock = await readFile(new URL("../src/modules/sponsorblock.js", im
 
 test("DeArrow thumbnail cache queues feed-card renders and generates immediately only for the active watch video", () => {
   assert.match(dearrow, /const isCurrentWatchVideo = location\.pathname === "\/watch"/);
-  assert.ok(dearrow.includes('&generateNow=" + String(isCurrentWatchVideo)'));
+  assert.ok(dearrow.includes("generateNow: String(isCurrentWatchVideo)"));
   assert.doesNotMatch(dearrow, /&generateNow=true&isLivestream=false/);
 });
 
