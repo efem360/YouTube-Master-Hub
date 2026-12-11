@@ -162,3 +162,17 @@ test("Eski YouTube Arayüzü safely handles missing video metadata and player no
   assert.ok(align.indexOf("if (!playerElement)") < align.indexOf("playerElement.getBoundingClientRect()"));
   assert.ok(align.indexOf("if (!videoPlayer)") < align.indexOf("videoPlayer.getBoundingClientRect()"));
 });
+
+
+test("Eski YouTube Arayüzü layout retries cannot recurse synchronously", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  const waitStart = source.indexOf("function waitForElement(");
+  const waitEnd = source.indexOf("\nfunction alignItems()", waitStart);
+  const waitBlock = source.slice(waitStart, waitEnd);
+  assert.match(waitBlock, /setTimeout\(\(\) => \{/);
+  assert.doesNotMatch(waitBlock, /cleanup\(\);\s*callback\(\);/);
+  const align = source.slice(source.indexOf("function alignItems()"), source.indexOf("\nfunction changeLikesCounter()"));
+  assert.match(align, /calcPadding <= 0 \|\| calcPadding >= 1000/);
+  assert.match(align, /alignRetry\.startCount <= alignRetry\.maxCount/);
+  assert.doesNotMatch(align, /calcPadding <= 0 \|\| calcPadding >= 1000\) \{ waitForElement/);
+});
