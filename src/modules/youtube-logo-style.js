@@ -132,9 +132,11 @@
 
     function applyPremiumLogo(logo) {
       if (!enabled || settings[0].value !== "premium" ||
-          !logo?.matches?.("ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container")) return;
+          !logo?.matches?.("ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container, ytd-logo > yt-icon > span > div")) return;
 
       const redTargets = collectOpenShadowElements(logo, "ytd-logo");
+      const logoHost = logo.matches?.("ytd-logo") ? logo : logo.closest?.("ytd-logo");
+      if (logoHost && !redTargets.includes(logoHost)) redTargets.push(logoHost);
       if (!redTargets.length) redTargets.push(logo);
       for (const target of redTargets) {
         if (!originalLogoFlags.has(target)) originalLogoFlags.set(target, {
@@ -145,7 +147,7 @@
       }
 
       for (const svg of collectOpenShadowElements(logo, "svg")) {
-        if (svg.querySelector('path[d^="M14.4848 20"]')) continue;
+        if (svg.querySelector('g#youtube-paths_yt19 path[d^="M32.1819 2.10016"]')) continue;
         if (!originalLogos.has(svg)) originalLogos.set(svg, {
           width: svg.getAttribute("width"),
           height: svg.getAttribute("height"),
@@ -168,7 +170,7 @@
 
     function applyPremiumRoot(root) {
       if (!enabled || settings[0].value !== "premium" || !root) return;
-      const selector = "ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container";
+      const selector = "ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container, ytd-logo > yt-icon > span > div";
       const candidates = new Set();
       if (root.nodeType === Node.ELEMENT_NODE && root.matches?.(selector)) candidates.add(root);
       if (root.nodeType === Node.ELEMENT_NODE) {

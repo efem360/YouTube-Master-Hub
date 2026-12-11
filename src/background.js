@@ -167,8 +167,7 @@
         typeof localUserId !== "string" || !/^[A-Za-z0-9]{36}$/.test(localUserId)) {
       return { ok: false, error: "Invalid SponsorBlock vote request." };
     }
-    const publicUserId = await getPublicUserId(localUserId);
-    const queryValues = { UUID: uuid, videoID: videoId, userID: publicUserId };
+    const queryValues = { UUID: uuid, videoID: videoId, userID: localUserId };
     if (validCategoryVote) queryValues.category = category;
     else queryValues.type = String(vote);
     const query = new URLSearchParams(queryValues);
@@ -208,16 +207,19 @@
         segments.length < 1 || segments.length > 20) {
       return { ok: false, error: "Invalid SponsorBlock submission." };
     }
-    const valid = segments.every(item =>
-      item && typeof item.UUID === "string" && /^[A-Za-z0-9]{36}$/.test(item.UUID) &&
-      Array.isArray(item.segment) && item.segment.length === (item.actionType === "poi" ? 1 : 2) &&
-      Number.isFinite(item.segment[0]) && (item.segment.length === 1 || Number.isFinite(item.segment[1])) &&
-      item.segment[0] >= 0 && (item.segment.length === 1 || item.segment[1] > item.segment[0]) &&
-      (item.segment.length === 1 || item.segment[1] <= duration + 0.25) &&
-      categories.has(item.category) && ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType)
-    );
+    const valid = segments.every(item => {
+      if (!item || !Array.isArray(item.segment) || item.segment.length !== 2 ||
+          !Number.isFinite(item.segment[0]) || !Number.isFinite(item.segment[1]) ||
+          item.segment[0] < 0 || item.segment[1] < item.segment[0] ||
+          item.segment[1] > duration + 0.25 || typeof item.description !== "string" ||
+          item.description.length > 200 || !categories.has(item.category) ||
+          !["skip", "mute", "full", "poi", "chapter"].includes(item.actionType)) return false;
+      if (item.actionType === "full") return item.segment[0] === 0 && item.segment[1] === 0;
+      if (item.actionType === "poi") return item.segment[0] === item.segment[1] && item.category === "poi_highlight";
+      if (item.actionType === "chapter") return item.category === "chapter";
+      return item.segment[1] > item.segment[0] && item.description.length === 0;
+    });
     if (!valid) return { ok: false, error: "Invalid SponsorBlock segment data." };
-    const publicUserId = await getPublicUserId(localUserId);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
@@ -227,9 +229,9 @@
         cache: "no-store",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
-          videoID: videoId, userID: publicUserId,
+          videoID: videoId, userID: localUserId,
           segments, videoDuration: duration,
-          userAgent: "YouTube-Master-Hub/0.1.0-dev.35"
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.56"
         }),
         signal: controller.signal
       });
@@ -367,7 +369,6 @@
       return { ok: false, error: "Invalid DeArrow submission." };
     }
     if (title === null && thumbnail === null) return { ok: false, error: "A title or thumbnail submission is required." };
-    const publicUserId = await getPublicUserId(localUserId);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
@@ -375,14 +376,15 @@
         method: "POST", credentials: "omit", cache: "no-store",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
-          userID: publicUserId, videoID: videoId, title, thumbnail, downvote,
+          userID: localUserId, videoID: videoId, title, thumbnail, downvote,
           autoLock: false, videoDuration: duration, wasWarned: false, casualMode: false,
-          userAgent: "YouTube-Master-Hub/0.1.0-dev.35"
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.56"
         }),
         signal: controller.signal
       });
       const responseText = await response.text();
       if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
+      deArrowCache.delete(videoId);
       return { ok: true, status: response.status };
     } catch (error) {
       return { ok: false, error: error?.name === "AbortError" ? "DeArrow submission timed out." : (error?.message || "DeArrow submission failed.") };
@@ -409,7 +411,6 @@
         new Set(categories).size !== categories.length || !title || title.length > 200) {
       return { ok: false, error: "Invalid DeArrow casual vote." };
     }
-    const publicUserId = await getPublicUserId(localUserId);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
@@ -417,7 +418,7 @@
         method: "POST", credentials: "omit", cache: "no-store",
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
-          userID: publicUserId, videoID: videoId, categories, downvote, title,
+          userID: localUserId, videoID: videoId, categories, downvote, title,
           userAgent: "YouTube-Master-Hub/0.1.0-dev.35"
         }),
         signal: controller.signal
