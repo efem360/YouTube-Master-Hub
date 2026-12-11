@@ -42,6 +42,7 @@
     let faviconObserver = null;
     const originalFavicons = new Map();
     const originalLogos = new Map();
+    const originalLogoFlags = new Map();
 
     const extensionURL = path => {
       const api = globalThis.browser || globalThis.chrome;
@@ -95,26 +96,29 @@
           else svg.setAttribute(name, value);
         }
         svg.replaceChildren(...original.children.map(node => node.cloneNode(true)));
-        const logo = svg.closest("ytd-logo");
-        if (logo) {
-          if (original.hadRed) logo.setAttribute("is-red-logo", original.redValue ?? "");
-          else logo.removeAttribute("is-red-logo");
-        }
+      }
+      for (const [logo, original] of originalLogoFlags) {
+        if (!logo.isConnected) continue;
+        if (original.hadRed) logo.setAttribute("is-red-logo", original.redValue ?? "");
+        else logo.removeAttribute("is-red-logo");
       }
       originalLogos.clear();
+      originalLogoFlags.clear();
     }
 
     function applyPremiumLogo(logo) {
       if (!enabled || settings[0].value !== "premium" || !logo?.matches?.("ytd-logo")) return;
       for (const svg of logo.querySelectorAll("yt-icon svg, svg")) {
         if (svg.querySelector('path[d^="M14.4848 20"]')) continue;
+        if (!originalLogoFlags.has(logo)) originalLogoFlags.set(logo, {
+          hadRed: logo.hasAttribute("is-red-logo"),
+          redValue: logo.getAttribute("is-red-logo")
+        });
         if (!originalLogos.has(svg)) originalLogos.set(svg, {
           width: svg.getAttribute("width"),
           height: svg.getAttribute("height"),
           viewBox: svg.getAttribute("viewBox"),
-          children: [...svg.childNodes].map(node => node.cloneNode(true)),
-          hadRed: logo.hasAttribute("is-red-logo"),
-          redValue: logo.getAttribute("is-red-logo")
+          children: [...svg.childNodes].map(node => node.cloneNode(true))
         });
         const parsed = new DOMParser().parseFromString(
           '<svg xmlns="http://www.w3.org/2000/svg">' + SVG_MARKUP + "</svg>",
