@@ -2,16 +2,19 @@
 
 **Son eşitleme:** 2026-12-11. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-## Güncel temel — dev.53 (çalışma dalı)
+## Güncel temel — dev.56 / main
 
-> **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır.
+dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
 
-- Redux otomatik onay ve oynatma listesi sıralaması yeni kurulumlarda varsayılan kapalıdır.
-- Otomatik onay popup kapsamlı observer kullanır; playlist sıralama beklemesi ana sayfaya sınırlandırılmış ve 6 saniyedir.
-- Panel kategori ve ayar kartı tasarımı dev.53 kapsamında yenilendi.
-- Dal CI'ı ve Chrome/Firefox canlı kabulü henüz tamamlanmadı.
+Güncel takip işleri:
+- Premium tarzı logo seçildiğinde varsayılan logo yerine gerçek Premium logosunun gösterilmesini düzelt; modül adı “YouTube Logo Değiştir” olmalı.
+- SponsorBlock segment önerisinde kimlik oluşturma ve başlangıç/bitiş/kategori gönderim akışını upstream davranışıyla karşılaştırarak düzelt.
+- Eski yükleme simgesi ve eski yorum görünümü seçeneklerinin Redux'tan ayrı modüller olarak çıkarılmasını değerlendir.
+- Kalan bağımsız Redux ayarlarını, kayıtlı tercihleri silmeden ve yinelenen kontroller oluşturmadan ayır.
+- Modül cleanup ve YouTube SPA geçişlerini doğrula; global event-listener monkey patch kullanma.
+- Birleştirilen özellikler için Chrome/Firefox canlı YouTube kabul testi yap. CI, gerçek tarayıcı testinin yerine geçmez.
 
-## Öncelik 0 — dev.53 kabul kapıları
+## Geçmiş kabul notları — dev.53
 
 1. Eski YouTube Arayüzü modülünü açıp otomatik onay kapalıyken popup gözlemcisi kurulmadığını doğrula.
 2. Otomatik onayı açıp gerçek YouTube popup'ında yalnızca hedef onay penceresinin işlendiğini test et.
