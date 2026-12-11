@@ -32,7 +32,7 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   assert.equal(settings.length, 78);
   assert.equal(new Set(keys).size, keys.length);
   assert.ok(keys.includes("hideJoinButton"), "legacy default must remain available for preference migration");
-  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
+  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -282,7 +282,7 @@ test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-se
   assert.match(moduleSource, /function start\(\)/);
   assert.match(moduleSource, /function stop\(\)/);
   assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
-  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'));
   assert.ok(reduxSource.includes("normalizedSettings.hideJoinButton = false"));
   assert.match(entry, /createHideJoinButtonModule\(storage\)/);
   for (const manifest of [chrome, firefox]) {
@@ -338,7 +338,7 @@ test("remaining avatar-shape preferences are standalone modules with legacy migr
     }
     assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
   }
-  assert.ok(reduxSource.includes('"hideVoiceSearch"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'));
 });
 
 
