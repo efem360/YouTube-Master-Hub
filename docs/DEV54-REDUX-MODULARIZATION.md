@@ -115,10 +115,10 @@ Bağımlı ayarlar daima korunacak; yalnızca kendi başlarına modül anahtarı
 ## Kaynakta bulunmayan istekler
 
 Aşağıdaki iki örnek, bu 76 ayarlık kayıt listesinde tanımlı değil:
-- **YouTube Dilini Değiştir:** `REDUX_SETTING_DEFS` içinde ayar anahtarı yok. Kaynakta görülen `Language` metni bir CSS açıklaması; dil değiştirme özelliği değil. Bu nedenle mevcut işlevmiş gibi taşınmayacak. Ayrı özellik olarak geliştirilmesi ayrıca değerlendirilmeli.
+- **YouTube Dilini Değiştir:** 76 Redux ayarı arasında yer almıyor; ancak projede zaten `youtube-language` kimliğiyle bağımsız bir modül olarak mevcut (`src/modules/youtube-language.js`). Bu modül mevcut bağımsız modül olarak korunacak, Redux'tan yeniden üretilmeyecek.
 - **Küçük Kenar Önerilenler:** Bu isimde ayar anahtarı veya açık bir modül tanımı yok. `hideRelatedVideoAgeRe` yalnızca önerilen videolardaki yaş bilgisini gizliyor; küçük önerilenler düzeniyle aynı işlev değil.
 
-Bu iki özellik, 76 ayarın taşınma kapsamına dahil değildir. İstenirse yeni modül olarak ayrıca tasarlanabilir.
+Bu iki özellik 76 Redux ayarının taşınma kapsamına dahil değildir. Dil modülü zaten mevcuttur; Küçük Kenar Önerilenler için ise kaynakta eşleşen bir ayar veya modül tespit edilmemiştir.
 
 ## Taşıma öncesi kritik teknik borç
 
