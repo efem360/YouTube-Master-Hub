@@ -1,6 +1,6 @@
 # Dev.54 — Eski YouTube Arayüzü modülerleştirme envanteri
 
-> Durum: Tasarım / kaynak kodu denetimi. Bu belge bir uygulama veya test tamamlandı iddiası değildir.
+> Durum: Tasarım / kaynak kodu denetimi. Bu belge, envanterin yanı sıra Dev.54 dalında başlayan ilk modül ayrıştırma değişikliğini de kaydeder; tüm 76 ayarın taşınması veya testlerin tamamlanması anlamına gelmez.
 > Kaynak: `src/modules/youtube-redux.js`, Dev.53 dalı `feature/dev53-redux-performance-panel-polish`.
 > Kapsam: Kullanıcıya sunulan 76 ayar. `completedSettingsTutorial` ve `showChangelog` kullanıcı özelliği değil, yardımcı kayıtlar olduğundan sayım dışıdır.
 
@@ -107,7 +107,7 @@
 
 - Eski YouTube Arayüzü: **8** ayar.
 - Bağımlı ayar: **7** ayar.
-- Bağımsız modül adayı: **61** ayar.
+- Bağımsız modül adayı: **61** ayar (ilk ayrıştırma: `hideJoinButton` → `hide-join-button`).
 - Toplam: **76** ayar.
 
 Bağımlı ayarlar daima korunacak; yalnızca kendi başlarına modül anahtarı almayacaklar.
@@ -118,7 +118,7 @@ Aşağıdaki iki örnek, bu 76 ayarlık kayıt listesinde tanımlı değil:
 - **YouTube Dilini Değiştir:** 76 Redux ayarı arasında yer almıyor; ancak projede zaten `youtube-language` kimliğiyle bağımsız bir modül olarak mevcut (`src/modules/youtube-language.js`). Bu modül mevcut bağımsız modül olarak korunacak, Redux'tan yeniden üretilmeyecek.
 - **Küçük Kenar Önerilenler:** Bu isimde ayar anahtarı veya açık bir modül tanımı yok. `hideRelatedVideoAgeRe` yalnızca önerilen videolardaki yaş bilgisini gizliyor; küçük önerilenler düzeniyle aynı işlev değil.
 
-Bu iki özellik 76 Redux ayarının taşınma kapsamına dahil değildir. Dil modülü zaten mevcuttur; Küçük Kenar Önerilenler için ise kaynakta eşleşen bir ayar veya modül tespit edilmemiştir.
+YouTube Dilini Değiştir zaten ayrı modüldür. Küçük Kenar Önerilenler için kaynakta eşleşen bir ayar veya modül tespit edilmemiştir.
 
 ## Taşıma öncesi kritik teknik borç
 
@@ -145,3 +145,15 @@ Mevcut `createYouTubeReduxModule()` içinde `stop()` doğrudan `location.reload(
 - Bir modülün hatası diğer modüllerin başlatılmasını/çalışmasını engellemez.
 - Eski YouTube Arayüzü kapalıyken bağımsız modüller açık kalabilir.
 - Her modül için otomatik test ve en az bir gerçek YouTube kabul senaryosu bulunur.
+
+## Dev.54 ilk uygulama dilimi
+
+- `hide-join-button` bağımsız modül dosyası eklendi.
+- Eski `youtubeRedux.settings.hideJoinButton` değeri, yeni `module.hide-join-button.enabled` anahtarına ilk yüklemede taşınır. Yeni anahtar mevcutsa kullanıcının yeni tercihi korunur.
+- Eski Redux runtime'ına `hideJoinButton=false` verilir; böylece eski modül aynı CSS etkisini uygulamaz.
+- Katıl düğmesi ayarı Eski YouTube Arayüzü ayar listesinden çıkarıldı.
+- Chrome ve Firefox manifestlerine ve modül kayıt listesine eklendi.
+- Paneldeki sahte Redux kategori kartları kaldırıldı; artık bu kategoriler aynı modülün kopya anahtarları olarak gösterilmiyor.
+- YouTube Dilini Değiştir mevcut `youtube-language` modülü olarak korunuyor.
+
+Bu ilk modül yalnızca CSS ekleyip kaldırır; YouTube SPA içeriği değiştiğinde stil seçicileri yeni DOM üzerinde de geçerli olur. Bu modülün tarayıcıda canlı kabul testi henüz yapılmadı.
