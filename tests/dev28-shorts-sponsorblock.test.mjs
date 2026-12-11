@@ -159,7 +159,7 @@ test("SponsorBlock segment votes use the local service identity and validated ba
   const source = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
   assert.match(source, /YTMH_SPONSORBLOCK_VOTE/);
-  assert.match(source, /identity\?\.generateLocalId\?\.\(\)/);
+  assert.match(source, /function generateSubmissionSegmentId\(\)/);
   assert.match(source, /generateSubmissionSegmentId\(\)/);
   assert.match(source, /voteSegmentAction/);
   assert.match(source, /voteButton\("▲", 1\)/);
@@ -210,13 +210,13 @@ test("SponsorBlock segment submission validates user identity and sends bounded 
   assert.match(source, /YTMH_SPONSORBLOCK_SUBMIT/);
   assert.match(source, /Başlangıcı işaretle/);
   assert.match(source, /Bitişi işaretle/);
-  assert.match(source, /segments: draftSegments/);
+  assert.match(source, /segments: draftSegments\.map/);
   const identity = await read("src/shared/service-identity.js");
   assert.match(identity, /generateLocalId,/);
   assert.match(source, /generateSubmissionSegmentId\(\)/);
   assert.match(source, /submissionSegmentUUID = uuid/);  assert.match(background, /handleSponsorBlockSubmit/);
   assert.match(background, /api\/skipSegments/);
-  assert.match(background, /videoID: videoId, userID: publicUserId/);
+  assert.match(background, /videoID: videoId, userID: localUserId/);
   assert.match(background, /segments\.length > 20/);
   new vm.Script(source);
   new vm.Script(background);
@@ -306,7 +306,7 @@ test("DeArrow supports positive and negative votes for accepted titles and thumb
 });
 
 
-test("DeArrow casual votes use the upstream casual endpoint and hashed public identity", async () => {
+test("DeArrow casual votes use the upstream casual endpoint and local identity", async () => {
   const source = await read("src/modules/dearrow.js");
   const background = await read("src/background.js");
   assert.match(source, /YTMH_DEARROW_CASUAL_VOTE/);
@@ -321,12 +321,10 @@ test("DeArrow casual votes use the upstream casual endpoint and hashed public id
   new vm.Script(background);
 });
 
-test("SponsorBlock and DeArrow writes derive public IDs from local IDs before API submission", async () => {
+test("SponsorBlock and DeArrow write requests keep the locally generated user ID", async () => {
   const background = await read("src/background.js");
-  assert.match(background, /async function getPublicUserId\(localUserId\)/);
-  assert.match(background, /for \(let i = 0; i < 5000; i\+\+\)/);
-  assert.match(background, /const publicUserId = await getPublicUserId\(localUserId\)/);
-  assert.match(background, /userID: publicUserId/);
+  assert.match(background, /userID: localUserId/);
+  assert.doesNotMatch(background, /userID: publicUserId/);
   new vm.Script(background);
 });
 
