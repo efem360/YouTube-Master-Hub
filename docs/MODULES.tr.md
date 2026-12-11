@@ -1,8 +1,8 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
 
-## dev.53 — Eski YouTube Arayüzü
+## Eski YouTube Arayüzü — güncel temel (dev.56)
 
 - Modül varsayılan olarak kapalı kalır. Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması da kapalıdır; daha önce kaydedilmiş tercihler korunur.
 - Otomatik onay açılırsa popup alanına bağlı MutationObserver kullanır; 500 ms sürekli sorgulama yapmaz.
