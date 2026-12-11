@@ -55,7 +55,7 @@
     const settings = [
       {
         key: "categories", group:"Kategoriler",
-        label: "Atlanacak segmentler",
+        label: "Atlanacak bölümler",
         value: "sponsor",
         options: [
           { value: "sponsor", label: "Yalnızca sponsor" },
@@ -81,12 +81,12 @@
           { value: "off", label: "Kapalı" }
         ]
       },
-      { key: "previewbar", group:"Görünüm", label: "Zaman çizelgesinde segmentleri göster", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
-      { key: "previewbarOpacity", group:"Görünüm", label: "Segment renk opaklığı", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] },
-      { key: "muteSegments", group:"Atlama", label: "SponsorBlock ses kapatma segmentlerini uygula", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
-      { key: "keyboardShortcuts", group:"Atlama", label: "Klavye kısayolları (Alt+Shift+S / Alt+Shift+Z)", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
+      { key: "previewbar", group:"Görünüm", label: "Zaman çizelgesinde bölümleri göster", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "previewbarOpacity", group:"Görünüm", label: "Bölüm işaretlerinin belirginliği", value: "80", options: [{ value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }] },
+      { key: "muteSegments", group:"Atlama", label: "Belirli bölümlerde sesi kapat", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
+      { key: "keyboardShortcuts", group:"Atlama", label: "Klavye kısayollarını kullan", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] }
     ];
-    settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Segment önerisi gönder",description:"Bu anahtar kapalıyken hiçbir katkı aracı oluşturulmaz. Açınca oynatıcıdaki başlangıç ve bitiş zamanlarını işaretleyip segment taslağını doğrudan buradan gönderebilirsin.",hint:"Varsayılan kapalıdır.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
+    settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Bölüm önerisi gönder",description:"Videoda bir bölümün başlangıcını ve bitişini işaretleyip topluluğa gönderebilirsin.",hint:"İsteğe bağlıdır.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
     const CATEGORY_LABELS = {
       sponsor: "Sponsor", selfpromo: "Kendi tanıtımı", exclusive_access: "Özel erişim",
       interaction: "Etkileşim", intro: "Giriş", outro: "Bitiş", preview: "Önizleme",
@@ -116,7 +116,7 @@
       if (actionType === "full") return "Tam video";
       if (actionType === "poi") return "Önemli an";
       if (actionType === "chapter") return "Bölüm";
-      return CATEGORY_LABELS[category] || "Sponsor segmenti";
+      return CATEGORY_LABELS[category] || "Sponsor bölümü";
     }
     for (const category of CATEGORIES.all) {
       settings.push({
@@ -204,7 +204,7 @@
           const control = document.createElement("button");
           control.type = "button";
           control.textContent = label;
-          control.title = vote === 1 ? "Segmenti doğru bul" : "Segmenti yanlış bul";
+          control.title = vote === 1 ? "Bu bölümü doğru bul" : "Bu bölümü yanlış bul";
           control.style.cssText = "flex:0 0 auto;min-width:24px;padding:3px 5px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font:700 10px/1 Arial,sans-serif;cursor:pointer;";
           control.addEventListener("click", event => {
             event.preventDefault();
@@ -217,7 +217,7 @@
         };
         notice.append(voteButton("▲", 1), voteButton("▼", 0));
         const categorySelect = document.createElement("select");
-        categorySelect.title = "Segmentin doğru kategorisini seç";
+        categorySelect.title = "Bölümün doğru türünü seç";
         categorySelect.style.cssText = "width:88px;max-width:88px;padding:3px;border:1px solid rgba(255,255,255,.3);border-radius:5px;background:#202a3b;color:#fff;font:9px Arial,sans-serif;";
         for (const category of CATEGORIES.all) {
           const option = document.createElement("option");
@@ -228,7 +228,7 @@
         const categoryVote = document.createElement("button");
         categoryVote.type = "button";
         categoryVote.textContent = "Düzelt";
-        categoryVote.title = "Segment kategorisini düzelt";
+        categoryVote.title = "Bölüm türünü düzelt";
         categoryVote.style.cssText = "padding:3px 5px;border:1px solid rgba(255,255,255,.3);border-radius:5px;background:rgba(255,255,255,.1);color:#fff;font:600 9px Arial,sans-serif;cursor:pointer;white-space:nowrap;";
         categoryVote.addEventListener("click", event => {
           event.preventDefault();
@@ -267,13 +267,13 @@
     for (const category of Object.keys(CATEGORY_COLORS)) {
       settings.push({
         key: "color." + category, group:"Görünüm",
-        label: CATEGORY_LABELS[category] + " segment rengi",
+        label: CATEGORY_LABELS[category] + " bölüm rengi",
         value: CATEGORY_COLORS[category],
         options: COLOR_OPTIONS
       });
       settings.push({
         key: "opacity." + category, group:"Görünüm",
-        label: CATEGORY_LABELS[category] + " segment opaklığı",
+        label: CATEGORY_LABELS[category] + " bölüm belirginliği",
         value: "80",
         options: [{ value: "20", label: "%20" }, { value: "40", label: "%40" }, { value: "60", label: "%60" }, { value: "80", label: "%80" }, { value: "100", label: "%100" }]
       });
@@ -295,7 +295,7 @@
         removePreviewbar();
         previewbar = document.createElement("div");
         previewbar.className = "ytmh-sponsorblock-previewbar";
-        previewbar.setAttribute("aria-label", "SponsorBlock segmentleri");
+        previewbar.setAttribute("aria-label", "İşaretli bölümler");
         previewbar.style.cssText = "position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;";
         progress.append(previewbar);
       }
@@ -326,7 +326,7 @@
           type: VOTE_MESSAGE, videoId, uuid: segment.id, vote, category, localUserId
         });
         if (!response?.ok) throw new Error(response?.error || "SponsorBlock oyu gönderilemedi.");
-        showActionNotice("vote:" + segment.id, "SponsorBlock oyun kaydedildi.", "Tamam", () => {}, 1800, true);
+        showActionNotice("vote:" + segment.id, "Değerlendirmen kaydedildi.", "Tamam", () => {}, 1800, true);
       } catch (error) {
         console.warn("[YTMH] SponsorBlock vote failed:", error);
       }
@@ -444,14 +444,14 @@
       ].join("");
       const root = document.createElement("div");
       root.innerHTML = '<button class="launcher" type="button"><span class="mark">S</span><span>SponsorBlock<small>SEGMENT KONTROL MERKEZİ</small></span></button>' +
-        '<section class="panel" aria-label="SponsorBlock segment öneri alanı">' +
-          '<header class="head"><div class="brand"><span class="brand-icon">S</span><div><div class="brand-title">SponsorBlock Studio</div><span class="brand-sub">Topluluk segmentleri · oynatıcı kontrolü</span></div></div><div class="head-actions"><button class="icon minimize" type="button" title="Küçült">−</button><button class="icon close" type="button" title="Kapat">×</button></div></header>' +
+        '<section class="panel" aria-label="Bölüm önerisi alanı">' +
+          '<header class="head"><div class="brand"><span class="brand-icon">S</span><div><div class="brand-title">Bölüm Atlayıcı</div><span class="brand-sub">Topluluğun işaretlediği bölümler</span></div></div><div class="head-actions"><button class="icon minimize" type="button" title="Küçült">−</button><button class="icon close" type="button" title="Kapat">×</button></div></header>' +
           '<div class="statusbar"><span class="status-chip"><i class="dot"></i> AKTİF</span><span class="video-id"></span></div>' +
-          '<nav class="tabs"><button class="tab active" data-tab="control" type="button">Kontrol</button><button class="tab" data-tab="submit" type="button">Segment gönder</button><button class="tab" data-tab="categories" type="button">Kategoriler</button></nav>' +
+          '<nav class="tabs"><button class="tab active" data-tab="control" type="button">Kontrol</button><button class="tab" data-tab="submit" type="button">Bölüm öner</button><button class="tab" data-tab="categories" type="button">Kategoriler</button></nav>' +
           '<main class="content">' +
-            '<section class="view" data-view="control"><div class="metric-grid"><div class="metric"><strong class="segment-count">0</strong><span>Bu videodaki segment</span></div><div class="metric"><strong>5 sn</strong><span>Geri alma süresi</span></div></div><h3 class="section-title">Atlama davranışı</h3><div class="control-row"><span class="control-label">Atlama modu<span class="control-hint">Segmenti otomatik geç veya önce onay iste</span></span><select class="skip-mode"><option value="auto">Otomatik</option><option value="manual">Manuel</option></select></div><div class="control-row"><span class="control-label">Atlama bildirimi<span class="control-hint">Geri alma ve segment oylaması</span></span><button class="switch notices" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi<span class="control-hint">Segmentleri kategori renkleriyle göster</span></span><button class="switch preview" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Klavye kısayolları<span class="control-hint"><kbd class="kbd">Alt</kbd> + <kbd class="kbd">Shift</kbd> + S / Z</span></span><button class="switch shortcuts" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi opaklığı</span><select class="preview-opacity"><option value="40">%40</option><option value="60">%60</option><option value="80">%80</option><option value="100">%100</option></select></div></section>' +
-            '<section class="view" data-view="submit" hidden><h3 class="section-title">Topluluğa segment katkısı</h3><p class="section-note">İşaretleyicileri oynatıcı zamanından al. Hazır segmentleri göndermeden önce gözden geçir.</p><div class="form-grid"><div class="field"><label for="sb-category">Kategori</label><select id="sb-category" class="submit-category"></select></div><div class="field"><label for="sb-action">İşlem</label><select id="sb-action" class="submit-action"><option value="skip">Atla</option><option value="mute">Sesi kapat</option><option value="full">Tam video</option><option value="poi">Önemli an</option><option value="chapter">Bölüm</option></select></div></div><div class="button-row"><button class="btn" type="button" data-mark="start">◉ Başlangıcı işaretle</button><button class="btn" type="button" data-mark="end">Bitişi işaretle</button><button class="btn" type="button" data-mark="now">Şu anki zaman</button></div><div class="draft-list"></div><div class="button-row"><button class="btn primary submit" type="button">↑ Segmentleri gönder</button><button class="btn danger clear-drafts" type="button">Taslağı temizle</button></div><div class="status submit-status" role="status" aria-live="polite"></div></section>' +
-            '<section class="view" data-view="categories" hidden><h3 class="section-title">Kategori profili</h3><p class="section-note">Atlanacak içerikleri seç. Renkler zaman çizelgesinde ve segment göstergelerinde kullanılır.</p><div class="control-row"><span class="control-label">Hazır profil</span><select class="category-preset"><option value="sponsor">Yalnızca sponsor</option><option value="all">Tüm kategoriler</option><option value="custom">Özel seçim</option></select></div><div class="category-list"></div></section>' +
+            '<section class="view" data-view="control"><div class="metric-grid"><div class="metric"><strong class="segment-count">0</strong><span>Bu videodaki işaretli bölüm</span></div><div class="metric"><strong>5 sn</strong><span>Geri alma süresi</span></div></div><h3 class="section-title">Atlama davranışı</h3><div class="control-row"><span class="control-label">Atlama modu<span class="control-hint">Bölümü otomatik geç veya önce onay iste</span></span><select class="skip-mode"><option value="auto">Otomatik</option><option value="manual">Manuel</option></select></div><div class="control-row"><span class="control-label">Atlama bildirimi<span class="control-hint">Geri alma ve bölüm değerlendirmesi</span></span><button class="switch notices" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi<span class="control-hint">İşaretli bölümleri renklerle göster</span></span><button class="switch preview" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Klavye kısayolları<span class="control-hint"><kbd class="kbd">Alt</kbd> + <kbd class="kbd">Shift</kbd> + S / Z</span></span><button class="switch shortcuts" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi opaklığı</span><select class="preview-opacity"><option value="40">%40</option><option value="60">%60</option><option value="80">%80</option><option value="100">%100</option></select></div></section>' +
+            '<section class="view" data-view="submit" hidden><h3 class="section-title">Topluluğa bölüm önerisi</h3><p class="section-note">Başlangıç ve bitişi video oynatılırken işaretle. Göndermeden önce hazırladığın bölümleri kontrol et.</p><div class="form-grid"><div class="field"><label for="sb-category">Bölüm türü</label><select id="sb-category" class="submit-category"></select></div><div class="field"><label for="sb-action">İşlem</label><select id="sb-action" class="submit-action"><option value="skip">Atla</option><option value="mute">Sesi kapat</option><option value="full">Tam video</option><option value="poi">Önemli an</option><option value="chapter">Bölüm</option></select></div></div><div class="button-row"><button class="btn" type="button" data-mark="start">◉ Başlangıcı işaretle</button><button class="btn" type="button" data-mark="end">Bitişi işaretle</button><button class="btn" type="button" data-mark="now">Şu anki zaman</button></div><div class="draft-list"></div><div class="button-row"><button class="btn primary submit" type="button">↑ Öneriyi gönder</button><button class="btn danger clear-drafts" type="button">Taslağı temizle</button></div><div class="status submit-status" role="status" aria-live="polite"></div></section>' +
+            '<section class="view" data-view="categories" hidden><h3 class="section-title">Bölüm türleri</h3><p class="section-note">Atlanacak içerikleri seç. Renkler video çizgisindeki bölüm işaretlerinde kullanılır.</p><div class="control-row"><span class="control-label">Hazır profil</span><select class="category-preset"><option value="sponsor">Yalnızca sponsor</option><option value="all">Tüm kategoriler</option><option value="custom">Özel seçim</option></select></div><div class="category-list"></div></section>' +
           '</main><footer class="footer"><span>YTMH · SponsorBlock entegrasyonu</span><span><kbd class="kbd">Alt+Shift+S</kbd> Atla · <kbd class="kbd">Z</kbd> Geri al</span></footer></section>';
       shadow.append(style, root);
       container.append(host);
@@ -561,11 +561,11 @@
         const type = actionType.value;
         let uuid;
         try { uuid = generateSubmissionSegmentId(); }
-        catch (error) { return setStatus(error?.message || "Segment kimliği oluşturulamadı."); }
+        catch (error) { return setStatus(error?.message || "İşaretleme başlatılamadı."); }
         if (type === "full") {
           if (!Number.isFinite(video.duration) || video.duration <= 0) return setStatus("Video süresi okunamadı.");
           draftSegments.push({ UUID: uuid, segment: [0, 0], category: category.value, actionType: type, description: "" });
-          setStatus("Tam video segmenti taslağa eklendi.");
+          setStatus("Tüm video için atlama önerisi taslağa eklendi.");
           updateDrafts();
           return;
         }
@@ -596,7 +596,7 @@
         record.textContent = "◉ Başlangıcı işaretle";
         draftSegments.push({ UUID: submissionSegmentUUID || uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type, description: "" });
         submissionSegmentUUID = "";
-        setStatus("Segment taslağa eklendi · " + startTime.toFixed(1) + "–" + endTime.toFixed(1) + " sn");
+        setStatus("Bölüm taslağa eklendi · " + startTime.toFixed(1) + "–" + endTime.toFixed(1) + " sn");
         updateDrafts();
       });
       q('[data-mark="end"]').addEventListener("click", () => {
@@ -611,7 +611,7 @@
       q(".clear-drafts").addEventListener("click", () => { draftSegments = []; submissionStart = null; submissionSegmentUUID = ""; record.textContent = "◉ Başlangıcı işaretle"; updateDrafts(); setStatus("Taslak temizlendi."); });
       submit.addEventListener("click", async () => {
         if (!draftSegments.length || !video || !Number.isFinite(video.duration) || video.duration <= 0) {
-          return setStatus("Önce geçerli bir segment taslağı oluştur.");
+          return setStatus("Önce gönderilecek bir bölüm işaretle.");
         }
         try {
           const currentVideoId = getVideoId();
@@ -627,8 +627,8 @@
             videoDuration: video.duration,
             segments: draftSegments.map(({ segment, category, actionType, description }) => ({ segment, category, actionType, description: description || "" }))
           });
-          if (!response?.ok) throw new Error(response?.error || "Segment gönderilemedi.");
-          setStatus("Segment(ler) SponsorBlock'a gönderildi.");
+          if (!response?.ok) throw new Error(response?.error || "Bölüm önerisi gönderilemedi.");
+          setStatus("Önerin topluluğa gönderildi.");
           draftSegments = [];
           submissionStart = null;
           submissionSegmentUUID = "";
@@ -1105,12 +1105,12 @@
         ...Object.keys(CATEGORY_COLORS).flatMap(category => ["sponsorBlock.color." + category, "sponsorBlock.opacity." + category]),
         ...CATEGORIES.all.map(category => "sponsorBlock.category." + category)
       ],
-      label: "Sponsor ve Segment Atlayıcı",
+      label: "Reklam ve Bölüm Atlayıcı",
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.30",
       isNew: true,
-      description: "SponsorBlock topluluk segmentlerini otomatik veya elle atlar.",
-      details: "SponsorBlock topluluk segmentlerini otomatik veya elle atlar; 5 saniyelik geri alma, kategori bazlı zaman çizelgesi renk/opaklık ayarları, ayrı kategori atlama anahtarları, mute segmentleri, olumlu/olumsuz ve kategori düzeltme oyları, oynatıcıdan segment gönderme sunar. Alt+Shift+S etkin segmenti atlar, Alt+Shift+Z son atlamayı geri alır. Tam video, POI ve chapter için temel davranış vardır. Segment düzenleme/geri çekme, gelişmiş profiller ve kanal kuralları henüz tamamlanmamıştır.",
+      description: "Sponsor tanıtımlarını ve topluluğun işaretlediği diğer bölümleri otomatik atlar veya atlaman için düğme gösterir.",
+      details: "Sponsor tanıtımlarını, kendi reklamlarını, giriş ve kapanışları, beğeni/abonelik çağrılarını ve seçtiğin diğer bölümleri otomatik atlar veya atlaman için düğme gösterir. Zaman çizelgesinde bu bölümleri renkli işaretlerle görürsün. İstersen bazı bölümlerde sesi kapatabilir, önemli anları işaretleyebilir veya bölüm başlığı önerebilirsin. Alt+Shift+S etkin bölümü atlar; Alt+Shift+Z son atlamayı geri alır.",
       defaultEnabled: false,
       settings,
       loadSettings,
