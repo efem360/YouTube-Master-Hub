@@ -5,12 +5,12 @@
 - "Abone Avatarlarını Kare Yap" adı "Abone Olduklarının Avatarını Kare Yap" olarak düzeltildi.
 - Yeni modül açıklamaları son kullanıcıya yönelik hale getirildi; teknik yaşam döngüsü ifadeleri kaldırıldı.
 - Sürüm numarası dev.56 olarak eşitlendi.
-- 76 eski ayarın hiçbiri silinmedi: 8 ayar bağımsız modüllere, logo ve favicon seçimleri tek Logo Değiştirici modülüne taşındı; diğer ayarlar Eski YouTube Arayüzü modülünde tutuldu.
+- 76 eski ayarın hiçbiri silinmedi: 8 ayar bağımsız modüllere, logo ve favicon seçimleri tek Logo Değiştir modülüne taşındı; diğer ayarlar Eski YouTube Arayüzü modülünde tutuldu.
 - Testler eklendi/güncellendi. Canlı YouTube kabul testi ayrıca yapılmalıdır.
 
 ## 0.1.0-dev.55 — YouTube logo seçeneklerini birleştirme
 
-- Tarihsel YouTube logoları, Premium tarzı logo ve sekme simgesi tek "YouTube Logo Değiştirici" modül kartında toplandı.
+- Tarihsel YouTube logoları, Premium tarzı logo ve sekme simgesi tek "YouTube Logo Değiştir" modül kartında toplandı.
 - Logo ve favicon seçimleri aynı modül menüsünde ayrı ayrı seçilebilir; değişiklikler anında uygulanır.
 - Eski `classicLogoChoice`, `favicon` ve Premium tarzı logo etkinleştirme tercihleri yeni modül depolarına taşınır.
 - Eski Redux runtime'ının aynı logo/favikon üzerinde ikinci kez işlem yapması engellendi.
