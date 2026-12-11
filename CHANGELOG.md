@@ -1,3 +1,12 @@
+## 0.1.0-dev.55 — Unified YouTube logo selectors
+
+- Combined historical YouTube logos, the Premium-style logo, and the browser-tab favicon under one "YouTube Logo Changer" module card.
+- Logo and favicon remain independently selectable from the module's settings menu and apply without a page reload.
+- Migrates legacy `classicLogoChoice`, `favicon`, and the old Premium-style module enabled state into the new module storage.
+- Prevents the legacy Redux runtime from applying a competing logo or favicon.
+- Disabling the module restores the prior favicon links and Premium SVG markup and removes its own CSS.
+- Live YouTube acceptance testing has not yet been performed.
+
 ## 0.1.0-dev.54 — Independent Redux modules
 
 - Added a complete classification inventory for all 76 settings in the old YouTube interface integration.
