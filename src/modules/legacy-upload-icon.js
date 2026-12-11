@@ -59,8 +59,8 @@
       styleNodes.clear();
     }
     return { id:ID, label:"Eski Yükleme Simgesi", category:"Görünüm ve kişiselleştirme",
-      description:"Eski Yükleme Simgesi özelliğini Eski YouTube Arayüzü'nden bağımsız olarak uygular.",
-      details:"Eski youtubeRedux.settings içindeki altUploadIcon tercihi, Eski YouTube Arayüzü etkinse ilk yüklemede taşınır.",
+      description:"YouTube üst çubuğundaki Oluştur/Yükle düğmesinin simgesini eski tasarıma döndürür.",
+      details:"Üst çubuktaki Oluştur/Yükle düğmesinde yeni simge yerine eski YouTube simgesini gösterir.",
       defaultEnabled:false, storageKeys:["youtubeRedux.settings", ENABLED_KEY], loadSettings, start, stop };
   }
   globalThis.YTMH.createLegacyUploadIconModule = createModule;

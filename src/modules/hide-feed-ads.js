@@ -389,7 +389,7 @@
       category: "İçerik kontrolü",
       introducedInVersion: "0.1.0-dev.15",
       description: "YouTube video, Shorts, akış ve bilinen reklam istekleri için isteğe bağlı koruma sağlar.",
-      details: "Bu modül kapalıyken reklam filtresi, ağ kuralı, DOM gözlemcisi veya otomatik atlama çalışmaz. Açıldığında YouTube oynatıcı yanıtlarındaki bilinen reklam alanlarını hedefli biçimde temizler, sınırlı reklam isteklerini engeller, akış reklamlarını gizler ve istenirse Atla düğmesine basar. YouTube reklam mimarisi değişebildiği için her reklam türünü engelleme garantisi vermez.",
+      details: "Açıldığında videolardaki ve Shorts'taki bilinen reklam alanlarını gizler, bilinen reklam isteklerini engeller ve istersen atlanabilir reklamları otomatik geçer. YouTube reklamları değiştirebildiği için her reklamın engelleneceği garanti edilemez.",
       defaultEnabled: true,
       settings,
       loadSettings,

@@ -141,7 +141,7 @@
       category: "Görünüm ve kişiselleştirme",
       isNew: true,
       description: "Canlı yayın sohbetini başlangıçta kapalı açar.",
-      details: "Canlı yayın sayfası yüklenirken sohbeti kapalı başlatır. İlk yüklemede sohbet öğesi geç oluşturulursa DOM değişimini izleyerek kapatır; sürekli tarama yapmaz. YouTube içinde başka videoya geçtiğinizde mevcut sohbetin açık/kapalı durumunu yeni sayfaya taşır. YouTube'un sayfa verisi ve sohbet bileşeni yapısına bağlıdır.",
+      details: "Canlı yayın açıldığında sohbeti kapalı başlatır. Sohbet biraz geç görünse bile kapalı kalmasını sağlar. Aynı sekmede başka canlı yayına geçtiğinde de sohbeti kapalı tutar.",
       defaultEnabled: false,
       start,
       stop

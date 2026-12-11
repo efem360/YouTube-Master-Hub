@@ -417,10 +417,10 @@
     }
 
     return {
-      id: "anti-translate", label: "Anti-Translate · Orijinali Koru",
+      id: "anti-translate", label: "Özgün İçeriği Koru",
       category: "Görünüm ve kişiselleştirme", introducedInVersion: "0.1.0-dev.41",
-      description: "YouTube'un otomatik çevirdiği video bilgileri ve ses yerine özgün içeriği korumayı dener.",
-      details: "Modül ve tüm içerik seçenekleri varsayılan olarak kapalıdır. Başlık, açıklama, bölümler, küçük resim ve ses/dublaj bağımsız seçilir. Sonuç, YouTube'un özgün video verisini ve oynatıcı API'sini sunmasına bağlıdır; bulunamayan özgün veri için tahmin üretilmez.",
+      description: "YouTube'un otomatik çevirdiği başlık, açıklama ve ses yerine özgün içeriği kullanmayı dener.",
+      details: "Başlık, açıklama, bölümler, video görselleri ve ses/dublaj seçeneklerini ayrı ayrı açabilirsin. YouTube özgün bilgileri sağlamıyorsa eksik içerik tahmin edilmez.",
       defaultEnabled: false, settings, storageKeys: [STORAGE_KEY], loadSettings, setSetting, start, stop
     };
   }

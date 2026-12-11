@@ -317,7 +317,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.26",
       description: "Normal video sayfalarında tahmini beğenmeme sayısını YouTube beğenmeme kontrolünün yanında gösterir.",
-      details: "Sayılar Return YouTube Dislike API üzerinden uzantı arka planı aracılığıyla alınır ve yalnızca normal video sayfalarında yerel dislike düğmesine eklenir. Shorts içerikleri bu modül tarafından tamamen yok sayılır. Sayılar 15 dakika önbellekte tutulur.",
+      details: "Video sayfasında Beğenmeme düğmesinin yanında topluluk verilerinden alınan tahmini beğenmeme sayısını gösterir. Shorts videolarında gösterilmez. Sayı bulunamazsa düğmeye sahte bir değer eklenmez.",
       defaultEnabled: false,
       settings: [],
       start,

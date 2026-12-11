@@ -61,8 +61,8 @@
       styleNodes.clear();
     }
     return { id:ID, label:"Eski Yorum Görünümü", category:"Görünüm ve kişiselleştirme",
-      description:"Eski Yorum Görünümü özelliğini Eski YouTube Arayüzü'nden bağımsız olarak uygular.",
-      details:"Eski youtubeRedux.settings içindeki extraComments tercihi, Eski YouTube Arayüzü etkinse ilk yüklemede taşınır.",
+      description:"Yorum alanını eski YouTube tasarımına döndürür.",
+      details:"Yorum yazma kutusunu, yorum sayısını, beğeni ve yanıt düğmelerini, ayrıca yorum sıralama menüsünü eski YouTube görünümüne yaklaştırır.",
       defaultEnabled:false, storageKeys:["youtubeRedux.settings", ENABLED_KEY], loadSettings, start, stop };
   }
   globalThis.YTMH.createLegacyCommentViewModule = createModule;

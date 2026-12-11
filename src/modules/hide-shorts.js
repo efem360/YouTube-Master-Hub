@@ -34,7 +34,7 @@
       category: "İçerik kontrolü",
       introducedInVersion: "0.1.0-dev.15",
       description: "Ana sayfa ve video listelerindeki Shorts içeriklerini ve sol menüdeki Shorts girişini gizler.",
-      details: "Ana sayfa, arama sonuçları ve öneri listelerinde Shorts olarak tanımlanan bölümleri gizler. Shorts içerik kartlarını, Shorts raflarını ve sol gezinme menüsündeki Shorts bağlantısını gizler. YouTube'un DOM yapısı değişirse yeni giriş noktaları eklemek gerekebilir.",
+      details: "Ana sayfada, arama sonuçlarında ve önerilerde görünen Shorts videolarını ve Shorts raflarını gizler. Sol menüdeki Shorts bağlantısını da kaldırır.",
       defaultEnabled: false,
       start,
       stop
