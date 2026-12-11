@@ -1,3 +1,12 @@
+## 0.1.0-dev.55 — YouTube logo seçeneklerini birleştirme
+
+- Tarihsel YouTube logoları, Premium tarzı logo ve sekme simgesi tek "YouTube Logo Değiştirici" modül kartında toplandı.
+- Logo ve favicon seçimleri aynı modül menüsünde ayrı ayrı seçilebilir; değişiklikler anında uygulanır.
+- Eski `classicLogoChoice`, `favicon` ve Premium tarzı logo etkinleştirme tercihleri yeni modül depolarına taşınır.
+- Eski Redux runtime'ının aynı logo/favikon üzerinde ikinci kez işlem yapması engellendi.
+- Modül kapatıldığında eklenen CSS, değiştirilen favicon bağlantıları ve Premium SVG değişiklikleri geri alınır.
+- Gerçek YouTube canlı kabul testi henüz yapılmadı.
+
 ## 0.1.0-dev.54 — Bağımsız Redux modüllerine geçiş
 
 - Eski YouTube Arayüzü içindeki 76 ayar için tam sınıflandırma envanteri eklendi.
