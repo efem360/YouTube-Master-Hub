@@ -214,6 +214,7 @@
 
     function refresh() {
       if (!enabled) return;
+      if (settings[0].value !== "premium") restorePremiumLogos();
       applyClassicLogo();
       applyPremiumRoot(document);
       applyFavicons();
