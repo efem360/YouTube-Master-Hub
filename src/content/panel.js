@@ -1969,10 +1969,10 @@
           if (!current) continue;
           current.isNew = next.isNew === true;
           current.settings = next.settings || [];
-          if (current.id === "youtube-redux") syncReduxViews(current.settings);
           current.enabled = next.enabled === true;
           current.canEnable = next.canEnable !== false;
           current.disabledReason = next.disabledReason || "";
+          if (current.id === "youtube-redux") syncReduxViews(current.settings);
 
           const control = controls.get(current.id);
           if (control) control.checkbox.checked = current.enabled;
