@@ -209,41 +209,44 @@ test("optional external dislike compatibility does not emit a missing-target war
 });
 
 
+
 test("Redux costly optional settings are off by default for fresh installs", async () => {
   const source = await read("src/modules/youtube-redux.js");
-  const defaultsMatch = source.match(/const REDUX_DEFAULTS = (\\{[\\s\\S]*?\\n\\});/);
-  assert.ok(defaultsMatch);
-  const defaults = JSON.parse(defaultsMatch[1]);
+  const defaultsStart = source.indexOf("const REDUX_DEFAULTS = ") + "const REDUX_DEFAULTS = ".length;
+  const defaultsEnd = source.indexOf("\n};", defaultsStart) + 2;
+  assert.ok(defaultsStart >= 0 && defaultsEnd > defaultsStart);
+  const defaults = JSON.parse(source.slice(defaultsStart, defaultsEnd));
   assert.equal(defaults.autoConfirm, false);
   assert.equal(defaults.playlistsFirst, false);
-  const settingsMatch = source.match(/const REDUX_SETTING_DEFS = (\\[[^\\n]*\\]);/);
-  assert.ok(settingsMatch);
-  const settings = JSON.parse(settingsMatch[1]);
+  const settingsStart = source.indexOf("const REDUX_SETTING_DEFS = ") + "const REDUX_SETTING_DEFS = ".length;
+  const settingsEnd = source.indexOf("];", settingsStart) + 1;
+  assert.ok(settingsStart >= 0 && settingsEnd > settingsStart);
+  const settings = JSON.parse(source.slice(settingsStart, settingsEnd));
   assert.equal(settings.find(item => item.key === "autoConfirm")?.value, "off");
   assert.equal(settings.find(item => item.key === "playlistsFirst")?.value, "off");
 });
 
 test("Redux auto-confirm uses a popup-scoped observer instead of a 500ms polling loop", async () => {
   const source = await read("src/modules/youtube-redux.js");
-  assert.match(source, /function startAutoConfirmObserver\\(\\)/);
-  assert.match(source, /confirmObserver = new MutationObserver\\(confirmIt\\)/);
-  assert.match(source, /confirmObserver\\.observe\\(popupRoot, \\{/);
-  assert.doesNotMatch(source, /confirmInterval = setInterval\\(confirmIt, 500\\)/);
-  assert.match(source, /confirmObserver\\?\\.disconnect\\(\\)/);
-  assert.match(source, /intervalsArray\\.push\\(\\(\\) => \\{/);
+  assert.ok(source.includes("function startAutoConfirmObserver()"));
+  assert.ok(source.includes("confirmObserver = new MutationObserver(confirmIt)"));
+  assert.ok(source.includes("confirmObserver.observe(popupRoot, {"));
+  assert.ok(!source.includes("confirmInterval = setInterval(confirmIt, 500)"));
+  assert.ok(source.includes("confirmObserver?.disconnect()"));
+  assert.ok(source.includes("intervalsArray.push(() => {"));
 });
 
 test("Redux playlist sorting uses a short silent wait scoped to the home page", async () => {
   const source = await read("src/modules/youtube-redux.js");
-  assert.match(source, /const homeRoot = document\\.querySelector\\('#page-manager ytd-browse\\[page-subtype="home"\\]'\\)/);
-  assert.match(source, /sortPlaylists,[\\s\\S]{0,80}6000,[\\s\\S]{0,30}true,[\\s\\S]{0,80}homeRoot/);
-  assert.match(source, /function waitForElement\\([\\s\\S]*?observeRoot = null\\)/);
+  assert.ok(source.includes("const homeRoot = document.querySelector('#page-manager ytd-browse[page-subtype=\"home\"]')"));
+  assert.ok(source.includes("sortPlaylists,\n\t\t\t6000,\n\t\t\ttrue,\n\t\t\thomeRoot"));
+  assert.ok(source.includes("observeRoot = null"));
 });
 
 test("module control cards expose explanations and Redux categories use compact horizontal navigation", async () => {
   const panel = await read("src/content/panel.js");
-  assert.match(panel, /className = "module-control-hint"/);
-  assert.match(panel, /hintText = setting\\.description \\|\\| setting\\.hint/);
-  assert.match(panel, /grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
-  assert.doesNotMatch(panel, /grid-template-columns:112px minmax\\(0,1fr\\)/);
+  assert.ok(panel.includes('className = "module-control-hint"'));
+  assert.ok(panel.includes("hintText = setting.description || setting.hint"));
+  assert.ok(panel.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
+  assert.ok(!panel.includes("grid-template-columns:112px minmax(0,1fr)"));
 });
