@@ -1,7 +1,7 @@
 # SponsorBlock ve DeArrow Kaynak İncelemesi / Master-Hub Eşleme
 
 **Tarihsel temel:** 0.1.0-dev.30  
-**Güncel temel:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48575074114: 206/206 test, iki tarayıcı derlemesi ve artifact yüklemeleri başarılı.  
+**Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Bu belgedeki önceki denetim/araştırma tarihsel kayıttır; güncel işler [ROADMAP.tr.md](ROADMAP.tr.md) içinde tutulur.
 **Sürüm hareketleri:** [CHANGELOG.tr.md](../CHANGELOG.tr.md).  
 **Kaynaklar:** https://github.com/ajayyy/SponsorBlock, https://github.com/ajayyy/DeArrow, https://github.com/ajayyy/maze-utils
 
