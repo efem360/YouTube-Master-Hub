@@ -107,7 +107,7 @@
 
 - Eski YouTube Arayüzü: **8** ayar.
 - Bağımlı ayar: **7** ayar.
-- Bağımsız modül adayı: **61** ayar (ilk ayrıştırma: `hideJoinButton` → `hide-join-button`).
+- Bağımsız modül adayı: **61** ayar (ilk iki ayrıştırma: `hideJoinButton` → `hide-join-button`, `squareSubs` → `square-subscriber-avatars`; kalan 59).
 - Toplam: **76** ayar.
 
 Bağımlı ayarlar daima korunacak; yalnızca kendi başlarına modül anahtarı almayacaklar.
@@ -148,8 +148,8 @@ Mevcut `createYouTubeReduxModule()` içinde `stop()` doğrudan `location.reload(
 
 ## Dev.54 ilk uygulama dilimi
 
-- `hide-join-button` bağımsız modül dosyası eklendi.
-- Eski `youtubeRedux.settings.hideJoinButton` değeri, yeni `module.hide-join-button.enabled` anahtarına ilk yüklemede taşınır. Yeni anahtar mevcutsa kullanıcının yeni tercihi korunur.
+- `hide-join-button` ve `square-subscriber-avatars` bağımsız modül dosyaları eklendi.
+- Eski `youtubeRedux.settings.hideJoinButton` ve `squareSubs` değerleri kendi yeni modül anahtarlarına ilk yüklemede taşınır. Yeni anahtar mevcutsa kullanıcının yeni tercihi korunur. `squareSubs` için upstream varsayılanı da korunur.
 - Eski Redux runtime'ına `hideJoinButton=false` verilir; böylece eski modül aynı CSS etkisini uygulamaz.
 - Katıl düğmesi ayarı Eski YouTube Arayüzü ayar listesinden çıkarıldı.
 - Chrome ve Firefox manifestlerine ve modül kayıt listesine eklendi.
@@ -157,3 +157,5 @@ Mevcut `createYouTubeReduxModule()` içinde `stop()` doğrudan `location.reload(
 - YouTube Dilini Değiştir mevcut `youtube-language` modülü olarak korunuyor.
 
 Bu ilk modül yalnızca CSS ekleyip kaldırır; YouTube SPA içeriği değiştiğinde stil seçicileri yeni DOM üzerinde de geçerli olur. Bu modülün tarayıcıda canlı kabul testi henüz yapılmadı.
+
+- İki bağımsız modül için ayrı aç/kapat, migration ve manifest kayıt testleri eklendi.
