@@ -176,3 +176,15 @@ test("Eski YouTube Arayüzü layout retries cannot recurse synchronously", async
   assert.match(align, /alignRetry\.startCount <= alignRetry\.maxCount/);
   assert.doesNotMatch(align, /calcPadding <= 0 \|\| calcPadding >= 1000\) \{ waitForElement/);
 });
+
+
+test("Eski YouTube Arayüzü has a structured, responsive category control center", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /module-control-center\[data-module="youtube-redux"\]/);
+  assert.match(panel, /categoryOrder/);
+  assert.match(panel, /category-count/);
+  assert.match(panel, /@media\(max-width:390px\)/);
+  for (const category of ["Başlangıç", "Görünüm", "Oynatıcı", "Video bilgileri", "İçerik filtreleri", "Diğer", "Gelişmiş"]) {
+    assert.ok(panel.includes(category), "missing category " + category);
+  }
+});
