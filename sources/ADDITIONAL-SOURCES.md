@@ -1,6 +1,6 @@
 # Additional Source Inputs
 
-> **Current baseline (2026-12-10):** `0.1.0-dev.41`, branch `feature/dev33-compact-ai-panel`, PR [#8](https://github.com/efem360/YouTube-Master-Hub/pull/8) open/unmerged. Workflow [48546058182](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48546058182) succeeded; no verified test count was exposed. Anti-Translate is a new default-off WebExtension module, but its original source mapping and standalone userscript counterpart are not present in PR #8's changed-file list. See [CHANGELOG.md](../CHANGELOG.md).
+> **Current development baseline:** `0.1.0-dev.53` on `feature/dev53-redux-performance-panel-polish`, based on `main` / dev.52. CI [#48847539899](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48847539899) passed 234/234 tests and both browser builds. Not merged into main; live YouTube acceptance remains separate. This file remains a historical inventory of supplied source inputs; its ownership/license notes are not changed by dev.53. See [CHANGELOG.md](../CHANGELOG.md).
 
 These five files were supplied separately and are preserved beside the 23 main-pool files. They are additional inputs, not replacements for similarly named source files. Their ownership/license status is not established by the submitter's statement or header metadata; see [Unresolved Source Provenance](../docs/UNRESOLVED-SOURCES.md).
 
