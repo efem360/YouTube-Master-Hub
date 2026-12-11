@@ -123,6 +123,8 @@ test("module setting descriptions do not toggle controls; only the actual checkb
   assert.match(center, /const toggle = document\.createElement\("div"\)/);
   assert.doesNotMatch(center, /const toggle = document\.createElement\("label"\)/);
   assert.match(center, /input\.setAttribute\("aria-label", setting\.label\)/);
+  assert.match(center, /switchLabel\.append\(control, track\)/);
+  assert.match(center, /onConfigure\(module\.configureId \|\| module\.id, setting\.key, nextValue\)/);
   assert.match(center, /showSettingInfo\(setting, module\)/);
 });
 
@@ -138,4 +140,16 @@ test("category navigation caches group DOM and avoids rebuilding controls on eve
   assert.match(source, /const groupViews = new Map\(\)/);
   assert.match(source, /const cachedGrid = groupViews\.get\(group\)/);
   assert.match(source, /groupViews\.set\(group, grid\)/);
+});
+
+
+test("classic UI settings are distributed into the main panel categories without duplicate master switches", () => {
+  assert.match(source, /youtube-redux-view-player/);
+  assert.match(source, /youtube-redux-view-subscriptions/);
+  assert.match(source, /youtube-redux-view-appearance/);
+  assert.match(source, /youtube-redux-view-content/);
+  assert.match(source, /reduxModule\.settings = reduxSettings\.filter\(setting => reduxCategoryForSetting\(setting\) === "Kişiselleştirme"\)/);
+  assert.match(source, /view\.settings = reduxSettings\.filter\(setting => reduxCategoryForSetting\(setting\) === definition\.category\)/);
+  assert.match(source, /module\.isReduxView === true/);
+  assert.match(source, /module-control-switch-track/);
 });
