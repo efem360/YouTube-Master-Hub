@@ -3350,7 +3350,12 @@ function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000) {
 		}
 		if (!element) return false;
 		cleanup();
-		callback();
+		// Never invoke callbacks synchronously: callers may re-enter waitForElement
+		// when the target exists but its layout is not ready yet.
+		setTimeout(() => {
+			try { callback(); }
+			catch (error) { log(`waitForElement callback failed (${callback.name}): ${error}`); }
+		}, 0);
 		return true;
 	};
 
@@ -3392,7 +3397,18 @@ function alignItems() {
 	if (!videoPlayer) { waitForElement('#player video', 250, alignItems, 15000); return; }
 	const flexPadding = 16;
 	const calcPadding = Math.floor(playerElement.getBoundingClientRect().left - flexPadding);
-	if (calcPadding <= 0 || calcPadding >= 1000) { waitForElement('#player-container-outer', 250, alignItems, 15000); return; }
+	if (calcPadding <= 0 || calcPadding >= 1000) {
+		// The element exists, so waitForElement would immediately call alignItems
+		// again. Retry layout asynchronously and with a strict attempt limit.
+		alignRetry.startCount++;
+		if (alignRetry.startCount <= alignRetry.maxCount) {
+			setTimeout(alignItems, Math.max(100, alignRetry.timeout * 5));
+		} else {
+			alignRetry.startCount = 0;
+		}
+		return;
+	}
+	alignRetry.startCount = 0;
 	if (!isTheater() && !isFullscreen()) {
 		const reduxAlignElement = document.querySelector('#redux-style-align');
 		const calcInner = `
