@@ -1,4 +1,4 @@
-/* YouTube Redux 3.12.0 integration for YouTube Master Hub.
+/* YouTube kaynak motorun 3.12.0 sürümü integration for YouTube Master Hub.
  * Upstream: https://github.com/omnidevZero/YouTubeRedux
  * License: MIT; see THIRD-PARTY-NOTICES.md.
  * The upstream runtime is retained and adapted to the Master Hub lifecycle/storage.
@@ -85,9 +85,9 @@
   "redirectShorts": false,
   "hideThanks": false
 };
-  const REDUX_SETTING_DEFS = [{"key":"completedSettingsTutorial","label":"Kurulum rehberi tamamlandı","value":"off","group":"Gelişmiş","description":"Kurulum rehberi tamamlandı","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"gridItems","label":"Satır başına video küçük resmi","value":"6","group":"Görünüm ve yerleşim","description":"Satır başına video küçük resmi","type":"number","min":1,"max":10},{"key":"hideAutoplayButton","label":"Otomatik oynat düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Otomatik oynat düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideCastButton","label":"TV'ye aktar düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"TV'ye aktar düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"darkPlaylist","label":"Oynatma listelerinde koyu tema","value":"on","group":"Video bilgileri","description":"Oynatma listelerinde koyu tema","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"smallPlayer","label":"Küçük video oynatıcısı kullan","value":"on","group":"Oynatıcı ve video sayfası","description":"Küçük video oynatıcısı kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"smallPlayerWidth","label":"Oynatıcı genişliği (px)","value":"853","group":"Oynatıcı ve video sayfası","description":"Oynatıcı genişliği (px)","type":"number","min":320,"max":1920},{"key":"showRawValues","label":"Beğeni ve beğenmeme sayılarını tam göster","value":"on","group":"Video bilgileri","description":"Beğeni ve beğenmeme sayılarını tam göster","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLikesColors","label":"Beğeni çubuğunda yeşil/kırmızı renkler","value":"off","group":"Video bilgileri","description":"Beğeni çubuğunda yeşil/kırmızı renkler","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"autoConfirm","label":"Video duraklatıldı penceresini otomatik onayla","value":"on","group":"Oynatıcı ve video sayfası","description":"Video duraklatıldı penceresini otomatik onayla","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"disableInfiniteScrolling","label":"Sonsuz kaydırmayı devre dışı bırak","value":"off","group":"Oynatıcı ve video sayfası","description":"Sonsuz kaydırmayı devre dışı bırak","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"blackBars","label":"Video kenarlarına siyah şerit ekle","value":"on","group":"Oynatıcı ve video sayfası","description":"Video kenarlarına siyah şerit ekle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"rearrangeInfo2","label":"Eski video sayfası düzenini geri getir","value":"on","group":"Oynatıcı ve video sayfası","description":"Eski video sayfası düzenini geri getir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLogoChoice","label":"YouTube logosu tasarımı","value":"2017","group":"Görünüm ve yerleşim","description":"YouTube logosu tasarımı","options":[{"value":"XL","label":"XL"},{"value":"2005","label":"2005"},{"value":"2005alt","label":"2005 (alternatif)"},{"value":"2011","label":"2011"},{"value":"2013","label":"2013"},{"value":"2015","label":"2015"},{"value":"2015alt","label":"2015 (alternatif)"},{"value":"2017","label":"2017 (güncel)"}]},{"key":"filterMainRe","label":"Ana sayfa filtrelerini küçült","value":"off","group":"Diğer","description":"Ana sayfa filtrelerini küçült","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"filterVideo","label":"Video sayfası filtrelerini küçült","value":"on","group":"Diğer","description":"Video sayfası filtrelerini küçült","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"filterMiniRe","label":"Mini filtreleri etkinleştir","value":"on","group":"Diğer","description":"Mini filtreleri etkinleştir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraLayout","label":"Ek klasik düzen değişiklikleri","value":"on","group":"Görünüm ve yerleşim","description":"Ek klasik düzen değişiklikleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"darkerRed","label":"Daha koyu kırmızı kullan","value":"off","group":"Görünüm ve yerleşim","description":"Daha koyu kırmızı kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"immersiveFullscreen","label":"Tam ekranda sürükleyici görünüm","value":"off","group":"Oynatıcı ve video sayfası","description":"Tam ekranda sürükleyici görünüm","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"trueFullscreen","label":"Gerçek tam ekran modu","value":"off","group":"Oynatıcı ve video sayfası","description":"Gerçek tam ekran modu","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"favicon","label":"Favicon tasarımı","value":"3","group":"Görünüm ve yerleşim","description":"Favicon tasarımı","options":[{"value":"1","label":"Klasik 1"},{"value":"2","label":"Klasik 2"},{"value":"3","label":"Varsayılan"}]},{"key":"squareAvatar","label":"Kendi avatarını kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Kendi avatarını kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"squareSubs","label":"Abone avatarlarını kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Abone avatarlarını kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"noHomeScalingRe","label":"Ana sayfa ölçeklendirmesini kapat","value":"on","group":"Görünüm ve yerleşim","description":"Ana sayfa ölçeklendirmesini kapat","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"squareSearch","label":"Arama sonuçlarındaki avatarları kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Arama sonuçlarındaki avatarları kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"squareComments","label":"Yorumlardaki avatarları kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Yorumlardaki avatarları kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraSidebarStyles","label":"Ek kenar çubuğu stilleri","value":"on","group":"Görünüm ve yerleşim","description":"Ek kenar çubuğu stilleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altVideoLayout","label":"Alternatif video sayfası düzeni","value":"off","group":"Oynatıcı ve video sayfası","description":"Alternatif video sayfası düzeni","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altVideoLayoutExtra","label":"Beğeni/beğenmeme düğmelerini de taşı","value":"off","group":"Oynatıcı ve video sayfası","description":"Beğeni/beğenmeme düğmelerini de taşı","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"playlistsFirst","label":"Ana sayfada oynatma listelerini öne al","value":"on","group":"Görünüm ve yerleşim","description":"Ana sayfada oynatma listelerini öne al","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"sortFoundPlaylists","label":"Oynatma listelerini kesin gruplandır","value":"on","group":"Görünüm ve yerleşim","description":"Oynatma listelerini kesin gruplandır","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"customTitleFont","label":"Özel video başlığı yazı tipi","value":"off","group":"Gelişmiş","description":"Özel video başlığı yazı tipi","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"titleFontValue","label":"Video başlığı yazı tipi adı","value":"Arial","group":"Gelişmiş","description":"Video başlıklarında kullanılacak sistem yazı tipi adını girin.","type":"text"},{"key":"hideVoiceSearch","label":"Sesli arama düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Sesli arama düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"subBorder","label":"Abone sayısının çevresine kenarlık ekle","value":"on","group":"Video bilgileri","description":"Abone sayısının çevresine kenarlık ekle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLikesStyle","label":"Eski beğeni simgelerini kullan","value":"on","group":"Video bilgileri","description":"Eski beğeni simgelerini kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLikesIconColors","label":"Beğeni simgelerinde yeşil/kırmızı renkler","value":"off","group":"Video bilgileri","description":"Beğeni simgelerinde yeşil/kırmızı renkler","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideJoinButton","label":"Katıl düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Katıl düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"trimSubs","label":"Abone sayısını kısalt","value":"off","group":"Video bilgileri","description":"Abone sayısını kısalt","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"trimViews","label":"Görüntülenme sayısını kısalt","value":"off","group":"Video bilgileri","description":"Görüntülenme sayısını kısalt","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altStrings","label":"Alternatif video sayfası metinleri","value":"off","group":"Video bilgileri","description":"Alternatif video sayfası metinleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraChannel","label":"Ek kanal sayfası değişiklikleri","value":"on","group":"Görünüm ve yerleşim","description":"Ek kanal sayfası değişiklikleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"noPlayerActionAnimations","label":"Oynatıcı işlem animasyonlarını kapat","value":"off","group":"Oynatıcı ve video sayfası","description":"Oynatıcı işlem animasyonlarını kapat","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altLoader","label":"Alternatif video yükleyicisi","value":"off","group":"Oynatıcı ve video sayfası","description":"Alternatif video yükleyicisi","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altLoaderSmaller","label":"Daha küçük yükleyici","value":"off","group":"Oynatıcı ve video sayfası","description":"Daha küçük yükleyici","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"showChangelog","label":"Güncelleme günlüğünü göster","value":"on","group":"Gelişmiş","description":"Güncelleme günlüğünü göster","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"oldIcons","label":"Eski simgeleri geri getir","value":"on","group":"Görünüm ve yerleşim","description":"Kaynak Redux 3.12.0 içinde eski simgeleri değiştiren çağrı devre dışı bırakılmıştır; bu seçenek kaynak sürümde etkisiz olabilir.","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraComments","label":"Eski yorum görünümünü geri getir","value":"on","group":"Görünüm ve yerleşim","description":"Eski yorum görünümünü geri getir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"collapseSidebar","label":"Ana sayfada kenar çubuğunu tamamen daralt","value":"off","group":"Görünüm ve yerleşim","description":"Ana sayfada kenar çubuğunu tamamen daralt","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideShorts","label":"Shorts kartlarını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Shorts kartlarını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideRelatedVideoAgeRe","label":"Önerilen videolardaki yaş bilgisini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Önerilen videolardaki yaş bilgisini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideVideoCategory","label":"Video kategorilerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Video kategorilerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideDescriptionExtras","label":"Açıklamadaki ek öğeleri gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Açıklamadaki ek öğeleri gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"moveAutoplay","label":"Otomatik oynatmayı önerilen videolara taşı","value":"on","group":"Oynatıcı ve video sayfası","description":"Otomatik oynatmayı önerilen videolara taşı","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"disableMiniplayer","label":"Mini oynatıcıyı devre dışı bırak","value":"off","group":"Oynatıcı ve video sayfası","description":"Mini oynatıcıyı devre dışı bırak","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideCountryCode","label":"Ülke kodunu gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Ülke kodunu gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"disableVideoPreview","label":"Küçük resim önizlemesini devre dışı bırak","value":"off","group":"Öğe ve içerik filtreleri","description":"Küçük resim önizlemesini devre dışı bırak","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"autoExpandSidebarSections","label":"Kenar çubuğu bölümlerini otomatik genişlet","value":"off","group":"Görünüm ve yerleşim","description":"Kenar çubuğu bölümlerini otomatik genişlet","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"compatibleDislikesRe","label":"Harici RYD görünüm uyumluluğu","value":"off","group":"Video bilgileri","description":"Yalnızca harici Return YouTube Dislike eklentisinin görünüm uyumluluğudur. Master Hub'ın beğenmeme sayacı değildir ve varsayılan olarak kapalıdır.","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideDislikes","label":"Beğenmeme düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Beğenmeme düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideDownload","label":"İndir düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"İndir düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideChaptersInSearch","label":"Aramada bölüm işaretlerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Aramada bölüm işaretlerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideChaptersInDescription","label":"Açıklamada bölüm işaretlerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Açıklamada bölüm işaretlerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideHeatmap","label":"Oynatıcı ısı haritasını gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Oynatıcı ısı haritasını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideSurveys","label":"Anketleri gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Anketleri gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideHomeChannelAvatars","label":"Ana sayfa kanal avatarlarını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Ana sayfa kanal avatarlarını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideMixTopStack","label":"Mix küçük resim yığınını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Mix küçük resim yığınını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"ignoreAmbientAdjustment","label":"Ambiyans moduna uyarlamayı engelle","value":"off","group":"Oynatıcı ve video sayfası","description":"Ambiyans moduna uyarlamayı engelle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideClickAnimations","label":"Tıklama animasyonlarını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Tıklama animasyonlarını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideHashtags","label":"Hashtag'leri gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Hashtag'leri gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altUploadIcon","label":"Eski yükleme simgesini kullan","value":"on","group":"Görünüm ve yerleşim","description":"Eski yükleme simgesini kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideTicketShelf","label":"Etkinlik bilet alanını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Etkinlik bilet alanını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideAISummary","label":"Yapay zekâ özetini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Yapay zekâ özetini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideEndScreen","label":"Bitiş ekranı öğelerini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Bitiş ekranı öğelerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideExtraSearchCategories","label":"Arama ek kategorilerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Arama ek kategorilerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"redirectShorts","label":"Shorts bağlantılarını normal videoya yönlendir","value":"off","group":"Öğe ve içerik filtreleri","description":"Shorts bağlantılarını normal videoya yönlendir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideThanks","label":"Teşekkür düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Teşekkür düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]}];
+  const REDUX_SETTING_DEFS = [{"key":"completedSettingsTutorial","label":"Kurulum rehberi tamamlandı","value":"off","group":"Gelişmiş","description":"Kurulum rehberi tamamlandı","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"gridItems","label":"Satır başına video küçük resmi","value":"6","group":"Görünüm ve yerleşim","description":"Satır başına video küçük resmi","type":"number","min":1,"max":10},{"key":"hideAutoplayButton","label":"Otomatik oynat düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Otomatik oynat düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideCastButton","label":"TV'ye aktar düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"TV'ye aktar düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"darkPlaylist","label":"Oynatma listelerinde koyu tema","value":"on","group":"Video bilgileri","description":"Oynatma listelerinde koyu tema","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"smallPlayer","label":"Küçük video oynatıcısı kullan","value":"on","group":"Oynatıcı ve video sayfası","description":"Küçük video oynatıcısı kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"smallPlayerWidth","label":"Oynatıcı genişliği (px)","value":"853","group":"Oynatıcı ve video sayfası","description":"Oynatıcı genişliği (px)","type":"number","min":320,"max":1920},{"key":"showRawValues","label":"Beğeni ve beğenmeme sayılarını tam göster","value":"on","group":"Video bilgileri","description":"Beğeni ve beğenmeme sayılarını tam göster","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLikesColors","label":"Beğeni çubuğunda yeşil/kırmızı renkler","value":"off","group":"Video bilgileri","description":"Beğeni çubuğunda yeşil/kırmızı renkler","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"autoConfirm","label":"Video duraklatıldı penceresini otomatik onayla","value":"on","group":"Oynatıcı ve video sayfası","description":"Video duraklatıldı penceresini otomatik onayla","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"disableInfiniteScrolling","label":"Sonsuz kaydırmayı devre dışı bırak","value":"off","group":"Oynatıcı ve video sayfası","description":"Sonsuz kaydırmayı devre dışı bırak","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"blackBars","label":"Video kenarlarına siyah şerit ekle","value":"on","group":"Oynatıcı ve video sayfası","description":"Video kenarlarına siyah şerit ekle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"rearrangeInfo2","label":"Eski video sayfası düzenini geri getir","value":"on","group":"Oynatıcı ve video sayfası","description":"Eski video sayfası düzenini geri getir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLogoChoice","label":"YouTube logosu tasarımı","value":"2017","group":"Görünüm ve yerleşim","description":"YouTube logosu tasarımı","options":[{"value":"XL","label":"XL"},{"value":"2005","label":"2005"},{"value":"2005alt","label":"2005 (alternatif)"},{"value":"2011","label":"2011"},{"value":"2013","label":"2013"},{"value":"2015","label":"2015"},{"value":"2015alt","label":"2015 (alternatif)"},{"value":"2017","label":"2017 (güncel)"}]},{"key":"filterMainRe","label":"Ana sayfa filtrelerini küçült","value":"off","group":"Diğer","description":"Ana sayfa filtrelerini küçült","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"filterVideo","label":"Video sayfası filtrelerini küçült","value":"on","group":"Diğer","description":"Video sayfası filtrelerini küçült","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"filterMiniRe","label":"Mini filtreleri etkinleştir","value":"on","group":"Diğer","description":"Mini filtreleri etkinleştir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraLayout","label":"Ek klasik düzen değişiklikleri","value":"on","group":"Görünüm ve yerleşim","description":"Ek klasik düzen değişiklikleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"darkerRed","label":"Daha koyu kırmızı kullan","value":"off","group":"Görünüm ve yerleşim","description":"Daha koyu kırmızı kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"immersiveFullscreen","label":"Tam ekranda sürükleyici görünüm","value":"off","group":"Oynatıcı ve video sayfası","description":"Tam ekranda sürükleyici görünüm","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"trueFullscreen","label":"Gerçek tam ekran modu","value":"off","group":"Oynatıcı ve video sayfası","description":"Gerçek tam ekran modu","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"favicon","label":"Favicon tasarımı","value":"3","group":"Görünüm ve yerleşim","description":"Favicon tasarımı","options":[{"value":"1","label":"Klasik 1"},{"value":"2","label":"Klasik 2"},{"value":"3","label":"Varsayılan"}]},{"key":"squareAvatar","label":"Kendi avatarını kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Kendi avatarını kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"squareSubs","label":"Abone avatarlarını kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Abone avatarlarını kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"noHomeScalingRe","label":"Ana sayfa ölçeklendirmesini kapat","value":"on","group":"Görünüm ve yerleşim","description":"Ana sayfa ölçeklendirmesini kapat","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"squareSearch","label":"Arama sonuçlarındaki avatarları kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Arama sonuçlarındaki avatarları kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"squareComments","label":"Yorumlardaki avatarları kare yap","value":"on","group":"Görünüm ve yerleşim","description":"Yorumlardaki avatarları kare yap","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraSidebarStyles","label":"Ek kenar çubuğu stilleri","value":"on","group":"Görünüm ve yerleşim","description":"Ek kenar çubuğu stilleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altVideoLayout","label":"Alternatif video sayfası düzeni","value":"off","group":"Oynatıcı ve video sayfası","description":"Alternatif video sayfası düzeni","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altVideoLayoutExtra","label":"Beğeni/beğenmeme düğmelerini de taşı","value":"off","group":"Oynatıcı ve video sayfası","description":"Beğeni/beğenmeme düğmelerini de taşı","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"playlistsFirst","label":"Ana sayfada oynatma listelerini öne al","value":"on","group":"Görünüm ve yerleşim","description":"Ana sayfada oynatma listelerini öne al","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"sortFoundPlaylists","label":"Oynatma listelerini kesin gruplandır","value":"on","group":"Görünüm ve yerleşim","description":"Oynatma listelerini kesin gruplandır","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"customTitleFont","label":"Özel video başlığı yazı tipi","value":"off","group":"Gelişmiş","description":"Özel video başlığı yazı tipi","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"titleFontValue","label":"Video başlığı yazı tipi adı","value":"Arial","group":"Gelişmiş","description":"Video başlıklarında kullanılacak sistem yazı tipi adını girin.","type":"text"},{"key":"hideVoiceSearch","label":"Sesli arama düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Sesli arama düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"subBorder","label":"Abone sayısının çevresine kenarlık ekle","value":"on","group":"Video bilgileri","description":"Abone sayısının çevresine kenarlık ekle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLikesStyle","label":"Eski beğeni simgelerini kullan","value":"on","group":"Video bilgileri","description":"Eski beğeni simgelerini kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"classicLikesIconColors","label":"Beğeni simgelerinde yeşil/kırmızı renkler","value":"off","group":"Video bilgileri","description":"Beğeni simgelerinde yeşil/kırmızı renkler","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideJoinButton","label":"Katıl düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Katıl düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"trimSubs","label":"Abone sayısını kısalt","value":"off","group":"Video bilgileri","description":"Abone sayısını kısalt","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"trimViews","label":"Görüntülenme sayısını kısalt","value":"off","group":"Video bilgileri","description":"Görüntülenme sayısını kısalt","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altStrings","label":"Alternatif video sayfası metinleri","value":"off","group":"Video bilgileri","description":"Alternatif video sayfası metinleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraChannel","label":"Ek kanal sayfası değişiklikleri","value":"on","group":"Görünüm ve yerleşim","description":"Ek kanal sayfası değişiklikleri","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"noPlayerActionAnimations","label":"Oynatıcı işlem animasyonlarını kapat","value":"off","group":"Oynatıcı ve video sayfası","description":"Oynatıcı işlem animasyonlarını kapat","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altLoader","label":"Alternatif video yükleyicisi","value":"off","group":"Oynatıcı ve video sayfası","description":"Alternatif video yükleyicisi","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altLoaderSmaller","label":"Daha küçük yükleyici","value":"off","group":"Oynatıcı ve video sayfası","description":"Daha küçük yükleyici","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"showChangelog","label":"Güncelleme günlüğünü göster","value":"on","group":"Gelişmiş","description":"Güncelleme günlüğünü göster","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"oldIcons","label":"Eski simgeleri geri getir","value":"on","group":"Görünüm ve yerleşim","description":"Kaynak kaynak motorun 3.12.0 sürümü içinde eski simgeleri değiştiren çağrı devre dışı bırakılmıştır; bu seçenek kaynak sürümde etkisiz olabilir.","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"extraComments","label":"Eski yorum görünümünü geri getir","value":"on","group":"Görünüm ve yerleşim","description":"Eski yorum görünümünü geri getir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"collapseSidebar","label":"Ana sayfada kenar çubuğunu tamamen daralt","value":"off","group":"Görünüm ve yerleşim","description":"Ana sayfada kenar çubuğunu tamamen daralt","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideShorts","label":"Shorts kartlarını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Shorts kartlarını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideRelatedVideoAgeRe","label":"Önerilen videolardaki yaş bilgisini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Önerilen videolardaki yaş bilgisini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideVideoCategory","label":"Video kategorilerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Video kategorilerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideDescriptionExtras","label":"Açıklamadaki ek öğeleri gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Açıklamadaki ek öğeleri gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"moveAutoplay","label":"Otomatik oynatmayı önerilen videolara taşı","value":"on","group":"Oynatıcı ve video sayfası","description":"Otomatik oynatmayı önerilen videolara taşı","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"disableMiniplayer","label":"Mini oynatıcıyı devre dışı bırak","value":"off","group":"Oynatıcı ve video sayfası","description":"Mini oynatıcıyı devre dışı bırak","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideCountryCode","label":"Ülke kodunu gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Ülke kodunu gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"disableVideoPreview","label":"Küçük resim önizlemesini devre dışı bırak","value":"off","group":"Öğe ve içerik filtreleri","description":"Küçük resim önizlemesini devre dışı bırak","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"autoExpandSidebarSections","label":"Kenar çubuğu bölümlerini otomatik genişlet","value":"off","group":"Görünüm ve yerleşim","description":"Kenar çubuğu bölümlerini otomatik genişlet","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"compatibleDislikesRe","label":"Harici RYD görünüm uyumluluğu","value":"off","group":"Video bilgileri","description":"Yalnızca harici Return YouTube Dislike eklentisinin görünüm uyumluluğudur. Master Hub'ın beğenmeme sayacı değildir ve varsayılan olarak kapalıdır.","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideDislikes","label":"Beğenmeme düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Beğenmeme düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideDownload","label":"İndir düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"İndir düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideChaptersInSearch","label":"Aramada bölüm işaretlerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Aramada bölüm işaretlerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideChaptersInDescription","label":"Açıklamada bölüm işaretlerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Açıklamada bölüm işaretlerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideHeatmap","label":"Oynatıcı ısı haritasını gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Oynatıcı ısı haritasını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideSurveys","label":"Anketleri gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Anketleri gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideHomeChannelAvatars","label":"Ana sayfa kanal avatarlarını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Ana sayfa kanal avatarlarını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideMixTopStack","label":"Mix küçük resim yığınını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Mix küçük resim yığınını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"ignoreAmbientAdjustment","label":"Ambiyans moduna uyarlamayı engelle","value":"off","group":"Oynatıcı ve video sayfası","description":"Ambiyans moduna uyarlamayı engelle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideClickAnimations","label":"Tıklama animasyonlarını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Tıklama animasyonlarını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideHashtags","label":"Hashtag'leri gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Hashtag'leri gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"altUploadIcon","label":"Eski yükleme simgesini kullan","value":"on","group":"Görünüm ve yerleşim","description":"Eski yükleme simgesini kullan","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideTicketShelf","label":"Etkinlik bilet alanını gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Etkinlik bilet alanını gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideAISummary","label":"Yapay zekâ özetini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Yapay zekâ özetini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideEndScreen","label":"Bitiş ekranı öğelerini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Bitiş ekranı öğelerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideExtraSearchCategories","label":"Arama ek kategorilerini gizle","value":"on","group":"Öğe ve içerik filtreleri","description":"Arama ek kategorilerini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"redirectShorts","label":"Shorts bağlantılarını normal videoya yönlendir","value":"off","group":"Öğe ve içerik filtreleri","description":"Shorts bağlantılarını normal videoya yönlendir","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]},{"key":"hideThanks","label":"Teşekkür düğmesini gizle","value":"off","group":"Öğe ve içerik filtreleri","description":"Teşekkür düğmesini gizle","options":[{"value":"on","label":"Açık"},{"value":"off","label":"Kapalı"}]}];
   const REDUX_SETTING_DESCRIPTIONS = {
-    completedSettingsTutorial: "Redux'un ilk kurulum rehberinin tamamlandığını belirten dahili durum bayrağıdır. Normal kullanımda değiştirilmesi gerekmez.",
+    completedSettingsTutorial: "Eski YouTube Arayüzü'nün ilk kurulum rehberinin tamamlandığını belirten dahili durum bayrağıdır. Normal kullanımda değiştirilmesi gerekmez.",
     gridItems: "Ana sayfa ve liste ızgaralarında bir satırda gösterilecek video küçük resmi sayısını belirler.",
     hideAutoplayButton: "Oynatıcıdaki otomatik oynatma anahtarını gizler; otomatik oynatma davranışını tek başına değiştirmez.",
     hideCastButton: "YouTube oynatıcısındaki TV'ye aktar / Cast düğmesini arayüzden kaldırır.",
@@ -104,7 +104,7 @@
     filterMainRe: "Ana sayfadaki filtre düğmelerinin daha küçük ve daha az yer kaplayan biçimde gösterilmesini sağlar.",
     filterVideo: "Video sayfasındaki filtre/sekme kontrollerini daha kompakt biçimde gösterir.",
     filterMiniRe: "Küçük filtre çubuğu görünümünü etkinleştirir; filtre kontrollerini daha dar bir düzene alır.",
-    extraLayout: "Redux'un ek klasik düzen CSS değişikliklerini uygular; arayüzün farklı bölümlerindeki eski görünüm ayrıntılarını tamamlar.",
+    extraLayout: "Eski YouTube Arayüzü'nün ek klasik düzen CSS değişikliklerini uygular; arayüzün farklı bölümlerindeki eski görünüm ayrıntılarını tamamlar.",
     darkerRed: "YouTube arayüzündeki kırmızı vurgu rengini daha koyu bir tona çevirir.",
     immersiveFullscreen: "Tam ekran modunda oynatıcı çevresindeki arayüz öğelerini azaltarak daha sürükleyici bir görünüm sağlar.",
     trueFullscreen: "Tarayıcı penceresi sınırları yerine ekranı daha kapsamlı kullanan gerçek tam ekran davranışını etkinleştirir.",
@@ -129,13 +129,13 @@
     trimSubs: "Kanal abone sayısını daha kısa, yuvarlatılmış gösterim biçiminde sunar.",
     trimViews: "Video görüntülenme sayısını daha kısa, yuvarlatılmış gösterim biçiminde sunar.",
     altStrings: "Video sayfasındaki bazı metin etiketlerini alternatif/klasik metinlerle değiştirir.",
-    extraChannel: "Kanal sayfalarına Redux'un ek klasik görünüm ve yerleşim düzenlemelerini uygular.",
+    extraChannel: "Kanal sayfalarına Eski YouTube Arayüzü'nün ek klasik görünüm ve yerleşim düzenlemelerini uygular.",
     noPlayerActionAnimations: "Oynatıcı üzerindeki beğenme ve benzeri eylemlerin görsel animasyonlarını kapatır.",
     altLoader: "Video yüklenirken YouTube'un standart yükleme göstergesi yerine alternatif yükleyici görünümünü kullanır.",
     altLoaderSmaller: "Alternatif video yükleyicisini daha küçük boyutta gösterir; altLoader seçeneğiyle birlikte anlamlıdır.",
-    showChangelog: "Redux güncelleme/değişiklik günlüğünün arayüzde gösterilmesini sağlar.",
-    oldIcons: "Eski simge tasarımını geri getirmeyi amaçlar. Ancak Redux 3.12.0 kaynak kodunda ilgili değiştirme çağrısı devre dışı olduğundan bu seçenek etkisiz olabilir.",
-    extraComments: "Yorum alanına Redux'un eski YouTube yorum görünümüne ait ek stil düzenlemelerini uygular.",
+    showChangelog: "Eski YouTube Arayüzü değişiklik günlüğünün arayüzde gösterilmesini sağlar.",
+    oldIcons: "Eski simge tasarımını geri getirmeyi amaçlar. Ancak kaynak motorun 3.12.0 sürümü kaynak kodunda ilgili değiştirme çağrısı devre dışı olduğundan bu seçenek etkisiz olabilir.",
+    extraComments: "Yorum alanına Eski YouTube Arayüzü'nün eski YouTube yorum görünümüne ait ek stil düzenlemelerini uygular.",
     collapseSidebar: "Ana sayfada sol kenar çubuğunu tamamen daraltarak içerik alanına daha fazla yer açar.",
     hideShorts: "Ana sayfa ve içerik listelerindeki Shorts kartlarını gizler.",
     hideRelatedVideoAgeRe: "Video sayfasındaki önerilen videoların yanında gösterilen yayınlanma yaşı bilgisini gizler.",
@@ -170,13 +170,27 @@
   function createYouTubeReduxModule(storage) {
     let current = { ...REDUX_DEFAULTS };
     let running = false;
-    const settings = REDUX_SETTING_DEFS.map(item => ({
+    const settings = REDUX_SETTING_DEFS.filter(item => item.key !== "completedSettingsTutorial").map(item => ({
       ...item,
       description: REDUX_SETTING_DESCRIPTIONS[item.key] || item.description,
       options: item.options?.map(option => ({...option}))
     }));
+    settings.unshift({
+      key: "setupGuide", label: "Kurulum Rehberi", type: "action", group: "Başlangıç",
+      description: [
+        "ESKİ YOUTUBE ARAYÜZÜ — KURULUM VE KULLANIM REHBERİ", "",
+        "1. Modülü etkinleştirin. İlk başlatmada mevcut YouTube sayfasının düzeni değiştirilir.",
+        "2. Ayar kartına tıklamak yalnızca açıklamasını gösterir. Ayarı değiştirmek için kartın içindeki anahtarı veya seçim alanını kullanın.",
+        "3. Ayar değişiklikleri kaydedilir ancak bazı seçenekler yalnızca modül başlatılırken uygulanır. Gerekirse YouTube sekmesini kendiniz yenileyin; ayar değiştirirken panel sayfayı otomatik yenilemez.",
+        "4. Eski YouTube Arayüzü ile Sekmeli Görünüm, Video/Yorumlar/Öneriler Konumunu Değiştir ve İzleme Alanı Gizle-Kaldır aynı anda kullanılamaz. Birini açmadan önce diğerlerini kapatın.",
+        "5. Modülü kapatırken kaynak motorun eklediği olay dinleyicileri ve stiller tamamen temizlensin diye sekme yenilemesi gerekebilir.",
+        "6. Bir ayar beklenen sonucu vermiyorsa önce açıklamasını okuyun, sonra sayfayı elle yenileyip tekrar kontrol edin.", "",
+        "Not: YouTube arayüzü sık değiştiği için bazı eski görünüm seçenekleri belirli sayfa türlerinde veya yeni YouTube bileşenlerinde etkisiz kalabilir."
+      ].join("\n")
+    });
     const refreshSettings = () => {
       for (const item of settings) {
+        if (item.type === "action") continue;
         const raw = current[item.key] ?? REDUX_DEFAULTS[item.key];
         item.value = typeof REDUX_DEFAULTS[item.key] === "boolean" ? (raw === true ? "on" : "off") : String(raw);
       }
@@ -205,7 +219,7 @@
       await storage.set("youtubeRedux.settings", updated);
       current = updated;
       refreshSettings();
-      if (running) location.reload();
+      return { requiresReload: running };
     }
     async function start() {
       if (running) return;
@@ -243,11 +257,12 @@
       label: "Eski YouTube Arayüzü",
       category: "Kişiselleştirme",
       introducedInVersion: "0.1.0-dev.45",
-      description: "YouTube Redux 3.12.0: eski YouTube görünümü, yerleşim ve arayüz özelleştirmeleri.",
-      details: "Özgün YouTube Redux 3.12.0 motoru entegre edilmiştir. Ayar değişiklikleri ve kapatma, kaynak kodundaki kalıcı timer/olay dinleyicilerini eksiksiz sonlandırmak için YouTube sekmesini yeniler. Master Hub'ın Beğenmeme Sayısı modülü ayrı kalır.",
+      description: "Eski YouTube görünümünü, sayfa yerleşimini ve arayüz özelleştirmelerini etkinleştirir.",
+      details: "Eski YouTube görünümü, yerleşim ve arayüz seçeneklerini yönetir. Ayarlar kaydedilir ancak başlangıçta okunan seçeneklerin uygulanması için sayfayı elle yenilemeniz gerekebilir. Ayar kartına tıklamak yalnızca açıklamayı gösterir. Master Hub'ın Beğenmeme Sayısı modülü bundan bağımsızdır.",
       defaultEnabled: false,
       settings,
       storageKeys: ["youtubeRedux.settings"],
+      settingsRequireReload: true,
       loadSettings,
       start,
       stop,
@@ -499,7 +514,7 @@ function initiate() {
 					}
 				}
 				if (!settingFound) {
-					log('YouTube Redux - missing setting ' + i + ' was added.');
+					log('Eski YouTube Arayüzü - eksik ayar ' + i + ' was added.');
 					result.reduxSettings[i] = defaultSettings[i];
 					browser.storage.sync.set({reduxSettings: result.reduxSettings});
 				}
@@ -3367,46 +3382,28 @@ function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000) {
 }
 
 function alignItems() {
-	let playerElement = document.querySelector('#player-container-outer');
-	let content = document.querySelector('#columns > #primary > #primary-inner');
-	let videoInfoElement = document.querySelector('#columns > #primary > #primary-inner #info ytd-video-primary-info-renderer');
-	let flexPadding = 16;
-	let calcPadding = Math.floor(playerElement.getBoundingClientRect().left - flexPadding);
-
-	if (calcPadding <= 0 || calcPadding >= 1000 || playerElement == null || content == null || videoInfoElement == null) {
-		waitForElement('#columns > #primary > #primary-inner #info ytd-video-primary-info-renderer', 10, alignItems);
-		return;
-	} else if (!isTheater() && !isFullscreen()) {
+	const playerElement = document.querySelector('#player-container-outer');
+	const content = document.querySelector('#columns > #primary > #primary-inner');
+	const videoInfoElement = document.querySelector('#columns > #primary > #primary-inner #info ytd-video-primary-info-renderer');
+	const videoPlayer = document.querySelector('#player video');
+	if (!playerElement) { waitForElement('#player-container-outer', 250, alignItems, 15000); return; }
+	if (!content) { waitForElement('#columns > #primary > #primary-inner', 250, alignItems, 15000); return; }
+	if (!videoInfoElement) { waitForElement('#columns > #primary > #primary-inner #info ytd-video-primary-info-renderer', 250, alignItems, 15000); return; }
+	if (!videoPlayer) { waitForElement('#player video', 250, alignItems, 15000); return; }
+	const flexPadding = 16;
+	const calcPadding = Math.floor(playerElement.getBoundingClientRect().left - flexPadding);
+	if (calcPadding <= 0 || calcPadding >= 1000) { waitForElement('#player-container-outer', 250, alignItems, 15000); return; }
+	if (!isTheater() && !isFullscreen()) {
 		const reduxAlignElement = document.querySelector('#redux-style-align');
-		const videoPlayer = document.querySelector('#player video');
 		const calcInner = `
-		#playlist > #container,
-		ytd-playlist-panel-renderer#playlist {
-			max-height: ${videoPlayer.getBoundingClientRect().height}px !important;
-		}
-		#columns.ytd-watch-flexy {
-			margin: 0 ${calcPadding}px !important;
-		}
+		#playlist > #container, ytd-playlist-panel-renderer#playlist { max-height: ${videoPlayer.getBoundingClientRect().height}px !important; }
+		#columns.ytd-watch-flexy { margin: 0 ${calcPadding}px !important; }
         `;
-
-		if (!reduxAlignElement) {
-			let customStyle = document.createElement("style");
-			customStyle.id = 'redux-style-align';
-			let customStyleInner = calcInner;
-			customStyle.appendChild(document.createTextNode(customStyleInner));
-			document.head.append(customStyle); 
-		} else {
-			reduxAlignElement.textContent = "";
-			reduxAlignElement.appendChild(document.createTextNode(calcInner));
-		}
-
+		if (!reduxAlignElement) { const customStyle = document.createElement("style"); customStyle.id = 'redux-style-align'; customStyle.appendChild(document.createTextNode(calcInner)); document.head.append(customStyle); }
+		else reduxAlignElement.textContent = calcInner;
 		alignRetry.startCount++;
-		if (alignRetry.startCount <= alignRetry.maxCount) {
-			setTimeout(alignItems, alignRetry.timeout);
-		} else {
-			alignRetry.startCount = 0;
-			return;
-		}
+		if (alignRetry.startCount <= alignRetry.maxCount) setTimeout(alignItems, alignRetry.timeout);
+		else alignRetry.startCount = 0;
 	}
 }
 
@@ -3688,107 +3685,65 @@ function startObservingScrolling(mode) {
 
 function rearrangeInfo() {
 	const videoInfo = document.querySelector('#primary-inner ytd-watch-metadata');
-	// primary div
+	if (!videoInfo) return false;
 	const container = videoInfo.querySelector('#above-the-fold');
 	const topRow = videoInfo.querySelector('#top-row');
 	const owner = videoInfo.querySelector('#owner');
 	const uploadInfo = videoInfo.querySelector('#upload-info');
-	const reduxSubDiv = document.createElement('div');
-	reduxSubDiv.id = 'reduxSubDiv';
+	const description = videoInfo.querySelector("#description");
+	if (!container || !topRow || !owner || !uploadInfo || !description) return false;
+	const viewsAndDate = videoInfo.querySelector('#description tp-yt-paper-tooltip:not([disable-upgrade]) > #tooltip');
+	const metadataParts = (viewsAndDate?.textContent || "").trim().split('•');
+	const views = (metadataParts[0] || "").trim();
+	const date = (metadataParts[1] || "").trim();
 	const subButton = videoInfo.querySelector('#subscribe-button');
 	const subCount = videoInfo.querySelector('#owner-sub-count');
-	const viewsAndDate = videoInfo.querySelector('#description tp-yt-paper-tooltip:not([disable-upgrade]) > #tooltip');
-	const views = viewsAndDate.innerText.split('•')[0];
-	const date = viewsAndDate.innerText.split('•')[1];
-	const description = videoInfo.querySelector("#description");
-	const miscButton = videoInfo.querySelector('#above-the-fold #button-shape');
-	const miscButtonTargetContainer = videoInfo.querySelector('#above-the-fold #top-level-buttons-computed');
-
-	uploadInfo.append(reduxSubDiv);
-	reduxSubDiv.append(subButton);
-	reduxSubDiv.append(subCount);
-
-	// move owner info between title and top row buttons
-	container.insertBefore(owner, topRow);
-
-	// video stats div
-	const reduxViewsLikesContainer = document.createElement('div');
-	reduxViewsLikesContainer.id = 'redux-video-stats';
-
-	const reduxViewsCount = document.createElement('div');
-	reduxViewsCount.id = 'redux-views-count';
-	reduxViewsCount.innerText = views.trim();
-	reduxViewsCount.setAttribute('redux-url-check', window.location.search);
-
-	reduxViewsLikesContainer.append(reduxViewsCount);
-	const likeBar = document.createElement('div');
-	likeBar.innerHTML = `<div id="container" class="style-scope ytd-sentiment-bar-renderer redux-like-bar-container">
-	<div id="like-bar" class="style-scope ytd-sentiment-bar-renderer redux-like-bar"></div>
-	</div>`;
-	reduxViewsLikesContainer.append(likeBar);
-	owner.append(reduxViewsLikesContainer);
-
-	// secondary div with description
-	const reduxMovedDate = document.createElement('div');
-	reduxMovedDate.id = 'redux-moved-date';
-	reduxMovedDate.innerText = date;
-	description.prepend(reduxMovedDate);
+	let reduxSubDiv = document.getElementById('reduxSubDiv');
+	if (!reduxSubDiv) { reduxSubDiv = document.createElement('div'); reduxSubDiv.id = 'reduxSubDiv'; uploadInfo.append(reduxSubDiv); }
+	if (subButton && subButton.parentElement !== reduxSubDiv) reduxSubDiv.append(subButton);
+	if (subCount && subCount.parentElement !== reduxSubDiv) reduxSubDiv.append(subCount);
+	let reduxViewsLikesContainer = document.querySelector('#redux-video-stats');
+	if (!reduxViewsLikesContainer) {
+		reduxViewsLikesContainer = document.createElement('div');
+		reduxViewsLikesContainer.id = 'redux-video-stats';
+		const reduxViewsCount = document.createElement('div'); reduxViewsCount.id = 'redux-views-count';
+		reduxViewsLikesContainer.append(reduxViewsCount);
+		const likeBar = document.createElement('div');
+		likeBar.innerHTML = `<div id="container" class="style-scope ytd-sentiment-bar-renderer redux-like-bar-container"><div id="like-bar" class="style-scope ytd-sentiment-bar-renderer redux-like-bar"></div></div>`;
+		reduxViewsLikesContainer.append(likeBar); owner.append(reduxViewsLikesContainer);
+	}
+	const reduxViewsCount = document.querySelector("#redux-views-count");
+	if (reduxViewsCount && views) { reduxViewsCount.textContent = views; reduxViewsCount.setAttribute('redux-url-check', window.location.search); }
+	let reduxMovedDate = document.getElementById('redux-moved-date');
+	if (date) {
+		if (!reduxMovedDate) { reduxMovedDate = document.createElement('div'); reduxMovedDate.id = 'redux-moved-date'; description.prepend(reduxMovedDate); }
+		reduxMovedDate.textContent = date;
+	}
 	description.setAttribute('redux-url-check', window.location.search);
-	const secondaryReduxDiv = document.createElement('div');
-	secondaryReduxDiv.id = 'secondary-redux-div';
-
-	// if (reduxSettings.altVideoLayout) {
-	// 	const videoTitle = document.querySelector('#above-the-fold #title');
-	// 	let reduxHeader = document.createElement('div');
-	// 	reduxHeader.id = 'redux-video-header';
-	// 	primaryElement.prepend(reduxHeader);
-
-	// 	if (!reduxSettings.extraLayout) {
-	// 		reduxHeader.style = 'background-color: transparent; box-shadow: none !important;';
-	// 	}
-
-	// 	reduxHeader.append(videoTitle);
-	// 	reduxHeader.append(videoInfo);
-	// }
-
+	if (owner.parentElement !== container || owner.nextElementSibling !== topRow) container.insertBefore(owner, topRow);
 	flags.isRearranged = true;
+	return true;
 }
 
 function addMissingVideoPageElements() {
-	//move to description observer instead of interval
 	const loop = setInterval(() => {
 		const viewsAndDate = document.querySelector('#description tp-yt-paper-tooltip:not([disable-upgrade]) > #tooltip');
-		const views = viewsAndDate.innerText.split('•')[0];
-		const date = viewsAndDate.innerText.split('•')[1];
 		const reduxViewsLikesContainer = document.querySelector('#redux-video-stats');
 		const reduxViewsCount = document.querySelector("#redux-views-count");
-		reduxViewsCount.setAttribute('redux-url-check', window.location.search);
-		reduxViewsCount.innerText = views.trim();
-
+		if (!viewsAndDate || !reduxViewsLikesContainer || !reduxViewsCount) return;
+		const metadataParts = (viewsAndDate.textContent || "").trim().split('•');
+		const views = (metadataParts[0] || "").trim(), date = (metadataParts[1] || "").trim();
+		if (views) { reduxViewsCount.setAttribute('redux-url-check', window.location.search); reduxViewsCount.textContent = views; }
 		const existingMovedDate = document.querySelector('#redux-moved-date');
-		if (existingMovedDate && existingMovedDate.innerText != date) {
-			existingMovedDate.innerText = date;
-		}
-
-		const existingLikesBar = document.querySelector('.redux-like-bar');
-		if (!existingLikesBar) {
+		if (existingMovedDate && date && existingMovedDate.textContent !== date) existingMovedDate.textContent = date;
+		if (!document.querySelector('.redux-like-bar')) {
 			const likeBar = document.createElement('div');
-			likeBar.innerHTML = `<div id="container" class="style-scope ytd-sentiment-bar-renderer redux-like-bar-container">
-			<div id="like-bar" class="style-scope ytd-sentiment-bar-renderer redux-like-bar"></div>
-			</div>`;
+			likeBar.innerHTML = `<div id="container" class="style-scope ytd-sentiment-bar-renderer redux-like-bar-container"><div id="like-bar" class="style-scope ytd-sentiment-bar-renderer redux-like-bar"></div></div>`;
 			reduxViewsLikesContainer.append(likeBar);
-
-			if (reduxSettings.compatibleDislikesRe) {
-				updateDislikes(); //move outside the inverval/observer to avoid spamming calls?
-			}
+			if (reduxSettings.compatibleDislikesRe) updateDislikes();
 		}
-	}, 100);
-
-	setTimeout(() => {
-		if (loop != undefined) {
-			clearInterval(loop);
-		}
-	}, 10000);
+	}, 250);
+	setTimeout(() => clearInterval(loop), 10000);
 }
 
 function clearStoredIntervals() {
