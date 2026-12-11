@@ -13,7 +13,14 @@
 - Ayar kartına veya açıklama metnine tıklamak yalnızca açıklamayı gösterir. Anahtar yalnızca gerçek checkbox alanına tıklandığında değişir; reklam koruması ayarları da bu düzeltmeye dahildir.
 - Kategori içerikleri ilk açılışta oluşturulup bellekte tutulur; kategori geçişlerinde DOM yeniden kurulmaz.
 - Panel sürüklemesi son birleştirilmiş pointer konumunu animation frame içinde uygular; GPU katmanı yalnızca gerçek sürükleme başlayınca etkinleşir ve pointer capture kaybında temizlenir.
-- Reklam filtre motoru bu düzeltmede değiştirilmedi; UI'daki geniş tıklama alanının ayarı yanlışlıkla kapatabilmesi giderildi.
+- Eski YouTube Arayüzü ayarları ana panel bölümlerine dağıtıldı: oynatıcı/video sayfası ayarları Oynatıcı'ya, abone avatarı/sayısı ve Katıl düğmesi ayarları Abonelik Ayarları'na, yerleşim ve bilgi sunumu Görünüm ve kişiselleştirme'ye, öğe gizleme/filtreleme ayarları İçerik kontrolü'ne taşındı. Kalan gelişmiş/filtre çubuğu seçenekleri Kişiselleştirme'de kaldı.
+- Eski YouTube Arayüzü'nün ana etkinleştirme anahtarı tek yerde tutulur; diğer dört bölümdeki ayar kartları aynı modüle bağlanır ve ayrı/çakışan modül anahtarları oluşturmaz. İç içe kategori menüleri kaldırıldı.
+- Ayar kartının metnine tıklamak yalnızca açıklamayı gösterir. Gerçek anahtarın rayı ve düğmesi birlikte tıklanabilir; yalnızca bu kontrol ayarı değiştirir.
+- YouTube Reklam Koruması yeni kurulumlarda varsayılan açık hale getirildi. Önceden kaydedilmiş açık/kapalı kullanıcı tercihi korunur.
+- Ana sayfa bağlamındaki reklam yanıt filtresi artık ana dünyadan etkinlik onayı gönderir. Panelde video filtresi ve dinamik ağ kurallarının gerçekten etkin olup olmadığı, yanıt sayaçlarından ayrı gösterilir. Bu bir reklam sayacı değildir.
+- dev.49 için GitHub'da ayrı bir tag/dal bulunmuyor; sürüm changelog kaydı olarak mevcut. Reklam filtreleme dosyaları dev.41 tabanından dev.53 öncesine kadar değişmemişti; bu güncellemede filtre algoritması değil, etkinlik teyidi ve yeni kurulum varsayılanı değiştirildi.
+- CI [48860186366](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860186366) 234/234 testi, statik kontrolleri, Chrome/Firefox derlemelerini ve iki artifact yüklemesini geçti.
+- Gerçek YouTube video başlangıç reklamı kabul testi henüz yapılmadı.
 - Canlı YouTube kabulü henüz yapılmadı.
 
 ## 0.1.0-dev.52 — Harici beğenmeme uyumluluğu bekleme düzeltmesi
