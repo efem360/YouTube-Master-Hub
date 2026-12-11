@@ -7,10 +7,12 @@
 The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed. The repository's only active development base is `main`; old feature PRs are closed.
 
 Current follow-up work:
-- Correct the Premium-style logo path so selecting it renders the actual Premium logo rather than the default logo; rename the module label to “YouTube Logo Değiştir”.
-- Fix SponsorBlock segment-submission identity creation and validate the complete start/end/category submission flow against upstream behavior.
-- Evaluate separate Redux controls for the old upload icon and legacy comment appearance.
+- Premium logo lookup now traverses open Shadow DOM roots; live acceptance must still confirm that the real Premium SVG appears on YouTube.
+- SponsorBlock now has a secure local segment-ID fallback independent of shared identity startup; verify real API submission and the complete flow live.
+- The old upload icon and legacy comment appearance are standalone modules with first-load preference migration; Chrome/Firefox live acceptance remains open.
 - Continue extracting the remaining independently configurable Redux settings without duplicating controls or deleting stored preferences.
+- Profile overall CPU/fan usage in a real browser, with particular attention to bounded polling loops in Eski YouTube Arayüzü and SPA cleanup.
+- Audit remaining orphaned files before removal. The old feature branches are divergent from main; the current connector has no branch-delete action, and safe deletion has not been performed.
 - Verify module cleanup and SPA navigation behavior; do not use global event-listener monkey patches.
 - Perform live Chrome/Firefox YouTube acceptance for the merged features; CI is not a substitute for browser testing.
 

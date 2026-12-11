@@ -19,8 +19,10 @@ The current `main` baseline retains the 76 legacy Redux settings and extracts th
 | `hide-download-button` | Hide the Download action, including the current video menu entry |
 | `hide-voice-search` | Hide the voice-search button |
 | `youtube-logo-style` | Select historical/Premium-style logo and favicon options |
+| `legacy-upload-icon` | Independently restore the old Create/Upload icon |
+| `legacy-comment-view` | Independently restore the legacy comment styling |
 
-The logo module's Turkish panel label is **YouTube Logo Değiştir**. Eight legacy settings were extracted as independent modules; logo and favicon selection are grouped in one additional module. The remaining Redux settings stay in Eski YouTube Arayüzü. This is a partial extraction, not a claim that all 76 settings have become standalone modules.
+The logo module's Turkish panel label is **YouTube Logo Değiştir**. The old upload icon (`altUploadIcon`) and legacy comment appearance (`extraComments`) are now standalone modules. Existing Redux preferences migrate on first load when the legacy Redux module was enabled; their CSS is no longer emitted by the Redux style map. Eight legacy settings were extracted as independent modules; logo and favicon selection are grouped in one additional module. The remaining Redux settings stay in Eski YouTube Arayüzü. This is a partial extraction, not a claim that all 76 settings have become standalone modules.
 
 ## dev.23 performance hotfix status
 

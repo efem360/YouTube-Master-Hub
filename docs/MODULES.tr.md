@@ -25,8 +25,10 @@ Güncel `main` sürümü 76 eski Redux ayarını korur ve ilk ayrıştırma dili
 | `hide-download-button` | Video menüsündeki güncel İndir seçeneği dahil İndir işlevini gizler |
 | `hide-voice-search` | Sesli arama düğmesini gizler |
 | `youtube-logo-style` | Tarihsel/Premium tarzı logo ve favicon seçeneklerini sunar |
+| `legacy-upload-icon` | Eski Oluştur/Yükle simgesini bağımsız olarak uygular |
+| `legacy-comment-view` | Eski yorum görünümünün stilini bağımsız olarak uygular |
 
-Logo modülünün paneldeki adı **YouTube Logo Değiştir** olmalıdır. Sekiz eski ayar bağımsız modüllere, logo/favikon seçimi bir ek modüle taşınmıştır. Kalan Redux ayarları Eski YouTube Arayüzü içinde durur; 76 ayarın tamamının bağımsız modüle dönüştüğü iddia edilmez.
+Logo modülünün paneldeki adı **YouTube Logo Değiştir** olarak düzeltildi. Eski yükleme simgesi (`altUploadIcon`) ve eski yorum görünümü (`extraComments`) ayrı modüllere taşındı; önceki Redux tercihleri, eski arayüz modülü etkinse ilk açılışta yeni modül anahtarlarına aktarılır. Sekiz eski ayar bağımsız modüllere, logo/favikon seçimi bir ek modüle taşınmıştır. Kalan Redux ayarları Eski YouTube Arayüzü içinde durur; 76 ayarın tamamının bağımsız modüle dönüştüğü iddia edilmez.
 
 ## dev.23 performans hotfix durumu
 

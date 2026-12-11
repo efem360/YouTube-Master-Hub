@@ -7,10 +7,12 @@
 dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
 
 Güncel takip işleri:
-- Premium tarzı logo seçildiğinde varsayılan logo yerine gerçek Premium logosunun gösterilmesini düzelt; modül adı “YouTube Logo Değiştir” olmalı.
-- SponsorBlock segment önerisinde kimlik oluşturma ve başlangıç/bitiş/kategori gönderim akışını upstream davranışıyla karşılaştırarak düzelt.
-- Eski yükleme simgesi ve eski yorum görünümü seçeneklerinin Redux'tan ayrı modüller olarak çıkarılmasını değerlendir.
+- Premium logo araması açık Shadow DOM köklerine genişletildi; gerçek YouTube Premium SVG'sinin canlı kabul testi hâlâ yapılmalı.
+- SponsorBlock segment kimliği için ortak kimlik yöneticisine bağımlı olmayan güvenli yedek üretim eklendi; gerçek API gönderimi ve uçtan uca canlı kabul testi hâlâ yapılmalı.
+- Eski yükleme simgesi ve eski yorum görünümü bağımsız modüllere çıkarıldı; eski Redux tercihleri ilk yüklemede taşınır. Chrome/Firefox canlı kabulü bekliyor.
 - Kalan bağımsız Redux ayarlarını, kayıtlı tercihleri silmeden ve yinelenen kontroller oluşturmadan ayır.
+- Genel CPU/fan yükünü gerçek tarayıcı profiliyle ölç; özellikle Eski YouTube Arayüzü içindeki sınırlı polling döngülerini ve SPA cleanup'ını denetle.
+- Proje ağacındaki diğer yetim dosyaları bağımlılık/test kanıtıyla temizle. Eski feature branch'leri main ile ayrışmış durumda; silme aracı mevcut değil ve güvenli silme henüz yapılmadı.
 - Modül cleanup ve YouTube SPA geçişlerini doğrula; global event-listener monkey patch kullanma.
 - Birleştirilen özellikler için Chrome/Firefox canlı YouTube kabul testi yap. CI, gerçek tarayıcı testinin yerine geçmez.
 

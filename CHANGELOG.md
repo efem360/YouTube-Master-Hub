@@ -1,3 +1,11 @@
+## Main follow-up — 2026-12-12
+
+- Premium logo discovery now traverses open Shadow DOM roots and observes nested logo roots instead of searching only the document light DOM.
+- SponsorBlock segment drafting now generates a secure 36-character fallback ID if the shared identity manager is unavailable, and preserves one draft ID from start to end.
+- Extracted the old upload icon and legacy comment styling into standalone modules; existing Redux preferences migrate when the old Redux module was enabled.
+- Removed the unused duplicate `src/modules/premium-style-logo.js`; the active logo implementation is `youtube-logo-style.js`.
+- Automated tests and Chrome/Firefox builds passed on the latest code commit. Live YouTube acceptance and performance profiling remain open.
+
 ## 0.1.0-dev.56 — Panel fixes and user-facing descriptions
 
 - Fixed the `flattened is not defined` control-panel error.
