@@ -154,7 +154,7 @@ test("Eski YouTube Arayüzü settings do not reload the page and card clicks do 
   assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
   assert.match(panel, /setting\.type === "action"/);
   assert.doesNotMatch(moduleBlock, /key: "setupGuide"|label: "Kurulum Rehberi"/);
-  assert.match(moduleBlock, /"hideJoinButton", "squareSubs"\]\.includes\(item\.key\)/);
+  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments"\]\.includes\(item\.key\)/);
 });
 
 test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
@@ -304,7 +304,7 @@ test("Abone Avatarlarını Kare Yap is independently enabled and migrated from t
   assert.ok(moduleSource.includes("legacy?.squareSubs !== false"));
   assert.match(moduleSource, /function start\(\)/);
   assert.match(moduleSource, /function stop\(\)/);
-  assert.ok(reduxSource.includes('"squareSubs"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"squareSubs", "squareAvatar"'));
   assert.ok(reduxSource.includes("normalizedSettings.squareSubs = false"));
   assert.match(entry, /createSquareSubscriberAvatarsModule\(storage\)/);
   for (const manifest of [chrome, firefox]) {
