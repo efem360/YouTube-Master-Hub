@@ -153,3 +153,8 @@ test("classic UI settings are distributed into the main panel categories without
   assert.match(source, /module\.isReduxView === true/);
   assert.match(source, /module-control-switch-track/);
 });
+
+
+test("main category order follows the requested player, subscription, appearance, content and personalization flow", () => {
+  assert.match(source, /const categoryOrder = \["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Kişiselleştirme"/);
+});
