@@ -8,6 +8,12 @@
 - Regression tests were added. CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) passed 235/235 tests, static checks and Chrome/Firefox builds.
 - If an extension update invalidates an already-open YouTube tab's content-script context, SponsorBlock now shows a single refresh-tab notice instead of repeating the unavailable-runtime warning.
 - In that state, panel position is preserved in a YouTube-origin local fallback and migrated back to extension storage when a fresh content-script context is available.
+- Removed the redundant single-action Setup Guide category and the ineffective “Show changelog” control from the user-facing settings.
+- Category navigation now uses a compact three-column/two-row layout; setting cards remain a separate two-column grid.
+- Clicking a setting card or its caption only displays its explanation. Only the actual checkbox hit target changes the setting, including ad-protection options.
+- Category DOM is created once and cached, avoiding repeated control reconstruction during navigation.
+- Panel dragging applies the latest coalesced pointer position in an animation frame; compositor promotion starts only after an actual drag and is cleaned up on lost pointer capture.
+- The ad-filter engine itself was not changed in this patch; the oversized label hit target that could accidentally disable its settings was corrected.
 - Live YouTube acceptance remains outstanding.
 
 ## 0.1.0-dev.41 — Anti-Translate / preserve original content
