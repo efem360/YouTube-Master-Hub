@@ -1,3 +1,13 @@
+## 0.1.0-dev.56 — Panel hataları ve kullanıcı açıklamaları
+
+- Kontrol panelindeki `flattened is not defined` hatası giderildi.
+- İndir seçeneği YouTube'un güncel video menüsü öğesi üzerinden de gizlenir.
+- "Abone Avatarlarını Kare Yap" adı "Abone Olduklarının Avatarını Kare Yap" olarak düzeltildi.
+- Yeni modül açıklamaları son kullanıcıya yönelik hale getirildi; teknik yaşam döngüsü ifadeleri kaldırıldı.
+- Sürüm numarası dev.56 olarak eşitlendi.
+- 76 eski ayarın hiçbiri silinmedi: 8 ayar bağımsız modüllere, logo ve favicon seçimleri tek Logo Değiştirici modülüne taşındı; diğer ayarlar Eski YouTube Arayüzü modülünde tutuldu.
+- Testler eklendi/güncellendi. Canlı YouTube kabul testi ayrıca yapılmalıdır.
+
 ## 0.1.0-dev.55 — YouTube logo seçeneklerini birleştirme
 
 - Tarihsel YouTube logoları, Premium tarzı logo ve sekme simgesi tek "YouTube Logo Değiştirici" modül kartında toplandı.
