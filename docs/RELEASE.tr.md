@@ -14,7 +14,7 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 
 ## Sürüm yaşam döngüsü
 
-1. **Development:** özellikler dal üzerinde geliştirilir; test ve statik kontroller zorunludur.
+1. **Development:** olağan geliştirme doğrudan `main` üzerinde yapılır. Yalnızca paralel entegrasyon veya açık inceleme gereksinimi varsa geçici dal/PR açılır. Test ve statik kontroller zorunludur.
 2. **Alpha:** mimari ve temel akış vardır; eksikler bilinir; günlük kullanım için kararlı olduğu iddia edilmez.
 3. **Beta:** hedef özellik kümesi büyük ölçüde tamamlanmıştır; regresyon ve tarayıcı uyumluluk testleri yapılır.
 4. **Release Candidate:** özellik dondurma uygulanır; yalnızca yayın engelleyen hatalar düzeltilir.
@@ -47,13 +47,10 @@ CI iş akışı geçmeden, iki tarayıcı ZIP'i üretilip her ZIP'in manifest/ka
 
 ## Dal düzeni
 
-- `main`: entegre ve yayınlanabilir kod.
-- `feature/<ad>`: yeni özellik.
-- `fix/<ad>`: normal hata düzeltmesi.
-- `hotfix/<ad>`: kararlı sürüm için acil düzeltme.
-- `release/<sürüm>`: yayın adayı sabitleme.
+- `main`: tek aktif geliştirme ve entegrasyon dalı.
+- Geçici dallar ve PR'lar varsayılan iş akışı değildir; yalnızca zorunlu olduğunda açılır ve birleştirme sonrası kapatılır.
 
-Küçük projede gereksiz dallanma oluşturulmaz; ayrı `develop` dalı yalnızca paralel geliştirme gerektiriyorsa açılır.
+Kalıcı `develop` veya paralel özellik dalları tutulmaz.
 
 ## Changelog
 
