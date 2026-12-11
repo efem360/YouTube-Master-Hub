@@ -1,8 +1,8 @@
 # Geliştirme, Test ve CI
 
-> **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) statik kontrolleri, testleri ve Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ayrıca izlenir.
 
-## dev.53 — Redux çalışma maliyeti ve panel düzeni
+## Geçmiş uygulama notları — dev.53 Redux çalışma maliyeti ve panel düzeni
 
 - Yeni kurulumlarda `autoConfirm` ve `playlistsFirst` kapalıdır. Önceden kaydedilmiş kullanıcı tercihleri korunur.
 - Otomatik onay 500 ms polling yerine `ytd-popup-container` alt ağacını izler. Gözlemci ve yardımcı timer SPA gezinmesinde cleanup listesine kaydedilir.
@@ -260,7 +260,7 @@ Testler çözümleyici için odaklı birim kontrolleri ve diğer davranışlar i
 
 Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) belgesine bakın.
 
-## dev.53 panel geri bildirim düzeltmeleri
+## Geçmiş uygulama notları — dev.53 panel geri bildirim düzeltmeleri
 
 - Modül ayar kartlarının içindeki kısa/kırpılmış açıklamalar kaldırıldı. Kategori balonu seçildiğinde kategori açıklaması, ayar balonu seçildiğinde ilgili ayarın tam açıklaması yalnızca `by Robot efem360` bilgi alanında gösterilir.
 - Eski YouTube Arayüzü kategori balonları iki sütuna alındı; ayar kartlarının minimum yüksekliği ve iç boşlukları azaltıldı.
