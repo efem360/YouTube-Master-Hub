@@ -6,7 +6,7 @@
 - Matched the official DeArrow Alea random-frame algorithm and thumbnail-cache request parameters. Thumbnail images are retrieved through the extension background and validated by content type and returned timestamp.
 - Rewrote user-facing feature descriptions and all 78 legacy appearance-setting explanations in plain Turkish.
 - Registered seven temporary legacy-interface timers for SPA cleanup.
-- CI [48900434703](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48900434703) passed 254/254 tests, static checks, and Chrome/Firefox builds. Live YouTube acceptance and a real public SponsorBlock submission remain unperformed.
+- CI [48900623340](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48900623340) passed 254/254 tests, static checks, and Chrome/Firefox builds. Live YouTube acceptance and a real public SponsorBlock submission remain unperformed.
 
 
 - Eski YouTube Arayüzü içindeki yedi geçici polling timer yolu SPA gezinmesinde merkezi cleanup listesine kaydedildi; timer temizliği için regresyon testi eklendi. Bu, gerçek CPU ölçümü veya canlı performans kabulü değildir.
