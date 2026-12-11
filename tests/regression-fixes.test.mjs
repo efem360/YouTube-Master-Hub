@@ -69,3 +69,20 @@ test("Community submissions identify the installed extension and its manifest ve
   assert.ok(background.includes("function getExtensionUserAgent()"));
   assert.ok(background.includes('return (runtime?.id || "YouTube-Master-Hub") + "/v" + version'));
 });
+
+test("SponsorBlock send button reaches the real API POST handler", async () => {
+  const moduleSource = await read("src/modules/sponsorblock.js");
+  const background = await read("src/background.js");
+  assert.ok(moduleSource.includes('type: "YTMH_SPONSORBLOCK_SUBMIT"'));
+  assert.ok(background.includes('fetch("https://sponsor.ajay.app/api/skipSegments"'));
+  assert.ok(background.includes('method: "POST"'));
+  assert.ok(background.includes("if (!response.ok)"));
+  assert.ok(background.includes("segments: Array.isArray(data) ? data : []"));
+});
+
+test("SponsorBlock chapter suggestions require and preserve a readable chapter title", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.ok(source.includes('class="chapter-description"'));
+  assert.ok(source.includes('type === "chapter" && !description'));
+  assert.ok(source.includes('actionType: type, description'));
+});
