@@ -7,55 +7,6 @@
     const shadow = host.attachShadow({ mode: "closed" });
     const focusedPanelInputs = new Set();
     const state = { pinned: [], seen: new Map(), selected: null, selectedSetting: null, controlGroups: new Map(), activeTab: "modules", expandedCategories: new Set(), active: initialActive !== false };
-    const reduxModule = modules.find(module => module.id === "youtube-redux") || null;
-    let reduxSettings = reduxModule?.settings?.slice() || [];
-    const reduxSubscriptionKeys = new Set(["squareSubs", "subBorder", "trimSubs", "hideJoinButton"]);
-    const reduxPlayerKeys = new Set(["hideAutoplayButton", "hideHeatmap", "hideEndScreen"]);
-    const reduxCategoryForSetting = setting => {
-      if (reduxSubscriptionKeys.has(setting.key)) return "Abonelikler";
-      if (reduxPlayerKeys.has(setting.key) || setting.group === "Oynatıcı ve video sayfası") return "Oynatıcı";
-      if (setting.group === "Öğe ve içerik filtreleri") return "İçerik kontrolü";
-      if (setting.group === "Görünüm ve yerleşim" || setting.group === "Video bilgileri") return "Görünüm ve kişiselleştirme";
-      return "Kişiselleştirme";
-    };
-    const reduxViewDefinitions = [
-      { id: "youtube-redux-view-player", category: "Oynatıcı", description: "Eski YouTube Arayüzü'nün oynatıcı ve video sayfası seçenekleri.", details: "Bu bölümdeki ayarlar Eski YouTube Arayüzü modülüne bağlıdır. Ana modül kapalıysa ayarlar kaydedilir ancak uygulanmaz." },
-      { id: "youtube-redux-view-subscriptions", category: "Abonelikler", description: "Eski YouTube Arayüzü'nün abonelik ve kanal görünümü seçenekleri.", details: "Bu bölümdeki ayarlar Eski YouTube Arayüzü modülüne bağlıdır. Ana modül kapalıysa ayarlar kaydedilir ancak uygulanmaz." },
-      { id: "youtube-redux-view-appearance", category: "Görünüm ve kişiselleştirme", description: "Eski YouTube Arayüzü'nün görünüm ve yerleşim seçenekleri.", details: "Bu bölümdeki ayarlar Eski YouTube Arayüzü modülüne bağlıdır. Ana modül kapalıysa ayarlar kaydedilir ancak uygulanmaz." },
-      { id: "youtube-redux-view-content", category: "İçerik kontrolü", description: "Eski YouTube Arayüzü'nün içerik gizleme ve filtreleme seçenekleri.", details: "Bu bölümdeki ayarlar Eski YouTube Arayüzü modülüne bağlıdır. Ana modül kapalıysa ayarlar kaydedilir ancak uygulanmaz." }
-    ];
-    const syncReduxViews = nextSettings => {
-      if (!reduxModule) return;
-      if (Array.isArray(nextSettings)) reduxSettings = nextSettings.slice();
-      reduxModule.settings = reduxSettings.filter(setting => reduxCategoryForSetting(setting) === "Kişiselleştirme");
-      for (const definition of reduxViewDefinitions) {
-        const view = modules.find(module => module.id === definition.id);
-        if (!view) continue;
-        view.settings = reduxSettings.filter(setting => reduxCategoryForSetting(setting) === definition.category);
-        view.enabled = reduxModule.enabled === true;
-        view.canEnable = reduxModule.canEnable !== false;
-        view.isNew = false;
-        view.details = definition.details;
-      }
-    };
-    if (reduxModule) {
-      syncReduxViews(reduxSettings);
-      for (const definition of reduxViewDefinitions) {
-        modules.push({
-          ...reduxModule,
-          id: definition.id,
-          label: "Eski YouTube ayarları",
-          category: definition.category,
-          description: definition.description,
-          details: definition.details,
-          settings: reduxSettings.filter(setting => reduxCategoryForSetting(setting) === definition.category),
-          isReduxView: true,
-          configureId: "youtube-redux",
-          reduxCategory: definition.category
-        });
-      }
-    }
-
     const style = document.createElement("style");
     style.textContent = `
       :host { all:initial; font-family:Inter,"Segoe UI",Arial,sans-serif; color:#edf2ff; }
@@ -889,16 +840,11 @@
     }
 
     function renderModuleControlCenter(module) {
-      const flattened = module.id === "youtube-redux" || module.isReduxView === true;
       const groups = new Map();
-      if (flattened) {
-        groups.set(module.reduxCategory || "Kişiselleştirme", module.settings || []);
-      } else {
-        for (const setting of module.settings || []) {
-          const group = setting.group || "Genel";
-          if (!groups.has(group)) groups.set(group, []);
-          groups.get(group).push(setting);
-        }
+      for (const setting of module.settings || []) {
+        const group = setting.group || "Genel";
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(setting);
       }
       const root = document.createElement("div");
       root.className = "module-control-center";
@@ -1146,7 +1092,7 @@
     function renderSettings(module) {
       settingsBox.replaceChildren();
       settingsBox.classList.toggle("auto-like-settings", module?.id === "auto-like-at-progress");
-      if((module?.isReduxView === true || ["sponsorblock","dearrow","hide-feed-ads","youtube-redux"].includes(module?.id))&&module.settings?.length){renderModuleControlCenter(module);return;}
+      if(["sponsorblock","dearrow","hide-feed-ads","youtube-redux"].includes(module?.id)&&module.settings?.length){renderModuleControlCenter(module);return;}
       settingsBox.classList.toggle("subscription-settings", module?.id === "subscriptions-settings");
       if (!module?.settings?.length) return;
       for (const setting of module.settings) {
@@ -1514,40 +1460,31 @@
       dot.hidden = module.isNew !== true;
       name.append(dot);
 
-      let checkbox = null;
-      if (module.isReduxView === true) {
-        const tag = document.createElement("span");
-        tag.className = "module-view-tag";
-        tag.textContent = "AYARLAR";
-        card.classList.add("module-card-view");
-        card.append(name, tag);
-      } else {
-        const pin = document.createElement("button");
-        pin.type = "button"; pin.className = "pin" + (pinned ? " active" : "");
-        pin.textContent = pinned ? "★" : "☆";
-        pin.title = pinned ? "Sabitlemeyi kaldır" : "Sabitle";
-        pin.setAttribute("aria-label", pin.title);
-        pin.addEventListener("click", event => { event.stopPropagation(); togglePin(module.id); });
+      const pin = document.createElement("button");
+      pin.type = "button"; pin.className = "pin" + (pinned ? " active" : "");
+      pin.textContent = pinned ? "★" : "☆";
+      pin.title = pinned ? "Sabitlemeyi kaldır" : "Sabitle";
+      pin.setAttribute("aria-label", pin.title);
+      pin.addEventListener("click", event => { event.stopPropagation(); togglePin(module.id); });
 
-        const switchLabel = document.createElement("label");
-        switchLabel.className = "switch";
-        checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        const canEnableNow = module.requiresModule
-          ? globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true
-          : module.canEnable !== false;
-        checkbox.disabled = !canEnableNow;
-        if (!canEnableNow) checkbox.title = module.disabledReason || "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
-        checkbox.dataset.moduleId = module.id;
-        checkbox.checked = Boolean(module.enabled);
-        checkbox.setAttribute("aria-label", module.label + " özelliğini etkinleştir");
-        const track = document.createElement("span"); track.className = "track";
-        switchLabel.append(checkbox, track);
-        switchLabel.addEventListener("click", event => event.stopPropagation());
-        card.append(name, pin, switchLabel);
-      }
+      const switchLabel = document.createElement("label");
+      switchLabel.className = "switch";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      const canEnableNow = module.requiresModule
+        ? globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true
+        : module.canEnable !== false;
+      checkbox.disabled = !canEnableNow;
+      if (!canEnableNow) checkbox.title = module.disabledReason || "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
+      checkbox.dataset.moduleId = module.id;
+      checkbox.checked = Boolean(module.enabled);
+      checkbox.setAttribute("aria-label", module.label + " özelliğini etkinleştir");
+      const track = document.createElement("span"); track.className = "track";
+      switchLabel.append(checkbox, track);
+      switchLabel.addEventListener("click", event => event.stopPropagation());
+      card.append(name, pin, switchLabel);
 
-      if (pinned && module.isReduxView !== true) {
+      if (pinned) {
         const order = document.createElement("span"); order.className = "pin-order";
         const up = document.createElement("button"); up.type = "button"; up.className = "order"; up.textContent = "↑";
         up.title = "Sabitte yukarı taşı"; up.disabled = state.pinned.indexOf(module.id) === 0;
@@ -1924,7 +1861,7 @@
           panel.style.bottom = "auto";
         }
         const pinned = await storage?.get("panel.pinnedModules", []);
-        state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id && m.isReduxView !== true)) : [];
+        state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id)) : [];
         apiInput.value = await storage?.apiKey?.get?.() || "";
       } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
@@ -1974,7 +1911,6 @@
           current.enabled = next.enabled === true;
           current.canEnable = next.canEnable !== false;
           current.disabledReason = next.disabledReason || "";
-          if (current.id === "youtube-redux") syncReduxViews(current.settings);
 
           const control = controls.get(current.id);
           if (control) control.checkbox.checked = current.enabled;
@@ -2018,11 +1954,6 @@
         if (control) control.checkbox.checked = Boolean(enabled);
         const selectedModule = cards.get(id)?.module;
         if (selectedModule) selectedModule.enabled = Boolean(enabled);
-        if (id === "youtube-redux") {
-          syncReduxViews();
-          const selectedView = modules.find(module => module.id === state.selected && module.isReduxView === true);
-          if (selectedView) updateDetail(selectedView);
-        }
         if (state.selected === id && selectedModule) renderSettings(selectedModule);
         if (error) setStatus("Hata: " + (error.message || "Modül işlemi başarısız."));
         refreshModuleControls();
