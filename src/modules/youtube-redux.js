@@ -315,7 +315,10 @@
                 })
               : Promise.resolve();
             return operation.then(() => {
-              if (typeof callback === "function") callback();
+              if (typeof callback === "function") {
+                try { callback(); }
+                catch (error) { if (!isInvalidExtensionContext(error)) throw error; }
+              }
             });
           }
         }
@@ -3901,6 +3904,7 @@ function trimStrings() {
 	let checkForChannelChange = setInterval(() => {
 		let subString = document.querySelector('#reduxSubDiv > #owner-sub-count') || document.querySelector('#info #owner-sub-count');
 		let channelElement = document.querySelector('#upload-info a[href]');
+		if (!subString || !channelElement) return;
 		if (subString.getAttribute('redux-sub-check') !== channelElement.href) {
 			trimSubs();
 			clearInterval(checkForChannelChange);
