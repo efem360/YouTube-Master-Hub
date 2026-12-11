@@ -632,7 +632,7 @@
       timestamp.type = "number";
       timestamp.min = "0";
       timestamp.step = "0.1";
-      timestamp.placeholder = "Küçük resim zamanı (saniye)";
+      timestamp.placeholder = "Görselin alınacağı saniye";
       timestamp.style.cssText = title.style.cssText;
       const useCurrent = document.createElement("button");
       useCurrent.type = "button";
@@ -665,10 +665,10 @@
         }
         try {
           const identity = globalThis.YTMH?.serviceIdentity;
-          if (!identity?.getLocal) throw new Error("DeArrow kullanıcı kimliği kullanılamıyor.");
+          if (!identity?.getLocal) throw new Error("Kullanıcı bilgisi alınamadı.");
           const localUserId = await identity.getLocal(storage, "deArrow");
           const runtime = getRuntime();
-          if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
+          if (!runtime) throw new Error("Gerekli bağlantı kurulamadı.");
           send.disabled = true;
           const response = await runtime.sendMessage({
             type: SUBMIT_MESSAGE, videoId, localUserId,
@@ -768,7 +768,7 @@
           restoreAll();
           scanPage();
         } catch (error) {
-          status.textContent = error?.message || "Casual oy gönderilemedi.";
+          status.textContent = error?.message || "Video değerlendirmesi gönderilemedi.";
         }
       };
       const casualVoteRow = document.createElement("div");
@@ -855,7 +855,7 @@
     async function setSetting(key, value) {
       if(key==="submissionEnabled"&&["on","off"].includes(value)){await storage.set("dearrow.submissionEnabled",value==="on");const sub=settings.find(x=>x.key===key);if(sub)sub.value=value;if(value==="off")removeSubmissionControls();return;}
       if (key === "titles" || key === "thumbnails") {
-        if (!["on", "off"].includes(value)) throw new Error("Geçersiz DeArrow seçeneği.");
+        if (!["on", "off"].includes(value)) throw new Error("Geçersiz ayar.");
         if (key === "titles") {
           replaceTitles = value === "on";
           await storage.set("dearrow.replaceTitles", replaceTitles);
@@ -870,7 +870,7 @@
         settings[2].value = value;
         await storage.set("dearrow.fallback", value);
       } else {
-        throw new Error("Bilinmeyen DeArrow ayarı.");
+        throw new Error("Bilinmeyen ayar.");
       }
       if (enabled) {
         restoreAll();
