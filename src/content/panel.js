@@ -191,9 +191,6 @@
        .module-control-center[data-module="youtube-redux"] .module-control-label{font-size:10.5px;line-height:1.35}
        .module-control-center[data-module="youtube-redux"] .module-control-toggle{font-size:9.5px}
        .module-control-center[data-module="youtube-redux"] .module-control-card select{font-size:9px;min-height:26px;padding:4px 6px}
-       .module-control-center[data-module^="youtube-redux-view-"] .module-control-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-       .module-control-center[data-module^="youtube-redux-view-"] .module-control-card{min-height:48px;padding:7px 8px;gap:5px;border-radius:8px}
-       .module-control-center[data-module^="youtube-redux-view-"] .module-control-label{font-size:10.5px;line-height:1.35}
        .module-control-switch{position:relative;display:block;flex:0 0 34px;width:34px;height:19px;cursor:pointer}
        .module-control-switch input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
        .module-control-switch-track{position:absolute;inset:0;border:1px solid #53617a;border-radius:20px;background:#26334a;transition:background .15s,border-color .15s}
