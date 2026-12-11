@@ -599,12 +599,12 @@
         const startTime = submissionStart;
         const endTime = video.currentTime;
         if (endTime <= startTime) return setStatus("Bitiş, başlangıçtan sonra olmalı.");
+        const description = type === "chapter" ? chapterDescription.value.trim() : "";
+        if (type === "chapter" && !description) return setStatus("Bölüm başlığını yaz.");
         submissionStart = null;
         record.textContent = "◉ Başlangıcı işaretle";
-        const description = type === "chapter" ? chapterDescription.value.trim() : "";
-      if (type === "chapter" && !description) return setStatus("Bölüm başlığını yaz.");
-      draftSegments.push({ UUID: submissionSegmentUUID || uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type, description });
-      if (type === "chapter") chapterDescription.value = "";
+        draftSegments.push({ UUID: submissionSegmentUUID || uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type, description });
+        if (type === "chapter") chapterDescription.value = "";
         submissionSegmentUUID = "";
         setStatus("Bölüm taslağa eklendi · " + startTime.toFixed(1) + "–" + endTime.toFixed(1) + " sn");
         updateDrafts();
