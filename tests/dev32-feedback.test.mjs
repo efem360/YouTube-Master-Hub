@@ -70,7 +70,7 @@ test("Requested module labels and descriptions are updated", async () => {
     read("src/modules/auto-like-at-progress.js")
   ]);
   assert.match(hide, /label:\s*"İzleme Alanı Gizle-Kaldır"/);
-  assert.match(subscriptions, /Abonelik listenizi görsel olarak yönetin/);
-  assert.match(wallpaper, /Kişisel duvarkağıdını JPG, PNG veya WebP dosyasından seç/);
+  assert.match(subscriptions, /Abone olduğun kanalların listesini yönetebilirsin/);
+  assert.match(wallpaper, /Bilgisayarından bir görsel seç/);
   assert.match(autoLike, /Beğeni eşiğini yüzde olarak belirle/);
 });
