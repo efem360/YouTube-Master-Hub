@@ -1,6 +1,6 @@
 # Ek Kaynak Girdileri
 
-**Güncel çalışma temeli:** dev.53 · `feature/dev53-redux-performance-panel-polish` · main/dev.52 tabanlı. CI [#48847539899](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48847539899) 234/234 test ve Chrome/Firefox derlemelerini geçti; dal henüz main'e birleştirilmedi. Canlı YouTube kabulü ayrıca yapılmalıdır. Bu dosya tarihsel ek kaynak envanterini korur; kaynak kökeni/lisans notları dev.53 ile değişmez. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
+**Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Bu dosya tarihsel ek kaynak envanteridir; kaynak kökeni/lisans notları değişmemiştir. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
 
 
 Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler. Sahiplik/lisans durumu, dosyayı sağlayan kişinin beyanı veya başlık metadata'sıyla doğrulanmış sayılmaz; [Çözümlenmemiş Kaynak Kökeni](../docs/UNRESOLVED-SOURCES.tr.md) listesine bakın.
