@@ -1,6 +1,6 @@
 # Additional Source Inputs
 
-> **Current development baseline:** `0.1.0-dev.53` on `feature/dev53-redux-performance-panel-polish`, based on `main` / dev.52. CI [#48847539899](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48847539899) passed 234/234 tests and both browser builds. Not merged into main; live YouTube acceptance remains separate. This file remains a historical inventory of supplied source inputs; its ownership/license notes are not changed by dev.53. See [CHANGELOG.md](../CHANGELOG.md).
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) merged. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed. This file remains a historical inventory of supplied source inputs; ownership and license notes are unchanged.
 
 These five files were supplied separately and are preserved beside the 23 main-pool files. They are additional inputs, not replacements for similarly named source files. Their ownership/license status is not established by the submitter's statement or header metadata; see [Unresolved Source Provenance](../docs/UNRESOLVED-SOURCES.md).
 
