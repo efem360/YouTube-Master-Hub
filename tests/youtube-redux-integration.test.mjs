@@ -243,11 +243,14 @@ test("Redux playlist sorting uses a short silent wait scoped to the home page", 
   assert.ok(source.includes("observeRoot = null"));
 });
 
-test("module control cards expose explanations and Redux categories use compact horizontal navigation", async () => {
+test("all setting explanations stay in the creator information area and control bubbles remain compact", async () => {
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('className = "module-control-hint"'));
-  assert.ok(panel.includes("hintText = setting.description || setting.hint"));
-  assert.ok(panel.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
+  assert.ok(panel.includes('creatorName.textContent = "by Robot efem360"'));
+  assert.ok(panel.includes("detailText.textContent = setting.description || setting.hint"));
+  assert.ok(panel.includes("groupDescriptions[group]"));
+  assert.ok(!panel.includes('className = "module-control-hint"'));
+  assert.ok(panel.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
+  assert.ok(panel.includes("min-height:54px"));
   assert.ok(!panel.includes("grid-template-columns:112px minmax(0,1fr)"));
 });
 
