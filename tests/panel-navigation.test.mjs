@@ -82,6 +82,9 @@ test("action row icons are appended safely and panel dragging avoids per-event l
   assert.match(source, /requestAnimationFrame\(/);
   assert.match(source, /translate3d\(/);
   assert.match(source, /panel\.style\.left = finalPosition\.left/);
+  assert.match(source, /panelWidth: rect\.width/);
+  assert.match(source, /clampPanelPosition\(dragState\.left \+ deltaX, dragState\.top \+ deltaY, dragState\.bounds\)/);
+  assert.match(source, /panel\.style\.willChange = "transform"/);
 });
 
 test("only settings and modules introduced in the current release receive persistent feature badges", async () => {
