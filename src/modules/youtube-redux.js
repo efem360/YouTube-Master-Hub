@@ -3345,7 +3345,7 @@ function confirmIt() {
 	}
 }
 
-function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000) {
+function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000, silentTimeout = false) {
 	let observer = null;
 	let fallbackInterval = null;
 	let timeoutId = null;
@@ -3403,7 +3403,7 @@ function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000) {
 		timeoutId = setTimeout(() => {
 			if (!active) return;
 			cleanup();
-			log(`Did not find ${selector} after ${timeout}ms (${callback.name})`);
+			if (!silentTimeout) log(`Did not find ${selector} after ${timeout}ms (${callback.name})`);
 		}, timeout);
 	}
 	intervalsArray.push(cleanup);
@@ -4073,6 +4073,7 @@ function formatNumber(number) {
 
 function updateDislikes() {
 	let buttonsContainer = document.querySelector('#top-level-buttons-computed');
+	if (!buttonsContainer) return;
 	let observerConfig = {
 		childList: true
 	};
@@ -4210,7 +4211,9 @@ function main() {
 		waitForElement('#above-the-fold #segmented-like-button button[aria-label]:not([aria-label=""]), #above-the-fold like-button-view-model button[aria-label]:not([aria-label=""])', 10, changeLikesCounter);
 	}
 	if (reduxSettings.compatibleDislikesRe && pageLocation === PAGE_LOCATION.Video) {
-		waitForElement('.ryd-tooltip #tooltip', 10, updateDislikes, 20 * 1000);
+		// This is compatibility-only for an independently installed dislike extension.
+		// Its absence is normal, so expire quietly instead of emitting a false warning.
+		waitForElement('.ryd-tooltip #tooltip', 10, updateDislikes, 20 * 1000, true);
 	}
 	if (pageLocation === PAGE_LOCATION.Trending || pageLocation === PAGE_LOCATION.Explore) {
 		waitForElement('#page-manager ytd-browse #primary > ytd-section-list-renderer > #continuations', 10, splitTrendingLoop);
