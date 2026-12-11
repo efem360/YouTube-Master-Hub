@@ -1,7 +1,7 @@
 ## 0.1.0-dev.54 — Bağımsız Redux modüllerine geçiş
 
 - Eski YouTube Arayüzü içindeki 76 ayar için tam sınıflandırma envanteri eklendi.
-- Katıl Düğmesini Gizle ve Abone Avatarlarını Kare Yap ayrı modüllere taşındı; eski kullanıcı tercihleri yeni modül anahtarlarına ilk çalıştırmada aktarılır.
+- Katıl Düğmesini Gizle, Abone Avatarlarını Kare Yap, Kendi Avatarını Kare Yap, Arama Avatarlarını Kare Yap ve Yorum Avatarlarını Kare Yap ayrı modüllere taşındı; eski kullanıcı tercihleri yeni modül anahtarlarına ilk çalıştırmada aktarılır.
 - Redux runtime'ının eski Katıl düğmesi CSS'ini uygulaması engellendi.
 - Panelde aynı Redux modülüne bağlı sahte kategori kartları kaldırıldı.
 - YouTube Dilini Değiştir'in mevcut bağımsız `youtube-language` modülü olduğu doğrulandı ve korundu.
