@@ -4,6 +4,24 @@
 
 **Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.56 · **Base:** `main` · **PR:** #13 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
 
+## dev.54–dev.56 extracted modules
+
+The current `main` baseline retains the 76 legacy Redux settings and extracts the first independent controls into dedicated modules:
+
+| Module | User-facing function |
+|---|---|
+| `hide-join-button` | Hide the Join button |
+| `square-subscriber-avatars` | Square avatars of subscribed channels |
+| `square-own-avatar` | Square the account's own avatar |
+| `square-search-avatars` | Square search-result avatars |
+| `square-comment-avatars` | Square comment avatars |
+| `hide-dislike-button` | Hide the dislike button |
+| `hide-download-button` | Hide the Download action, including the current video menu entry |
+| `hide-voice-search` | Hide the voice-search button |
+| `youtube-logo-style` | Select historical/Premium-style logo and favicon options |
+
+The logo module's Turkish panel label is **YouTube Logo Değiştir**. Eight legacy settings were extracted as independent modules; logo and favicon selection are grouped in one additional module. The remaining Redux settings stay in Eski YouTube Arayüzü. This is a partial extraction, not a claim that all 76 settings have become standalone modules.
+
 ## dev.23 performance hotfix status
 
 CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed 101/101 tests and both browser builds. This is automated verification only; live YouTube behavior and CPU usage have not yet been accepted.
