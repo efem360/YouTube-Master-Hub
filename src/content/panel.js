@@ -183,20 +183,20 @@
       .subscription-settings { display:grid;grid-template-columns:1fr;gap:8px;padding:2px 0;border:0;border-radius:0;background:transparent; }
       .module-control-center{display:grid;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
        .module-control-center[data-module="youtube-redux"]{grid-template-columns:minmax(0,1fr);gap:9px}
-       .module-control-center[data-module="youtube-redux"] .module-control-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;overflow:visible;padding:1px 0}
-       .module-control-center[data-module="youtube-redux"] .module-control-tab{display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-items:center;gap:4px;width:100%;min-width:0;min-height:34px;padding:6px 7px;text-align:left;white-space:normal;border-radius:9px;font-size:9px;line-height:1.2}
+       .module-control-center[data-module="youtube-redux"] .module-control-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible;padding:1px 0}
+       .module-control-center[data-module="youtube-redux"] .module-control-tab{display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-items:center;gap:4px;width:100%;min-width:0;min-height:30px;padding:4px 6px;text-align:left;white-space:normal;border-radius:7px;font-size:9px;line-height:1.15}
        .module-control-center[data-module="youtube-redux"] .module-control-tab .category-name{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
        .module-control-center[data-module="youtube-redux"] .module-control-tab .category-count{display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#0d1728;color:#aebfdd;font-size:8px;font-weight:800}
        .module-control-center[data-module="youtube-redux"] .module-control-tab.active .category-count{background:#dce7ff22;color:#fff}
        .module-control-center[data-module="youtube-redux"] .module-control-content{min-width:0}
        .module-control-center[data-module="youtube-redux"] .module-control-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-       .module-control-center[data-module="youtube-redux"] .module-control-card{min-height:82px;padding:9px 10px;gap:7px;border-radius:11px}
+       .module-control-center[data-module="youtube-redux"] .module-control-card{min-height:54px;padding:6px 8px;gap:4px;border-radius:8px}
        .module-control-center[data-module="youtube-redux"] .module-control-label{font-size:10.5px;line-height:1.35}
        .module-control-center[data-module="youtube-redux"] .module-control-toggle{font-size:9.5px}
-       .module-control-center[data-module="youtube-redux"] .module-control-card select{font-size:9.5px;min-height:30px}
+       .module-control-center[data-module="youtube-redux"] .module-control-card select{font-size:9px;min-height:26px;padding:4px 6px}
        @media(max-width:390px){
-         .module-control-center[data-module="youtube-redux"] .module-control-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-         .module-control-center[data-module="youtube-redux"] .module-control-tab{min-height:32px;padding:5px 6px}
+         .module-control-center[data-module="youtube-redux"] .module-control-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+         .module-control-center[data-module="youtube-redux"] .module-control-tab{min-height:29px;padding:4px 5px}
          .module-control-center[data-module="youtube-redux"] .module-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
        }
       .module-control-tabs{display:flex;flex-wrap:nowrap;gap:4px;padding:0;overflow-x:auto;scrollbar-width:thin}
@@ -207,10 +207,10 @@
        .module-control-grid[data-group="Kategoriler"]{grid-template-columns:repeat(2,minmax(0,1fr))}
        .module-control-grid[data-group="Kategoriler"] .module-control-card{min-height:48px;padding:7px 8px}
        .module-control-grid[data-group="Kategoriler"] .module-control-label{font-size:10.5px}
-      .module-control-card{position:relative;display:grid;align-content:center;gap:6px;min-width:0;min-height:76px;padding:9px 10px;border:1px solid #354e73;border-radius:10px;background:linear-gradient(145deg,#1b2b45,#142137);box-shadow:inset 0 1px 0 #ffffff08;transition:border-color .15s,background .15s,transform .15s}
+      .module-control-card{position:relative;display:grid;align-content:center;gap:4px;min-width:0;min-height:58px;padding:6px 8px;border:1px solid #354e73;border-radius:10px;background:linear-gradient(145deg,#1b2b45,#142137);box-shadow:inset 0 1px 0 #ffffff08;transition:border-color .15s,background .15s,transform .15s}
       .module-control-card:hover,.module-control-card:focus-within{border-color:#83a5ed;background:linear-gradient(145deg,#263e63,#1a2b45);transform:translateY(-1px)}
       .module-control-card.full{grid-column:1/-1;min-height:0}
-      .module-control-label{color:#edf4ff;font-size:10.5px;font-weight:800;line-height:1.35}\n      .module-control-hint{display:-webkit-box;margin:0;color:#9eafd0;font-size:9px;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+      .module-control-label{color:#edf4ff;font-size:10.5px;font-weight:800;line-height:1.35}\n      .module-control-hint{display:none!important}
       .module-control-card:focus-within .module-control-hint{color:#c0cee8}
 .custom-setting-hint{display:none!important}
       .module-control-card select,.module-control-card input[type=color]{width:100%;min-width:0;min-height:30px;padding:6px 8px;border:1px solid #52698d;border-radius:7px;background:#101a2d;color:#edf3ff;font-size:10px}
@@ -900,13 +900,6 @@
           label.className = "module-control-label";
           label.textContent = setting.label;
           card.append(label);
-          const hintText = setting.description || setting.hint || "";
-          if (hintText && setting.type !== "info") {
-            const hint = document.createElement("p");
-            hint.className = "module-control-hint";
-            hint.textContent = hintText;
-            card.append(hint);
-          }
           if (setting.type === "action") {
             const action = document.createElement("button");
             action.type = "button"; action.className = "setting-apply"; action.textContent = "Rehberi aç";
@@ -1684,18 +1677,27 @@
     let dragState = null;
     let dragFrame = 0;
     let pendingDragPosition = null;
-    const clampPanelPosition = (left, top) => {
-      const panelWidth = panel.offsetWidth || Math.min(440, Math.max(0, window.innerWidth - 20));
-      const panelHeight = panel.offsetHeight || Math.min(620, Math.max(0, window.innerHeight - 24));
+    const clampPanelPosition = (left, top, bounds = null) => {
+      const viewportWidth = bounds?.viewportWidth ?? window.innerWidth;
+      const viewportHeight = bounds?.viewportHeight ?? window.innerHeight;
+      const panelWidth = bounds?.panelWidth ?? panel.offsetWidth ?? Math.min(440, Math.max(0, viewportWidth - 20));
+      const panelHeight = bounds?.panelHeight ?? panel.offsetHeight ?? Math.min(620, Math.max(0, viewportHeight - 24));
       return {
-        left: Math.max(0, Math.min(left, Math.max(0, window.innerWidth - panelWidth))),
-        top: Math.max(0, Math.min(top, Math.max(0, window.innerHeight - Math.min(panelHeight, window.innerHeight))))
+        left: Math.max(0, Math.min(left, Math.max(0, viewportWidth - panelWidth))),
+        top: Math.max(0, Math.min(top, Math.max(0, viewportHeight - Math.min(panelHeight, viewportHeight))))
       };
     };
     head.addEventListener("pointerdown", event => {
       if (event.button !== 0 || event.target?.closest("button,input,select,textarea,a")) return;
       const rect = panel.getBoundingClientRect();
-      dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false };
+      const bounds = {
+        panelWidth: rect.width,
+        panelHeight: rect.height,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight
+      };
+      dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false, bounds };
+      panel.style.willChange = "transform";
       pendingDragPosition = null;
       try { head.setPointerCapture(event.pointerId); } catch {}
       event.preventDefault();
@@ -1705,7 +1707,7 @@
       const deltaX = event.clientX - dragState.x;
       const deltaY = event.clientY - dragState.y;
       if (Math.abs(deltaX) + Math.abs(deltaY) > 2) dragState.moved = true;
-      pendingDragPosition = clampPanelPosition(dragState.left + deltaX, dragState.top + deltaY);
+      pendingDragPosition = clampPanelPosition(dragState.left + deltaX, dragState.top + deltaY, dragState.bounds);
       if (!dragFrame) {
         dragFrame = requestAnimationFrame(() => {
           dragFrame = 0;
@@ -1722,12 +1724,14 @@
       const moved = current.moved;
       const finalPosition = clampPanelPosition(
         current.left + event.clientX - current.x,
-        current.top + event.clientY - current.y
+        current.top + event.clientY - current.y,
+        current.bounds
       );
       dragState = null;
       pendingDragPosition = null;
       if (dragFrame) { cancelAnimationFrame(dragFrame); dragFrame = 0; }
       panel.style.transform = "none";
+      panel.style.willChange = "";
       if (!moved) return;
       panel.style.left = finalPosition.left + "px";
       panel.style.top = finalPosition.top + "px";
