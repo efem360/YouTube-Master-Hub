@@ -8,6 +8,12 @@
 - Regresyon testleri eklendi; CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 235/235 testi, statik kontrolü ve Chrome/Firefox derlemelerini geçti.
 - Uzantı güncellemesi açık YouTube sekmesinin content-script bağlamını geçersiz kıldığında SponsorBlock artık tekrarlayan bağlantı hatası basmak yerine sekmenin yenilenmesi gerektiğini bir kez bildirir.
 - Aynı durumda panel konumu uzantı depolaması kullanılamasa da YouTube origin'inde yerel yedekle korunur ve yeni content-script bağlamı açıldığında uzantı depolamasına taşınır.
+- Eski YouTube Arayüzü'ndeki tek düğmeli gereksiz Başlangıç/Kurulum Rehberi kaldırıldı; etkisiz “Güncelleme günlüğünü göster” ayarı kullanıcı listesinden çıkarıldı.
+- Kategori gezinmesi üç sütunlu, iki satırlı kompakt bir alan oldu; ayar kartları ayrı olarak iki sütunda kalır.
+- Ayar kartına veya açıklama metnine tıklamak yalnızca açıklamayı gösterir. Anahtar yalnızca gerçek checkbox alanına tıklandığında değişir; reklam koruması ayarları da bu düzeltmeye dahildir.
+- Kategori içerikleri ilk açılışta oluşturulup bellekte tutulur; kategori geçişlerinde DOM yeniden kurulmaz.
+- Panel sürüklemesi son birleştirilmiş pointer konumunu animation frame içinde uygular; GPU katmanı yalnızca gerçek sürükleme başlayınca etkinleşir ve pointer capture kaybında temizlenir.
+- Reklam filtre motoru bu düzeltmede değiştirilmedi; UI'daki geniş tıklama alanının ayarı yanlışlıkla kapatabilmesi giderildi.
 - Canlı YouTube kabulü henüz yapılmadı.
 
 ## 0.1.0-dev.52 — Harici beğenmeme uyumluluğu bekleme düzeltmesi
