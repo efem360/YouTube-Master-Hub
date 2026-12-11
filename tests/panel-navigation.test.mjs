@@ -157,7 +157,7 @@ test("main category order follows the requested player, subscription, appearance
 test("Redux settings panel defines flattened mode before rendering groups", () => {
   const center = source.slice(source.indexOf("function renderModuleControlCenter"), source.indexOf("function renderSettings"));
   assert.match(center, /const flattened = module/);
-  assert.match(center, /if \\(flattened\\)/);
+  assert.match(center, /if \(flattened\)/);
 });
 
 test("download menu item uses YouTube's current menu renderer and subscription avatar label is user-facing", async () => {
