@@ -5,12 +5,12 @@
 - Renamed the subscription avatar option to "Abone Olduklarının Avatarını Kare Yap".
 - Rewrote new module descriptions for end users and removed implementation details.
 - Synchronized the release version to dev.56.
-- No original Redux settings were deleted: eight settings moved to standalone modules, logo and favicon choices are grouped in the Logo Changer, and the remaining settings stay in the legacy UI module.
+- No original Redux settings were deleted: eight settings moved to standalone modules, logo and favicon choices are grouped in the Logo Change, and the remaining settings stay in the legacy UI module.
 - Added regression tests. Live YouTube acceptance still requires manual verification.
 
 ## 0.1.0-dev.55 — Unified YouTube logo selectors
 
-- Combined historical YouTube logos, the Premium-style logo, and the browser-tab favicon under one "YouTube Logo Changer" module card.
+- Combined historical YouTube logos, the Premium-style logo, and the browser-tab favicon under one "YouTube Logo Change" module card.
 - Logo and favicon remain independently selectable from the module's settings menu and apply without a page reload.
 - Migrates legacy `classicLogoChoice`, `favicon`, and the old Premium-style module enabled state into the new module storage.
 - Prevents the legacy Redux runtime from applying a competing logo or favicon.
@@ -131,7 +131,7 @@ The existing English and Turkish changelogs are the version record for dev.19–
 
 This file records user-visible changes and repository history. Newest entries appear first.
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current baseline (2026-12-12): `main` · `0.1.0-dev.56`, merged through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed. Live YouTube acceptance remains a separate manual gate.
 
 ## [Unreleased]
 
