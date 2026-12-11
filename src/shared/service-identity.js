@@ -105,6 +105,7 @@
   });
 
   globalThis.YTMH.serviceIdentity = Object.freeze({
+    generateLocalId,
     getLocal,
     getPublic,
     setLocal,

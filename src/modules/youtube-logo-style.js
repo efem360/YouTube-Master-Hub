@@ -44,10 +44,16 @@
     const originalLogos = new Map();
     const originalLogoFlags = new Map();
 
+    function getExtensionRuntime() {
+      const candidates = [globalThis.chrome?.runtime, globalThis.browser?.runtime];
+      return candidates.find(runtime => typeof runtime?.getURL === "function") || null;
+    }
+
     const extensionURL = path => {
-      const api = globalThis.browser || globalThis.chrome;
-      const url = api?.runtime?.getURL?.("src/vendor/youtube-redux/images/" + path);
-      if (!url) throw new Error("Logo görsellerinin uzantı URL'si alınamadı.");
+      const runtime = getExtensionRuntime();
+      if (!runtime) throw new Error("Uzantı çalışma zamanı bulunamadı; logo dosyası URL'si üretilemiyor.");
+      const url = runtime.getURL("src/vendor/youtube-redux/images/" + path);
+      if (typeof url !== "string" || !url) throw new Error("Logo görsellerinin uzantı URL'si alınamadı.");
       return url;
     };
 
@@ -106,14 +112,40 @@
       originalLogoFlags.clear();
     }
 
+    function collectOpenShadowElements(root, selector) {
+      const found = new Set();
+      const visited = new WeakSet();
+      const visit = current => {
+        if (!current || (typeof current === "object" && visited.has(current))) return;
+        if (typeof current === "object") visited.add(current);
+        if (current.nodeType === Node.ELEMENT_NODE && current.matches?.(selector)) found.add(current);
+        if (typeof current.querySelectorAll !== "function") return;
+        for (const element of current.querySelectorAll(selector)) found.add(element);
+        for (const element of current.querySelectorAll("*")) {
+          if (element.shadowRoot) visit(element.shadowRoot);
+        }
+        if (current.shadowRoot) visit(current.shadowRoot);
+      };
+      visit(root);
+      return [...found];
+    }
+
     function applyPremiumLogo(logo) {
-      if (!enabled || settings[0].value !== "premium" || !logo?.matches?.("ytd-logo")) return;
-      for (const svg of logo.querySelectorAll("yt-icon svg, svg")) {
-        if (svg.querySelector('path[d^="M14.4848 20"]')) continue;
-        if (!originalLogoFlags.has(logo)) originalLogoFlags.set(logo, {
-          hadRed: logo.hasAttribute("is-red-logo"),
-          redValue: logo.getAttribute("is-red-logo")
+      if (!enabled || settings[0].value !== "premium" ||
+          !logo?.matches?.("ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container")) return;
+
+      const redTargets = collectOpenShadowElements(logo, "ytd-logo");
+      if (!redTargets.length) redTargets.push(logo);
+      for (const target of redTargets) {
+        if (!originalLogoFlags.has(target)) originalLogoFlags.set(target, {
+          hadRed: target.hasAttribute("is-red-logo"),
+          redValue: target.getAttribute("is-red-logo")
         });
+        target.setAttribute("is-red-logo", "");
+      }
+
+      for (const svg of collectOpenShadowElements(logo, "svg")) {
+        if (svg.querySelector('path[d^="M14.4848 20"]')) continue;
         if (!originalLogos.has(svg)) originalLogos.set(svg, {
           width: svg.getAttribute("width"),
           height: svg.getAttribute("height"),
@@ -124,21 +156,27 @@
           '<svg xmlns="http://www.w3.org/2000/svg">' + SVG_MARKUP + "</svg>",
           "image/svg+xml"
         );
-        if (parsed.querySelector("parsererror")) { originalLogos.delete(svg); continue; }
+        if (parsed.querySelector("parsererror")) {
+          originalLogos.delete(svg);
+          continue;
+        }
         svg.setAttribute("width", "101");
         svg.setAttribute("viewBox", "0 0 101 20");
         svg.replaceChildren(...[...parsed.documentElement.childNodes].map(node => document.importNode(node, true)));
-        logo.setAttribute("is-red-logo", "");
       }
     }
 
     function applyPremiumRoot(root) {
       if (!enabled || settings[0].value !== "premium" || !root) return;
+      const selector = "ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container";
+      const candidates = new Set();
+      if (root.nodeType === Node.ELEMENT_NODE && root.matches?.(selector)) candidates.add(root);
       if (root.nodeType === Node.ELEMENT_NODE) {
-        const logo = root.matches?.("ytd-logo") ? root : root.closest?.("ytd-logo");
-        if (logo) applyPremiumLogo(logo);
+        const closestLogo = root.closest?.("ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container");
+        if (closestLogo) candidates.add(closestLogo);
       }
-      for (const logo of root.querySelectorAll?.("ytd-logo") || []) applyPremiumLogo(logo);
+      for (const logo of root.querySelectorAll?.(selector) || []) candidates.add(logo);
+      for (const logo of candidates) applyPremiumLogo(logo);
     }
 
     function applyClassicLogo() {
@@ -197,7 +235,8 @@
     }
 
     function observe() {
-      const root = document.querySelector("ytd-app") || document.documentElement;
+      const root = document.querySelector("ytd-masthead, #masthead-container") ||
+        document.querySelector("ytd-app") || document.documentElement;
       if (root && root !== observedRoot) {
         observer?.disconnect();
         observedRoot = root;
@@ -272,7 +311,7 @@
 
     return {
       id: ID,
-      label: "YouTube Logo Değiştirici",
+      label: "YouTube Logo Değiştir",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.55",
       description: "YouTube üst logosunu ve sekme simgesini tek menüden seçer.",

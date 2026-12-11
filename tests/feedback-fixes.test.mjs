@@ -17,12 +17,15 @@ test("rainbow theme animates the visible player scrubber", async () => {
 });
 
 test("Premium logo replaces and restores the original SVG", async () => {
-  const source = await read("src/modules/premium-style-logo.js");
+  const source = await read("src/modules/youtube-logo-style.js");
   assert.match(source, /SVG_MARKUP/);
   assert.match(source, /svg\.replaceChildren/);
   assert.match(source, /original\.children/);
   assert.doesNotMatch(source, /ytd-logo::after/);
   assert.match(source, /viewBox", "0 0 101 20/);
+  assert.match(source, /label: "YouTube Logo Değiştir"/);
+  assert.match(source, /function getExtensionRuntime\(\)/);
+  assert.match(source, /collectOpenShadowElements\(logo, "svg"\)/);
   new vm.Script(source);
 });
 
