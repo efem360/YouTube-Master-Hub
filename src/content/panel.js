@@ -837,7 +837,7 @@
     }
 
     function renderModuleControlCenter(module) {
-      const flattened = module.id === "youtube-redux" || module.isReduxView === true;
+      const flattened = module.id === "youtube-redux";
       const groups = new Map();
       for (const setting of module.settings || []) {
         const group = setting.group || "Genel";
