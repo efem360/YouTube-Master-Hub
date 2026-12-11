@@ -31,6 +31,9 @@ test("premium logo observer processes only inserted logo subtrees", async () => 
   assert.ok(source.includes('document.addEventListener("yt-navigate-finish", refresh)'));
   assert.ok(source.includes('document.addEventListener("yt-page-data-updated", refresh)'));
   assert.ok(source.includes("function observe()"));
+  assert.ok(source.includes("A missing tab-icon asset must never stop Premium logo discovery."));
+  assert.ok(source.includes("Sekme simgesi yüklenemedi; logo değişimi devam ediyor."));
+  assert.ok(source.includes("Seçilen eski logo yüklenemedi; mevcut logo korunuyor."));
   assert.ok(!source.includes("new MutationObserver(apply)"));
   new vm.Script(source);
 });
