@@ -368,3 +368,34 @@ test("dislike, download and voice-search hiding are separate modules", async () 
     assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
   }
 });
+
+
+test("YouTube logo variants and favicon controls are combined in one independently managed module", async () => {
+  const [moduleSource, reduxSource, entry, chrome, firefox, premiumSource] = await Promise.all([
+    read("src/modules/youtube-logo-style.js"),
+    read("src/modules/youtube-redux.js"),
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse),
+    read("src/modules/premium-style-logo.js")
+  ]);
+  assert.match(moduleSource, /id: ID/);
+  assert.match(moduleSource, /label: "YouTube Logo Değiştirici"/);
+  assert.match(moduleSource, /classicLogoChoice/);
+  assert.match(moduleSource, /favicon/);
+  for (const choice of ["premium", "XL", "2005", "2005alt", "2011", "2013", "2015", "2015alt", "2017"]) {
+    assert.ok(moduleSource.includes('["' + choice + '"'), "missing logo option " + choice);
+  }
+  assert.ok(moduleSource.includes("module.premium-style-logo.enabled"));
+  assert.ok(moduleSource.includes("restorePremiumLogos"));
+  assert.ok(moduleSource.includes("originalFavicons"));
+  assert.ok(reduxSource.includes("normalizedSettings.classicLogoChoice = 2017"));
+  assert.ok(reduxSource.includes("normalizedSettings.favicon = 3"));
+  assert.ok(entry.includes("createYouTubeLogoStyleModule(storage)"));
+  assert.ok(!entry.includes("createPremiumStyleLogoModule()"));
+  assert.ok(premiumSource.includes("Premium Tarzı Logo"));
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/youtube-logo-style.js"));
+    assert.ok(!manifest.content_scripts[0].js.includes("src/modules/premium-style-logo.js"));
+  }
+});
