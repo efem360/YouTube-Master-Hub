@@ -116,9 +116,9 @@ Bağımlı ayarlar daima korunacak; yalnızca kendi başlarına modül anahtarı
 
 Aşağıdaki iki örnek, bu 76 ayarlık kayıt listesinde tanımlı değil:
 - **YouTube Dilini Değiştir:** 76 Redux ayarı arasında yer almıyor; ancak projede zaten `youtube-language` kimliğiyle bağımsız bir modül olarak mevcut (`src/modules/youtube-language.js`). Bu modül mevcut bağımsız modül olarak korunacak, Redux'tan yeniden üretilmeyecek.
-- **Küçük Kenar Önerilenler:** Bu isimde ayar anahtarı veya açık bir modül tanımı yok. `hideRelatedVideoAgeRe` yalnızca önerilen videolardaki yaş bilgisini gizliyor; küçük önerilenler düzeniyle aynı işlev değil.
+- **Küçük Kenar Önerilenler:** Bu özellik 76 Redux ayarının dışında, projede zaten `compact-watch-layout` kimliğiyle bağımsız modül olarak mevcut (`src/modules/compact-watch-layout.js`). Yeniden oluşturulmayacak; mevcut modül korunacak.
 
-YouTube Dilini Değiştir zaten ayrı modüldür. Küçük Kenar Önerilenler için kaynakta eşleşen bir ayar veya modül tespit edilmemiştir.
+YouTube Dilini Değiştir ve Küçük Kenar Önerilenler, 76 Redux ayarının dışında zaten bağımsız modüllerdir; ikisi de korunacaktır.
 
 ## Taşıma öncesi kritik teknik borç
 
