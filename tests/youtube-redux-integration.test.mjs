@@ -380,7 +380,7 @@ test("YouTube logo variants and favicon controls are combined in one independent
     read("src/modules/premium-style-logo.js")
   ]);
   assert.match(moduleSource, /id: ID/);
-  assert.match(moduleSource, /label: "YouTube Logo Değiştirici"/);
+  assert.match(moduleSource, /label: "YouTube Logo Değiştir"/);
   assert.match(moduleSource, /classicLogoChoice/);
   assert.match(moduleSource, /favicon/);
   for (const choice of ["premium", "XL", "2005", "2005alt", "2011", "2013", "2015", "2015alt", "2017"]) {
