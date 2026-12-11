@@ -250,3 +250,11 @@ test("module control cards expose explanations and Redux categories use compact 
   assert.ok(panel.includes("grid-template-columns:repeat(4,minmax(0,1fr))"));
   assert.ok(!panel.includes("grid-template-columns:112px minmax(0,1fr)"));
 });
+
+
+test("standard module settings share the polished program-like card treatment", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.ok(panel.includes(".setting-row:hover"));
+  assert.ok(panel.includes("min-height:40px; padding:7px 9px"));
+  assert.ok(panel.includes(".setting-row:focus-within"));
+});
