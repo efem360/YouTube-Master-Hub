@@ -1,4 +1,4 @@
-/* YouTube kaynak motorun 3.12.0 sürümü integration for YouTube Master Hub.
+/* YouTube Redux 3.12.0 integration for YouTube Master Hub.
  * Upstream: https://github.com/omnidevZero/YouTubeRedux
  * License: MIT; see THIRD-PARTY-NOTICES.md.
  * The upstream runtime is retained and adapted to the Master Hub lifecycle/storage.
