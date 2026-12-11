@@ -191,6 +191,16 @@
     }
   }
 
+  function getExtensionUserAgent() {
+    const api = globalThis.chrome || globalThis.browser;
+    const runtime = api?.runtime;
+    let version = "0.1.0-dev.56";
+    try {
+      version = runtime?.getManifest?.().version || version;
+    } catch {}
+    return (runtime?.id || "YouTube-Master-Hub") + "/v" + version;
+  }
+
   async function handleSponsorBlockSubmit(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
@@ -231,7 +241,7 @@
         body: JSON.stringify({
           videoID: videoId, userID: localUserId,
           segments, videoDuration: duration,
-          userAgent: "YouTube-Master-Hub/0.1.0-dev.56"
+          userAgent: getExtensionUserAgent()
         }),
         signal: controller.signal
       });
@@ -378,7 +388,7 @@
         body: JSON.stringify({
           userID: localUserId, videoID: videoId, title, thumbnail, downvote,
           autoLock: false, videoDuration: duration, wasWarned: false, casualMode: false,
-          userAgent: "YouTube-Master-Hub/0.1.0-dev.56"
+          userAgent: getExtensionUserAgent()
         }),
         signal: controller.signal
       });
@@ -419,7 +429,7 @@
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
           userID: localUserId, videoID: videoId, categories, downvote, title,
-          userAgent: "YouTube-Master-Hub/0.1.0-dev.56"
+          userAgent: getExtensionUserAgent()
         }),
         signal: controller.signal
       });
