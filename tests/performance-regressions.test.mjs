@@ -22,7 +22,7 @@ test("blacklist handles newly inserted renderers incrementally", async () => {
 
 test("premium logo observer processes only inserted logo subtrees", async () => {
   const source = await read("src/modules/youtube-logo-style.js");
-  assert.ok(source.includes("function applyRoot(root)"));
+  assert.ok(source.includes("function applyPremiumRoot(root)"));
   assert.ok(source.includes("for (const node of record.addedNodes)"));
   assert.ok(source.includes("applyRoot(node)"));
   assert.ok(source.includes('document.querySelector("ytd-masthead, #masthead-container")'));
@@ -30,7 +30,7 @@ test("premium logo observer processes only inserted logo subtrees", async () => 
   assert.ok(source.includes('svg.querySelector(\'path[d^="M14.4848 20"]\')'));
   assert.ok(source.includes('document.addEventListener("yt-navigate-finish", refresh)'));
   assert.ok(source.includes('document.addEventListener("yt-page-data-updated", refresh)'));
-  assert.ok(source.includes("function observeRoot()"));
+  assert.ok(source.includes("function observe()"));
   assert.ok(!source.includes("new MutationObserver(apply)"));
   new vm.Script(source);
 });
