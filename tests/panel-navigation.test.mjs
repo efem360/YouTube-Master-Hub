@@ -133,7 +133,7 @@ test("Redux category navigation is separate from two-column setting cards", asyn
   assert.match(source, /module-control-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   const redux = await readFile(new URL("../src/modules/youtube-redux.js", import.meta.url), "utf8");
   assert.doesNotMatch(redux, /key: "setupGuide"/);
-  assert.match(redux, /"showChangelog", "hideJoinButton"/);
+  assert.match(redux, /"showChangelog", "hideJoinButton", "squareSubs"/);
 });
 
 test("category navigation caches group DOM and avoids rebuilding controls on every tab switch", () => {
