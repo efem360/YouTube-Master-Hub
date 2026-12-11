@@ -37,6 +37,7 @@
     let playerRoot = null;
     let retryTimer = null;
     let retryCount = 0;
+    let extensionReloadNoticeShown = false;
     let noticeTimer = null;
     let noticeElement = null;
     let noticeKey = "";
@@ -143,7 +144,7 @@
     }
 
     function isInvalidExtensionContext(error) {
-      return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
+      return /extension context invalidated|context invalidated|uzantı arka plan bağlantısı kullanılamıyor|uzantı bağlantısı geçersiz|eklenti güncellendi|yeniden yüklendi/i.test(String(error?.message || error || ""));
     }
 
     function removeNotice() {
@@ -719,9 +720,22 @@
             renderPreviewbar();
           }
         } catch (error) {
-          if (enabled && videoId === id && getVideoId() === id && !isInvalidExtensionContext(error)) {
-            console.warn("[YTMH] SponsorBlock lookup failed:", error);
+          if (!enabled || videoId !== id || getVideoId() !== id) return;
+          if (isInvalidExtensionContext(error)) {
+            if (!extensionReloadNoticeShown) {
+              extensionReloadNoticeShown = true;
+              showActionNotice(
+                "extension-context-invalid",
+                "Uzantı yeniden yüklenmiş. SponsorBlock'u yeniden başlatmak için YouTube sekmesini yenileyin.",
+                "Tamam",
+                () => {},
+                0,
+                true
+              );
+            }
+            return;
           }
+          console.warn("[YTMH] SponsorBlock lookup failed:", error);
         }
       }
       bindVideo();
