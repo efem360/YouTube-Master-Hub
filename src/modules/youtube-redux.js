@@ -170,24 +170,11 @@
   function createYouTubeReduxModule(storage) {
     let current = { ...REDUX_DEFAULTS };
     let running = false;
-    const settings = REDUX_SETTING_DEFS.filter(item => item.key !== "completedSettingsTutorial").map(item => ({
+    const settings = REDUX_SETTING_DEFS.filter(item => item.key !== "completedSettingsTutorial" && item.key !== "showChangelog").map(item => ({
       ...item,
       description: REDUX_SETTING_DESCRIPTIONS[item.key] || item.description,
       options: item.options?.map(option => ({...option}))
     }));
-    settings.unshift({
-      key: "setupGuide", label: "Kurulum Rehberi", type: "action", group: "Başlangıç",
-      description: [
-        "ESKİ YOUTUBE ARAYÜZÜ — KURULUM VE KULLANIM REHBERİ", "",
-        "1. Modülü etkinleştirin. İlk başlatmada mevcut YouTube sayfasının düzeni değiştirilir.",
-        "2. Ayar kartına tıklamak yalnızca açıklamasını gösterir. Ayarı değiştirmek için kartın içindeki anahtarı veya seçim alanını kullanın.",
-        "3. Ayar değişiklikleri kaydedilir ancak bazı seçenekler yalnızca modül başlatılırken uygulanır. Gerekirse YouTube sekmesini kendiniz yenileyin; ayar değiştirirken panel sayfayı otomatik yenilemez.",
-        "4. Eski YouTube Arayüzü ile Sekmeli Görünüm, Video/Yorumlar/Öneriler Konumunu Değiştir ve İzleme Alanı Gizle-Kaldır aynı anda kullanılamaz. Birini açmadan önce diğerlerini kapatın.",
-        "5. Modülü kapatırken kaynak motorun eklediği olay dinleyicileri ve stiller tamamen temizlensin diye sekme yenilemesi gerekebilir.",
-        "6. Bir ayar beklenen sonucu vermiyorsa önce açıklamasını okuyun, sonra sayfayı elle yenileyip tekrar kontrol edin.", "",
-        "Not: YouTube arayüzü sık değiştiği için bazı eski görünüm seçenekleri belirli sayfa türlerinde veya yeni YouTube bileşenlerinde etkisiz kalabilir."
-      ].join("\n")
-    });
     const refreshSettings = () => {
       for (const item of settings) {
         if (item.type === "action") continue;
