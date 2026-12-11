@@ -38,8 +38,8 @@ test("YouTube logo changer is registered for Chrome and Firefox", async () => {
 test("Legacy upload icon and comment appearance are independent modules", async () => {
   const upload = await readFile(new URL("../src/modules/legacy-upload-icon.js", import.meta.url), "utf8");
   const comments = await readFile(new URL("../src/modules/legacy-comment-view.js", import.meta.url), "utf8");
-  assert.match(entry, /createLegacyUploadIconModule\(storage\)/);
-  assert.match(entry, /createLegacyCommentViewModule\(storage\)/);
+  assert.ok(entry.includes("createLegacyUploadIconModule(storage)"));
+  assert.ok(entry.includes("createLegacyCommentViewModule(storage)"));
   for (const manifest of [chrome, firefox]) {
     assert.ok(manifest.content_scripts[0].js.includes("src/modules/legacy-upload-icon.js"));
     assert.ok(manifest.content_scripts[0].js.includes("src/modules/legacy-comment-view.js"));
@@ -47,5 +47,5 @@ test("Legacy upload icon and comment appearance are independent modules", async 
   assert.match(upload, /altUploadIcon/);
   assert.match(comments, /extraComments/);
   assert.match(upload, /old-upload\.svg/);
-  assert.match(comments, /comment-corner-placeholder\\.svg/);
+  assert.ok(comments.includes("comment-corner-placeholder.svg"));
 });
