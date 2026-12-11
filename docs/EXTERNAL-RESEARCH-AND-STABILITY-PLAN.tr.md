@@ -1,7 +1,7 @@
 # Harici Proje Araştırması ve dev.24 Kararlılık Planı
 
 **Tarihsel inceleme:** 2026-12-06 · temel sürüm dev.23/dev.24.  
-**Güncel proje temeli:** dev.53 çalışma dalı `feature/dev53-redux-performance-panel-polish`; main dev.52 tabanlı. Bu değişiklikler henüz birleştirilmedi. CI ve canlı tarayıcı kabulü bu dal için ayrıca doğrulanmalıdır.  
+**Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Bu belgedeki önceki denetim/araştırma tarihsel kayıttır; güncel işler [ROADMAP.tr.md](ROADMAP.tr.md) içinde tutulur.
 **Durum:** Bu belge tarihsel mimari araştırmasını korur; dev.41 kabulü veya güncel CPU profilinin tamamlandığını iddia etmez. Güncel açık işler [ROADMAP.tr.md](ROADMAP.tr.md), sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içindedir.
 
 ## dev.53 — Redux vendor runtime performans notu
