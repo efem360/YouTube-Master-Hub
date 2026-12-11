@@ -8,7 +8,25 @@
 - Otomatik onay açılırsa popup alanına bağlı MutationObserver kullanır; 500 ms sürekli sorgulama yapmaz.
 - Oynatma listesi sıralaması yalnızca ana sayfada, 6 saniyelik sınırlı beklemeyle çalışır.
 - Kategori gezinmesi yatay ve kompakt; ayar kartları kullanıcı dilinde kısa açıklamalıdır.
-- Durum: **Kod değişikliği ve regresyon testi eklendi; CI ve canlı tarayıcı kabulü bekliyor.**
+- Durum: **Kod ve regresyon testleri main içindedir; main CI başarılıdır. Canlı YouTube kabulü ayrıca beklemektedir.**
+
+## dev.54–dev.56 bağımsız modüllere ayrılan özellikler
+
+Güncel `main` sürümü 76 eski Redux ayarını korur ve ilk ayrıştırma dilimindeki kontrolleri bağımsız modüllere taşır:
+
+| Modül | Kullanıcıya görünen işlev |
+|---|---|
+| `hide-join-button` | Katıl düğmesini gizler |
+| `square-subscriber-avatars` | Abone olunan kanalların avatarlarını kare yapar |
+| `square-own-avatar` | Kendi avatarını kare yapar |
+| `square-search-avatars` | Arama sonuçlarındaki avatarları kare yapar |
+| `square-comment-avatars` | Yorumlardaki avatarları kare yapar |
+| `hide-dislike-button` | Beğenmeme düğmesini gizler |
+| `hide-download-button` | Video menüsündeki güncel İndir seçeneği dahil İndir işlevini gizler |
+| `hide-voice-search` | Sesli arama düğmesini gizler |
+| `youtube-logo-style` | Tarihsel/Premium tarzı logo ve favicon seçeneklerini sunar |
+
+Logo modülünün paneldeki adı **YouTube Logo Değiştir** olmalıdır. Sekiz eski ayar bağımsız modüllere, logo/favikon seçimi bir ek modüle taşınmıştır. Kalan Redux ayarları Eski YouTube Arayüzü içinde durur; 76 ayarın tamamının bağımsız modüle dönüştüğü iddia edilmez.
 
 ## dev.23 performans hotfix durumu
 
