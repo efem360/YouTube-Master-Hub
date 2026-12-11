@@ -207,7 +207,8 @@
       .module-control-card{position:relative;display:grid;align-content:center;gap:6px;min-width:0;min-height:76px;padding:9px 10px;border:1px solid #354e73;border-radius:10px;background:linear-gradient(145deg,#1b2b45,#142137);box-shadow:inset 0 1px 0 #ffffff08;transition:border-color .15s,background .15s,transform .15s}
       .module-control-card:hover,.module-control-card:focus-within{border-color:#83a5ed;background:linear-gradient(145deg,#263e63,#1a2b45);transform:translateY(-1px)}
       .module-control-card.full{grid-column:1/-1;min-height:0}
-      .module-control-label{color:#edf4ff;font-size:10.5px;font-weight:800;line-height:1.35}\n      .module-control-hint{display:-webkit-box;margin:0;color:#9eafd0;font-size:9px;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}\n      .module-control-card:focus-within .module-control-hint{color:#c0cee8}
+      .module-control-label{color:#edf4ff;font-size:10.5px;font-weight:800;line-height:1.35}\n      .module-control-hint{display:-webkit-box;margin:0;color:#9eafd0;font-size:9px;line-height:1.4;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+      .module-control-card:focus-within .module-control-hint{color:#c0cee8}
 .custom-setting-hint{display:none!important}
       .module-control-card select,.module-control-card input[type=color]{width:100%;min-width:0;min-height:30px;padding:6px 8px;border:1px solid #52698d;border-radius:7px;background:#101a2d;color:#edf3ff;font-size:10px}
       .module-control-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:21px;color:#d5e0f4;font-size:10px;font-weight:750;cursor:pointer}

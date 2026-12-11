@@ -1,7 +1,7 @@
 # Harici Proje Araştırması ve dev.24 Kararlılık Planı
 
 **Tarihsel inceleme:** 2026-12-06 · temel sürüm dev.23/dev.24.  
-**Güncel proje temeli:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48575074114: 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemeleri başarılı.  
+**Güncel proje temeli:** dev.53 çalışma dalı `feature/dev53-redux-performance-panel-polish`; main dev.52 tabanlı. Bu değişiklikler henüz birleştirilmedi. CI ve canlı tarayıcı kabulü bu dal için ayrıca doğrulanmalıdır.  
 **Durum:** Bu belge tarihsel mimari araştırmasını korur; dev.41 kabulü veya güncel CPU profilinin tamamlandığını iddia etmez. Güncel açık işler [ROADMAP.tr.md](ROADMAP.tr.md), sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içindedir.
 
 ## dev.53 — Redux vendor runtime performans notu
