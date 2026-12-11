@@ -201,7 +201,7 @@
       refreshSettings();
     }
     async function setSetting(key, value) {
-      if (!Object.prototype.hasOwnProperty.call(REDUX_DEFAULTS, key)) throw new Error("Bilinmeyen YouTube Redux ayarı: " + key);
+      if (!Object.prototype.hasOwnProperty.call(REDUX_DEFAULTS, key)) throw new Error("Bilinmeyen Eski YouTube Arayüzü ayarı: " + key);
       let next = value;
       if (typeof REDUX_DEFAULTS[key] === "boolean") {
         if (value !== "on" && value !== "off") throw new Error("Geçersiz anahtar değeri.");
