@@ -154,7 +154,7 @@ test("Eski YouTube Arayüzü settings do not reload the page and card clicks do 
   assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
   assert.match(panel, /setting\.type === "action"/);
   assert.doesNotMatch(moduleBlock, /key: "setupGuide"|label: "Kurulum Rehberi"/);
-  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch"\]\.includes\(item\.key\)/);
+  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"\]\.includes\(item\.key\)/);
 });
 
 test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
