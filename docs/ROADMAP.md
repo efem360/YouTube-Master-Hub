@@ -4,7 +4,7 @@
 
 ## Current baseline — dev.56 on main
 
-The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48901454544](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901454544) passed. The repository's only active development base is `main`; old feature PRs are closed.
+The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) passed. The repository's only active development base is `main`; old feature PRs are closed.
 
 Completed source-code fixes:
 - Corrected Premium-logo detection: the default YouTube play-button path no longer falsely signals that the Premium wordmark is already present. The wordmark is checked directly, and the original Premium userscript's logo target is included.

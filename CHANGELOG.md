@@ -6,7 +6,7 @@
 - Matched the official DeArrow Alea random-frame algorithm and thumbnail-cache request parameters. Thumbnail images are retrieved through the extension background and validated by content type and returned timestamp.
 - Rewrote user-facing feature descriptions and all 78 legacy appearance-setting explanations in plain Turkish.
 - Registered seven temporary legacy-interface timers for SPA cleanup.
-- CI [48901454544](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901454544) passed 257/257 tests, static checks, and Chrome/Firefox builds. Live YouTube acceptance and a real public SponsorBlock submission remain unperformed.
+- CI [48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) passed 257/257 tests, static checks, and Chrome/Firefox builds. Live YouTube acceptance and a real public SponsorBlock submission remain unperformed.
 
 
 - Registered seven temporary polling timer paths in Eski YouTube Arayüzü for centralized SPA cleanup and added regression coverage. This is not a real CPU measurement or live performance acceptance.
@@ -144,7 +144,7 @@ The existing English and Turkish changelogs are the version record for dev.19–
 
 This file records user-visible changes and repository history. Newest entries appear first.
 
-> **Current baseline (2026-12-12): `main` · `0.1.0-dev.56`, merged through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [48901454544](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901454544) passed. Live YouTube acceptance remains a separate manual gate.
+> **Current baseline (2026-12-12): `main` · `0.1.0-dev.56`, merged through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) passed. Live YouTube acceptance remains a separate manual gate.
 
 ## [Unreleased]
 

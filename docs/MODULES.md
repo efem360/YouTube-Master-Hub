@@ -1,6 +1,6 @@
 # Feature Inventory and Implementation Status
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated via [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [#48901454544](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901454544) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated via [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
 
 **Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.56 · **Base:** `main` · **PR:** #13 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
 
@@ -26,7 +26,7 @@ The logo module's Turkish panel label is **YouTube Logo Değiştir**. The old up
 
 ### 2026-12-12 source fixes
 
-- Fixed Premium-logo detection: the red play-button path shared with the default YouTube logo is no longer treated as proof that the Premium wordmark is already present. Detection now checks the Premium wordmark itself and includes the target path used by the preserved Premium userscript.
+- Fixed Premium-logo detection: the red play-button path shared with the default YouTube logo is no longer treated as proof that the Premium wordmark is already present. Detection now checks the Premium wordmark itself and includes the target path used by the preserved Premium userscript. A missing tab-icon asset no longer interrupts logo updates.
 - Aligned SponsorBlock submissions with the official server validation: send the local user ID, use `[0,0]` for full-video actions and `[time,time]` for points of interest, include the required description field, and let the server create the accepted segment UUID. Added a chapter-title field.
 - Aligned DeArrow with its official client: use the local user ID, the official `seedrandom.alea(videoID)` random-frame algorithm, and the official thumbnail-cache parameters for title, official time, livestream state and watch-page generation. Thumbnail bytes are fetched through the extension background rather than directly from the page.
 - Clear the affected DeArrow cache after submissions and votes. Rewrote user-facing feature explanations and all 78 legacy appearance-setting descriptions in plain Turkish.

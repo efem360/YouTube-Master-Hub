@@ -1,6 +1,6 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. Main CI [#48901454544](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901454544) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. Main CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
 
 ## Eski YouTube Arayüzü — güncel temel (dev.56)
 
@@ -32,7 +32,7 @@ Logo modülünün paneldeki adı **YouTube Logo Değiştir** olarak düzeltildi.
 
 ### 2026-12-12 kaynak düzeltmeleri
 
-- Premium logosundaki yanlış algılama düzeltildi: varsayılan YouTube logosunda da bulunan kırmızı oynat simgesinin yolu artık Premium logo göstergesi sayılmıyor; Premium yazı işaretinin kendisi aranıyor. Eski Premium betiğindeki SVG hedefleme yolu da kapsama alındı.
+- Premium logosundaki yanlış algılama düzeltildi: varsayılan YouTube logosunda da bulunan kırmızı oynat simgesinin yolu artık Premium logo göstergesi sayılmıyor; Premium yazı işaretinin kendisi aranıyor. Eski Premium betiğindeki SVG hedefleme yolu da kapsama alındı. Sekme simgesi dosyası yüklenemezse artık logo güncellemesi durmaz.
 - SponsorBlock gönderimi resmi sunucu doğrulamasıyla eşleştirildi: kullanıcı kimliği yerel kimlik olarak gönderilir; tam video için `[0,0]`, önemli an için `[zaman,zaman]` kullanılır; her gönderiye açıklama alanı eklenir. Sunucu gerçek bölüm kimliğini kendisi üretir. Bölüm başlığı girme alanı eklendi.
 - DeArrow resmi istemcisiyle eşleştirildi: kullanıcı kimliği yerel kimliktir; rastgele kare seçimi resmi `seedrandom.alea(videoID)` algoritmasını kullanır; küçük resim isteğinde başlık, resmi zaman, canlı yayın ve yalnızca izleme sayfasında anında üretim bilgileri gönderilir. Görsel isteği sayfa içinden değil uzantı arka planından yapılır.
 - DeArrow başlık/görsel önerisi ve oylaması sonrasında ilgili video önbelleği temizlenir. Kullanıcıya görünen açıklamalar ve 78 eski arayüz ayarının açıklamaları sade Türkçeyle yeniden yazıldı.

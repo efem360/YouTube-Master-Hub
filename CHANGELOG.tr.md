@@ -1,12 +1,12 @@
 ## Main follow-up — 2026-12-12
 
 - Premium logo detection now distinguishes the Premium wordmark from the shared default YouTube play-button path and applies the preserved Premium SVG.
-- SponsorBlock submission now uses the local user ID, the server's required description field, the correct full-video/point-of-interest time ranges, and server-generated segment UUIDs. Added a chapter-title input.
+- SponsorBlock submission now uses the local user ID, the server's required description field, the correct full-video/point-of-interest time ranges, and server-generated segment UUIDs. The extension ID and installed version are sent as the client identifier. Added a chapter-title input.
 - DeArrow submissions and votes now use the local user ID and invalidate the video's cache after successful requests.
 - Matched the official DeArrow Alea random-frame algorithm and thumbnail-cache request parameters. Thumbnail images are retrieved through the extension background and validated by content type and returned timestamp.
 - Rewrote user-facing feature descriptions and all 78 legacy appearance-setting explanations in plain Turkish.
 - Registered seven temporary legacy-interface timers for SPA cleanup.
-- CI [48901454544](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901454544) passed 257/257 tests, static checks, and Chrome/Firefox builds. Live YouTube acceptance and a real public SponsorBlock submission remain unperformed.
+- CI [48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) passed 257/257 tests, static checks, and Chrome/Firefox builds. Live YouTube acceptance and a real public SponsorBlock submission remain unperformed.
 
 
 - Eski YouTube Arayüzü içindeki yedi geçici polling timer yolu SPA gezinmesinde merkezi cleanup listesine kaydedildi; timer temizliği için regresyon testi eklendi. Bu, gerçek CPU ölçümü veya canlı performans kabulü değildir.
