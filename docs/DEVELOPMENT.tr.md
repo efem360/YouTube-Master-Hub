@@ -258,3 +258,11 @@ Modül beş bağımsız varsayılan kapalı seçenek sunar: başlık, açıklama
 Testler çözümleyici için odaklı birim kontrolleri ve diğer davranışlar için kaynak kontrolleri içerir; canlı YouTube DOM/oynatıcısını çalıştırmaz. Kabul öncesinde gerçek Chrome/Firefox'ta her seçenek, ters varsayılan işaretleri, Shorts, SPA video geçişi, eksik metadata, audio API yokluğu, modül stop/start ve observer/timer temizliği denenmelidir. Bağımsız userscript/kaynak eşlemesi hâlâ yoktur; özgün kaynak bulunmalı veya açık istisna kararı belgelenmelidir.
 
 Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) belgesine bakın.
+
+## dev.53 panel geri bildirim düzeltmeleri
+
+- Modül ayar kartlarının içindeki kısa/kırpılmış açıklamalar kaldırıldı. Kategori balonu seçildiğinde kategori açıklaması, ayar balonu seçildiğinde ilgili ayarın tam açıklaması yalnızca `by Robot efem360` bilgi alanında gösterilir.
+- Eski YouTube Arayüzü kategori balonları iki sütuna alındı; ayar kartlarının minimum yüksekliği ve iç boşlukları azaltıldı.
+- Panel sürüklemesinde panel/viewport geometrisi pointerdown sırasında bir kez ölçülür. Pointermove sırasında offset ölçümü ve zorunlu layout okuması yapılmaz; hareket `requestAnimationFrame` + `translate3d` ile uygulanır.
+- CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 235/235 testi, statik kontrolü ve Chrome/Firefox derlemelerini geçti.
+- Bu değişiklikler canlı YouTube tarayıcı kabul testinin yerine geçmez. Gerçek kullanımda açıklama seçimi, dar panel genişliği ve sürükleme akıcılığı ayrıca doğrulanmalıdır.
