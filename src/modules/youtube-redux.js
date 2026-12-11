@@ -170,7 +170,7 @@
   function createYouTubeReduxModule(storage) {
     let current = { ...REDUX_DEFAULTS };
     let running = false;
-    const settings = REDUX_SETTING_DEFS.filter(item => !["completedSettingsTutorial", "showChangelog", "hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments"].includes(item.key)).map(item => ({
+    const settings = REDUX_SETTING_DEFS.filter(item => !["completedSettingsTutorial", "showChangelog", "hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch"].includes(item.key)).map(item => ({
       ...item,
       description: REDUX_SETTING_DESCRIPTIONS[item.key] || item.description,
       options: item.options?.map(option => ({...option}))
@@ -273,6 +273,9 @@
     normalizedSettings.squareAvatar = false;
     normalizedSettings.squareSearch = false;
     normalizedSettings.squareComments = false;
+    normalizedSettings.hideDislikes = false;
+    normalizedSettings.hideDownload = false;
+    normalizedSettings.hideVoiceSearch = false;
     const hasStoredSettings = Boolean(
       storedSettings && typeof storedSettings === "object" &&
       !Array.isArray(storedSettings) && Object.keys(storedSettings).length
