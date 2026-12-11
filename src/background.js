@@ -434,6 +434,74 @@
     }
   }
 
+  async function handleDeArrowThumbnailRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    const timestamp = Number(message?.timestamp);
+    const title = typeof message?.title === "string" ? message.title.trim() : "";
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
+        !Number.isFinite(timestamp) || timestamp < 0 || timestamp > 86400 ||
+        title.length > 200) {
+      return { ok: false, error: "Invalid DeArrow thumbnail request." };
+    }
+    const query = new URLSearchParams({
+      videoID: videoId,
+      time: String(timestamp),
+      officialTime: message?.officialTime === true ? "true" : "false",
+      generateNow: message?.generateNow === true ? "true" : "false",
+      isLivestream: message?.isLivestream === true ? "true" : "false"
+    });
+    if (title) query.set("title", title);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch("https://dearrow-thumb.ajay.app/api/v1/getThumbnail?" + query, {
+        method: "GET",
+        credentials: "omit",
+        cache: "no-store",
+        headers: { Accept: "image/*" },
+        signal: controller.signal
+      });
+      if (response.status === 204) return { ok: false, pending: true, status: 204 };
+      if (!response.ok) {
+        const responseText = await response.text().catch(() => "");
+        return { ok: false, status: response.status, error: responseText.slice(0, 300) };
+      }
+      const contentType = response.headers.get("content-type") || "";
+      if (!/^image\//i.test(contentType)) return { ok: false, error: "DeArrow returned a non-image response." };
+      const returnedTimestamp = Number(response.headers.get("x-timestamp"));
+      if (!Number.isFinite(returnedTimestamp) || Math.abs(returnedTimestamp - timestamp) > 0.05) {
+        return { ok: false, error: "DeArrow returned an image for a different timestamp." };
+      }
+      const buffer = await response.arrayBuffer();
+      if (!buffer.byteLength || buffer.byteLength > 8 * 1024 * 1024) {
+        return { ok: false, error: "DeArrow thumbnail size is invalid." };
+      }
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+      }
+      return {
+        ok: true,
+        status: response.status,
+        contentType,
+        timestamp: returnedTimestamp,
+        base64: btoa(binary)
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error?.name === "AbortError" ? "DeArrow thumbnail request timed out." : (error?.message || "DeArrow thumbnail request failed.")
+      };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   async function handleDeArrowBrandingRequest(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
@@ -699,6 +767,10 @@
     }
     if (message?.type === "YTMH_SERVICE_IDENTITY_HASH") {
       handlePublicIdentityHash(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_THUMBNAIL_FETCH") {
+      handleDeArrowThumbnailRequest(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type === "YTMH_DEARROW_BRANDING_FETCH") {

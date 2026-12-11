@@ -287,12 +287,21 @@
       return await avoidSponsorSegments(id, duration, candidate);
     }
 
-    function makeThumbnailUrl(id, timestamp) {
+    function makeThumbnailUrl(id, timestamp, title = "") {
       const isCurrentWatchVideo = location.pathname === "/watch" &&
         getVideoIdFromHref(location.href) === id;
-      return "https://dearrow-thumb.ajay.app/api/v1/getThumbnail?videoID=" +
-        encodeURIComponent(id) + "&time=" + encodeURIComponent(String(timestamp)) +
-        "&officialTime=false&generateNow=" + String(isCurrentWatchVideo) + "&isLivestream=false";
+      const video = document.querySelector("#movie_player video");
+      const isLivestream = !!document.querySelector("#movie_player .ytp-live, ytd-watch-flexy[is-live]") ||
+        (!!video && video.readyState > 0 && video.duration === Infinity);
+      const params = new URLSearchParams({
+        videoID: id,
+        time: String(timestamp),
+        officialTime: "true",
+        generateNow: String(isCurrentWatchVideo),
+        isLivestream: String(isLivestream)
+      });
+      if (title) params.set("title", title);
+      return "https://dearrow-thumb.ajay.app/api/v1/getThumbnail?" + params.toString();
     }
 
     function restoreOriginalThumbnail(imageElement, record) {
@@ -354,21 +363,31 @@
               record.thumbnailRequestId !== requestId || controller.signal.aborted) return;
 
           try {
-            const response = await fetch(record.customImage, {
-              method: "GET",
-              credentials: "omit",
-              cache: "no-store",
-              signal: controller.signal
+            const runtime = getRuntime();
+            if (!runtime) continue;
+            const params = new URL(record.customImage).searchParams;
+            const requestedTimestamp = Number(params.get("time"));
+            const response = await runtime.sendMessage({
+              type: "YTMH_DEARROW_THUMBNAIL_FETCH",
+              videoId: record.videoId,
+              timestamp: requestedTimestamp,
+              title: params.get("title") || "",
+              officialTime: params.get("officialTime") === "true",
+              generateNow: params.get("generateNow") === "true",
+              isLivestream: params.get("isLivestream") === "true"
             });
-            if (response.status !== 200 || !response.ok) continue;
-            const contentType = response.headers.get("content-type") || "";
+            if (!response?.ok || response.status !== 200) continue;
+            const contentType = response.contentType || "";
             if (!/^image\//i.test(contentType)) continue;
-            const returnedTimestamp = Number(response.headers.get("x-timestamp"));
-            const requestedTimestamp = Number(new URL(record.customImage).searchParams.get("time"));
+            const returnedTimestamp = Number(response.timestamp);
             if (!Number.isFinite(returnedTimestamp) || !Number.isFinite(requestedTimestamp) ||
-                Math.abs(returnedTimestamp - requestedTimestamp) > 0.05) continue;
+                Math.abs(returnedTimestamp - requestedTimestamp) > 0.05 ||
+                typeof response.base64 !== "string" || !response.base64) continue;
 
-            const blob = await response.blob();
+            const binary = atob(response.base64);
+            const bytes = new Uint8Array(binary.length);
+            for (let index = 0; index < binary.length; index++) bytes[index] = binary.charCodeAt(index);
+            const blob = new Blob([bytes], { type: contentType });
             if (!blob.size) continue;
             const objectUrl = URL.createObjectURL(blob);
             const loaded = await new Promise(resolve => {
@@ -509,7 +528,7 @@
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
         record.originalImageAttribute = record.originalImage;
-        record.customImage = makeThumbnailUrl(id, timestamp);
+        record.customImage = makeThumbnailUrl(id, timestamp, title?.title || "");
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
           imageElement.dataset.ytmhDeArrowApplied = id;
