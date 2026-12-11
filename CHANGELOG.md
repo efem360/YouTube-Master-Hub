@@ -19,7 +19,7 @@
 - YouTube Ad Protection is enabled by default on fresh installs. On the first upgrade, the module, video filter and network rules are re-enabled once; user changes made after that migration are preserved.
 - The page-world response filter now sends a readiness acknowledgement. The panel reports actual player-filter and dynamic network-rule status separately from modified-response counters.
 - There is no GitHub tag or branch for dev.49; it exists as a changelog entry. The ad-filter implementation files were unchanged from the dev.41 baseline through the pre-patch dev.53 branch. This update changes activation default and readiness reporting, not the response-pruning algorithm.
-- CI [48860186366](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860186366) passed 234/234 tests, static checks, Chrome/Firefox builds and both artifact uploads.
+- CI [48860878090](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860878090) passed 235/235 tests, static checks, Chrome/Firefox builds and both artifact uploads.
 - Live YouTube preroll acceptance remains outstanding.
 - Live YouTube acceptance remains outstanding.
 
