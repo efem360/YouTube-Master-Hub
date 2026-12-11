@@ -1,6 +1,6 @@
 # Architecture and Project Structure
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed `npm run check`, 203/203 tests, and Chrome/Firefox builds. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated via [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
 
 ## Purpose
 
