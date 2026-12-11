@@ -294,8 +294,8 @@ test("DeArrow accepts title and timestamped thumbnail submissions through the ba
 test("DeArrow supports positive and negative votes for accepted titles and thumbnails", async () => {
   const source = await read("src/modules/dearrow.js");
   const background = await read("src/background.js");
-  assert.match(source, /Başlık \+1/);
-  assert.match(source, /Küçük resim -1/);
+  assert.ok(source.includes('makeVoteButton("Başlığı beğen"'));
+  assert.ok(source.includes('makeVoteButton("Görseli beğenme"'));
   assert.match(source, /voteTitle/);
   assert.match(source, /voteThumbnail/);
   assert.match(background, /const downvote = message\?\.downvote === true/);
