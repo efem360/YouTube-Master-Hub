@@ -195,8 +195,16 @@
         return;
       }
       const extension = choice === "XL" ? "png" : "svg";
-      const light = extensionURL(choice + "logo." + extension);
-      const dark = extensionURL(choice + "logo-dark." + extension);
+      let light;
+      let dark;
+      try {
+        light = extensionURL(choice + "logo." + extension);
+        dark = extensionURL(choice + "logo-dark." + extension);
+      } catch (error) {
+        style.textContent = "";
+        console.warn("[YouTube Master Hub] Seçilen eski logo yüklenemedi; mevcut logo korunuyor.", error);
+        return;
+      }
       const selector = logoSelector();
       style.textContent = `
         ${selector} {
@@ -224,7 +232,14 @@
     }
 
     function applyFavicons() {
-      const target = faviconURL(settings[1].value);
+      let target = null;
+      try {
+        target = faviconURL(settings[1].value);
+      } catch (error) {
+        // A missing tab-icon asset must never stop Premium logo discovery.
+        console.warn("[YouTube Master Hub] Sekme simgesi yüklenemedi; logo değişimi devam ediyor.", error);
+        return;
+      }
       const links = [...document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"]')];
       for (const link of links) {
         if (!originalFavicons.has(link)) originalFavicons.set(link, link.getAttribute("href"));
