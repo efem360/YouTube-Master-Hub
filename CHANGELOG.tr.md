@@ -5,7 +5,10 @@
 - Oynatma listesi sıralaması yalnızca ana sayfa alt ağacını izler, 6 saniyede sessizce vazgeçer.
 - Panel içi ayar kartları açıklama gösterir; Eski YouTube Arayüzü kategori gezinmesi yatay baloncuklara, ayarlar açıklamalı iki sütunlu kartlara dönüştürüldü.
 - Runtime, panel, entry ve package sürüm işaretleri dev.53 ile eşitlendi.
-- Regresyon testleri eklendi. CI ve canlı Chrome/Firefox kabulü bu dal için henüz doğrulanmadı.
+- Regresyon testleri eklendi; CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 235/235 testi, statik kontrolü ve Chrome/Firefox derlemelerini geçti.
+- Uzantı güncellemesi açık YouTube sekmesinin content-script bağlamını geçersiz kıldığında SponsorBlock artık tekrarlayan bağlantı hatası basmak yerine sekmenin yenilenmesi gerektiğini bir kez bildirir.
+- Aynı durumda panel konumu uzantı depolaması kullanılamasa da YouTube origin'inde yerel yedekle korunur ve yeni content-script bağlamı açıldığında uzantı depolamasına taşınır.
+- Canlı YouTube kabulü henüz yapılmadı.
 
 ## 0.1.0-dev.52 — Harici beğenmeme uyumluluğu bekleme düzeltmesi
 
