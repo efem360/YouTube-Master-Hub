@@ -60,6 +60,7 @@
         "src/modules/youtube-language.js",
         "src/modules/youtube-region.js",
         "src/modules/hide-join-button.js",
+        "src/modules/square-subscriber-avatars.js",
         "src/modules/viewer-mode.js",
         "src/modules/hide-comments.js",
         "src/modules/hide-masthead.js",
