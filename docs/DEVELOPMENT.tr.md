@@ -8,7 +8,8 @@
 - Otomatik onay 500 ms polling yerine `ytd-popup-container` alt ağacını izler. Gözlemci ve yardımcı timer SPA gezinmesinde cleanup listesine kaydedilir.
 - Oynatma listesi sıralaması yalnızca ana sayfa kökünü izler; 6 saniyede sessizce sonlanır.
 - Redux kategorileri yatay, kompakt gezinme baloncuklarıdır. Ayar kartları kullanıcı dilinde kısa açıklama gösterir.
-- Bu dal için CI ve gerçek YouTube kabulü henüz doğrulanmadı.
+- CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 235/235 test, statik kontrol ve Chrome/Firefox derlemelerini geçti. Gerçek YouTube kabulü henüz yapılmadı.
+- Uzantı yeniden yüklenip açık sekmenin content-script bağlamı geçersizleştiğinde SponsorBlock tek seferlik yenileme bildirimi gösterir; panel konumu yerel yedekle korunur ve yeni bağlamda uzantı deposuna taşınır.
 
 ## Araç çubuğu ikon yolu düzeltmesi — dev.44
 
