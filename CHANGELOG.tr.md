@@ -1,3 +1,12 @@
+## 0.1.0-dev.54 — Bağımsız Redux modüllerine geçiş
+
+- Eski YouTube Arayüzü içindeki 76 ayar için tam sınıflandırma envanteri eklendi.
+- Katıl Düğmesini Gizle ayrı `hide-join-button` modülüne taşındı; eski kullanıcı tercihi yeni modül anahtarına ilk çalıştırmada aktarılır.
+- Redux runtime'ının eski Katıl düğmesi CSS'ini uygulaması engellendi.
+- Panelde aynı Redux modülüne bağlı sahte kategori kartları kaldırıldı.
+- YouTube Dilini Değiştir'in mevcut bağımsız `youtube-language` modülü olduğu doğrulandı ve korundu.
+- Bu sürüm ilk ayrıştırma dilimidir; kalan özelliklerin taşınması ve canlı YouTube kabul testleri tamamlanmamıştır.
+
 ## 0.1.0-dev.53 — Redux performans ve panel deneyimi
 
 - Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması kapalıdır; mevcut kullanıcı tercihleri korunur.
