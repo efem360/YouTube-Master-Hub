@@ -159,8 +159,8 @@ test("SponsorBlock segment votes use the local service identity and validated ba
   const source = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
   assert.match(source, /YTMH_SPONSORBLOCK_VOTE/);
-  assert.match(source, /serviceIdentity/);
-  assert.match(source, /voteSegmentAction/);
+  assert.match(source, /identity\?\.generateLocalId\?\.\(\)/);
+  assert.match(source, /generateSubmissionSegmentId\(\)/);  assert.match(source, /voteSegmentAction/);
   assert.match(source, /voteButton\("▲", 1\)/);
   assert.match(background, /handleSponsorBlockVote/);
   assert.match(background, /api\/voteOnSponsorTime/);
