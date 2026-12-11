@@ -1,3 +1,9 @@
+## 0.1.0-dev.52 — Harici beğenmeme uyumluluğu bekleme düzeltmesi
+
+- Harici beğenmeme eklentisiyle uyumluluk seçeneği etkin olsa bile eklenti kurulu değilse 20 saniyelik bekleme artık gereksiz konsol uyarısı üretmez.
+- Harici eklenti DOM hedefi gelmediğinde bekleme sessizce sonlanır; gerçek DOM/JavaScript hataları sessizleştirilmez.
+- Beğenmeme uyumluluk başlatıcısı, YouTube işlem düğmeleri henüz oluşmamışsa MutationObserver üzerinde null hatası oluşturmaz.
+
 ## 0.1.0-dev.51 — Eski YouTube Arayüzü DOM ve eklenti yaşam döngüsü düzeltmeleri
 
 - Alternatif metin ayarı artık yorum alanını değil, gerçek Kaydet/Ekle düğmesinin metin düğümünü bekler; düğüm henüz oluşmamışsa null erişimi yapmaz.
