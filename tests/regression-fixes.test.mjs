@@ -57,3 +57,9 @@ test("DeArrow submissions and votes use the local user ID and refresh cached bra
   assert.ok(!handler.includes("getPublicUserId(localUserId)"));
   assert.ok(handler.includes("deArrowCache.delete(videoId)"));
 });
+
+test("DeArrow uses the same deterministic random frame as the official extension", async () => {
+  const source = await read("src/modules/dearrow.js");
+  assert.ok(source.includes("function aleaRandom(seed)"));
+  assert.ok(source.includes("aleaRandom(id)()"));
+});
