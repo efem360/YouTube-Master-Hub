@@ -152,3 +152,19 @@ test("Redux no longer creates synthetic category cards or shared category switch
 test("main category order follows the requested player, subscription, appearance, content and personalization flow", () => {
   assert.match(source, /const categoryOrder = \["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Kişiselleştirme"/);
 });
+
+
+test("Redux settings panel defines flattened mode before rendering groups", () => {
+  const center = source.slice(source.indexOf("function renderModuleControlCenter"), source.indexOf("function renderSettings"));
+  assert.match(center, /const flattened = module/);
+  assert.match(center, /if \\(flattened\\)/);
+});
+
+test("download menu item uses YouTube's current menu renderer and subscription avatar label is user-facing", async () => {
+  const download = await readFile(new URL("../src/modules/hide-download-button.js", import.meta.url), "utf8");
+  const subscribers = await readFile(new URL("../src/modules/square-subscriber-avatars.js", import.meta.url), "utf8");
+  assert.match(download, /ytd-menu-service-item-download-renderer/);
+  assert.match(download, /ytd-download-button-renderer/);
+  assert.match(subscribers, /Abone Olduklarının Avatarını Kare Yap/);
+  assert.doesNotMatch(subscribers, /Eski YouTube Arayüzü modülünden bağımsız/);
+});
