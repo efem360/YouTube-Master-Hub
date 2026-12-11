@@ -199,3 +199,11 @@ test("Eski YouTube Arayüzü handles missing action buttons and invalidated exte
   assert.ok(source.includes("if (reduxViewsTrimmed || !views) return;"));
   assert.ok(source.includes("!reduxViewsTrimmed.isConnected"));
 });
+
+test("optional external dislike compatibility does not emit a missing-target warning", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.ok(source.includes("function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000, silentTimeout = false)"));
+  assert.ok(source.includes("if (!silentTimeout) log("));
+  assert.ok(source.includes("waitForElement('.ryd-tooltip #tooltip', 10, updateDislikes, 20 * 1000, true)"));
+  assert.ok(source.includes("function updateDislikes() {\n\tlet buttonsContainer = document.querySelector('#top-level-buttons-computed');\n\tif (!buttonsContainer) return;"));
+});
