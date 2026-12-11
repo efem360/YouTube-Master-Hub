@@ -279,7 +279,7 @@ test("DeArrow accepts title and timestamped thumbnail submissions through the ba
   const source = await read("src/modules/dearrow.js");
   const background = await read("src/background.js");
   assert.match(source, /YTMH_DEARROW_BRANDING_SUBMIT/);
-  assert.match(source, /DeArrow önerisi gönder/);
+  assert.match(source, /Topluluk önerisi gönder/);
   assert.match(source, /title: titleValue \? \{ title: titleValue, original: false \}/);
   assert.match(background, /handleDeArrowSubmit/);
   assert.match(background, /userID: localUserId/);
@@ -311,8 +311,8 @@ test("DeArrow casual votes use the upstream casual endpoint and local identity",
   const background = await read("src/background.js");
   assert.match(source, /YTMH_DEARROW_CASUAL_VOTE/);
   assert.match(source, /casualCategories\.selectedOptions/);
-  assert.match(source, /Casual \+1/);
-  assert.match(source, /Casual -1/);
+  assert.ok(source.includes('makeVoteButton("Videoyu beğen"'));
+  assert.ok(source.includes('makeVoteButton("Videoyu beğenme"'));
   assert.match(background, /handleDeArrowCasualVote/);
   assert.match(background, /api\/casual/);
   assert.match(background, /userID: localUserId, videoID: videoId, categories, downvote, title/);
