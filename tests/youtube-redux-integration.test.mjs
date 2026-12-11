@@ -32,7 +32,7 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   assert.equal(settings.length, 78);
   assert.equal(new Set(keys).size, keys.length);
   assert.ok(keys.includes("hideJoinButton"), "legacy default must remain available for preference migration");
-  assert.ok(source.includes('"hideJoinButton"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
+  assert.ok(source.includes('"hideJoinButton", "squareSubs"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -154,7 +154,7 @@ test("Eski YouTube Arayüzü settings do not reload the page and card clicks do 
   assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
   assert.match(panel, /setting\.type === "action"/);
   assert.doesNotMatch(moduleBlock, /key: "setupGuide"|label: "Kurulum Rehberi"/);
-  assert.match(moduleBlock, /"hideJoinButton"\]\.includes\(item\.key\)/);
+  assert.match(moduleBlock, /"hideJoinButton", "squareSubs"\]\.includes\(item\.key\)/);
 });
 
 test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
@@ -282,7 +282,7 @@ test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-se
   assert.match(moduleSource, /function start\(\)/);
   assert.match(moduleSource, /function stop\(\)/);
   assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
-  assert.ok(reduxSource.includes('"hideJoinButton"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs"].includes(item.key)'));
   assert.ok(reduxSource.includes("normalizedSettings.hideJoinButton = false"));
   assert.match(entry, /createHideJoinButtonModule\(storage\)/);
   for (const manifest of [chrome, firefox]) {
