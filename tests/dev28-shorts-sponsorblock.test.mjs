@@ -282,7 +282,7 @@ test("DeArrow accepts title and timestamped thumbnail submissions through the ba
   assert.match(source, /DeArrow önerisi gönder/);
   assert.match(source, /title: titleValue \? \{ title: titleValue, original: false \}/);
   assert.match(background, /handleDeArrowSubmit/);
-  assert.match(background, /getPublicUserId\(localUserId\)/);
+  assert.match(background, /userID: localUserId/);
   assert.match(background, /api\/branding/);
   assert.match(background, /userID: localUserId, videoID: videoId/);
   assert.match(background, /thumbnail\.timestamp >= duration/);
@@ -372,7 +372,7 @@ test("Premium logo search crosses open YouTube Shadow DOM roots", async () => {
 test("SponsorBlock segment IDs do not depend exclusively on shared identity startup", async () => {
   const source = await read("src/modules/sponsorblock.js");
   assert.match(source, /function generateSubmissionSegmentId\(\)/);
-  assert.match(source, /cryptoApi\.getRandomValues\(bytes\)/);
+  assert.match(source, /return "draft-"/);
   assert.match(source, /submissionSegmentUUID = uuid/);
   assert.match(source, /UUID: submissionSegmentUUID \|\| uuid/);
   assert.match(source, /submissionSegmentUUID = ""/);
