@@ -81,8 +81,6 @@ test("DeArrow module and identity helper are registered in both browsers", async
   assert.match(background, /api\/branding\//);
   assert.match(identity, /YTMH_SERVICE_IDENTITY_HASH/);
   assert.match(identity, /serviceIdentity/);
-  assert.match(identity, /generateLocalId,/);
-  assert.match(source, /serviceIdentity\?\.generateLocalId\?\.\(\)/);
   assert.match(identity, /sponsorBlock: Object\.freeze/);
   assert.match(identity, /deArrow: Object\.freeze/);
   assert.match(identity, /VALID_LOCAL = \/\^\[A-Za-z0-9\]\{36\}\$\//);
@@ -212,6 +210,9 @@ test("SponsorBlock segment submission validates user identity and sends bounded 
   assert.match(source, /Başlangıcı işaretle/);
   assert.match(source, /Bitişi işaretle/);
   assert.match(source, /segments: draftSegments/);
+  const identity = await read("src/shared/service-identity.js");
+  assert.match(identity, /generateLocalId,/);
+  assert.match(source, /serviceIdentity\?\.generateLocalId\?\.\(\)/);
   assert.match(background, /handleSponsorBlockSubmit/);
   assert.match(background, /api\/skipSegments/);
   assert.match(background, /videoID: videoId, userID: publicUserId/);
