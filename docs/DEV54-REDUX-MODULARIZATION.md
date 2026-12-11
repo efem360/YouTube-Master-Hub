@@ -107,7 +107,7 @@
 
 - Eski YouTube Arayüzü: **8** ayar.
 - Bağımlı ayar: **7** ayar.
-- Bağımsız modül adayı: **61** ayar (ilk beş ayar: `hideJoinButton`, `squareSubs`, `squareAvatar`, `squareSearch`, `squareComments` ayrı modüllere taşındı; kalan 56).
+- Bağımsız modül adayı: **61** ayar (ilk sekiz ayar bağımsız modüllere taşındı: `hideJoinButton`, `squareSubs`, `squareAvatar`, `squareSearch`, `squareComments`, `hideDislikes`, `hideDownload`, `hideVoiceSearch`; kalan 53).
 - Toplam: **76** ayar.
 
 Bağımlı ayarlar daima korunacak; yalnızca kendi başlarına modül anahtarı almayacaklar.
@@ -148,8 +148,8 @@ Mevcut `createYouTubeReduxModule()` içinde `stop()` doğrudan `location.reload(
 
 ## Dev.54 ilk uygulama dilimi
 
-- `hide-join-button`, `square-subscriber-avatars`, `square-own-avatar`, `square-search-avatars` ve `square-comment-avatars` bağımsız modül dosyaları eklendi.
-- Eski `youtubeRedux.settings` içindeki beş avatar/arayüz tercihi kendi yeni modül anahtarlarına ilk yüklemede taşınır. Yeni anahtar mevcutsa kullanıcının yeni tercihi korunur. `squareSubs` için upstream varsayılanı da korunur.
+- `hide-join-button`, dört avatar biçimi modülü, `hide-dislike-button`, `hide-download-button` ve `hide-voice-search` bağımsız modül dosyaları eklendi.
+- Eski `youtubeRedux.settings` içindeki sekiz arayüz tercihi kendi yeni modül anahtarlarına ilk yüklemede taşınır. Yeni anahtar mevcutsa kullanıcının yeni tercihi korunur. `squareSubs` için upstream varsayılanı da korunur.
 - Eski Redux runtime'ına `hideJoinButton=false` verilir; böylece eski modül aynı CSS etkisini uygulamaz.
 - Katıl düğmesi ayarı Eski YouTube Arayüzü ayar listesinden çıkarıldı.
 - Chrome ve Firefox manifestlerine ve modül kayıt listesine eklendi.
@@ -160,3 +160,4 @@ Bu ilk modül yalnızca CSS ekleyip kaldırır; YouTube SPA içeriği değişti�
 
 - İki bağımsız modül için ayrı aç/kapat, migration ve manifest kayıt testleri eklendi.
 - Kendi avatarı, arama avatarları ve yorum avatarları için de bağımsız modüller eklendi.
+- Beğenmeme, İndir ve Sesli Arama düğmesi gizleme seçenekleri de bağımsız modüllere taşındı.
