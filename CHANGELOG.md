@@ -6,6 +6,9 @@
 - Removed the unused duplicate `src/modules/premium-style-logo.js`; the active logo implementation is `youtube-logo-style.js`.
 - Automated tests and Chrome/Firefox builds passed on the latest code commit. Live YouTube acceptance and performance profiling remain open.
 
+
+- Registered seven temporary polling timer paths in Eski YouTube Arayüzü for centralized SPA cleanup and added regression coverage. This is not a real CPU measurement or live performance acceptance.
+
 ## 0.1.0-dev.56 — Panel fixes and user-facing descriptions
 
 - Fixed the `flattened is not defined` control-panel error.

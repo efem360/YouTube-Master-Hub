@@ -11,7 +11,7 @@ Current follow-up work:
 - SponsorBlock now has a secure local segment-ID fallback independent of shared identity startup; verify real API submission and the complete flow live.
 - The old upload icon and legacy comment appearance are standalone modules with first-load preference migration; Chrome/Firefox live acceptance remains open.
 - Continue extracting the remaining independently configurable Redux settings without duplicating controls or deleting stored preferences.
-- Profile overall CPU/fan usage in a real browser, with particular attention to bounded polling loops in Eski YouTube Arayüzü and SPA cleanup.
+- Temporary polling timers in Eski YouTube Arayüzü are now registered for centralized SPA cleanup; regression coverage checks seven timer paths. Real-browser CPU/fan profiling and remaining DOM/polling analysis are still open.
 - Audit remaining orphaned files before removal. The old feature branches are divergent from main; the current connector has no branch-delete action, and safe deletion has not been performed.
 - Verify module cleanup and SPA navigation behavior; do not use global event-listener monkey patches.
 - Perform live Chrome/Firefox YouTube acceptance for the merged features; CI is not a substitute for browser testing.

@@ -6,6 +6,9 @@
 - Removed the unused duplicate `src/modules/premium-style-logo.js`; the active logo implementation is `youtube-logo-style.js`.
 - Automated tests and Chrome/Firefox builds passed on the latest code commit. Live YouTube acceptance and performance profiling remain open.
 
+
+- Eski YouTube Arayüzü içindeki yedi geçici polling timer yolu SPA gezinmesinde merkezi cleanup listesine kaydedildi; timer temizliği için regresyon testi eklendi. Bu, gerçek CPU ölçümü veya canlı performans kabulü değildir.
+
 ## 0.1.0-dev.56 — Panel hataları ve kullanıcı açıklamaları
 
 - Kontrol panelindeki `flattened is not defined` hatası giderildi.

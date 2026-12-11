@@ -11,7 +11,7 @@ Güncel takip işleri:
 - SponsorBlock segment kimliği için ortak kimlik yöneticisine bağımlı olmayan güvenli yedek üretim eklendi; gerçek API gönderimi ve uçtan uca canlı kabul testi hâlâ yapılmalı.
 - Eski yükleme simgesi ve eski yorum görünümü bağımsız modüllere çıkarıldı; eski Redux tercihleri ilk yüklemede taşınır. Chrome/Firefox canlı kabulü bekliyor.
 - Kalan bağımsız Redux ayarlarını, kayıtlı tercihleri silmeden ve yinelenen kontroller oluşturmadan ayır.
-- Genel CPU/fan yükünü gerçek tarayıcı profiliyle ölç; özellikle Eski YouTube Arayüzü içindeki sınırlı polling döngülerini ve SPA cleanup'ını denetle.
+- Eski YouTube Arayüzü içindeki geçici polling timer'ları SPA geçişlerinde merkezi cleanup listesine alındı; 7 timer yolu için regresyon testi eklendi. Genel CPU/fan yükünü gerçek tarayıcı profiliyle ölçmek ve kalan DOM/polling yükünü değerlendirmek hâlâ açık.
 - Proje ağacındaki diğer yetim dosyaları bağımlılık/test kanıtıyla temizle. Eski feature branch'leri main ile ayrışmış durumda; silme aracı mevcut değil ve güvenli silme henüz yapılmadı.
 - Modül cleanup ve YouTube SPA geçişlerini doğrula; global event-listener monkey patch kullanma.
 - Birleştirilen özellikler için Chrome/Firefox canlı YouTube kabul testi yap. CI, gerçek tarayıcı testinin yerine geçmez.
