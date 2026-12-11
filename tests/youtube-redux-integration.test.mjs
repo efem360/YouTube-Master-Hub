@@ -289,3 +289,25 @@ test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-se
     assert.ok(manifest.content_scripts[0].js.includes("src/modules/hide-join-button.js"));
   }
 });
+
+
+test("Abone Avatarlarını Kare Yap is independently enabled and migrated from the Redux default", async () => {
+  const [moduleSource, reduxSource, entry, chrome, firefox] = await Promise.all([
+    read("src/modules/square-subscriber-avatars.js"),
+    read("src/modules/youtube-redux.js"),
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse)
+  ]);
+  assert.match(moduleSource, /id: "square-subscriber-avatars"/);
+  assert.ok(moduleSource.includes("module.square-subscriber-avatars.enabled"));
+  assert.ok(moduleSource.includes("legacy?.squareSubs !== false"));
+  assert.match(moduleSource, /function start\(\)/);
+  assert.match(moduleSource, /function stop\(\)/);
+  assert.ok(reduxSource.includes('"squareSubs"].includes(item.key)'));
+  assert.ok(reduxSource.includes("normalizedSettings.squareSubs = false"));
+  assert.match(entry, /createSquareSubscriberAvatarsModule\(storage\)/);
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/square-subscriber-avatars.js"));
+  }
+});
