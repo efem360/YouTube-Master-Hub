@@ -276,7 +276,7 @@
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.55",
       description: "YouTube üst logosunu ve sekme simgesini tek menüden seçer.",
-      details: "Tarihsel YouTube logoları, Premium tarzı logo ve sekme simgesi aynı modül altında seçilebilir. Seçim anında uygulanır; modül kapatıldığında YouTube'un mevcut logo ve favicon değerleri geri yüklenir.",
+      details: "2005, 2011, 2013, 2015 ve 2017 dönemlerine ait logolar arasından seçim yapabilir; ayrıca Premium tarzı logoyu ve sekme simgesini değiştirebilirsin.",
       defaultEnabled: false,
       settings,
       storageKeys: [LEGACY_SETTINGS_KEY, LEGACY_PREMIUM_KEY, CHOICE_KEY, FAVICON_KEY],
