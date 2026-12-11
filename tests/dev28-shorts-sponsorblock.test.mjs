@@ -360,3 +360,22 @@ test("DeArrow can resolve cards where the thumbnail link is the thumbnail's pare
   assert.match(source, /thumbnailImage\?\.closest\?\.\("a\[href\]"\)/);
   assert.match(source, /thumbnail\?\.parentElement\?\.closest\?\.\("a\[href\]"\)/);
 });
+
+
+test("Premium logo search crosses open YouTube Shadow DOM roots", async () => {
+  const source = await read("src/modules/youtube-logo-style.js");
+  assert.match(source, /collectOpenShadowElements\(root, selector\)/);
+  assert.match(source, /observeTree\(target\.shadowRoot\)/);
+  assert.match(source, /observeTree\(element\.shadowRoot\)/);
+  new vm.Script(source);
+});
+
+test("SponsorBlock segment IDs do not depend exclusively on shared identity startup", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.match(source, /function generateSubmissionSegmentId\(\)/);
+  assert.match(source, /cryptoApi\.getRandomValues\(bytes\)/);
+  assert.match(source, /submissionSegmentUUID = uuid/);
+  assert.match(source, /UUID: submissionSegmentUUID \|\| uuid/);
+  assert.match(source, /submissionSegmentUUID = ""/);
+  new vm.Script(source);
+});

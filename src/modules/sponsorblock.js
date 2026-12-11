@@ -26,6 +26,7 @@
     let submissionPanel = null;
     let submissionStatus = null;
     let submissionStart = null;
+    let submissionSegmentUUID = "";
     let submissionCategory = null;
     let submissionAction = null;
     let draftSegments = [];
@@ -125,6 +126,25 @@
         value: category === "sponsor" ? "on" : "off",
         options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }]
       });
+    }
+
+    function generateSubmissionSegmentId() {
+      const identity = globalThis.YTMH?.serviceIdentity;
+      try {
+        const candidate = identity?.generateLocalId?.();
+        if (typeof candidate === "string" && /^[A-Za-z0-9]{36}$/.test(candidate)) return candidate;
+      } catch (error) {
+        console.warn("[YTMH SponsorBlock] Shared identity generator unavailable; using an isolated segment ID.", error);
+      }
+      // Keep segment drafting independent from service-identity module startup.
+      const cryptoApi = globalThis.crypto;
+      if (typeof cryptoApi?.getRandomValues !== "function") {
+        throw new Error("Güvenli segment kimliği üretimi kullanılamıyor.");
+      }
+      const bytes = new Uint8Array(36);
+      cryptoApi.getRandomValues(bytes);
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+      return Array.from(bytes, value => alphabet[value % alphabet.length]).join("");
     }
 
     function getVideoId() {
@@ -550,8 +570,9 @@
       record.addEventListener("click", () => {
         if (!video || !Number.isFinite(video.currentTime)) return setStatus("Video zamanı okunamadı.");
         const type = actionType.value;
-        const uuid = globalThis.YTMH?.serviceIdentity?.generateLocalId?.();
-        if (!uuid) return setStatus("Segment kimliği oluşturulamadı.");
+        let uuid;
+        try { uuid = generateSubmissionSegmentId(); }
+        catch (error) { return setStatus(error?.message || "Segment kimliği oluşturulamadı."); }
         if (type === "full") {
           if (!Number.isFinite(video.duration) || video.duration <= 0) return setStatus("Video süresi okunamadı.");
           draftSegments.push({ UUID: uuid, segment: [0, video.duration], category: category.value, actionType: type });
@@ -566,12 +587,14 @@
           return;
         }
         if (type === "chapter" && submissionStart === null) {
+          submissionSegmentUUID = uuid;
           submissionStart = video.currentTime;
           record.textContent = "Bölüm bitişini işaretle";
           setStatus("Bölüm başlangıcı: " + submissionStart.toFixed(2) + " sn");
           return;
         }
         if (submissionStart === null) {
+          submissionSegmentUUID = uuid;
           submissionStart = video.currentTime;
           record.textContent = "Başlangıç alındı · bitişi işaretle";
           setStatus("Başlangıç: " + submissionStart.toFixed(2) + " sn");
@@ -579,10 +602,11 @@
         }
         const startTime = submissionStart;
         const endTime = video.currentTime;
+        if (endTime <= startTime) return setStatus("Bitiş, başlangıçtan sonra olmalı.");
         submissionStart = null;
         record.textContent = "◉ Başlangıcı işaretle";
-        if (endTime <= startTime) return setStatus("Bitiş, başlangıçtan sonra olmalı.");
-        draftSegments.push({ UUID: uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type });
+        draftSegments.push({ UUID: submissionSegmentUUID || uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type });
+        submissionSegmentUUID = "";
         setStatus("Segment taslağa eklendi · " + startTime.toFixed(1) + "–" + endTime.toFixed(1) + " sn");
         updateDrafts();
       });
@@ -595,7 +619,7 @@
         if (!video || !Number.isFinite(video.currentTime)) return setStatus("Oynatıcı zamanı okunamadı.");
         setStatus("Geçerli oynatma zamanı: " + video.currentTime.toFixed(2) + " sn");
       });
-      q(".clear-drafts").addEventListener("click", () => { draftSegments = []; submissionStart = null; record.textContent = "◉ Başlangıcı işaretle"; updateDrafts(); setStatus("Taslak temizlendi."); });
+      q(".clear-drafts").addEventListener("click", () => { draftSegments = []; submissionStart = null; submissionSegmentUUID = ""; record.textContent = "◉ Başlangıcı işaretle"; updateDrafts(); setStatus("Taslak temizlendi."); });
       submit.addEventListener("click", async () => {
         if (!draftSegments.length || !video || !Number.isFinite(video.duration) || video.duration <= 0) {
           return setStatus("Önce geçerli bir segment taslağı oluştur.");
@@ -618,6 +642,7 @@
           setStatus("Segment(ler) SponsorBlock'a gönderildi.");
           draftSegments = [];
           submissionStart = null;
+          submissionSegmentUUID = "";
           record.textContent = "◉ Başlangıcı işaretle";
           updateDrafts();
           cache.delete(currentVideoId + ":" + getEnabledCategories().join(",") + ":" + (muteSegmentsEnabled ? "mute" : "skip"));

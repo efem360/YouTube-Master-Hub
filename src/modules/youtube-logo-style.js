@@ -175,7 +175,9 @@
         const closestLogo = root.closest?.("ytd-logo, ytd-topbar-logo-renderer, #logo-icon-container");
         if (closestLogo) candidates.add(closestLogo);
       }
-      for (const logo of root.querySelectorAll?.(selector) || []) candidates.add(logo);
+      // YouTube keeps the masthead/logo inside nested open Shadow DOM roots.
+      // querySelectorAll(document) cannot cross those boundaries.
+      for (const logo of collectOpenShadowElements(root, selector)) candidates.add(logo);
       for (const logo of candidates) applyPremiumLogo(logo);
     }
 
@@ -239,13 +241,29 @@
         document.querySelector("ytd-app") || document.documentElement;
       if (root && root !== observedRoot) {
         observer?.disconnect();
+        observer = null;
         observedRoot = root;
-        if (!observer) observer = new MutationObserver(records => {
+      }
+      if (root && !observer) {
+        const observedTargets = new WeakSet();
+        const observeTree = target => {
+          if (!target || observedTargets.has(target)) return;
+          observer.observe(target, { childList: true, subtree: true });
+          observedTargets.add(target);
+          if (target.shadowRoot) observeTree(target.shadowRoot);
+          for (const element of collectOpenShadowElements(target, "*")) {
+            if (element.shadowRoot) observeTree(element.shadowRoot);
+          }
+        };
+        observer = new MutationObserver(records => {
           for (const record of records) for (const node of record.addedNodes) {
-            if (node.nodeType === Node.ELEMENT_NODE) applyPremiumRoot(node);
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              applyPremiumRoot(node);
+              observeTree(node);
+            }
           }
         });
-        observer.observe(root, { childList: true, subtree: true });
+        observeTree(root);
       }
       if (document.head && !faviconObserver) {
         faviconObserver = new MutationObserver(records => {
