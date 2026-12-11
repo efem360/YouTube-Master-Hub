@@ -682,7 +682,7 @@
           restoreAll();
           scanPage();
         } catch (error) {
-          status.textContent = error?.message || "DeArrow önerisi gönderilemedi.";
+          status.textContent = error?.message || "Öneri gönderilemedi.";
         } finally {
           send.disabled = false;
         }
@@ -691,7 +691,7 @@
         try {
           const branding = await fetchBranding(videoId);
           const item = accepted(branding?.titles);
-          if (!item) throw new Error("Oy verilecek kabul edilmiş başlık bulunamadı.");
+          if (!item) throw new Error("Değerlendirilecek topluluk başlığı bulunamadı.");
           const activeVideo = document.querySelector("#movie_player video");
           const localUserId = await globalThis.YTMH.serviceIdentity.getLocal(storage, "deArrow");
           const response = await getRuntime().sendMessage({
@@ -700,15 +700,17 @@
             videoDuration: Number(activeVideo?.duration), downvote
           });
           if (!response?.ok) throw new Error(response?.error || "Başlık oyu gönderilemedi.");
-          status.textContent = downvote ? "Başlık olumsuz oylandı." : "Başlık olumlu oylandı.";
+          status.textContent = downvote ? "Başlık olumsuz değerlendirildi." : "Başlık olumlu değerlendirildi.";
           cache.delete(videoId);
+          restoreAll();
+          scanPage();
         } catch (error) { status.textContent = error?.message || "Başlık oyu gönderilemedi."; }
       };
       const voteThumbnail = async downvote => {
         try {
           const branding = await fetchBranding(videoId);
           const item = accepted(branding?.thumbnails);
-          if (!item) throw new Error("Oy verilecek kabul edilmiş küçük resim bulunamadı.");
+          if (!item) throw new Error("Değerlendirilecek topluluk görseli bulunamadı.");
           const activeVideo = document.querySelector("#movie_player video");
           const localUserId = await globalThis.YTMH.serviceIdentity.getLocal(storage, "deArrow");
           const response = await getRuntime().sendMessage({
@@ -720,7 +722,9 @@
           if (!response?.ok) throw new Error(response?.error || "Görsel değerlendirmesi gönderilemedi.");
           status.textContent = downvote ? "Görsel olumsuz değerlendirildi." : "Görsel olumlu değerlendirildi.";
           cache.delete(videoId);
-        } catch (error) { status.textContent = error?.message || "Küçük resim oyu gönderilemedi."; }
+          restoreAll();
+          scanPage();
+        } catch (error) { status.textContent = error?.message || "Görsel değerlendirmesi gönderilemedi."; }
       };
       const voteRow = document.createElement("div");
       voteRow.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;";
@@ -741,7 +745,7 @@
       const casualCategories = document.createElement("select");
       casualCategories.multiple = true;
       casualCategories.size = 2;
-      casualCategories.title = "Bir veya daha fazla kategori seç";
+      casualCategories.title = "Videoyu hangi yönden değerlendirdiğini seç";
       casualCategories.style.cssText = "box-sizing:border-box;width:100%;margin-top:9px;padding:6px;border:1px solid #59677c;border-radius:6px;background:#202a3b;color:#fff;";
       for (const [value, label] of [["funny","Komik"],["creative","Yaratıcı"],["clever","Zekice"],["descriptive","Açıklayıcı"],["other","Diğer"]]) {
         const option = document.createElement("option");
@@ -752,15 +756,17 @@
       const voteCasual = async downvote => {
         try {
           const categories = Array.from(casualCategories.selectedOptions, option => option.value);
-          if (!categories.length) throw new Error("Casual oy için en az bir kategori seç.");
+          if (!categories.length) throw new Error("Video değerlendirmesi için en az bir konu seç.");
           const localUserId = await globalThis.YTMH.serviceIdentity.getLocal(storage, "deArrow");
           const response = await getRuntime().sendMessage({
             type: CASUAL_VOTE_MESSAGE, videoId, localUserId, categories, downvote,
             title: document.title.replace(/\\s+-\\s+YouTube$/i, "").trim()
           });
-          if (!response?.ok) throw new Error(response?.error || "Casual oy gönderilemedi.");
-          status.textContent = downvote ? "Casual olumsuz oy gönderildi." : "Casual olumlu oy gönderildi.";
+          if (!response?.ok) throw new Error(response?.error || "Video değerlendirmesi gönderilemedi.");
+          status.textContent = downvote ? "Video olumsuz değerlendirildi." : "Video olumlu değerlendirildi.";
           cache.delete(videoId);
+          restoreAll();
+          scanPage();
         } catch (error) {
           status.textContent = error?.message || "Casual oy gönderilemedi.";
         }
@@ -768,8 +774,8 @@
       const casualVoteRow = document.createElement("div");
       casualVoteRow.style.cssText = "display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;";
       casualVoteRow.append(
-        makeVoteButton("Casual +1", () => voteCasual(false)),
-        makeVoteButton("Casual -1", () => voteCasual(true))
+        makeVoteButton("Videoyu beğen", () => voteCasual(false)),
+        makeVoteButton("Videoyu beğenme", () => voteCasual(true))
       );
       close.hidden = true;
       panel.append(heading,title,timestamp,useCurrent,status,send,voteRow,casualCategories,casualVoteRow);
