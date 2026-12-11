@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.49", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.50", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -178,7 +178,26 @@
       .setting-icon-action { width:25px; height:23px; padding:0; border:1px solid #465777; border-radius:6px; background:#1c2944; color:#eaf0ff; font-size:13px; font-weight:800; cursor:pointer; }
       .setting-icon-action:disabled { opacity:.5; cursor:wait; }
       .subscription-settings { display:grid;grid-template-columns:1fr;gap:8px;padding:2px 0;border:0;border-radius:0;background:transparent; }
-      .module-control-center{display:grid;gap:6px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+      .module-control-center{display:grid;gap:8px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+       .module-control-center[data-module="youtube-redux"]{grid-template-columns:112px minmax(0,1fr);align-items:start;gap:9px}
+       .module-control-center[data-module="youtube-redux"] .module-control-tabs{display:grid;grid-template-columns:1fr;align-content:start;gap:5px;overflow:visible;padding:2px 0}
+       .module-control-center[data-module="youtube-redux"] .module-control-tab{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:5px;width:100%;min-height:38px;padding:6px 7px;text-align:left;white-space:normal;border-radius:9px;font-size:9px;line-height:1.2}
+       .module-control-center[data-module="youtube-redux"] .module-control-tab .category-name{min-width:0}
+       .module-control-center[data-module="youtube-redux"] .module-control-tab .category-count{display:grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:6px;background:#0d1728;color:#aebfdd;font-size:8px;font-weight:800}
+       .module-control-center[data-module="youtube-redux"] .module-control-tab.active .category-count{background:#dce7ff22;color:#fff}
+       .module-control-center[data-module="youtube-redux"] .module-control-content{min-width:0}
+       .module-control-center[data-module="youtube-redux"] .module-control-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+       .module-control-center[data-module="youtube-redux"] .module-control-card{min-height:66px;padding:8px 9px;gap:7px;border-radius:10px}
+       .module-control-center[data-module="youtube-redux"] .module-control-label{font-size:10px;line-height:1.35}
+       .module-control-center[data-module="youtube-redux"] .module-control-toggle{font-size:9px}
+       .module-control-center[data-module="youtube-redux"] .module-control-card select{font-size:9px;min-height:28px}
+       @media(max-width:390px){
+         .module-control-center[data-module="youtube-redux"]{grid-template-columns:1fr;gap:7px}
+         .module-control-center[data-module="youtube-redux"] .module-control-tabs{display:flex;flex-wrap:wrap;gap:4px}
+         .module-control-center[data-module="youtube-redux"] .module-control-tab{display:flex;width:auto;min-height:29px;padding:5px 7px;gap:4px}
+         .module-control-center[data-module="youtube-redux"] .module-control-tab .category-count{min-width:15px;height:15px}
+         .module-control-center[data-module="youtube-redux"] .module-control-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+       }
       .module-control-tabs{display:flex;flex-wrap:nowrap;gap:4px;padding:0;overflow-x:auto;scrollbar-width:thin}
       .module-control-tab{flex:0 0 auto;min-width:0;min-height:25px;padding:4px 7px;border:1px solid #405779;border-radius:7px;background:#17243a;color:#b9c9e6;font-size:9px;font-weight:800;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s}
       .module-control-tab:hover{border-color:#8ca9e6}
@@ -823,9 +842,12 @@
       }
       const root = document.createElement("div");
       root.className = "module-control-center";
+      root.dataset.module = module.id;
       const tabs = document.createElement("nav");
       tabs.className = "module-control-tabs";
+      tabs.setAttribute("aria-label", module.label + " ayar kategorileri");
       const content = document.createElement("div");
+      content.className = "module-control-content";
       const groupIcons = {
         "Atlama": "⏭️", "Kategoriler": "🎨", "Görünüm": "🖼️", "Öneri gönder": "📨",
         "Reklam koruması": "🛡️", "Oynatıcı": "▶️", "Durum": "📊",
@@ -1002,13 +1024,38 @@
         }
         content.append(grid);
       };
-      for (const [group] of groups) {
+      const categoryLabels = {
+        "Başlangıç": "Başlangıç",
+        "Görünüm ve yerleşim": "Görünüm",
+        "Oynatıcı ve video sayfası": "Oynatıcı",
+        "Video bilgileri": "Video bilgileri",
+        "Öğe ve içerik filtreleri": "İçerik filtreleri",
+        "Diğer": "Diğer",
+        "Gelişmiş": "Gelişmiş"
+      };
+      const categoryOrder = module.id === "youtube-redux"
+        ? ["Başlangıç", "Görünüm ve yerleşim", "Oynatıcı ve video sayfası", "Video bilgileri", "Öğe ve içerik filtreleri", "Diğer", "Gelişmiş"]
+        : [...groups.keys()];
+      for (const group of categoryOrder) {
+        if (!groups.has(group)) continue;
         const button = document.createElement("button");
         button.type = "button";
         button.className = "module-control-tab";
-        button.textContent = (groupIcons[group] || "⚙️") + " " + group;
-        button.title = group + " ayarları";
         button.dataset.group = group;
+        button.title = group + " — " + groups.get(group).length + " ayar";
+        button.setAttribute("aria-label", button.title);
+        const icon = document.createElement("span");
+        icon.className = "category-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = groupIcons[group] || "⚙️";
+        const name = document.createElement("span");
+        name.className = "category-name";
+        name.textContent = module.id === "youtube-redux" ? (categoryLabels[group] || group) : group;
+        const count = document.createElement("span");
+        count.className = "category-count";
+        count.textContent = String(groups.get(group).length);
+        count.setAttribute("aria-hidden", "true");
+        button.append(icon, name, count);
         button.addEventListener("click", event => { event.preventDefault(); event.stopImmediatePropagation(); renderGroup(group); });
         tabs.append(button);
       }
