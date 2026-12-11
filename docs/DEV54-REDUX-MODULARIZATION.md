@@ -38,7 +38,7 @@
 | `disableInfiniteScrolling` | Sonsuz kaydırmayı devre dışı bırak | Bağımsız modül | `disable-infinite-scroll` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `blackBars` | Video kenarlarına siyah şerit ekle | Bağımsız modül | `video-black-bars` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `rearrangeInfo2` | Eski video sayfası düzenini geri getir | Bağımsız modül | `classic-watch-layout` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
-| `classicLogoChoice` | YouTube logosu tasarımı | Bağımsız modül | `youtube-logo-style` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
+| `classicLogoChoice` | YouTube logosu tasarımı | Bağımsız modül | `youtube-logo-style` | Tarihsel ve Premium tarzı logo seçenekleri tek Logo Değiştirici menüsünde seçilir. |
 | `filterMainRe` | Ana sayfa filtrelerini küçült | Eski YouTube Arayüzü | `legacy-home-layout` | Yalnızca eski anasayfa düzeninin parçası. |
 | `filterVideo` | Video sayfası filtrelerini küçült | Bağımsız modül | `video-filter-layout` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `filterMiniRe` | Mini filtreleri etkinleştir | Bağımlı ayar | `video-filter-layout` | Filtre düzeni alt seçeneği; `filterMainRe` / `filterVideo` ile ilişkisi uygulama taşınırken kesinleştirilecek. |
@@ -46,7 +46,7 @@
 | `darkerRed` | Daha koyu kırmızı kullan | Bağımsız modül | `youtube-accent-color` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `immersiveFullscreen` | Tam ekranda sürükleyici görünüm | Bağımsız modül | `immersive-fullscreen` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `trueFullscreen` | Gerçek tam ekran modu | Bağımsız modül | `true-fullscreen` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
-| `favicon` | Favicon tasarımı | Bağımsız modül | `youtube-favicon` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
+| `favicon` | Favicon tasarımı | Bağımsız modül | `youtube-logo-style` | Üst logo seçimiyle aynı Logo Değiştirici menüsünde sunulur; ayrı seçenek ve depolama değeri olarak korunur. |
 | `squareAvatar` | Kendi avatarını kare yap | Bağımsız modül | `square-own-avatar` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `squareSubs` | Abone avatarlarını kare yap | Bağımsız modül | `square-subscriber-avatars` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `noHomeScalingRe` | Ana sayfa ölçeklendirmesini kapat | Eski YouTube Arayüzü | `legacy-home-layout` | Yalnızca eski anasayfa düzeninin parçası. |
@@ -107,7 +107,7 @@
 
 - Eski YouTube Arayüzü: **8** ayar.
 - Bağımlı ayar: **7** ayar.
-- Bağımsız modül adayı: **61** ayar (ilk sekiz ayar bağımsız modüllere taşındı: `hideJoinButton`, `squareSubs`, `squareAvatar`, `squareSearch`, `squareComments`, `hideDislikes`, `hideDownload`, `hideVoiceSearch`; kalan 53).
+- Bağımsız modül adayı: **61** ayar (10 ayar/özellik ayrıştırıldı; logo tasarımı ve favicon aynı `youtube-logo-style` kartında iki ayrı seçici olarak birleştirildi; kalan 51).
 - Toplam: **76** ayar.
 
 Bağımlı ayarlar daima korunacak; yalnızca kendi başlarına modül anahtarı almayacaklar.
@@ -161,3 +161,13 @@ Bu ilk modül yalnızca CSS ekleyip kaldırır; YouTube SPA içeriği değişti�
 - İki bağımsız modül için ayrı aç/kapat, migration ve manifest kayıt testleri eklendi.
 - Kendi avatarı, arama avatarları ve yorum avatarları için de bağımsız modüller eklendi.
 - Beğenmeme, İndir ve Sesli Arama düğmesi gizleme seçenekleri de bağımsız modüllere taşındı.
+
+
+## Dev.55 logo modülü birleştirmesi
+
+- `classicLogoChoice` ve `favicon` aynı `youtube-logo-style` modül kartına alındı; tek modül düğmesi altındaki iki seçim menüsünden ayrı ayrı değiştirilebilir.
+- Tarihsel logo seçenekleri (XL, 2005, 2005 alternatif, 2011, 2013, 2015, 2015 alternatif, 2017) ve mevcut Premium tarzı logo aynı logo seçicisinde sunulur.
+- Önceki `premium-style-logo` modülünün açık tercihi `module.youtube-logo-style.enabled` ve `classicLogoChoice=premium` değerine taşınır.
+- Eski Redux runtime'ı logo ve favicon değerlerini uygulamaz; yeni modül eski `youtubeRedux.settings` değerlerini kendi anahtarlarına taşır.
+- Logo/favikon değişimi sayfa yenilemesi olmadan uygulanır; modül kapatıldığında önceki favicon bağlantıları ve Premium SVG içeriği geri yüklenir.
+- Gerçek YouTube üzerinde görünüm doğrulaması henüz yapılmadı.
