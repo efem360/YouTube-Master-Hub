@@ -33,7 +33,7 @@ test("dev34 keeps module controls compact and subscriptions visible", async () =
   assert.match(source, /Videonun sonundaki kapanış konuşması/);
   assert.match(source, /Abonelik Ayarları/);
   assert.match(source, /creator-avatar/);
-  assert.match(source, /toggleInput\.click\(\)/);
+  assert.doesNotMatch(source, /toggleInput\.click\(\)/);
 });
 
 test("SponsorBlock contribution form is inline, compact and rejects an end marker without a start", async () => {
