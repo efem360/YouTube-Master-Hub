@@ -5,7 +5,10 @@
 - Playlist sorting observes only the home-page subtree and silently gives up after 6 seconds.
 - Module settings show readable inline explanations; Redux uses compact horizontal category pills and explained two-column setting cards.
 - Runtime, panel, entry and package version markers are aligned to dev.53.
-- Regression tests were added. CI and live browser acceptance for this branch are not yet verified.
+- Regression tests were added. CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) passed 235/235 tests, static checks and Chrome/Firefox builds.
+- If an extension update invalidates an already-open YouTube tab's content-script context, SponsorBlock now shows a single refresh-tab notice instead of repeating the unavailable-runtime warning.
+- In that state, panel position is preserved in a YouTube-origin local fallback and migrated back to extension storage when a fresh content-script context is available.
+- Live YouTube acceptance remains outstanding.
 
 ## 0.1.0-dev.41 — Anti-Translate / preserve original content
 
