@@ -1,6 +1,6 @@
 # Development, Testing and CI
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated by [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed static checks, tests and Chrome/Firefox builds. Live YouTube acceptance is tracked separately.
 
 ## Repository workflow
 
@@ -111,7 +111,7 @@ Tests include focused resolver unit cases plus source assertions for the remaini
 
 See [CHANGELOG.md](../CHANGELOG.md) for the version history.
 
-## dev.53 panel feedback fixes
+## Historical implementation notes — dev.53 panel feedback fixes
 
 - Removed short/truncated descriptions from inside module setting cards. Selecting a category bubble shows its category explanation, and selecting a setting bubble shows that setting's full description only in the `by Robot efem360` information area.
 - Reduced the legacy YouTube UI category navigation to two columns and tightened setting-card minimum height and padding.
