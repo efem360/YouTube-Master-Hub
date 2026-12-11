@@ -1,6 +1,6 @@
 # Sürümleme ve Yayın Süreci
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI [48580273559](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48580273559) kontrolleri, otomatik testleri, Chrome/Firefox derlemelerini ve artifact yüklemelerini geçti. Bu sürüm hâlâ geliştirme ön sürümüdür. Proje sahibi, Chrome ve Firefox üzerinde canlı YouTube kabul testlerini tamamladığını bildirmiştir; bu manuel sonuç CI tarafından bağımsız olarak doğrulanmaz.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) statik kontrolleri, testleri ve Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ayrıca izlenir.
 
 ## SemVer
 
