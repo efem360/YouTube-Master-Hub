@@ -1,3 +1,13 @@
+## 0.1.0-dev.56 — Panel fixes and user-facing descriptions
+
+- Fixed the `flattened is not defined` control-panel error.
+- The download action is also hidden through YouTube's current video-menu element.
+- Renamed the subscription avatar option to "Abone Olduklarının Avatarını Kare Yap".
+- Rewrote new module descriptions for end users and removed implementation details.
+- Synchronized the release version to dev.56.
+- No original Redux settings were deleted: eight settings moved to standalone modules, logo and favicon choices are grouped in the Logo Changer, and the remaining settings stay in the legacy UI module.
+- Added regression tests. Live YouTube acceptance still requires manual verification.
+
 ## 0.1.0-dev.55 — Unified YouTube logo selectors
 
 - Combined historical YouTube logos, the Premium-style logo, and the browser-tab favicon under one "YouTube Logo Changer" module card.
