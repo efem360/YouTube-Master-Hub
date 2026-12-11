@@ -24,7 +24,7 @@ test("premium logo observer processes only inserted logo subtrees", async () => 
   const source = await read("src/modules/youtube-logo-style.js");
   assert.ok(source.includes("function applyPremiumRoot(root)"));
   assert.ok(source.includes("for (const node of record.addedNodes)"));
-  assert.ok(source.includes("applyRoot(node)"));
+  assert.ok(source.includes("applyPremiumRoot(node)"));
   assert.ok(source.includes('document.querySelector("ytd-masthead, #masthead-container")'));
   assert.ok(source.includes('document.querySelector("ytd-app") || document.documentElement'));
   assert.ok(source.includes('svg.querySelector(\'path[d^="M14.4848 20"]\')'));
