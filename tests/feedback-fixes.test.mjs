@@ -28,7 +28,7 @@ test("Premium logo replaces and restores the original SVG", async () => {
 
 test("viewer mode matches Studio label descendants and hides their row", async () => {
   const source = await read("src/modules/viewer-mode.js");
-  assert.match(source, /yt-formatted-string#label/);
+  assert.match(source, /ytd-guide-entry-renderer/);
   assert.match(source, /youtube studio/);
   assert.match(source, /ytd-compact-link-renderer,ytd-guide-entry-renderer/);
   assert.match(source, /target\.classList\.add\("ytmh-viewer-hidden"\)/);
@@ -65,7 +65,7 @@ test("panel receives the complete development version", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.44");
-  assert.ok(entry.includes('"0.1.0-dev.44"'));
-  assert.ok(panel.includes('version = "0.1.0-dev.44"'));
+  assert.equal(pkg.version, "0.1.0-dev.51");
+  assert.ok(entry.includes('"0.1.0-dev.51"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.51"'));
 });

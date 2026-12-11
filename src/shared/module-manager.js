@@ -190,7 +190,7 @@
             item.hasImage !== after[index]?.hasImage ||
             item.value !== after[index]?.value
           );
-          if (changed && this.isEnabled(module.id) && !this.suspended) {
+          if (changed && this.isEnabled(module.id) && !this.suspended && module.settingsRequireReload !== true) {
             await module.stop();
             await module.start();
           }
@@ -203,7 +203,7 @@
     async configure(id, key, value) {
       const module = this.modules.get(id);
       if (!module || typeof module.setSetting !== "function") throw new Error("Bu özellik için ayar desteği bulunmuyor.");
-      await module.setSetting(key, value);
+      return await module.setSetting(key, value);
     }
 
     list() {

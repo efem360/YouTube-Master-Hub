@@ -62,3 +62,21 @@ The isolated CI converter imports the pinned uBlock Origin scriptlet ES-module g
 ### uBlock Origin uAssets filter fixtures — GPL-3.0
 
 `experiments/adblock-rust/fixtures/uassets-youtube.txt` contains a small compatibility sample copied from `uBlockOrigin/uAssets/filters/quick-fixes.txt`, pinned to commit `fc08b28196e22052fe67565f6da193dddbf51e87`. Upstream: https://github.com/uBlockOrigin/uAssets. License: GPL-3.0. The license text is available in `sources/licenses/GPL-3.0.txt`. These fixtures are not included in the extension build.
+
+
+## YouTube Redux 3.12.0
+
+- Project: https://github.com/omnidevZero/YouTubeRedux
+- Copyright: the-omnipotent
+- License: MIT
+- Integration: upstream Chrome runtime logic, styling and selected assets are adapted in `src/modules/youtube-redux.js` and `src/vendor/youtube-redux/`. The upstream `browser.storage.sync` interface is bridged to Master Hub local extension storage. Settings are exposed in the Master Hub module panel. Disabling the module or changing a setting reloads the YouTube tab to fully discard upstream timers and anonymous event listeners.
+
+MIT License notice:
+
+Copyright (c) the-omnipotent
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.

@@ -1,0 +1,201 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, access } from "node:fs/promises";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("YouTube Redux 3.12.0 is registered in Chrome and Firefox", async () => {
+  const [chrome, firefox, entry, source] = await Promise.all([
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse),
+    read("src/content/entry.js"),
+    read("src/modules/youtube-redux.js")
+  ]);
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/youtube-redux.js"));
+    assert.ok(manifest.web_accessible_resources.some(item =>
+      item.resources.includes("src/vendor/youtube-redux/images/*") &&
+      item.resources.includes("src/vendor/youtube-redux/helpers/resize.js")
+    ));
+  }
+  assert.match(entry, /createYouTubeReduxModule\(storage\)/);
+  assert.match(source, /YouTube Redux 3\.12\.0/);
+  assert.match(source, /omnidevZero\/YouTubeRedux/);
+});
+
+test("all upstream Redux settings are exposed to the Master Hub panel", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  const match = source.match(/const REDUX_SETTING_DEFS = (\[[^\n]*\]);/);
+  assert.ok(match, "Redux setting definition array must be present");
+  const settings = JSON.parse(match[1]);
+  const keys = settings.map(setting => setting.key);
+  assert.equal(settings.length, 78);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
+    assert.ok(keys.includes(key), "missing setting " + key);
+  }
+  for (const setting of settings.filter(item => item.options?.length === 2)) {
+    assert.deepEqual(setting.options.map(option => option.value), ["on", "off"]);
+  }
+});
+
+test("Redux vendor assets required by the runtime exist", async () => {
+  const assets = [
+    "images/2005logo.svg", "images/2005logo-dark.svg",
+    "images/2011logo.svg", "images/2013logo.svg",
+    "images/2015logo.svg", "images/XLlogo.png", "images/XLlogo-dark.png",
+    "images/favicon1.ico", "images/favicon2.png", "images/favicon3.ico",
+    "images/like.png", "images/dislike.png", "images/verified1.png",
+    "images/verified2.png", "helpers/resize.js"
+  ];
+  await Promise.all(assets.map(asset =>
+    access(new URL("../src/vendor/youtube-redux/" + asset, import.meta.url))
+  ));
+});
+
+test("Redux numeric and free-text controls are supported by the panel", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /setting\.type === "number" \|\| setting\.type === "text"/);
+  assert.match(panel, /setting\.type === "text"/);
+});
+
+
+test("Redux storage bridge always supplies a complete settings object", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.match(source, /const normalizedSettings = \{\s*\.\.\.REDUX_DEFAULTS/);
+  assert.match(source, /result\.reduxSettings = \{ \.\.\.normalizedSettings \}/);
+  assert.match(source, /await storage\.set\("youtubeRedux\.settings", normalizedSettings\)/);
+});
+
+test("Redux SPA navigation uses YouTube events instead of a permanent URL polling timer", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.match(source, /addEventListener\('yt-navigate-finish', handleReduxNavigation/);
+  assert.match(source, /addEventListener\('yt-page-data-updated', handleReduxNavigation/);
+  assert.doesNotMatch(source, /setInterval\(function\(\)\s*\{\s*if \(location\.pathname/);
+  assert.match(source, /while \(intervalsArray\.length\)/);
+});
+
+test("viewer mode avoids broad document-wide aria-label/title scans and forced innerText layout reads", async () => {
+  const source = await read("src/modules/viewer-mode.js");
+  assert.doesNotMatch(source, /\[aria-label\],\[title\]/);
+  assert.doesNotMatch(source, /el\.innerText/);
+  assert.match(source, /ytd-masthead ytd-topbar-menu-button-renderer/);
+});
+
+
+test("dev.47 panel focus handling and Redux settings categories are registered", async () => {
+  const [panel, source] = await Promise.all([
+    read("src/content/panel.js"),
+    read("src/modules/youtube-redux.js")
+  ]);
+  assert.match(panel, /const focusedPanelInputs = new Set\(\)/);
+  assert.match(panel, /"youtube-redux"\]\.includes\(module\?\.id\)/);
+  assert.match(source, /label: "Eski YouTube Arayüzü"/);
+  assert.match(source, /const REDUX_SETTING_DESCRIPTIONS = \{/);
+  const settingsMatch = source.match(/const REDUX_SETTING_DEFS = (\[[^\n]*\]);/);
+  const descriptionsMatch = source.match(/const REDUX_SETTING_DESCRIPTIONS = \{([\s\S]*?)\n  \};/);
+  assert.ok(settingsMatch && descriptionsMatch);
+  const settings = JSON.parse(settingsMatch[1]);
+  for (const setting of settings) {
+    assert.ok(descriptionsMatch[1].includes(setting.key + ":"), "missing user-facing description for " + setting.key);
+  }
+});
+
+test("Redux and incompatible watch-layout modules reject simultaneous activation", async () => {
+  const [redux, tabbed, comments, visibility] = await Promise.all([
+    read("src/modules/youtube-redux.js"),
+    read("src/modules/tabbed-watch-layout.js"),
+    read("src/modules/comments-side.js"),
+    read("src/modules/hide-comments.js")
+  ]);
+  for (const marker of [
+    "ytmh-tabbed-watch-layout-enabled",
+    "ytmh-comments-side-active",
+    "ytmh-watch-layout-visibility-active"
+  ]) assert.ok(redux.includes(marker), "Redux must detect " + marker);
+  for (const source of [tabbed, comments, visibility]) {
+    assert.ok(source.includes("ytmh-youtube-redux-active"), "layout module must detect active Redux");
+  }
+  assert.ok(tabbed.includes("ytmh-tabbed-watch-layout-enabled"));
+  assert.ok(visibility.includes("ytmh-watch-layout-visibility-active"));
+});
+
+
+test("Redux DOM waits are event-driven and short polling loops are reduced", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  const waitStart = source.indexOf("function waitForElement(");
+  const waitEnd = source.indexOf("\nfunction alignItems()", waitStart);
+  assert.ok(waitStart >= 0 && waitEnd > waitStart);
+  const waitBlock = source.slice(waitStart, waitEnd);
+  assert.match(waitBlock, /new MutationObserver\(check\)/);
+  assert.match(waitBlock, /attributeFilter: \["aria-label", "hidden", "page-subtype"\]/);
+  assert.doesNotMatch(waitBlock, /setInterval\(\(\) => \{/);
+  assert.match(source, /const retryInterval = 50/);
+  assert.match(source, /fixLikes\(\);\s*\}, 100\)/);
+  assert.doesNotMatch(source, /setInterval\(addOldAutoplay,\s*10\)/);
+  assert.match(source, /function clearStoredIntervals\(\)[\s\S]*?typeof pending === "function"/);
+});
+
+
+test("Eski YouTube Arayüzü settings do not reload the page and card clicks do not toggle", async () => {
+  const [source, panel, manager] = await Promise.all([
+    read("src/modules/youtube-redux.js"),
+    read("src/content/panel.js"),
+    read("src/shared/module-manager.js")
+  ]);
+  const moduleBlock = source.slice(source.indexOf("function createYouTubeReduxModule"), source.indexOf("async function runYouTubeReduxRuntime"));
+  assert.match(moduleBlock, /return \{ requiresReload: running \}/);
+  assert.doesNotMatch(moduleBlock, /if \(running\) location\.reload\(\)/);
+  assert.match(moduleBlock, /settingsRequireReload: true/);
+  assert.match(manager, /module\.settingsRequireReload !== true/);
+  assert.match(manager, /return await module\.setSetting\(key, value\)/);
+  assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
+  assert.match(panel, /setting\.type === "action"/);
+  assert.match(source, /label: "Kurulum Rehberi"/);
+});
+
+test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.doesNotMatch(source, /viewsAndDate\.innerText/);
+  assert.match(source, /viewsAndDate\?\.textContent/);
+  const align = source.slice(source.indexOf("function alignItems()"), source.indexOf("\nfunction changeLikesCounter()"));
+  assert.ok(align.indexOf("if (!playerElement)") < align.indexOf("playerElement.getBoundingClientRect()"));
+  assert.ok(align.indexOf("if (!videoPlayer)") < align.indexOf("videoPlayer.getBoundingClientRect()"));
+});
+
+
+test("Eski YouTube Arayüzü layout retries cannot recurse synchronously", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  const waitStart = source.indexOf("function waitForElement(");
+  const waitEnd = source.indexOf("\nfunction alignItems()", waitStart);
+  const waitBlock = source.slice(waitStart, waitEnd);
+  assert.match(waitBlock, /setTimeout\(\(\) => \{/);
+  assert.doesNotMatch(waitBlock, /cleanup\(\);\s*callback\(\);/);
+  const align = source.slice(source.indexOf("function alignItems()"), source.indexOf("\nfunction changeLikesCounter()"));
+  assert.match(align, /calcPadding <= 0 \|\| calcPadding >= 1000/);
+  assert.match(align, /alignRetry\.startCount <= alignRetry\.maxCount/);
+  assert.doesNotMatch(align, /calcPadding <= 0 \|\| calcPadding >= 1000\) \{ waitForElement/);
+});
+
+
+test("Eski YouTube Arayüzü has a structured, responsive category control center", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /module-control-center\[data-module="youtube-redux"\]/);
+  assert.match(panel, /categoryOrder/);
+  assert.match(panel, /category-count/);
+  assert.match(panel, /@media\(max-width:390px\)/);
+  for (const category of ["Başlangıç", "Görünüm", "Oynatıcı", "Video bilgileri", "İçerik filtreleri", "Diğer", "Gelişmiş"]) {
+    assert.ok(panel.includes(category), "missing category " + category);
+  }
+});
+
+test("Eski YouTube Arayüzü handles missing action buttons and invalidated extension contexts", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.ok(source.includes("if (!saveButton || !saveButton.isConnected) return false;"));
+  assert.ok(source.includes("waitForElement('#above-the-fold #flexible-item-buttons button .ytSpecButtonShapeNextButtonTextContent'"));
+  assert.ok(source.includes("const isInvalidExtensionContext = error =>"));
+  assert.ok(source.includes("if (isInvalidExtensionContext(error)) return Promise.resolve();"));
+  assert.ok(source.includes("if (!subString || !channelElement) return;"));
+  assert.ok(source.includes("if (reduxViewsTrimmed || !views) return;"));
+  assert.ok(source.includes("!reduxViewsTrimmed.isConnected"));
+});

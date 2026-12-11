@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.44";
+  const BUILD_VERSION = "0.1.0-dev.51";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
@@ -111,6 +111,7 @@
       globalThis.YTMH.createDisablePictureInPictureModule(),
       globalThis.YTMH.createYouTubeLanguageModule(storage),
       globalThis.YTMH.createYouTubeRegionModule(storage),
+      globalThis.YTMH.createYouTubeReduxModule(storage),
       globalThis.YTMH.createViewerModeModule(),
       globalThis.YTMH.createHideCommentsModule(storage),
       globalThis.YTMH.createHideMastheadModule(),
@@ -147,8 +148,9 @@
       (id, enabled) => manager.setEnabled(id, enabled),
       storage,
       async (id, key, value) => {
-        await manager.configure(id, key, value);
+        const result = await manager.configure(id, key, value);
         panel?.updateModules?.(manager.list());
+        return result;
       },
       BUILD_VERSION,
       applyHubState,

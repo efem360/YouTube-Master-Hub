@@ -75,6 +75,7 @@
         "src/modules/anti-translate.js",
         "src/modules/hide-community-posts.js",
         "src/modules/hide-feed-ads.js",
+        "src/modules/youtube-redux.js",
         "src/content/panel.js",
         "src/content/entry.js"
       ],
@@ -112,5 +113,17 @@
     "https://returnyoutubedislikeapi.com/*",
     "https://sponsor.ajay.app/*",
     "https://dearrow-thumb.ajay.app/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/vendor/youtube-redux/images/*",
+        "src/vendor/youtube-redux/helpers/resize.js"
+      ],
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ]
+    }
   ]
 }
