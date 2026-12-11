@@ -32,7 +32,7 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   assert.equal(settings.length, 78);
   assert.equal(new Set(keys).size, keys.length);
   assert.ok(keys.includes("hideJoinButton"), "legacy default must remain available for preference migration");
-  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
+  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -154,7 +154,7 @@ test("Eski YouTube Arayüzü settings do not reload the page and card clicks do 
   assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
   assert.match(panel, /setting\.type === "action"/);
   assert.doesNotMatch(moduleBlock, /key: "setupGuide"|label: "Kurulum Rehberi"/);
-  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments"\]\.includes\(item\.key\)/);
+  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch"\]\.includes\(item\.key\)/);
 });
 
 test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
@@ -282,7 +282,7 @@ test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-se
   assert.match(moduleSource, /function start\(\)/);
   assert.match(moduleSource, /function stop\(\)/);
   assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
-  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch"].includes(item.key)'));
   assert.ok(reduxSource.includes("normalizedSettings.hideJoinButton = false"));
   assert.match(entry, /createHideJoinButtonModule\(storage\)/);
   for (const manifest of [chrome, firefox]) {
@@ -338,5 +338,33 @@ test("remaining avatar-shape preferences are standalone modules with legacy migr
     }
     assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
   }
-  assert.ok(reduxSource.includes('"squareComments"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideVoiceSearch"].includes(item.key)'));
+});
+
+
+test("dislike, download and voice-search hiding are separate modules", async () => {
+  const specs = [
+    ["hide-dislike-button.js", "hide-dislike-button", "createHideDislikeButtonModule", "hideDislikes"],
+    ["hide-download-button.js", "hide-download-button", "createHideDownloadButtonModule", "hideDownload"],
+    ["hide-voice-search.js", "hide-voice-search", "createHideVoiceSearchModule", "hideVoiceSearch"]
+  ];
+  const [entry, chrome, firefox, reduxSource] = await Promise.all([
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse),
+    read("src/modules/youtube-redux.js")
+  ]);
+  for (const [file, id, factory, legacyKey] of specs) {
+    const source = await read("src/modules/" + file);
+    assert.ok(source.includes('id: "' + id + '"'));
+    assert.ok(source.includes("module." + id + ".enabled"));
+    assert.ok(source.includes("legacy?." + legacyKey + " === true"));
+    assert.match(source, /function start\(\)/);
+    assert.match(source, /function stop\(\)/);
+    assert.ok(entry.includes(factory + "(storage)"));
+    for (const manifest of [chrome, firefox]) {
+      assert.ok(manifest.content_scripts[0].js.includes("src/modules/" + file));
+    }
+    assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
+  }
 });
