@@ -1,7 +1,7 @@
 ## 0.1.0-dev.54 — Independent Redux modules
 
 - Added a complete classification inventory for all 76 settings in the old YouTube interface integration.
-- Extracted Hide Join Button into its own `hide-join-button` module and migrated the legacy preference on first run.
+- Extracted Hide Join Button and Square Subscriber Avatars into independent modules, migrating their legacy preferences on first run.
 - Prevented the Redux runtime from applying the legacy Join button CSS.
 - Removed synthetic category cards that represented one Redux module as multiple modules.
 - Confirmed and retained the existing independent `youtube-language` module.
