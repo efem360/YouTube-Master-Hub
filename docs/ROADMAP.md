@@ -1,6 +1,6 @@
 # Project Roadmap
 
-**Last reconciled:** 2026-12-11. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
+**Last reconciled:** 2026-12-12. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
 ## Current baseline — dev.56 on main
 
@@ -28,7 +28,7 @@ Current follow-up work:
 - Current open work is tracked in this roadmap. Historical version movement is recorded in [CHANGELOG.md](../CHANGELOG.md).
 Older dev.21–dev.24 priority records below are retained as historical acceptance context.
 
-## Priority 0 — dev.41 Anti-Translate remaining acceptance
+## Historical acceptance context — dev.41 Anti-Translate
 
 The code-level defects identified during review have been corrected on the dev.41 branch:
 - Each option restores only its own DOM/audio changes immediately when switched off.
