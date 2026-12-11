@@ -143,18 +143,12 @@ test("category navigation caches group DOM and avoids rebuilding controls on eve
 });
 
 
-test("classic UI settings are distributed into the main panel categories without duplicate master switches", () => {
-  assert.match(source, /youtube-redux-view-player/);
-  assert.match(source, /youtube-redux-view-subscriptions/);
-  assert.match(source, /youtube-redux-view-appearance/);
-  assert.match(source, /youtube-redux-view-content/);
-  assert.match(source, /reduxModule\.settings = reduxSettings\.filter\(setting => reduxCategoryForSetting\(setting\) === "Kişiselleştirme"\)/);
-  assert.match(source, /view\.settings = reduxSettings\.filter\(setting => reduxCategoryForSetting\(setting\) === definition\.category\)/);
-  assert.match(source, /module\.isReduxView === true/);
+test("Redux no longer creates synthetic category cards or shared category switches", () => {
+  assert.doesNotMatch(source, /youtube-redux-view-/);
+  assert.doesNotMatch(source, /isReduxView/);
+  assert.doesNotMatch(source, /Eski YouTube ayarları/);
   assert.match(source, /module-control-switch-track/);
 });
-
-
 test("main category order follows the requested player, subscription, appearance, content and personalization flow", () => {
   assert.match(source, /const categoryOrder = \["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Kişiselleştirme"/);
 });
