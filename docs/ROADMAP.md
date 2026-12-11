@@ -2,16 +2,19 @@
 
 **Last reconciled:** 2026-12-11. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-## Current development baseline — dev.53
+## Current baseline — dev.56 on main
 
-> **Current development baseline:** `0.1.0-dev.53` on `feature/dev53-redux-performance-panel-polish`, based on `main` / dev.52. CI [#48847539899](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48847539899) passed 234/234 tests and both browser builds. Not merged into main; live YouTube acceptance remains separate.
+The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed. The repository's only active development base is `main`; old feature PRs are closed.
 
-- Redux auto-confirm and home playlist sorting are off by default on fresh installs.
-- Auto-confirm uses a popup-scoped observer; home playlist sorting has a six-second home-subtree wait.
-- The panel uses compact category pills, explained control cards and a consistent card treatment for standard settings.
-- Live browser acceptance and post-install performance profiling remain open.
+Current follow-up work:
+- Correct the Premium-style logo path so selecting it renders the actual Premium logo rather than the default logo; rename the module label to “YouTube Logo Değiştir”.
+- Fix SponsorBlock segment-submission identity creation and validate the complete start/end/category submission flow against upstream behavior.
+- Evaluate separate Redux controls for the old upload icon and legacy comment appearance.
+- Continue extracting the remaining independently configurable Redux settings without duplicating controls or deleting stored preferences.
+- Verify module cleanup and SPA navigation behavior; do not use global event-listener monkey patches.
+- Perform live Chrome/Firefox YouTube acceptance for the merged features; CI is not a substitute for browser testing.
 
-## Priority 0 — dev.53 acceptance
+## Historical acceptance notes — dev.53
 
 1. Verify auto-confirm installs no observer when disabled and only watches the popup container when enabled.
 2. Test home playlist sorting against the current YouTube layout; confirm the six-second timeout cleans up when the selector is absent.
