@@ -846,7 +846,7 @@
         "Video bilgileri": "Beğeni değerleri, abone ve görüntülenme sayıları, yorum görünümü ve video bilgi metinlerinin sunumunu değiştirir.",
         "Oynatıcı ve video sayfası": "Video oynatıcısının boyutunu, tam ekran davranışını, video sayfası yerleşimini ve oynatma kontrollerini düzenler.",
         "Diğer": "Ana sayfa, video sayfası ve küçük filtre çubuklarının ek görünüm seçeneklerini içerir.",
-        "Gelişmiş": "Yazı tipi ve Redux'un dahili/ileri düzey seçeneklerini içerir."
+        "Gelişmiş": "Yazı tipi ve Eski YouTube Arayüzü'nün ileri düzey seçeneklerini içerir."
       };
       const renderGroup = group => {
         if (!groups.has(group)) return;
@@ -871,14 +871,17 @@
               node?.matches?.("input,select,button,textarea,a,[role=button],.module-control-toggle") === true
             );
             if (interactive || event.target.closest("input,select,button,textarea,a,[role=button],.module-control-toggle")) return;
-            const toggleInput = card.querySelector(".module-control-toggle input");
-            if (toggleInput) toggleInput.click();
-            else card.querySelector("select,input[type=color]")?.focus();
           });
           const label = document.createElement("span");
           label.className = "module-control-label";
           label.textContent = setting.label;
           card.append(label);
+          if (setting.type === "action") {
+            const action = document.createElement("button");
+            action.type = "button"; action.className = "setting-apply"; action.textContent = "Rehberi aç";
+            action.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); showSettingInfo(setting, module); });
+            card.append(action); grid.append(card); continue;
+          }
           if (setting.type === "info") {
             const value = document.createElement("span");
             value.className = "module-control-value";
@@ -946,9 +949,9 @@
               }
               control.disabled = apply.disabled = true;
               try {
-                await onConfigure(module.id, setting.key, raw);
+                const result = await onConfigure(module.id, setting.key, raw);
                 setting.value = raw;
-                setStatus(setting.label + " kaydedildi.");
+                setStatus(result?.requiresReload ? setting.label + " kaydedildi. Uygulamak için YouTube sekmesini kendiniz yenileyin." : setting.label + " kaydedildi.");
               } catch (error) {
                 control.value = String(setting.value ?? "");
                 setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
@@ -984,11 +987,11 @@
               const nextValue = isBoolean ? (control.checked ? "on" : "off") : control.value;
               control.disabled = true;
               try {
-                await onConfigure(module.id, setting.key, nextValue);
+                const result = await onConfigure(module.id, setting.key, nextValue);
                 setting.value = nextValue;
                 const caption = card.querySelector(".module-control-toggle span");
                 if (caption) caption.textContent = nextValue === "on" ? "Etkin" : "Devre dışı";
-                setStatus(setting.label + " güncellendi.");
+                setStatus(result?.requiresReload ? setting.label + " kaydedildi. Uygulamak için YouTube sekmesini kendiniz yenileyin." : setting.label + " güncellendi.");
               } catch (error) {
                 if (isBoolean) control.checked = setting.value === "on"; else control.value = String(setting.value ?? "");
                 setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
