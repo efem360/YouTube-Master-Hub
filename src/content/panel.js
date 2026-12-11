@@ -1748,7 +1748,9 @@
       if (!value) return;
       const player = Math.max(0, Number(event.detail?.player) || 0);
       const shorts = Math.max(0, Number(event.detail?.shorts) || 0);
-      value.textContent = "Oynatıcı: " + player + " · Shorts: " + shorts;
+      const pageFilter = typeof event.detail?.pageFilter === "string" ? event.detail.pageFilter : "Sayfa filtresi: durum bilinmiyor";
+      const networkFilter = typeof event.detail?.networkFilter === "string" ? event.detail.networkFilter : "Ağ filtresi: durum bilinmiyor";
+      value.textContent = pageFilter + " · " + networkFilter + " · Oynatıcı: " + player + " · Shorts: " + shorts;
     });
 
     const setOpen = open => {
