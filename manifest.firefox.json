@@ -59,6 +59,7 @@
         "src/modules/disable-picture-in-picture.js",
         "src/modules/youtube-language.js",
         "src/modules/youtube-region.js",
+        "src/modules/hide-join-button.js",
         "src/modules/viewer-mode.js",
         "src/modules/hide-comments.js",
         "src/modules/hide-masthead.js",
