@@ -23,7 +23,7 @@ for (const [id, factory, file] of modules) {
     const source = await read(file);
     assert.ok(source.includes(`id: "${id}"`));
     assert.ok(source.includes('introducedInVersion: "0.1.0-dev.15"'));
-    assert.ok(source.includes("defaultEnabled: false"));
+    assert.ok(source.includes(id === "hide-feed-ads" ? "defaultEnabled: true" : "defaultEnabled: false"));
     assert.match(source, /function start\(\)/);
     assert.match(source, /function stop\(\)/);
     new vm.Script(source);

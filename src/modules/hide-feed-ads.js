@@ -19,6 +19,9 @@
     let autoSkip = true;
     let playerResponsesFiltered = 0;
     let shortsResponsesFiltered = 0;
+    let pageFilterStatus = null;
+    let networkRulesActive = false;
+    let networkRulesError = "";
     let statsHandler = null;
 
     const settings = [
@@ -27,7 +30,7 @@
       { key: "networkRules", group: "Reklam koruması", label: "Bilinen reklam isteklerini engelle", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
       { key: "feedAds", group: "Görünüm", label: "Akış ve banner reklamlarını gizle", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
       { key: "autoSkip", group: "Oynatıcı", label: "Atlanabilir reklamları otomatik geç", value: "on", options: [{ value: "on", label: "Açık" }, { value: "off", label: "Kapalı" }] },
-      { key: "stats", group: "Durum", type: "info", label: "İşlenen yanıtlar (reklam adedi değildir)", value: "Oynatıcı: 0 · Shorts: 0" }
+      { key: "stats", group: "Durum", type: "info", label: "Filtre durumu ve işlenen yanıtlar", value: "Sayfa filtresi: bekleniyor · Ağ filtresi: bekleniyor · Oynatıcı: 0 · Shorts: 0" }
     ];
 
     function getRuntime() {
@@ -37,21 +40,28 @@
       } catch { return null; }
     }
 
-    function sendNetworkRules(enabled) {
+    async function sendNetworkRules(enabled) {
       const runtime = getRuntime();
-      if (!runtime) return;
+      if (!runtime) {
+        networkRulesActive = false;
+        networkRulesError = enabled && networkRules ? "Uzantı arka plan bağlantısı yok" : "";
+        publishStats();
+        return;
+      }
       try {
-        const pending = runtime.sendMessage({
+        const result = await runtime.sendMessage({
           type: RULES_MESSAGE,
           enabled: enabled === true,
           network: enabled === true && networkRules
         });
-        pending?.then?.(result => {
-          if (result?.ok === false) console.warn("[YTMH] reklam ağ filtreleri etkinleştirilemedi:", result.error);
-        }).catch(error => console.debug("[YTMH] reklam ağ filtresi bağlantısı yok:", error));
+        networkRulesActive = result?.ok === true && result.enabled === true && Number(result.rules) > 0;
+        networkRulesError = result?.ok === false ? (result.error || "Dinamik ağ kuralları etkinleştirilemedi.") : "";
       } catch (error) {
+        networkRulesActive = false;
+        networkRulesError = error?.message || "Uzantı arka plan bağlantısı yok";
         console.debug("[YTMH] reklam ağ filtresi bağlantısı yok:", error);
       }
+      publishStats();
     }
 
     function sendPageConfig(enabled) {
@@ -71,26 +81,66 @@
         }
       } catch {}
       try { window.postMessage(config, location.origin); } catch {}
+      try { window.postMessage({ __ytmhAdResponseFilterPing: true }, location.origin); } catch {}
     }
 
     function publishStats() {
       const setting = settings.find(item => item.key === "stats");
-      if (setting) setting.value = "Oynatıcı: " + playerResponsesFiltered + " · Shorts: " + shortsResponsesFiltered;
+      const pageReady = pageFilterStatus?.enabled === true && pageFilterStatus.videoAds === true &&
+        (pageFilterStatus.fetchHook === true || pageFilterStatus.xhrHook === true || pageFilterStatus.initialDataGuards === true);
+      const pageState = !active ? "Sayfa filtresi: kapalı" :
+        !pageFilterStatus ? "Sayfa filtresi: yanıt yok" :
+        pageReady ? "Video filtresi: etkin" : "Video filtresi: kapalı";
+      const networkState = !active || !networkRules ? "Ağ filtresi: kapalı" :
+        networkRulesActive ? "Ağ filtresi: etkin" :
+        networkRulesError ? "Ağ filtresi: hata" : "Ağ filtresi: yanıt bekleniyor";
+      if (setting) setting.value = pageState + " · " + networkState +
+        " · Oynatıcı: " + playerResponsesFiltered + " · Shorts: " + shortsResponsesFiltered;
       document.dispatchEvent(new CustomEvent("ytmh-adblock-stats", {
-        detail: { player: playerResponsesFiltered, shorts: shortsResponsesFiltered }
+        detail: {
+          player: playerResponsesFiltered,
+          shorts: shortsResponsesFiltered,
+          pageFilter: pageState,
+          networkFilter: networkState,
+          networkError: networkRulesError
+        }
       }));
     }
 
     function onFilterStats(event) {
       if (!active || event.source !== window || event.origin !== location.origin) return;
       const message = event.data;
-      if (!message || message.__ytmhAdResponseStats !== true) return;
+      if (!message || typeof message !== "object") return;
+      if (message.__ytmhAdResponseFilterStatus === true) {
+        pageFilterStatus = {
+          enabled: message.enabled === true,
+          videoAds: message.videoAds === true,
+          shortsAds: message.shortsAds === true,
+          fetchHook: message.fetchHook === true,
+          xhrHook: message.xhrHook === true,
+          initialDataGuards: message.initialDataGuards === true
+        };
+        publishStats();
+        return;
+      }
+      if (message.__ytmhAdResponseStats !== true) return;
       if (message.endpoint === "/youtubei/v1/reel/reel_watch_sequence") shortsResponsesFiltered++;
       else playerResponsesFiltered++;
       publishStats();
     }
 
     async function loadSettings() {
+      try {
+        const migrated = await storage?.get("youtubeAdBlock.activationMigration.v1", false);
+        if (migrated !== true) {
+          await storage?.set("module.hide-feed-ads.enabled", true);
+          await storage?.set("youtubeAdBlock.videoAds", true);
+          await storage?.set("youtubeAdBlock.networkRules", true);
+          await storage?.set("youtubeAdBlock.activationMigration.v1", true);
+        }
+      } catch (error) {
+        console.warn("[YTMH] reklam koruması etkinleştirme geçişi tamamlanamadı:", error);
+      }
       const values = await Promise.all([
         storage?.get("youtubeAdBlock.videoAds", true),
         storage?.get("youtubeAdBlock.shortsAds", true),
@@ -259,6 +309,9 @@
       active = true;
       playerResponsesFiltered = 0;
       shortsResponsesFiltered = 0;
+      pageFilterStatus = null;
+      networkRulesActive = false;
+      networkRulesError = "";
       statsHandler = onFilterStats;
       window.addEventListener("message", statsHandler);
       publishStats();
@@ -283,6 +336,9 @@
       sendNetworkRules(false);
       if (statsHandler) window.removeEventListener("message", statsHandler);
       statsHandler = null;
+      pageFilterStatus = null;
+      networkRulesActive = false;
+      networkRulesError = "";
       style?.remove();
       style = null;
       detachPlayerObservers();
@@ -334,7 +390,7 @@
       introducedInVersion: "0.1.0-dev.15",
       description: "YouTube video, Shorts, akış ve bilinen reklam istekleri için isteğe bağlı koruma sağlar.",
       details: "Bu modül kapalıyken reklam filtresi, ağ kuralı, DOM gözlemcisi veya otomatik atlama çalışmaz. Açıldığında YouTube oynatıcı yanıtlarındaki bilinen reklam alanlarını hedefli biçimde temizler, sınırlı reklam isteklerini engeller, akış reklamlarını gizler ve istenirse Atla düğmesine basar. YouTube reklam mimarisi değişebildiği için her reklam türünü engelleme garantisi vermez.",
-      defaultEnabled: false,
+      defaultEnabled: true,
       settings,
       loadSettings,
       setSetting,

@@ -83,9 +83,9 @@ test("dev.34 build version is synchronized and Other tab label is updated", asyn
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.52");
-  assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.52"'));
-  assert.ok(panel.includes('version = "0.1.0-dev.52"'));
+  assert.equal(pkg.version, "0.1.0-dev.56");
+  assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.56"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.56"'));
   assert.match(panel, /aboutTab\.textContent = "Diğer"/);
 });
 

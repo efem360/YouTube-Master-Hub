@@ -364,6 +364,20 @@
     installXhrHooks();
   }
 
+  function notifyStatus() {
+    try {
+      window.postMessage({
+        __ytmhAdResponseFilterStatus: true,
+        enabled,
+        videoAds,
+        shortsAds,
+        fetchHook: Boolean(wrappedFetch && window.fetch === wrappedFetch),
+        xhrHook: Boolean(xhrPrototype && wrappedOpen && xhrPrototype.open === wrappedOpen),
+        initialDataGuards: initialDataGuardsInstalled
+      }, location.origin);
+    } catch {}
+  }
+
   function uninstallHooks() {
     if (!installed) return;
     installed = false;
@@ -480,16 +494,24 @@
       }
       navigationHandler = null;
     }
+    notifyStatus();
   }
 
   if (bootConfig?.enabled && (bootConfig.videoAds || bootConfig.shortsAds)) {
     enable(bootConfig);
+  } else {
+    notifyStatus();
   }
 
   window.addEventListener("message", event => {
     if (event.source !== window || event.origin !== location.origin) return;
     const message = event.data;
-    if (!message || message[MESSAGE_FLAG] !== true) return;
+    if (!message || typeof message !== "object") return;
+    if (message.__ytmhAdResponseFilterPing === true) {
+      notifyStatus();
+      return;
+    }
+    if (message[MESSAGE_FLAG] !== true) return;
     enable(message);
   });
 })();

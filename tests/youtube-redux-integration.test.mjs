@@ -31,6 +31,8 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   const keys = settings.map(setting => setting.key);
   assert.equal(settings.length, 78);
   assert.equal(new Set(keys).size, keys.length);
+  assert.ok(keys.includes("hideJoinButton"), "legacy default must remain available for preference migration");
+  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -151,7 +153,8 @@ test("Eski YouTube Arayüzü settings do not reload the page and card clicks do 
   assert.match(manager, /return await module\.setSetting\(key, value\)/);
   assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
   assert.match(panel, /setting\.type === "action"/);
-  assert.match(source, /label: "Kurulum Rehberi"/);
+  assert.doesNotMatch(moduleBlock, /key: "setupGuide"|label: "Kurulum Rehberi"/);
+  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"\]\.includes\(item\.key\)/);
 });
 
 test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
@@ -182,9 +185,11 @@ test("Eski YouTube Arayüzü has a structured, responsive category control cente
   const panel = await read("src/content/panel.js");
   assert.match(panel, /module-control-center\[data-module="youtube-redux"\]/);
   assert.match(panel, /categoryOrder/);
-  assert.match(panel, /category-count/);
-  assert.match(panel, /@media\(max-width:390px\)/);
-  for (const category of ["Başlangıç", "Görünüm", "Oynatıcı", "Video bilgileri", "İçerik filtreleri", "Diğer", "Gelişmiş"]) {
+  assert.doesNotMatch(panel, /category-count/);
+  assert.match(panel, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(panel, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(panel, /width:min\(440px,calc\(100vw - 20px\)\)/);
+  for (const category of ["Görünüm", "Oynatıcı", "Video bilgileri", "İçerik filtreleri", "Diğer", "Gelişmiş"]) {
     assert.ok(panel.includes(category), "missing category " + category);
   }
 });
@@ -202,8 +207,195 @@ test("Eski YouTube Arayüzü handles missing action buttons and invalidated exte
 
 test("optional external dislike compatibility does not emit a missing-target warning", async () => {
   const source = await read("src/modules/youtube-redux.js");
-  assert.ok(source.includes("function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000, silentTimeout = false)"));
+  assert.ok(source.includes("function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000, silentTimeout = false, observeRoot = null)"));
   assert.ok(source.includes("if (!silentTimeout) log("));
   assert.ok(source.includes("waitForElement('.ryd-tooltip #tooltip', 10, updateDislikes, 20 * 1000, true)"));
   assert.ok(source.includes("function updateDislikes() {\n\tlet buttonsContainer = document.querySelector('#top-level-buttons-computed');\n\tif (!buttonsContainer) return;"));
+});
+
+
+
+test("Redux costly optional settings are off by default for fresh installs", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  const defaultsStart = source.indexOf("const REDUX_DEFAULTS = ") + "const REDUX_DEFAULTS = ".length;
+  const defaultsEnd = source.indexOf("\n};", defaultsStart) + 2;
+  assert.ok(defaultsStart >= 0 && defaultsEnd > defaultsStart);
+  const defaults = JSON.parse(source.slice(defaultsStart, defaultsEnd));
+  assert.equal(defaults.autoConfirm, false);
+  assert.equal(defaults.playlistsFirst, false);
+  const settingsStart = source.indexOf("const REDUX_SETTING_DEFS = ") + "const REDUX_SETTING_DEFS = ".length;
+  const settingsEnd = source.indexOf("];", settingsStart) + 1;
+  assert.ok(settingsStart >= 0 && settingsEnd > settingsStart);
+  const settings = JSON.parse(source.slice(settingsStart, settingsEnd));
+  assert.equal(settings.find(item => item.key === "autoConfirm")?.value, "off");
+  assert.equal(settings.find(item => item.key === "playlistsFirst")?.value, "off");
+});
+
+test("Redux auto-confirm uses a popup-scoped observer instead of a 500ms polling loop", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.ok(source.includes("function startAutoConfirmObserver()"));
+  assert.ok(source.includes("confirmObserver = new MutationObserver(confirmIt)"));
+  assert.ok(source.includes("confirmObserver.observe(popupRoot, {"));
+  assert.ok(!source.includes("confirmInterval = setInterval(confirmIt, 500)"));
+  assert.ok(source.includes("confirmObserver?.disconnect()"));
+  assert.ok(source.includes("intervalsArray.push(() => {"));
+});
+
+test("Redux playlist sorting uses a short silent wait scoped to the home page", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.ok(source.includes("const homeRoot = document.querySelector('#page-manager ytd-browse[page-subtype=\"home\"]')"));
+  assert.ok(source.includes("sortPlaylists,\n\t\t\t6000,\n\t\t\ttrue,\n\t\t\thomeRoot"));
+  assert.ok(source.includes("observeRoot = null"));
+});
+
+test("all setting explanations stay in the creator information area and control bubbles remain compact", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.ok(panel.includes('creatorName.textContent = "by Robot efem360"'));
+  assert.ok(panel.includes("detailText.textContent = setting.description || setting.hint"));
+  assert.ok(panel.includes("groupDescriptions[group]"));
+  assert.ok(!panel.includes('className = "module-control-hint"'));
+  assert.ok(panel.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
+  assert.ok(panel.includes("min-height:48px"));
+  assert.ok(!panel.includes("grid-template-columns:112px minmax(0,1fr)"));
+});
+
+
+test("standard module settings share the polished program-like card treatment", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.ok(panel.includes(".setting-row:hover"));
+  assert.ok(panel.includes("min-height:40px; padding:7px 9px"));
+  assert.ok(panel.includes(".setting-row:focus-within"));
+});
+
+
+test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-setting migration", async () => {
+  const [moduleSource, reduxSource, entry, chrome, firefox] = await Promise.all([
+    read("src/modules/hide-join-button.js"),
+    read("src/modules/youtube-redux.js"),
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse)
+  ]);
+  assert.match(moduleSource, /id: "hide-join-button"/);
+  assert.ok(moduleSource.includes("module.hide-join-button.enabled"));
+  assert.ok(moduleSource.includes("legacy?.hideJoinButton === true"));
+  assert.match(moduleSource, /function start\(\)/);
+  assert.match(moduleSource, /function stop\(\)/);
+  assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
+  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'));
+  assert.ok(reduxSource.includes("normalizedSettings.hideJoinButton = false"));
+  assert.match(entry, /createHideJoinButtonModule\(storage\)/);
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/hide-join-button.js"));
+  }
+});
+
+
+test("Abone Avatarlarını Kare Yap is independently enabled and migrated from the Redux default", async () => {
+  const [moduleSource, reduxSource, entry, chrome, firefox] = await Promise.all([
+    read("src/modules/square-subscriber-avatars.js"),
+    read("src/modules/youtube-redux.js"),
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse)
+  ]);
+  assert.match(moduleSource, /id: "square-subscriber-avatars"/);
+  assert.ok(moduleSource.includes("module.square-subscriber-avatars.enabled"));
+  assert.ok(moduleSource.includes("legacy?.squareSubs !== false"));
+  assert.match(moduleSource, /function start\(\)/);
+  assert.match(moduleSource, /function stop\(\)/);
+  assert.ok(reduxSource.includes('"squareSubs", "squareAvatar"'));
+  assert.ok(reduxSource.includes("normalizedSettings.squareSubs = false"));
+  assert.match(entry, /createSquareSubscriberAvatarsModule\(storage\)/);
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/square-subscriber-avatars.js"));
+  }
+});
+
+
+test("remaining avatar-shape preferences are standalone modules with legacy migration", async () => {
+  const specs = [
+    ["square-own-avatar.js", "square-own-avatar", "createSquareOwnAvatarModule", "squareAvatar"],
+    ["square-search-avatars.js", "square-search-avatars", "createSquareSearchAvatarsModule", "squareSearch"],
+    ["square-comment-avatars.js", "square-comment-avatars", "createSquareCommentAvatarsModule", "squareComments"]
+  ];
+  const [entry, chrome, firefox, reduxSource] = await Promise.all([
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse),
+    read("src/modules/youtube-redux.js")
+  ]);
+  for (const [file, id, factory, legacyKey] of specs) {
+    const source = await read("src/modules/" + file);
+    assert.ok(source.includes('id: "' + id + '"'));
+    assert.ok(source.includes("module." + id + ".enabled"));
+    assert.ok(source.includes("legacy?." + legacyKey + " !== false"));
+    assert.match(source, /function start\(\)/);
+    assert.match(source, /function stop\(\)/);
+    assert.ok(entry.includes("create" + factory.slice(6) + "(storage)"));
+    for (const manifest of [chrome, firefox]) {
+      assert.ok(manifest.content_scripts[0].js.includes("src/modules/" + file));
+    }
+    assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
+  }
+  assert.ok(reduxSource.includes('"hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'));
+});
+
+
+test("dislike, download and voice-search hiding are separate modules", async () => {
+  const specs = [
+    ["hide-dislike-button.js", "hide-dislike-button", "createHideDislikeButtonModule", "hideDislikes"],
+    ["hide-download-button.js", "hide-download-button", "createHideDownloadButtonModule", "hideDownload"],
+    ["hide-voice-search.js", "hide-voice-search", "createHideVoiceSearchModule", "hideVoiceSearch"]
+  ];
+  const [entry, chrome, firefox, reduxSource] = await Promise.all([
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse),
+    read("src/modules/youtube-redux.js")
+  ]);
+  for (const [file, id, factory, legacyKey] of specs) {
+    const source = await read("src/modules/" + file);
+    assert.ok(source.includes('id: "' + id + '"'));
+    assert.ok(source.includes("module." + id + ".enabled"));
+    assert.ok(source.includes("legacy?." + legacyKey + " === true"));
+    assert.match(source, /function start\(\)/);
+    assert.match(source, /function stop\(\)/);
+    assert.ok(entry.includes(factory + "(storage)"));
+    for (const manifest of [chrome, firefox]) {
+      assert.ok(manifest.content_scripts[0].js.includes("src/modules/" + file));
+    }
+    assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
+  }
+});
+
+
+test("YouTube logo variants and favicon controls are combined in one independently managed module", async () => {
+  const [moduleSource, reduxSource, entry, chrome, firefox, premiumSource] = await Promise.all([
+    read("src/modules/youtube-logo-style.js"),
+    read("src/modules/youtube-redux.js"),
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse),
+    read("src/modules/premium-style-logo.js")
+  ]);
+  assert.match(moduleSource, /id: ID/);
+  assert.match(moduleSource, /label: "YouTube Logo Değiştirici"/);
+  assert.match(moduleSource, /classicLogoChoice/);
+  assert.match(moduleSource, /favicon/);
+  for (const choice of ["premium", "XL", "2005", "2005alt", "2011", "2013", "2015", "2015alt", "2017"]) {
+    assert.ok(moduleSource.includes('["' + choice + '"'), "missing logo option " + choice);
+  }
+  assert.ok(moduleSource.includes("module.premium-style-logo.enabled"));
+  assert.ok(moduleSource.includes("restorePremiumLogos"));
+  assert.ok(moduleSource.includes("originalFavicons"));
+  assert.ok(reduxSource.includes("normalizedSettings.classicLogoChoice = 2017"));
+  assert.ok(reduxSource.includes("normalizedSettings.favicon = 3"));
+  assert.ok(entry.includes("createYouTubeLogoStyleModule(storage)"));
+  assert.ok(!entry.includes("createPremiumStyleLogoModule()"));
+  assert.ok(premiumSource.includes("Premium Tarzı Logo"));
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/youtube-logo-style.js"));
+    assert.ok(!manifest.content_scripts[0].js.includes("src/modules/premium-style-logo.js"));
+  }
 });

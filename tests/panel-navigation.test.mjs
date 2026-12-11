@@ -32,7 +32,7 @@ test("setting refreshes do not rebuild module cards or reset the selected contro
 });
 
 test("control group selection updates its own explanation instead of leaving the previous category description", () => {
-  assert.match(source, /detailTitle\.textContent = module\.label \+ " · " \+ group/);
+  assert.match(source, /detailTitle\.textContent = flattened \? module\.label : module\.label \+ " · " \+ group/);
   assert.match(source, /groupDescriptions\[group\]/);
   assert.match(source, /state\.selectedSetting = null/);
 });
@@ -82,6 +82,9 @@ test("action row icons are appended safely and panel dragging avoids per-event l
   assert.match(source, /requestAnimationFrame\(/);
   assert.match(source, /translate3d\(/);
   assert.match(source, /panel\.style\.left = finalPosition\.left/);
+  assert.match(source, /panelWidth: rect\.width/);
+  assert.match(source, /clampPanelPosition\(\s*dragState\.left \+ pointer\.x - dragState\.x,\s*dragState\.top \+ pointer\.y - dragState\.y,\s*dragState\.bounds\s*\)/);
+  assert.match(source, /panel\.style\.willChange = "transform"/);
 });
 
 test("only settings and modules introduced in the current release receive persistent feature badges", async () => {
@@ -112,4 +115,56 @@ test("panel tabs have distinct active color systems and the pinned heading uses 
   assert.match(source, /modulesTab\.dataset\.tab = "modules"/);
   assert.match(source, /aboutTab\.dataset\.tab = "about"/);
   assert.match(source, /pinnedTitle\.textContent = "📌"/);
+});
+
+
+test("module setting descriptions do not toggle controls; only the actual checkbox does", () => {
+  const center = source.slice(source.indexOf("function renderModuleControlCenter"), source.indexOf("function renderSettings"));
+  assert.match(center, /const toggle = document\.createElement\("div"\)/);
+  assert.doesNotMatch(center, /const toggle = document\.createElement\("label"\)/);
+  assert.match(center, /input\.setAttribute\("aria-label", setting\.label\)/);
+  assert.match(center, /switchLabel\.append\(control, track\)/);
+  assert.match(center, /onConfigure\(module\.configureId \|\| module\.id, setting\.key, nextValue\)/);
+  assert.match(center, /showSettingInfo\(setting, module\)/);
+});
+
+test("Redux category navigation is separate from two-column setting cards", async () => {
+  assert.match(source, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(source, /module-control-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  const redux = await readFile(new URL("../src/modules/youtube-redux.js", import.meta.url), "utf8");
+  assert.doesNotMatch(redux, /key: "setupGuide"/);
+  assert.match(redux, /"showChangelog", "hideJoinButton", "squareSubs"/);
+});
+
+test("category navigation caches group DOM and avoids rebuilding controls on every tab switch", () => {
+  assert.match(source, /const groupViews = new Map\(\)/);
+  assert.match(source, /const cachedGrid = groupViews\.get\(group\)/);
+  assert.match(source, /groupViews\.set\(group, grid\)/);
+});
+
+
+test("Redux no longer creates synthetic category cards or shared category switches", () => {
+  assert.doesNotMatch(source, /youtube-redux-view-/);
+  assert.doesNotMatch(source, /isReduxView/);
+  assert.doesNotMatch(source, /Eski YouTube ayarları/);
+  assert.match(source, /module-control-switch-track/);
+});
+test("main category order follows the requested player, subscription, appearance, content and personalization flow", () => {
+  assert.match(source, /const categoryOrder = \["Sabit", "Oynatıcı", "Abonelikler", "Görünüm ve kişiselleştirme", "İçerik kontrolü", "Kişiselleştirme"/);
+});
+
+
+test("Redux settings panel defines flattened mode before rendering groups", () => {
+  const center = source.slice(source.indexOf("function renderModuleControlCenter"), source.indexOf("function renderSettings"));
+  assert.match(center, /const flattened = module/);
+  assert.match(center, /if \(flattened\)/);
+});
+
+test("download menu item uses YouTube's current menu renderer and subscription avatar label is user-facing", async () => {
+  const download = await readFile(new URL("../src/modules/hide-download-button.js", import.meta.url), "utf8");
+  const subscribers = await readFile(new URL("../src/modules/square-subscriber-avatars.js", import.meta.url), "utf8");
+  assert.match(download, /ytd-menu-service-item-download-renderer/);
+  assert.match(download, /ytd-download-button-renderer/);
+  assert.match(subscribers, /Abone Olduklarının Avatarını Kare Yap/);
+  assert.doesNotMatch(subscribers, /Eski YouTube Arayüzü modülünden bağımsız/);
 });

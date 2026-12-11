@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.0-dev.52";
+  const BUILD_VERSION = "0.1.0-dev.56";
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
   let panel = null;
@@ -106,11 +106,19 @@
       globalThis.YTMH.createSubscriptionsOnlyModule(storage),
       globalThis.YTMH.createHideMembersOnlyModule(),
       globalThis.YTMH.createCompactWatchLayoutModule(),
-      globalThis.YTMH.createPremiumStyleLogoModule(),
+      globalThis.YTMH.createYouTubeLogoStyleModule(storage),
       globalThis.YTMH.createRainbowThemeModule(),
       globalThis.YTMH.createDisablePictureInPictureModule(),
       globalThis.YTMH.createYouTubeLanguageModule(storage),
       globalThis.YTMH.createYouTubeRegionModule(storage),
+      globalThis.YTMH.createHideJoinButtonModule(storage),
+      globalThis.YTMH.createSquareSubscriberAvatarsModule(storage),
+      globalThis.YTMH.createSquareOwnAvatarModule(storage),
+      globalThis.YTMH.createSquareSearchAvatarsModule(storage),
+      globalThis.YTMH.createSquareCommentAvatarsModule(storage),
+      globalThis.YTMH.createHideDislikeButtonModule(storage),
+      globalThis.YTMH.createHideDownloadButtonModule(storage),
+      globalThis.YTMH.createHideVoiceSearchModule(storage),
       globalThis.YTMH.createYouTubeReduxModule(storage),
       globalThis.YTMH.createViewerModeModule(),
       globalThis.YTMH.createHideCommentsModule(storage),

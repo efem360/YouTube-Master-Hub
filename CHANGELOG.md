@@ -1,3 +1,56 @@
+## 0.1.0-dev.56 — Panel fixes and user-facing descriptions
+
+- Fixed the `flattened is not defined` control-panel error.
+- The download action is also hidden through YouTube's current video-menu element.
+- Renamed the subscription avatar option to "Abone Olduklarının Avatarını Kare Yap".
+- Rewrote new module descriptions for end users and removed implementation details.
+- Synchronized the release version to dev.56.
+- No original Redux settings were deleted: eight settings moved to standalone modules, logo and favicon choices are grouped in the Logo Changer, and the remaining settings stay in the legacy UI module.
+- Added regression tests. Live YouTube acceptance still requires manual verification.
+
+## 0.1.0-dev.55 — Unified YouTube logo selectors
+
+- Combined historical YouTube logos, the Premium-style logo, and the browser-tab favicon under one "YouTube Logo Changer" module card.
+- Logo and favicon remain independently selectable from the module's settings menu and apply without a page reload.
+- Migrates legacy `classicLogoChoice`, `favicon`, and the old Premium-style module enabled state into the new module storage.
+- Prevents the legacy Redux runtime from applying a competing logo or favicon.
+- Disabling the module restores the prior favicon links and Premium SVG markup and removes its own CSS.
+- Live YouTube acceptance testing has not yet been performed.
+
+## 0.1.0-dev.54 — Independent Redux modules
+
+- Added a complete classification inventory for all 76 settings in the old YouTube interface integration.
+- Extracted Hide Join Button, four avatar-shape controls, and hide-dislike/download/voice-search controls into independent modules, migrating their legacy preferences on first run.
+- Prevented the Redux runtime from applying the legacy Join button CSS.
+- Removed synthetic category cards that represented one Redux module as multiple modules.
+- Confirmed and retained the existing independent `youtube-language` module.
+- This is the first extraction slice; remaining feature migrations and live YouTube acceptance tests are not complete.
+
+## 0.1.0-dev.53 — Redux performance and panel experience
+
+- Fresh installs now default Redux auto-confirm and home-page playlist sorting to off; previously saved user preferences are preserved.
+- Auto-confirm replaces its 500 ms polling loop with a popup-scoped MutationObserver and cleans it up during SPA navigation.
+- Playlist sorting observes only the home-page subtree and silently gives up after 6 seconds.
+- Module settings show readable inline explanations; Redux uses compact horizontal category pills and explained two-column setting cards.
+- Runtime, panel, entry and package version markers are aligned to dev.53.
+- Regression tests were added. CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) passed 236/236 tests, static checks and Chrome/Firefox builds.
+- If an extension update invalidates an already-open YouTube tab's content-script context, SponsorBlock now shows a single refresh-tab notice instead of repeating the unavailable-runtime warning.
+- In that state, panel position is preserved in a YouTube-origin local fallback and migrated back to extension storage when a fresh content-script context is available.
+- Removed the redundant single-action Setup Guide category and the ineffective “Show changelog” control from the user-facing settings.
+- Category navigation now uses a compact three-column/two-row layout; setting cards remain a separate two-column grid.
+- Clicking a setting card or its caption only displays its explanation. Only the actual checkbox hit target changes the setting, including ad-protection options.
+- Category DOM is created once and cached, avoiding repeated control reconstruction during navigation.
+- Panel dragging applies the latest coalesced pointer position in an animation frame; compositor promotion starts only after an actual drag and is cleaned up on lost pointer capture.
+- Distributed Eski YouTube Arayüzü settings into the main panel sections: player/watch-page settings under Player, subscriber avatar/count and Join-button settings under Subscription Settings, layout and information presentation under Appearance and personalization, and element hiding/filtering under Content control. Remaining advanced/filter-bar options stay under Personalization.
+- The Eski YouTube Arayüzü master switch remains single and authoritative; the four additional category views configure the same module without creating duplicate module toggles. Nested category menus are removed.
+- Clicking a setting card or its caption only displays the explanation. The actual switch track and thumb form the only toggle hit target.
+- YouTube Ad Protection is enabled by default on fresh installs. On the first upgrade, the module, video filter and network rules are re-enabled once; user changes made after that migration are preserved.
+- The page-world response filter now sends a readiness acknowledgement. The panel reports actual player-filter and dynamic network-rule status separately from modified-response counters.
+- There is no GitHub tag or branch for dev.49; it exists as a changelog entry. The ad-filter implementation files were unchanged from the dev.41 baseline through the pre-patch dev.53 branch. This update changes activation default and readiness reporting, not the response-pruning algorithm.
+- CI [48860901419](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860901419) passed 236/236 tests, static checks, Chrome/Firefox builds and both artifact uploads.
+- Live YouTube preroll acceptance remains outstanding.
+- Live YouTube acceptance remains outstanding.
+
 ## 0.1.0-dev.41 — Anti-Translate / preserve original content
 
 - Add the `anti-translate` module with five independent options: title, description, chapters, thumbnail and audio/auto-dubbing. The module and every option default to off.

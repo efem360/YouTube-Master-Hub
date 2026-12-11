@@ -1,10 +1,24 @@
 # Project Roadmap
 
-**Last reconciled:** 2026-12-10. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
+**Last reconciled:** 2026-12-11. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-## Current baseline on main — dev.41
+## Current development baseline — dev.53
 
-> **Current release baseline (2026-12-10):** `main` contains `0.1.0-dev.41`, merged via [PR #8](https://github.com/efem360/YouTube-Master-Hub/pull/8). Latest main CI [48578388636](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48578388636) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and artifact uploads. This is a development prerelease; live YouTube acceptance in current Chrome and Firefox remains outstanding.
+> **Current development baseline:** `0.1.0-dev.53` on `feature/dev53-redux-performance-panel-polish`, based on `main` / dev.52. CI [#48847539899](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48847539899) passed 234/234 tests and both browser builds. Not merged into main; live YouTube acceptance remains separate.
+
+- Redux auto-confirm and home playlist sorting are off by default on fresh installs.
+- Auto-confirm uses a popup-scoped observer; home playlist sorting has a six-second home-subtree wait.
+- The panel uses compact category pills, explained control cards and a consistent card treatment for standard settings.
+- Live browser acceptance and post-install performance profiling remain open.
+
+## Priority 0 — dev.53 acceptance
+
+1. Verify auto-confirm installs no observer when disabled and only watches the popup container when enabled.
+2. Test home playlist sorting against the current YouTube layout; confirm the six-second timeout cleans up when the selector is absent.
+3. Inspect all module menus at normal and narrow panel widths; confirm labels, descriptions and controls remain readable.
+4. Compare observer/timer counts before and after SPA navigation to ensure no lifecycle accumulation.
+5. Measure real tab CPU/long-task behavior with the extension disabled, enabled, and Redux enabled.
+
 
 - Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
 - The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.

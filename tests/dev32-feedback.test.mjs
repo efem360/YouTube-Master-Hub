@@ -26,7 +26,7 @@ test("DeArrow includes current home-feed cards and keeps original control inline
 
 test("dev34 keeps module controls compact and subscriptions visible", async () => {
   const source = await read("src/content/panel.js");
-  assert.match(source, /min-height:46px/);
+  assert.match(source, /min-height:48px/);
   assert.ok(source.includes('expandedCategories: new Set()'));
   assert.match(source, /settingDescriptions/);
   assert.match(source, /categoryDescriptions/);

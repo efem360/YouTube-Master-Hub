@@ -1,3 +1,56 @@
+## 0.1.0-dev.56 — Panel hataları ve kullanıcı açıklamaları
+
+- Kontrol panelindeki `flattened is not defined` hatası giderildi.
+- İndir seçeneği YouTube'un güncel video menüsü öğesi üzerinden de gizlenir.
+- "Abone Avatarlarını Kare Yap" adı "Abone Olduklarının Avatarını Kare Yap" olarak düzeltildi.
+- Yeni modül açıklamaları son kullanıcıya yönelik hale getirildi; teknik yaşam döngüsü ifadeleri kaldırıldı.
+- Sürüm numarası dev.56 olarak eşitlendi.
+- 76 eski ayarın hiçbiri silinmedi: 8 ayar bağımsız modüllere, logo ve favicon seçimleri tek Logo Değiştirici modülüne taşındı; diğer ayarlar Eski YouTube Arayüzü modülünde tutuldu.
+- Testler eklendi/güncellendi. Canlı YouTube kabul testi ayrıca yapılmalıdır.
+
+## 0.1.0-dev.55 — YouTube logo seçeneklerini birleştirme
+
+- Tarihsel YouTube logoları, Premium tarzı logo ve sekme simgesi tek "YouTube Logo Değiştirici" modül kartında toplandı.
+- Logo ve favicon seçimleri aynı modül menüsünde ayrı ayrı seçilebilir; değişiklikler anında uygulanır.
+- Eski `classicLogoChoice`, `favicon` ve Premium tarzı logo etkinleştirme tercihleri yeni modül depolarına taşınır.
+- Eski Redux runtime'ının aynı logo/favikon üzerinde ikinci kez işlem yapması engellendi.
+- Modül kapatıldığında eklenen CSS, değiştirilen favicon bağlantıları ve Premium SVG değişiklikleri geri alınır.
+- Gerçek YouTube canlı kabul testi henüz yapılmadı.
+
+## 0.1.0-dev.54 — Bağımsız Redux modüllerine geçiş
+
+- Eski YouTube Arayüzü içindeki 76 ayar için tam sınıflandırma envanteri eklendi.
+- Katıl Düğmesini Gizle, dört avatar biçimi seçeneği, Beğenmeme Düğmesini Gizle, İndir Düğmesini Gizle ve Sesli Arama Düğmesini Gizle bağımsız modüllere taşındı; eski kullanıcı tercihleri yeni modül anahtarlarına ilk çalıştırmada aktarılır.
+- Redux runtime'ının eski Katıl düğmesi CSS'ini uygulaması engellendi.
+- Panelde aynı Redux modülüne bağlı sahte kategori kartları kaldırıldı.
+- YouTube Dilini Değiştir'in mevcut bağımsız `youtube-language` modülü olduğu doğrulandı ve korundu.
+- Bu sürüm ilk ayrıştırma dilimidir; kalan özelliklerin taşınması ve canlı YouTube kabul testleri tamamlanmamıştır.
+
+## 0.1.0-dev.53 — Redux performans ve panel deneyimi
+
+- Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması kapalıdır; mevcut kullanıcı tercihleri korunur.
+- Otomatik onay 500 ms polling yerine yalnızca YouTube açılır pencere alanını izleyen MutationObserver kullanır; gözlemci SPA gezinmesinde temizlenir.
+- Oynatma listesi sıralaması yalnızca ana sayfa alt ağacını izler, 6 saniyede sessizce vazgeçer.
+- Panel içi ayar kartları açıklama gösterir; Eski YouTube Arayüzü kategori gezinmesi yatay baloncuklara, ayarlar açıklamalı iki sütunlu kartlara dönüştürüldü.
+- Runtime, panel, entry ve package sürüm işaretleri dev.53 ile eşitlendi.
+- Regresyon testleri eklendi; CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 236/236 testi, statik kontrolü ve Chrome/Firefox derlemelerini geçti.
+- Uzantı güncellemesi açık YouTube sekmesinin content-script bağlamını geçersiz kıldığında SponsorBlock artık tekrarlayan bağlantı hatası basmak yerine sekmenin yenilenmesi gerektiğini bir kez bildirir.
+- Aynı durumda panel konumu uzantı depolaması kullanılamasa da YouTube origin'inde yerel yedekle korunur ve yeni content-script bağlamı açıldığında uzantı depolamasına taşınır.
+- Eski YouTube Arayüzü'ndeki tek düğmeli gereksiz Başlangıç/Kurulum Rehberi kaldırıldı; etkisiz “Güncelleme günlüğünü göster” ayarı kullanıcı listesinden çıkarıldı.
+- Kategori gezinmesi üç sütunlu, iki satırlı kompakt bir alan oldu; ayar kartları ayrı olarak iki sütunda kalır.
+- Ayar kartına veya açıklama metnine tıklamak yalnızca açıklamayı gösterir. Anahtar yalnızca gerçek checkbox alanına tıklandığında değişir; reklam koruması ayarları da bu düzeltmeye dahildir.
+- Kategori içerikleri ilk açılışta oluşturulup bellekte tutulur; kategori geçişlerinde DOM yeniden kurulmaz.
+- Panel sürüklemesi son birleştirilmiş pointer konumunu animation frame içinde uygular; GPU katmanı yalnızca gerçek sürükleme başlayınca etkinleşir ve pointer capture kaybında temizlenir.
+- Eski YouTube Arayüzü ayarları ana panel bölümlerine dağıtıldı: oynatıcı/video sayfası ayarları Oynatıcı'ya, abone avatarı/sayısı ve Katıl düğmesi ayarları Abonelik Ayarları'na, yerleşim ve bilgi sunumu Görünüm ve kişiselleştirme'ye, öğe gizleme/filtreleme ayarları İçerik kontrolü'ne taşındı. Kalan gelişmiş/filtre çubuğu seçenekleri Kişiselleştirme'de kaldı.
+- Eski YouTube Arayüzü'nün ana etkinleştirme anahtarı tek yerde tutulur; diğer dört bölümdeki ayar kartları aynı modüle bağlanır ve ayrı/çakışan modül anahtarları oluşturmaz. İç içe kategori menüleri kaldırıldı.
+- Ayar kartının metnine tıklamak yalnızca açıklamayı gösterir. Gerçek anahtarın rayı ve düğmesi birlikte tıklanabilir; yalnızca bu kontrol ayarı değiştirir.
+- YouTube Reklam Koruması yeni kurulumlarda varsayılan açık hale getirildi. İlk güncellemede modül, video filtresi ve ağ kuralları bir kez yeniden etkinleştirilir; bu geçişten sonraki kullanıcı değişiklikleri korunur.
+- Ana sayfa bağlamındaki reklam yanıt filtresi artık ana dünyadan etkinlik onayı gönderir. Panelde video filtresi ve dinamik ağ kurallarının gerçekten etkin olup olmadığı, yanıt sayaçlarından ayrı gösterilir. Bu bir reklam sayacı değildir.
+- dev.49 için GitHub'da ayrı bir tag/dal bulunmuyor; sürüm changelog kaydı olarak mevcut. Reklam filtreleme dosyaları dev.41 tabanından dev.53 öncesine kadar değişmemişti; bu güncellemede filtre algoritması değil, etkinlik teyidi ve yeni kurulum varsayılanı değiştirildi.
+- CI [48860901419](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860901419) 236/236 testi, statik kontrolleri, Chrome/Firefox derlemelerini ve iki artifact yüklemesini geçti.
+- Gerçek YouTube video başlangıç reklamı kabul testi henüz yapılmadı.
+- Canlı YouTube kabulü henüz yapılmadı.
+
 ## 0.1.0-dev.52 — Harici beğenmeme uyumluluğu bekleme düzeltmesi
 
 - Harici beğenmeme eklentisiyle uyumluluk seçeneği etkin olsa bile eklenti kurulu değilse 20 saniyelik bekleme artık gereksiz konsol uyarısı üretmez.

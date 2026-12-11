@@ -1,6 +1,6 @@
 # Ek Kaynak Girdileri
 
-**Güncel temel:** dev.41 · PR #8 açık/birleştirilmemiş. Bu dosya tarihsel ek kaynak envanterini korur; yeni Anti-Translate kaynak dosyası bu listede yoktur. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
+**Güncel çalışma temeli:** dev.53 · `feature/dev53-redux-performance-panel-polish` · main/dev.52 tabanlı. CI [#48847539899](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48847539899) 234/234 test ve Chrome/Firefox derlemelerini geçti; dal henüz main'e birleştirilmedi. Canlı YouTube kabulü ayrıca yapılmalıdır. Bu dosya tarihsel ek kaynak envanterini korur; kaynak kökeni/lisans notları dev.53 ile değişmez. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
 
 
 Bu beş dosya ayrıca sağlanmış ve ana havuzdaki 23 dosyanın yanında korunmuştur. Benzer isimli ana kaynakların yerine geçmezler. Sahiplik/lisans durumu, dosyayı sağlayan kişinin beyanı veya başlık metadata'sıyla doğrulanmış sayılmaz; [Çözümlenmemiş Kaynak Kökeni](../docs/UNRESOLVED-SOURCES.tr.md) listesine bakın.

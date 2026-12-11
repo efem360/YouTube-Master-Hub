@@ -116,9 +116,9 @@ test("Shorts response filtering is limited to the ad marker on reel entries", as
   assert.equal(Object.hasOwn(result.entries[1].command.reelWatchEndpoint.adClientParams, "isAd"), false);
 });
 
-test("ad blocker module is opt-in and exposes independent settings", async () => {
+test("ad blocker is enabled by default and exposes independent settings", async () => {
   const source = await read("src/modules/hide-feed-ads.js");
-  assert.match(source, /defaultEnabled: false/);
+  assert.match(source, /defaultEnabled: true/);
   for (const key of ["videoAds", "shortsAds", "networkRules", "feedAds", "autoSkip"]) {
     assert.match(source, new RegExp('key: "' + key + '"'));
   }
@@ -126,9 +126,11 @@ test("ad blocker module is opt-in and exposes independent settings", async () =>
   assert.match(source, /sendNetworkRules\(false\)/);
   assert.match(source, /key: "stats"/);
   assert.match(source, /ytmh-adblock-stats/);
+  assert.match(source, /__ytmhAdResponseFilterStatus/);
+  assert.match(source, /networkRulesActive/);
   assert.match(source, /ytd-companion-slot-renderer/);
   assert.match(source, /ytd-companion-ad-renderer/);
-  assert.match(source, /İşlenen yanıtlar \(reklam adedi değildir\)/);
+  assert.match(source, /Filtre durumu ve işlenen yanıtlar/);
   assert.doesNotMatch(source, /setInterval\s*\(/);
   assert.match(source, /if \(!active \|\| !autoSkip\) return;/);
 });
@@ -391,4 +393,65 @@ test("initial ytInitialData rich-grid ad slots are removed while organic video c
     .tabRenderer.content.richGridRenderer.contents;
   assert.equal(entries.length, 1);
   assert.equal(entries[0].richItemRenderer.content.videoRenderer.videoId, "abcdefghijk");
+});
+
+
+test("MAIN-world response filter reports the actual installed hook state", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const messages = [];
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => JSON.stringify({ enabled: true, videoAds: true, shortsAds: false }) },
+    fetch: async () => ({ json: async () => ({ untouched: true }) }),
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage(message) { messages.push(message); }
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, Reflect, JSON, Promise, Array, String, Number
+  });
+  let status = messages.find(message => message.__ytmhAdResponseFilterStatus === true);
+  assert.equal(status?.enabled, true);
+  assert.equal(status?.videoAds, true);
+  assert.equal(status?.fetchHook, true);
+  listeners.get("message")({
+    source: fakeWindow,
+    origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilterPing: true }
+  });
+  assert.equal(messages.filter(message => message.__ytmhAdResponseFilterStatus === true).length, 2);
+});
+
+
+test("first upgrade restores the video ad filter and network rules exactly once", async () => {
+  const source = await read("src/modules/hide-feed-ads.js");
+  const sandbox = { console, YTMH: {} };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(source, sandbox);
+  const stored = new Map([
+    ["module.hide-feed-ads.enabled", false],
+    ["youtubeAdBlock.videoAds", false],
+    ["youtubeAdBlock.networkRules", false]
+  ]);
+  const writes = [];
+  const storage = {
+    async get(key, fallback) { return stored.has(key) ? stored.get(key) : fallback; },
+    async set(key, value) { stored.set(key, value); writes.push([key, value]); }
+  };
+  const module = sandbox.YTMH.createHideFeedAdsModule(storage);
+  await module.loadSettings();
+  assert.equal(stored.get("module.hide-feed-ads.enabled"), true);
+  assert.equal(stored.get("youtubeAdBlock.videoAds"), true);
+  assert.equal(stored.get("youtubeAdBlock.networkRules"), true);
+  assert.equal(stored.get("youtubeAdBlock.activationMigration.v1"), true);
+
+  await module.setSetting("videoAds", "off");
+  const writeCount = writes.length;
+  await module.loadSettings();
+  assert.equal(stored.get("youtubeAdBlock.videoAds"), false, "later user changes must not be overwritten");
+  assert.equal(writes.length, writeCount, "migration must run only once");
 });

@@ -1,6 +1,15 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.44` sürümündedir. [GitHub Actions CI #48609973811](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48609973811), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
+> **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır.
+
+## dev.53 — Redux çalışma maliyeti ve panel düzeni
+
+- Yeni kurulumlarda `autoConfirm` ve `playlistsFirst` kapalıdır. Önceden kaydedilmiş kullanıcı tercihleri korunur.
+- Otomatik onay 500 ms polling yerine `ytd-popup-container` alt ağacını izler. Gözlemci ve yardımcı timer SPA gezinmesinde cleanup listesine kaydedilir.
+- Oynatma listesi sıralaması yalnızca ana sayfa kökünü izler; 6 saniyede sessizce sonlanır.
+- Redux kategorileri yatay, kompakt gezinme baloncuklarıdır. Ayar kartları kullanıcı dilinde kısa açıklama gösterir.
+- CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 235/235 test, statik kontrol ve Chrome/Firefox derlemelerini geçti. Gerçek YouTube kabulü henüz yapılmadı.
+- Uzantı yeniden yüklenip açık sekmenin content-script bağlamı geçersizleştiğinde SponsorBlock tek seferlik yenileme bildirimi gösterir; panel konumu yerel yedekle korunur ve yeni bağlamda uzantı deposuna taşınır.
 
 ## Araç çubuğu ikon yolu düzeltmesi — dev.44
 
@@ -250,3 +259,11 @@ Modül beş bağımsız varsayılan kapalı seçenek sunar: başlık, açıklama
 Testler çözümleyici için odaklı birim kontrolleri ve diğer davranışlar için kaynak kontrolleri içerir; canlı YouTube DOM/oynatıcısını çalıştırmaz. Kabul öncesinde gerçek Chrome/Firefox'ta her seçenek, ters varsayılan işaretleri, Shorts, SPA video geçişi, eksik metadata, audio API yokluğu, modül stop/start ve observer/timer temizliği denenmelidir. Bağımsız userscript/kaynak eşlemesi hâlâ yoktur; özgün kaynak bulunmalı veya açık istisna kararı belgelenmelidir.
 
 Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) belgesine bakın.
+
+## dev.53 panel geri bildirim düzeltmeleri
+
+- Modül ayar kartlarının içindeki kısa/kırpılmış açıklamalar kaldırıldı. Kategori balonu seçildiğinde kategori açıklaması, ayar balonu seçildiğinde ilgili ayarın tam açıklaması yalnızca `by Robot efem360` bilgi alanında gösterilir.
+- Eski YouTube Arayüzü kategori balonları iki sütuna alındı; ayar kartlarının minimum yüksekliği ve iç boşlukları azaltıldı.
+- Panel sürüklemesinde panel/viewport geometrisi pointerdown sırasında bir kez ölçülür. Pointermove sırasında offset ölçümü ve zorunlu layout okuması yapılmaz; hareket `requestAnimationFrame` + `translate3d` ile uygulanır.
+- CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 235/235 testi, statik kontrolü ve Chrome/Firefox derlemelerini geçti.
+- Bu değişiklikler canlı YouTube tarayıcı kabul testinin yerine geçmez. Gerçek kullanımda açıklama seçimi, dar panel genişliği ve sürükleme akıcılığı ayrıca doğrulanmalıdır.

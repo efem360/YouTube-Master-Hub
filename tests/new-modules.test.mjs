@@ -7,7 +7,6 @@ const chrome = JSON.parse(await readFile(new URL("../manifest.chrome.json", impo
 const firefox = JSON.parse(await readFile(new URL("../manifest.firefox.json", import.meta.url), "utf8"));
 
 for (const [id, factory, file] of [
-  ["premium-style-logo", "createPremiumStyleLogoModule", "src/modules/premium-style-logo.js"],
   ["rainbow-theme", "createRainbowThemeModule", "src/modules/rainbow-theme.js"]
 ]) {
   test(`${id} is registered for Chrome and Firefox`, async () => {
@@ -21,3 +20,16 @@ for (const [id, factory, file] of [
     assert.match(source, /function stop\(\)/);
   });
 }
+
+
+test("YouTube logo changer is registered for Chrome and Firefox", async () => {
+  const source = await readFile(new URL("../src/modules/youtube-logo-style.js", import.meta.url), "utf8");
+  assert.match(entry, /createYouTubeLogoStyleModule\(storage\)/);
+  assert.match(source, /id: ID/);
+  assert.match(source, /function start\(\)/);
+  assert.match(source, /function stop\(\)/);
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/youtube-logo-style.js"));
+    assert.ok(!manifest.content_scripts[0].js.includes("src/modules/premium-style-logo.js"));
+  }
+});

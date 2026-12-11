@@ -286,12 +286,16 @@ test("membership helper loads before the members-only module in both manifests",
   }
 });
 
-test("all registered YouTube modules are opt-in by default", async () => {
+test("registered modules stay opt-in except for the requested default-on ad protection", async () => {
   const manifest = JSON.parse(await readFile(new URL("../manifest.chrome.json", import.meta.url), "utf8"));
   const modulePaths = [...new Set(manifest.content_scripts.flatMap(script => script.js).filter(path => path.startsWith("src/modules/")))];
   for (const path of modulePaths) {
     const source = await readFile(new URL("../" + path, import.meta.url), "utf8");
-    assert.doesNotMatch(source, /defaultEnabled:\s*true/, path + " must not start without explicit user activation");
+    if (path === "src/modules/hide-feed-ads.js") {
+      assert.match(source, /defaultEnabled:\s*true/);
+    } else {
+      assert.doesNotMatch(source, /defaultEnabled:\s*true/, path + " must not start without explicit user activation");
+    }
   }
 });
 
