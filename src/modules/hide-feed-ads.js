@@ -130,6 +130,17 @@
     }
 
     async function loadSettings() {
+      try {
+        const migrated = await storage?.get("youtubeAdBlock.activationMigration.v1", false);
+        if (migrated !== true) {
+          await storage?.set("module.hide-feed-ads.enabled", true);
+          await storage?.set("youtubeAdBlock.videoAds", true);
+          await storage?.set("youtubeAdBlock.networkRules", true);
+          await storage?.set("youtubeAdBlock.activationMigration.v1", true);
+        }
+      } catch (error) {
+        console.warn("[YTMH] reklam koruması etkinleştirme geçişi tamamlanamadı:", error);
+      }
       const values = await Promise.all([
         storage?.get("youtubeAdBlock.videoAds", true),
         storage?.get("youtubeAdBlock.shortsAds", true),
