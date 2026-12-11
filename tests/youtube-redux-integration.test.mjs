@@ -183,9 +183,11 @@ test("Eski YouTube Arayüzü has a structured, responsive category control cente
   const panel = await read("src/content/panel.js");
   assert.match(panel, /module-control-center\[data-module="youtube-redux"\]/);
   assert.match(panel, /categoryOrder/);
-  assert.match(panel, /category-count/);
-  assert.match(panel, /@media\(max-width:390px\)/);
-  for (const category of ["Başlangıç", "Görünüm", "Oynatıcı", "Video bilgileri", "İçerik filtreleri", "Diğer", "Gelişmiş"]) {
+  assert.doesNotMatch(panel, /category-count/);
+  assert.match(panel, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(panel, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(panel, /width:min\(440px,calc\(100vw - 20px\)\)/);
+  for (const category of ["Görünüm", "Oynatıcı", "Video bilgileri", "İçerik filtreleri", "Diğer", "Gelişmiş"]) {
     assert.ok(panel.includes(category), "missing category " + category);
   }
 });
@@ -251,7 +253,7 @@ test("all setting explanations stay in the creator information area and control 
   assert.ok(panel.includes("groupDescriptions[group]"));
   assert.ok(!panel.includes('className = "module-control-hint"'));
   assert.ok(panel.includes('grid-template-columns:repeat(2,minmax(0,1fr))'));
-  assert.ok(panel.includes("min-height:54px"));
+  assert.ok(panel.includes("min-height:48px"));
   assert.ok(!panel.includes("grid-template-columns:112px minmax(0,1fr)"));
 });
 
