@@ -429,7 +429,7 @@ test("MAIN-world response filter reports the actual installed hook state", async
 
 test("first upgrade restores the video ad filter and network rules exactly once", async () => {
   const source = await read("src/modules/hide-feed-ads.js");
-  const sandbox = { console };
+  const sandbox = { console, YTMH: {} };
   sandbox.globalThis = sandbox;
   vm.runInNewContext(source, sandbox);
   const stored = new Map([
