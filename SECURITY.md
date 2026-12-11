@@ -1,6 +1,6 @@
 # Güvenlik Politikası
 
-> **Güncel temel (2026-12-10):** dev.41 · dal `feature/dev33-compact-ai-panel` · PR #8 açık/birleştirilmemiş. Sürüm kayıtları [CHANGELOG.tr.md](CHANGELOG.tr.md), açık güvenlik işleri [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içindedir. Canlı Chrome/Firefox kabulü tamamlanmış değildir.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Güvenlik düzeltmeleri için güncel kaynak `main` dalıdır; açık teknik işler [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içinde izlenir.
 
 
 ## Desteklenen sürümler
