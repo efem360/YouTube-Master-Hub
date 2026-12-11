@@ -282,7 +282,7 @@ test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-se
   assert.match(moduleSource, /function stop\(\)/);
   assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
   assert.ok(reduxSource.includes('"hideJoinButton"].includes(item.key)'));
-  assert.ok(reduxSource.includes('"hideJoinButton"].includes(item.key)'));
+  assert.ok(reduxSource.includes("normalizedSettings.hideJoinButton = false"));
   assert.match(entry, /createHideJoinButtonModule\(storage\)/);
   for (const manifest of [chrome, firefox]) {
     assert.ok(manifest.content_scripts[0].js.includes("src/modules/hide-join-button.js"));
