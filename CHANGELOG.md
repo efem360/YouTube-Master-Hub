@@ -5,7 +5,7 @@
 - Playlist sorting observes only the home-page subtree and silently gives up after 6 seconds.
 - Module settings show readable inline explanations; Redux uses compact horizontal category pills and explained two-column setting cards.
 - Runtime, panel, entry and package version markers are aligned to dev.53.
-- Regression tests were added. CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) passed 235/235 tests, static checks and Chrome/Firefox builds.
+- Regression tests were added. CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) passed 236/236 tests, static checks and Chrome/Firefox builds.
 - If an extension update invalidates an already-open YouTube tab's content-script context, SponsorBlock now shows a single refresh-tab notice instead of repeating the unavailable-runtime warning.
 - In that state, panel position is preserved in a YouTube-origin local fallback and migrated back to extension storage when a fresh content-script context is available.
 - Removed the redundant single-action Setup Guide category and the ineffective “Show changelog” control from the user-facing settings.
@@ -19,7 +19,7 @@
 - YouTube Ad Protection is enabled by default on fresh installs. On the first upgrade, the module, video filter and network rules are re-enabled once; user changes made after that migration are preserved.
 - The page-world response filter now sends a readiness acknowledgement. The panel reports actual player-filter and dynamic network-rule status separately from modified-response counters.
 - There is no GitHub tag or branch for dev.49; it exists as a changelog entry. The ad-filter implementation files were unchanged from the dev.41 baseline through the pre-patch dev.53 branch. This update changes activation default and readiness reporting, not the response-pruning algorithm.
-- CI [48860878090](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860878090) passed 235/235 tests, static checks, Chrome/Firefox builds and both artifact uploads.
+- CI [48860901419](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860901419) passed 236/236 tests, static checks, Chrome/Firefox builds and both artifact uploads.
 - Live YouTube preroll acceptance remains outstanding.
 - Live YouTube acceptance remains outstanding.
 
