@@ -1,3 +1,12 @@
+## 0.1.0-dev.54 — Independent Redux modules
+
+- Added a complete classification inventory for all 76 settings in the old YouTube interface integration.
+- Extracted Hide Join Button into its own `hide-join-button` module and migrated the legacy preference on first run.
+- Prevented the Redux runtime from applying the legacy Join button CSS.
+- Removed synthetic category cards that represented one Redux module as multiple modules.
+- Confirmed and retained the existing independent `youtube-language` module.
+- This is the first extraction slice; remaining feature migrations and live YouTube acceptance tests are not complete.
+
 ## 0.1.0-dev.53 — Redux performance and panel experience
 
 - Fresh installs now default Redux auto-confirm and home-page playlist sorting to off; previously saved user preferences are preserved.
