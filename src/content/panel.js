@@ -985,7 +985,7 @@
             const isBoolean = (setting.options || []).length === 2 && setting.options.some(option => option.value === "on") && setting.options.some(option => option.value === "off");
             let control;
             if (isBoolean) {
-              const toggle = document.createElement("label");
+              const toggle = document.createElement("div");
               toggle.className = "module-control-toggle";
               const caption = document.createElement("span");
               caption.textContent = setting.value === "on" ? "Etkin" : "Devre dışı";
