@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("Premium logo detection checks the wordmark, not only the shared play icon", async () => {
+  const source = await read("src/modules/youtube-logo-style.js");
+  assert.ok(source.includes('g#youtube-paths_yt19 path[d^="M32.1819 2.10016"]'));
+  assert.ok(source.includes("ytd-logo > yt-icon > span > div"));
+});
+
+test("SponsorBlock draft markers do not depend on browser crypto or service identity", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  const start = source.indexOf("function generateSubmissionSegmentId()");
+  const end = source.indexOf("\n    }", start);
+  const generator = source.slice(start, end);
+  assert.ok(generator.includes('return "draft-"'));
+  assert.ok(!generator.includes("getRandomValues"));
+  assert.ok(!generator.includes("serviceIdentity"));
+});
+
+test("SponsorBlock special segment formats match server validation", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.ok(source.includes('segment: [0, 0], category: category.value, actionType: type, description: ""'));
+  assert.ok(source.includes('segment: [video.currentTime, video.currentTime], category: "poi_highlight", actionType: type, description: ""'));
+  assert.ok(source.includes("description: \"\""));
+});
+
+test("SponsorBlock submissions use the local user ID and required segment fields", async () => {
+  const source = await read("src/background.js");
+  const start = source.indexOf("async function handleSponsorBlockSubmit");
+  const end = source.indexOf("async function handleSponsorBlockRequest", start);
+  const handler = source.slice(start, end);
+  assert.ok(handler.includes("userID: localUserId"));
+  assert.ok(handler.includes("segments, videoDuration: duration"));
+  assert.ok(handler.includes('userAgent: "YouTube-Master-Hub/0.1.0-dev.56"'));
+  assert.ok(!handler.includes("getPublicUserId(localUserId)"));
+  assert.ok(handler.includes("typeof item.description !== \"string\""));
+});
+
+test("SponsorBlock votes use the local user ID", async () => {
+  const source = await read("src/background.js");
+  const start = source.indexOf("async function handleSponsorBlockVote");
+  const end = source.indexOf("async function handleSponsorBlockSubmit", start);
+  const handler = source.slice(start, end);
+  assert.ok(handler.includes("userID: localUserId"));
+  assert.ok(!handler.includes("getPublicUserId(localUserId)"));
+});
+
+test("DeArrow submissions and votes use the local user ID and refresh cached branding", async () => {
+  const source = await read("src/background.js");
+  const start = source.indexOf("async function handleDeArrowSubmit");
+  const end = source.indexOf("async function handleDeArrowBrandingRequest", start);
+  const handler = source.slice(start, end);
+  assert.ok(handler.includes("userID: localUserId"));
+  assert.ok(!handler.includes("getPublicUserId(localUserId)"));
+  assert.ok(handler.includes("deArrowCache.delete(videoId)"));
+});
