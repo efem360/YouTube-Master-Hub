@@ -401,6 +401,7 @@
         ".form-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}",
         ".field{display:grid;gap:5px;min-width:0}",
         ".field.full{grid-column:1/-1}",
+        ".chapter-field[hidden]{display:none}",
         ".field label{color:#c0cee6;font-size:11.5px;font-weight:750}",
         ".field select,.field input{width:100%;max-width:none}",
         ".button-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}",
@@ -450,7 +451,7 @@
           '<nav class="tabs"><button class="tab active" data-tab="control" type="button">Kontrol</button><button class="tab" data-tab="submit" type="button">Bölüm öner</button><button class="tab" data-tab="categories" type="button">Kategoriler</button></nav>' +
           '<main class="content">' +
             '<section class="view" data-view="control"><div class="metric-grid"><div class="metric"><strong class="segment-count">0</strong><span>Bu videodaki işaretli bölüm</span></div><div class="metric"><strong>5 sn</strong><span>Geri alma süresi</span></div></div><h3 class="section-title">Atlama davranışı</h3><div class="control-row"><span class="control-label">Atlama modu<span class="control-hint">Bölümü otomatik geç veya önce onay iste</span></span><select class="skip-mode"><option value="auto">Otomatik</option><option value="manual">Manuel</option></select></div><div class="control-row"><span class="control-label">Atlama bildirimi<span class="control-hint">Geri alma ve bölüm değerlendirmesi</span></span><button class="switch notices" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi<span class="control-hint">İşaretli bölümleri renklerle göster</span></span><button class="switch preview" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Klavye kısayolları<span class="control-hint"><kbd class="kbd">Alt</kbd> + <kbd class="kbd">Shift</kbd> + S / Z</span></span><button class="switch shortcuts" type="button" aria-pressed="true"></button></div><div class="control-row"><span class="control-label">Zaman çizelgesi opaklığı</span><select class="preview-opacity"><option value="40">%40</option><option value="60">%60</option><option value="80">%80</option><option value="100">%100</option></select></div></section>' +
-            '<section class="view" data-view="submit" hidden><h3 class="section-title">Topluluğa bölüm önerisi</h3><p class="section-note">Başlangıç ve bitişi video oynatılırken işaretle. Göndermeden önce hazırladığın bölümleri kontrol et.</p><div class="form-grid"><div class="field"><label for="sb-category">Bölüm türü</label><select id="sb-category" class="submit-category"></select></div><div class="field"><label for="sb-action">İşlem</label><select id="sb-action" class="submit-action"><option value="skip">Atla</option><option value="mute">Sesi kapat</option><option value="full">Tam video</option><option value="poi">Önemli an</option><option value="chapter">Bölüm</option></select></div></div><div class="button-row"><button class="btn" type="button" data-mark="start">◉ Başlangıcı işaretle</button><button class="btn" type="button" data-mark="end">Bitişi işaretle</button><button class="btn" type="button" data-mark="now">Şu anki zaman</button></div><div class="draft-list"></div><div class="button-row"><button class="btn primary submit" type="button">↑ Öneriyi gönder</button><button class="btn danger clear-drafts" type="button">Taslağı temizle</button></div><div class="status submit-status" role="status" aria-live="polite"></div></section>' +
+            '<section class="view" data-view="submit" hidden><h3 class="section-title">Topluluğa bölüm önerisi</h3><p class="section-note">Başlangıç ve bitişi video oynatılırken işaretle. Göndermeden önce hazırladığın bölümleri kontrol et.</p><div class="form-grid"><div class="field"><label for="sb-category">Bölüm türü</label><select id="sb-category" class="submit-category"></select></div><div class="field"><label for="sb-action">İşlem</label><select id="sb-action" class="submit-action"><option value="skip">Atla</option><option value="mute">Sesi kapat</option><option value="full">Tam video</option><option value="poi">Önemli an</option><option value="chapter">Bölüm</option></select></div></div><div class="field full chapter-field" hidden><label for="sb-chapter">Bölüm başlığı</label><input id="sb-chapter" class="chapter-description" type="text" maxlength="200" placeholder="Örn. Giriş, soru-cevap, final" /></div><div class="button-row"><button class="btn" type="button" data-mark="start">◉ Başlangıcı işaretle</button><button class="btn" type="button" data-mark="end">Bitişi işaretle</button><button class="btn" type="button" data-mark="now">Şu anki zaman</button></div><div class="draft-list"></div><div class="button-row"><button class="btn primary submit" type="button">↑ Öneriyi gönder</button><button class="btn danger clear-drafts" type="button">Taslağı temizle</button></div><div class="status submit-status" role="status" aria-live="polite"></div></section>' +
             '<section class="view" data-view="categories" hidden><h3 class="section-title">Bölüm türleri</h3><p class="section-note">Atlanacak içerikleri seç. Renkler video çizgisindeki bölüm işaretlerinde kullanılır.</p><div class="control-row"><span class="control-label">Hazır profil</span><select class="category-preset"><option value="sponsor">Yalnızca sponsor</option><option value="all">Tüm kategoriler</option><option value="custom">Özel seçim</option></select></div><div class="category-list"></div></section>' +
           '</main><footer class="footer"><span>YTMH · SponsorBlock entegrasyonu</span><span><kbd class="kbd">Alt+Shift+S</kbd> Atla · <kbd class="kbd">Z</kbd> Geri al</span></footer></section>';
       shadow.append(style, root);
@@ -462,6 +463,11 @@
       const status = q(".submit-status");
       const category = q(".submit-category");
       const actionType = q(".submit-action");
+      const chapterDescription = q(".chapter-description");
+      const chapterField = q(".chapter-field");
+      const syncChapterField = () => { chapterField.hidden = actionType.value !== "chapter"; };
+      actionType.addEventListener("change", syncChapterField);
+      syncChapterField();
       const record = q('[data-mark="start"]');
       const submit = q(".submit");
       const draftList = q(".draft-list");
@@ -480,7 +486,8 @@
           label.textContent = (CATEGORY_LABELS[item.category] || item.category) + " · " +
             (item.actionType === "poi" ? item.segment[0].toFixed(1) + " sn" :
               item.actionType === "full" ? "Tam video" :
-              item.segment[0].toFixed(1) + "–" + item.segment[1].toFixed(1) + " sn");
+              item.segment[0].toFixed(1) + "–" + item.segment[1].toFixed(1) + " sn") +
+            (item.description ? " · " + item.description : "");
           const remove = document.createElement("button");
           remove.type = "button"; remove.textContent = "×"; remove.title = "Taslağı kaldır";
           remove.addEventListener("click", () => { draftSegments.splice(index, 1); updateDrafts(); });
@@ -594,7 +601,10 @@
         if (endTime <= startTime) return setStatus("Bitiş, başlangıçtan sonra olmalı.");
         submissionStart = null;
         record.textContent = "◉ Başlangıcı işaretle";
-        draftSegments.push({ UUID: submissionSegmentUUID || uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type, description: "" });
+        const description = type === "chapter" ? chapterDescription.value.trim() : "";
+      if (type === "chapter" && !description) return setStatus("Bölüm başlığını yaz.");
+      draftSegments.push({ UUID: submissionSegmentUUID || uuid, segment: [startTime, endTime], category: type === "chapter" ? "chapter" : category.value, actionType: type, description });
+      if (type === "chapter") chapterDescription.value = "";
         submissionSegmentUUID = "";
         setStatus("Bölüm taslağa eklendi · " + startTime.toFixed(1) + "–" + endTime.toFixed(1) + " sn");
         updateDrafts();
@@ -608,7 +618,7 @@
         if (!video || !Number.isFinite(video.currentTime)) return setStatus("Oynatıcı zamanı okunamadı.");
         setStatus("Geçerli oynatma zamanı: " + video.currentTime.toFixed(2) + " sn");
       });
-      q(".clear-drafts").addEventListener("click", () => { draftSegments = []; submissionStart = null; submissionSegmentUUID = ""; record.textContent = "◉ Başlangıcı işaretle"; updateDrafts(); setStatus("Taslak temizlendi."); });
+      q(".clear-drafts").addEventListener("click", () => { draftSegments = []; submissionStart = null; submissionSegmentUUID = ""; chapterDescription.value = ""; record.textContent = "◉ Başlangıcı işaretle"; updateDrafts(); setStatus("Taslak temizlendi."); });
       submit.addEventListener("click", async () => {
         if (!draftSegments.length || !video || !Number.isFinite(video.duration) || video.duration <= 0) {
           return setStatus("Önce gönderilecek bir bölüm işaretle.");
