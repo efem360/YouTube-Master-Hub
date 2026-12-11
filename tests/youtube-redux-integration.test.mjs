@@ -154,7 +154,7 @@ test("Eski YouTube Arayüzü settings do not reload the page and card clicks do 
   assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
   assert.match(panel, /setting\.type === "action"/);
   assert.doesNotMatch(moduleBlock, /key: "setupGuide"|label: "Kurulum Rehberi"/);
-  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"\]\.includes\(item\.key\)/);
+  assert.match(moduleBlock, /"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon", "altUploadIcon", "extraComments"\]\.includes\(item\.key\)/);
 });
 
 test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
@@ -338,7 +338,7 @@ test("remaining avatar-shape preferences are standalone modules with legacy migr
     }
     assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
   }
-  assert.ok(reduxSource.includes('"hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideVoiceSearch", "classicLogoChoice", "favicon", "altUploadIcon", "extraComments"].includes(item.key)'));
 });
 
 
