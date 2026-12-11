@@ -119,6 +119,8 @@
       globalThis.YTMH.createHideDislikeButtonModule(storage),
       globalThis.YTMH.createHideDownloadButtonModule(storage),
       globalThis.YTMH.createHideVoiceSearchModule(storage),
+      globalThis.YTMH.createLegacyUploadIconModule(storage),
+      globalThis.YTMH.createLegacyCommentViewModule(storage),
       globalThis.YTMH.createYouTubeReduxModule(storage),
       globalThis.YTMH.createViewerModeModule(),
       globalThis.YTMH.createHideCommentsModule(storage),

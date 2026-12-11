@@ -170,7 +170,7 @@
   function createYouTubeReduxModule(storage) {
     let current = { ...REDUX_DEFAULTS };
     let running = false;
-    const settings = REDUX_SETTING_DEFS.filter(item => !["completedSettingsTutorial", "showChangelog", "hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)).map(item => ({
+    const settings = REDUX_SETTING_DEFS.filter(item => !["completedSettingsTutorial", "showChangelog", "hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon", "altUploadIcon", "extraComments"].includes(item.key)).map(item => ({
       ...item,
       description: REDUX_SETTING_DESCRIPTIONS[item.key] || item.description,
       options: item.options?.map(option => ({...option}))
@@ -2097,27 +2097,7 @@ function addCustomStyles() {
 			content: 'Published on ';
 		}
 		`,
-		altUploadIcon: `
-		#end ytd-button-renderer:first-child button {
-			background: none;
-			padding: 0;
-		}
-		#end ytd-button-renderer:first-child span[role="text"] {
-			display: none;
-		}
-		#end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {
-			content: url('${browser.runtime.getURL('/images/old-upload.svg')}') !important;
-			filter: contrast(0.25);
-			height: 20px;
-			width: 17px;
-		}
-		ytd-masthead[dark] #end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {
-			content: url('${browser.runtime.getURL('/images/old-upload-dark.svg')}') !important;
-			filter: contrast(1);
-			height: 20px;
-			width: 17px;
-		}
-		`,
+		altUploadIcon: "",
 		extraChannel: `
 		[page-subtype="channels"] #header.ytd-browse {
 			max-width: var(--ytd-grid-max-width) !important;
@@ -2762,199 +2742,7 @@ function addCustomStyles() {
 			border-radius: 0% !important;
 		}
 		`,
-		extraComments: `
-		ytd-comment-view-model #content-text {
-			line-height: 17px !important;
-		}
-		#placeholder-area.ytd-comment-simplebox-renderer {
-			border: 1px solid #909090 !important;
-			min-height: 30px;
-		}
-		#placeholder-area.ytd-comment-simplebox-renderer,
-		#commentbox #creation-box {
-			margin-right: 40px;
-			border-radius: 0 4px 4px 4px;
-			padding: 10px 10px;
-			transform: translate(0);
-		}
-		#placeholder-area.ytd-comment-simplebox-renderer::before {
-			content: url('${browser.runtime.getURL('/images/comment-corner-placeholder.svg')}');
-			position: absolute;
-			left: -12px;
-			top: -1px;
-			z-index: 1;
-		}
-		#commentbox #creation-box::before {
-			content: url('${browser.runtime.getURL('/images/comment-corner.svg')}');
-			position: absolute;
-			left: -12px;
-			top: -1px;
-			z-index: 1;
-		}
-		html[dark] #placeholder-area.ytd-comment-simplebox-renderer::before {
-			content: url('${browser.runtime.getURL('/images/comment-corner-placeholder-dark.svg')}');
-			position: absolute;
-			left: -12px;
-			top: -1px;
-			z-index: 1;
-		}
-		html[dark] #commentbox #creation-box::before {
-			content: url('${browser.runtime.getURL('/images/comment-corner-dark.svg')}');
-			position: absolute;
-			left: -12px;
-			top: -1px;
-			z-index: 1;
-		}
-		#commentbox #creation-box {
-			min-height: 50px;
-			margin-bottom: 10px;
-			border: 1px solid #1b7fcc !important;
-		}
-		#commentbox #footer {
-			margin-right: 40px;
-		}
-		#commentbox .underline {
-			display: none;
-		}
-		#commentbox #cancel-button yt-button-shape > button,
-		#commentbox #submit-button yt-button-shape > button {
-			max-height: 30px;
-			padding: 10px 10px;
-			border-radius: 2px;
-			text-transform: capitalize;
-			font-size: 12px;
-		}
-		#commentbox #cancel-button yt-button-shape {
-			background-color: #fafafa;
-			border: 1px solid #d3d3d3;
-		}
-		#commentbox #cancel-button yt-button-shape:hover {
-			background-color: #eaeaea;
-		}
-		html[dark] #commentbox #cancel-button yt-button-shape {
-			background-color: #909090;
-			border: 1px solid #909090;
-			color: white !important;
-		}
-		html[dark] #commentbox #cancel-button yt-button-shape:hover {
-			background-color: #999999;
-			border: 1px solid #999999;
-		}
-		#commentbox #submit-button yt-button-shape {
-			background-color: #88bce2;
-			border: 1px solid #97beda;
-		}
-		#commentbox #submit-button yt-button-shape > button,
-		html[dark] #commentbox #submit-button yt-button-shape > button {
-			color: white !important;  
-		}
-		html[dark] #commentbox #submit-button yt-button-shape {
-			background-color: #909090;
-			border: 1px solid #909090;
-		}
-		#commentbox #submit-button yt-button-shape > button:hover {
-			background-color: #72a6cc;
-			cursor: pointer;
-		}
-		html[dark] #commentbox #submit-button yt-button-shape:hover {
-			background-color: #999999;
-		}
-		#count.ytd-comments-header-renderer yt-formatted-string {
-			display: flex;
-			flex-direction: row-reverse;
-			font-size: 14px;
-			text-transform: uppercase;
-		}
-		#count.ytd-comments-header-renderer yt-formatted-string span:last-child::after {
-			content: '•';
-			margin: 0 5px;
-		}
-		#vote-count-middle {
-			order: 2;
-			margin-top: 0px !important;
-			margin-right: 0px !important;
-		}
-		#like-button {
-			order: 3;
-			margin-left: 0px !important;
-		}
-		#dislike-button {
-			order: 4;
-		}
-		.ytSubThreadSubThreadContent {
-			margin-top: 0 !important;
-		}
-		#reply-button-end yt-button-shape > button {
-			padding-left: 0;
-			justify-content: left;
-			padding-right: 4px !important;
-			min-width: fit-content !important;
-		}
-		html:not([dark]) #reply-button-end yt-button-shape > button {
-			color: #909090;
-		}
-		#reply-button-end yt-button-shape span {
-			text-transform: capitalize;
-			font-weight: normal;
-		}
-		#reply-button-end yt-button-shape span::after {
-			content: '•';
-			margin: 0 5px;
-		}
-		#comments #sort-menu #label.yt-dropdown-menu {
-			box-sizing: border-box;
-			background: #f8f8f8;
-			color: #333;
-			height: 28px;
-			border: solid 1px transparent;
-			border-color: #d3d3d3;
-			padding: 0 10px;
-			outline: 0;
-			font-weight: 500;
-			font-size: 11px;
-			border-radius: 2px;
-			box-shadow: 0 1px 0 rgb(0 0 0 / 5%);
-			display: flex;
-   			align-items: center;
-		}
-		#comments #sort-menu #label.yt-dropdown-menu:hover {
-			background-color: #f0f0f0;
-		}
-		html[dark] #comments #sort-menu #label.yt-dropdown-menu {
-			border-color: #909090 !important;
-    		background: #222222 !important;
-    		color: white !important;
-		}
-		html[dark] #comments #sort-menu #label.yt-dropdown-menu:hover {
-			background-color: #505050 !important;
-		}
-		#comments #sort-menu yt-sort-filter-sub-menu-renderer #icon-label {
-			text-transform: none;
-			font-weight: normal;
-			display: flex;
-			align-items: center;
-			font-size: 13px;
-		}
-		#comments #sort-menu yt-sort-filter-sub-menu-renderer #icon-label::after {
-			content: '';
-			margin-top: -3px;
-			margin-left: 5px;
-			border: 1px solid transparent;
-			border-top-color: #333;
-			border-width: 4px 4px 0;
-			width: 0;
-			height: 0;
-		}
-		html[dark] #comments #sort-menu yt-sort-filter-sub-menu-renderer #icon-label::after {
-			border-top-color: white;
-		}
-		#comments #sort-menu yt-sort-filter-sub-menu-renderer #label-icon {
-			display: none;
-		}
-		#comments #title #count {
-			margin: 0 16px 0 0 !important;
-		}
-		`,
+		extraComments: "",
 		trimSubs: `
 		#info #owner-sub-count,
 		#reduxSubDiv > #owner-sub-count {

@@ -83,6 +83,8 @@
         "src/modules/anti-translate.js",
         "src/modules/hide-community-posts.js",
         "src/modules/hide-feed-ads.js",
+        "src/modules/legacy-upload-icon.js",
+        "src/modules/legacy-comment-view.js",
         "src/modules/youtube-redux.js",
         "src/content/panel.js",
         "src/content/entry.js"
