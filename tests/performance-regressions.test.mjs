@@ -153,3 +153,16 @@ test("module restore loads independent settings concurrently before ordered star
   const startedIndexes = events.map((value, index) => value.startsWith("started:") ? index : -1).filter(index => index >= 0);
   assert.ok(Math.max(...loadedIndexes) < Math.min(...startedIndexes));
 });
+
+
+test("panel dragging caches geometry and avoids layout reads during pointer movement", async () => {
+  const panel = await read("src/content/panel.js");
+  const drag = panel.slice(panel.indexOf('head.addEventListener("pointerdown"'), panel.indexOf('head.addEventListener("pointerup"'));
+  assert.match(drag, /getBoundingClientRect\(\)/);
+  assert.match(drag, /panelWidth: rect\.width/);
+  assert.match(drag, /viewportWidth: window\.innerWidth/);
+  assert.match(drag, /clampPanelPosition\(dragState\.left \+ deltaX, dragState\.top \+ deltaY, dragState\.bounds\)/);
+  assert.doesNotMatch(drag, /panel\.offsetWidth|panel\.offsetHeight/);
+  assert.match(drag, /panel\.style\.willChange = "transform"/);
+  new vm.Script(panel);
+});
