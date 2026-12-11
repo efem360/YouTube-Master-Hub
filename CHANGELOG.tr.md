@@ -1,3 +1,10 @@
+## 0.1.0-dev.51 — Eski YouTube Arayüzü DOM ve eklenti yaşam döngüsü düzeltmeleri
+
+- Alternatif metin ayarı artık yorum alanını değil, gerçek Kaydet/Ekle düğmesinin metin düğümünü bekler; düğüm henüz oluşmamışsa null erişimi yapmaz.
+- Eklenti güncellemesi veya yeniden yüklenmesi sırasında geçersizleşen runtime/storage bağlamı entegrasyon callback'lerinde güvenli biçimde ele alınır.
+- Abone ve görüntülenme sayısı işlevleri YouTube SPA geçişlerinde eksik veya yeniden oluşturulan DOM öğelerine karşı korumalıdır.
+- Gerçek YouTube tarayıcı testi henüz yapılmamıştır.
+
 ## 0.1.0-dev.50 — Eski YouTube Arayüzü kontrol merkezi tasarımı
 
 - Eski YouTube Arayüzü ayarları yatay ve sıkışık sekmeler yerine sabit, okunabilir bir kategori gezinmesine taşındı.
