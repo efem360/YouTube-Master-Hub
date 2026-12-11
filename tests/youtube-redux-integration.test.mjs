@@ -188,3 +188,14 @@ test("Eski YouTube Arayüzü has a structured, responsive category control cente
     assert.ok(panel.includes(category), "missing category " + category);
   }
 });
+
+test("Eski YouTube Arayüzü handles missing action buttons and invalidated extension contexts", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.ok(source.includes("if (!saveButton || !saveButton.isConnected) return false;"));
+  assert.ok(source.includes("waitForElement('#above-the-fold #flexible-item-buttons button .ytSpecButtonShapeNextButtonTextContent'"));
+  assert.ok(source.includes("const isInvalidExtensionContext = error =>"));
+  assert.ok(source.includes("if (isInvalidExtensionContext(error)) return Promise.resolve();"));
+  assert.ok(source.includes("if (!subString || !channelElement) return;"));
+  assert.ok(source.includes("if (reduxViewsTrimmed || !views) return;"));
+  assert.ok(source.includes("!reduxViewsTrimmed.isConnected"));
+});
