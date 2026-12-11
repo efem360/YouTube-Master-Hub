@@ -73,7 +73,7 @@ test("Community submissions identify the installed extension and its manifest ve
 test("SponsorBlock send button reaches the real API POST handler", async () => {
   const moduleSource = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
-  assert.ok(moduleSource.includes('type: "YTMH_SPONSORBLOCK_SUBMIT"'));
+  assert.ok(moduleSource.includes('const SUBMIT_MESSAGE = "YTMH_SPONSORBLOCK_SUBMIT"'));
   assert.ok(background.includes('fetch("https://sponsor.ajay.app/api/skipSegments"'));
   assert.ok(background.includes('method: "POST"'));
   assert.ok(background.includes("if (!response.ok)"));
