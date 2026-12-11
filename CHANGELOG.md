@@ -13,7 +13,14 @@
 - Clicking a setting card or its caption only displays its explanation. Only the actual checkbox hit target changes the setting, including ad-protection options.
 - Category DOM is created once and cached, avoiding repeated control reconstruction during navigation.
 - Panel dragging applies the latest coalesced pointer position in an animation frame; compositor promotion starts only after an actual drag and is cleaned up on lost pointer capture.
-- The ad-filter engine itself was not changed in this patch; the oversized label hit target that could accidentally disable its settings was corrected.
+- Distributed Eski YouTube Arayüzü settings into the main panel sections: player/watch-page settings under Player, subscriber avatar/count and Join-button settings under Subscription Settings, layout and information presentation under Appearance and personalization, and element hiding/filtering under Content control. Remaining advanced/filter-bar options stay under Personalization.
+- The Eski YouTube Arayüzü master switch remains single and authoritative; the four additional category views configure the same module without creating duplicate module toggles. Nested category menus are removed.
+- Clicking a setting card or its caption only displays the explanation. The actual switch track and thumb form the only toggle hit target.
+- YouTube Ad Protection is now enabled by default on fresh installs. Previously saved enabled/disabled user choices remain unchanged.
+- The page-world response filter now sends a readiness acknowledgement. The panel reports actual player-filter and dynamic network-rule status separately from modified-response counters.
+- There is no GitHub tag or branch for dev.49; it exists as a changelog entry. The ad-filter implementation files were unchanged from the dev.41 baseline through the pre-patch dev.53 branch. This update changes activation default and readiness reporting, not the response-pruning algorithm.
+- CI [48860186366](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860186366) passed 234/234 tests, static checks, Chrome/Firefox builds and both artifact uploads.
+- Live YouTube preroll acceptance remains outstanding.
 - Live YouTube acceptance remains outstanding.
 
 ## 0.1.0-dev.41 — Anti-Translate / preserve original content
