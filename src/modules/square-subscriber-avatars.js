@@ -35,11 +35,11 @@
 
     return {
       id: "square-subscriber-avatars",
-      label: "Abone Avatarlarını Kare Yap",
+      label: "Abone Olduklarının Avatarını Kare Yap",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.54",
-      description: "Abonelikler ve kanal listesindeki avatarları kare biçimde gösterir.",
-      details: "Eski YouTube Arayüzü modülünden bağımsız çalışır. Kapatıldığında yalnızca kendi stilini kaldırır; sayfayı yenilemez.",
+      description: "Abone olduğun kanalların avatarlarını abonelik listesinde kare biçimde gösterir.",
+      details: "Abone olduğun kanalların avatarlarını abonelik listesinde kare biçimde gösterir.",
       defaultEnabled: false,
       storageKeys: [LEGACY_SETTINGS_KEY],
       loadSettings,
