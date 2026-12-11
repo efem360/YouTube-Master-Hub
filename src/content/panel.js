@@ -1673,6 +1673,28 @@
       if (changed) onVisibilityChange(next);
     };
 
+    // Uzantı yeniden yüklenirse eski content-script depolama bağlamı geçersizleşebilir.
+    // Yalnızca zararsız panel konumu için origin-local fallback kullanılır.
+    const PANEL_POSITION_FALLBACK_KEY = "ytmh.panel.position.fallback.v1";
+    const readPanelPositionFallback = () => {
+      try {
+        const value = JSON.parse(localStorage.getItem(PANEL_POSITION_FALLBACK_KEY) || "null");
+        return value && Number.isFinite(value.left) && Number.isFinite(value.top) ? value : null;
+      } catch { return null; }
+    };
+    const writePanelPositionFallback = value => {
+      try {
+        localStorage.setItem(PANEL_POSITION_FALLBACK_KEY, JSON.stringify({
+          left: Math.round(value.left),
+          top: Math.round(value.top)
+        }));
+        return true;
+      } catch { return false; }
+    };
+    const clearPanelPositionFallback = () => {
+      try { localStorage.removeItem(PANEL_POSITION_FALLBACK_KEY); } catch {}
+    };
+
     // Panel başlığından sürükleme; konum uzantı depolamasında kalıcı tutulur.
     let dragState = null;
     let dragFrame = 0;
@@ -1737,8 +1759,19 @@
       panel.style.top = finalPosition.top + "px";
       panel.style.right = "auto";
       panel.style.bottom = "auto";
-      try { await storage?.set("panel.position", { left: Math.round(finalPosition.left), top: Math.round(finalPosition.top) }); }
-      catch (error) { console.warn("[YTMH] panel position could not be saved:", error); }
+      const position = { left: Math.round(finalPosition.left), top: Math.round(finalPosition.top) };
+      try {
+        await storage?.set("panel.position", position);
+        clearPanelPositionFallback();
+      } catch (error) {
+        if (isInvalidExtensionContext(error)) {
+          if (writePanelPositionFallback(position)) {
+            setStatus("Uzantı yeniden yüklenmiş; panel konumu yerel olarak saklandı. Uzantı iletişimini yenilemek için YouTube sekmesini yenileyin.");
+          }
+        } else {
+          console.warn("[YTMH] panel position could not be saved:", error);
+        }
+      }
     };
     head.addEventListener("pointerup", finishPanelDrag);
     head.addEventListener("pointercancel", finishPanelDrag);
@@ -1759,7 +1792,17 @@
 
     (async () => {
       try {
-        const savedPosition = await storage?.get("panel.position", null);
+        let savedPosition = await storage?.get("panel.position", null);
+        const fallbackPosition = readPanelPositionFallback();
+        if (!savedPosition && fallbackPosition) {
+          savedPosition = fallbackPosition;
+          try {
+            await storage?.set("panel.position", fallbackPosition);
+            clearPanelPositionFallback();
+          } catch (error) {
+            if (!isInvalidExtensionContext(error)) console.warn("[YTMH] fallback panel position migration failed:", error);
+          }
+        }
         if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
           const restored = clampPanelPosition(savedPosition.left, savedPosition.top);
           panel.style.left = restored.left + "px";
