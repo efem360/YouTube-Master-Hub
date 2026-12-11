@@ -1,7 +1,8 @@
 # Dev.54 — Eski YouTube Arayüzü modülerleştirme envanteri
 
-> Durum: Tasarım / kaynak kodu denetimi. Bu belge, envanterin yanı sıra Dev.54 dalında başlayan ilk modül ayrıştırma değişikliğini de kaydeder; tüm 76 ayarın taşınması veya testlerin tamamlanması anlamına gelmez.
-> Kaynak: `src/modules/youtube-redux.js`, Dev.53 dalı `feature/dev53-redux-performance-panel-polish`.
+> Güncel durum (12.12.2026): Dev.54–Dev.56 kaynak değişiklikleri PR #13 ile `main` dalına birleştirildi; güncel sürüm `0.1.0-dev.56`. Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır.
+> Bu belge hem tarihsel sınıflandırmayı hem de Dev.56'ya kadar tamamlanan ilk ayrıştırma dilimini kaydeder. 76 ayarın tamamı bağımsız modüllere taşınmış değildir: sekiz seçenek bağımsız modüllere, logo/favikon tek modüle ayrıldı; kalan ayarlar Redux modülünde tutulur.
+> Kaynak: `src/modules/youtube-redux.js` ve `src/modules/` içindeki güncel modüller (`main`).
 > Kapsam: Kullanıcıya sunulan 76 ayar. `completedSettingsTutorial` ve `showChangelog` kullanıcı özelliği değil, yardımcı kayıtlar olduğundan sayım dışıdır.
 
 ## Hedef mimari
@@ -179,4 +180,4 @@ Bu ilk modül yalnızca CSS ekleyip kaldırır; YouTube SPA içeriği değişti�
 - İndir seçeneği güncel YouTube menü öğesi `ytd-menu-service-item-download-renderer` üzerinden de hedeflenir.
 - Abone avatarı modülünün kullanıcıya görünen adı ve açıklaması düzeltildi.
 - Yeni modül kartlarının açıklamaları yalnızca özelliğin kullanıcıya sağladığı sonucu anlatır.
-- 76 eski ayarın hiçbirinin silinmediği teyit edildi: sekiz seçenek bağımsız modüllere, logo/favikon seçenekleri tek Logo Değiştirici modülüne taşındı; kalan ayarlar eski arayüz modülünde tutulur.
+- 76 eski ayarın hiçbirinin silinmediği teyit edildi: sekiz seçenek bağımsız modüllere, logo/favikon seçenekleri tek “YouTube Logo Değiştir” modülüne taşındı; kalan ayarlar eski arayüz modülünde tutulur.
