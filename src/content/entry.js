@@ -148,8 +148,9 @@
       (id, enabled) => manager.setEnabled(id, enabled),
       storage,
       async (id, key, value) => {
-        await manager.configure(id, key, value);
+        const result = await manager.configure(id, key, value);
         panel?.updateModules?.(manager.list());
+        return result;
       },
       BUILD_VERSION,
       applyHubState,
