@@ -1,3 +1,11 @@
+## 0.1.0-dev.50 — Eski YouTube Arayüzü kontrol merkezi tasarımı
+
+- Eski YouTube Arayüzü ayarları yatay ve sıkışık sekmeler yerine sabit, okunabilir bir kategori gezinmesine taşındı.
+- Kategoriler kullanım akışına göre sıralandı: Başlangıç, Görünüm, Oynatıcı, Video bilgileri, İçerik filtreleri, Diğer ve Gelişmiş.
+- Her kategoriye ikon ve ayar sayısı eklendi; seçili kategori görsel olarak belirginleştirildi.
+- Ayar kartları, anahtarlar ve seçim alanları daha rahat tıklanabilir ve okunabilir hale getirildi.
+- Dar ekranlarda kategori gezinmesi üstte sarılabilir düzene geçer.
+
 ## 0.1.0-dev.49 — Ayar kartı davranışı, rehber ve YouTube DOM hata düzeltmeleri
 
 - Eski YouTube Arayüzü ayar kartına tıklamak artık ayarı değiştirmez; yalnızca açıklamasını gösterir. Ayar yalnızca kendi anahtarına/seçim alanına müdahale edildiğinde değişir.
