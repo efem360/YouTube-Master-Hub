@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   globalThis.YTMH = globalThis.YTMH || {};
-  globalThis.YTMH.version = "0.1.0-dev.55";
+  globalThis.YTMH.version = "0.1.0-dev.56";
 
   // Counts observers created in this extension content-script world only.
   const NativeMutationObserver = globalThis.MutationObserver;
