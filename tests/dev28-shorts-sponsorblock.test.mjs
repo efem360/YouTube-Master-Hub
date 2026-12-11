@@ -284,7 +284,7 @@ test("DeArrow accepts title and timestamped thumbnail submissions through the ba
   assert.match(background, /handleDeArrowSubmit/);
   assert.match(background, /getPublicUserId\(localUserId\)/);
   assert.match(background, /api\/branding/);
-  assert.match(background, /userID: publicUserId, videoID: videoId/);
+  assert.match(background, /userID: localUserId, videoID: videoId/);
   assert.match(background, /thumbnail\.timestamp >= duration/);
   new vm.Script(source);
   new vm.Script(background);
@@ -315,7 +315,7 @@ test("DeArrow casual votes use the upstream casual endpoint and local identity",
   assert.match(source, /Casual -1/);
   assert.match(background, /handleDeArrowCasualVote/);
   assert.match(background, /api\/casual/);
-  assert.match(background, /userID: publicUserId, videoID: videoId, categories, downvote, title/);
+  assert.match(background, /userID: localUserId, videoID: videoId, categories, downvote, title/);
   assert.match(background, /new Set\(\["funny", "creative", "clever", "descriptive", "other"\]\)/);
   new vm.Script(source);
   new vm.Script(background);
