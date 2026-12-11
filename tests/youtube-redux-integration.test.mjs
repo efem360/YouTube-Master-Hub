@@ -29,8 +29,9 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   assert.ok(match, "Redux setting definition array must be present");
   const settings = JSON.parse(match[1]);
   const keys = settings.map(setting => setting.key);
-  assert.equal(settings.length, 78);
+  assert.equal(settings.length, 77);
   assert.equal(new Set(keys).size, keys.length);
+  assert.ok(!keys.includes("hideJoinButton"), "join-button ownership must be moved to its own module");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -263,4 +264,27 @@ test("standard module settings share the polished program-like card treatment", 
   assert.ok(panel.includes(".setting-row:hover"));
   assert.ok(panel.includes("min-height:40px; padding:7px 9px"));
   assert.ok(panel.includes(".setting-row:focus-within"));
+});
+
+
+test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-setting migration", async () => {
+  const [moduleSource, reduxSource, entry, chrome, firefox] = await Promise.all([
+    read("src/modules/hide-join-button.js"),
+    read("src/modules/youtube-redux.js"),
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse)
+  ]);
+  assert.match(moduleSource, /id: "hide-join-button"/);
+  assert.match(moduleSource, /module\\.hide-join-button\\.enabled/);
+  assert.match(moduleSource, /legacy\\?\.hideJoinButton === true/);
+  assert.match(moduleSource, /function start\(\)/);
+  assert.match(moduleSource, /function stop\(\)/);
+  assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
+  assert.match(reduxSource, /normalizedSettings\.hideJoinButton = false/);
+  assert.match(reduxSource, /"hideJoinButton"\]\.includes\(item\.key\)/);
+  assert.match(entry, /createHideJoinButtonModule\(storage\)/);
+  for (const manifest of [chrome, firefox]) {
+    assert.ok(manifest.content_scripts[0].js.includes("src/modules/hide-join-button.js"));
+  }
 });
