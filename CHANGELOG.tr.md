@@ -1,3 +1,12 @@
+## 0.1.0-dev.53 — Redux performans ve panel deneyimi
+
+- Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması kapalıdır; mevcut kullanıcı tercihleri korunur.
+- Otomatik onay 500 ms polling yerine yalnızca YouTube açılır pencere alanını izleyen MutationObserver kullanır; gözlemci SPA gezinmesinde temizlenir.
+- Oynatma listesi sıralaması yalnızca ana sayfa alt ağacını izler, 6 saniyede sessizce vazgeçer.
+- Panel içi ayar kartları açıklama gösterir; Eski YouTube Arayüzü kategori gezinmesi yatay baloncuklara, ayarlar açıklamalı iki sütunlu kartlara dönüştürüldü.
+- Runtime, panel, entry ve package sürüm işaretleri dev.53 ile eşitlendi.
+- Regresyon testleri eklendi. CI ve canlı Chrome/Firefox kabulü bu dal için henüz doğrulanmadı.
+
 ## 0.1.0-dev.52 — Harici beğenmeme uyumluluğu bekleme düzeltmesi
 
 - Harici beğenmeme eklentisiyle uyumluluk seçeneği etkin olsa bile eklenti kurulu değilse 20 saniyelik bekleme artık gereksiz konsol uyarısı üretmez.

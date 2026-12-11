@@ -4,6 +4,10 @@
 **Güncel proje temeli:** dev.41 · `main` · PR #8 10.12.2026 tarihinde birleştirildi. CI 48575074114: 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemeleri başarılı.  
 **Durum:** Bu belge tarihsel mimari araştırmasını korur; dev.41 kabulü veya güncel CPU profilinin tamamlandığını iddia etmez. Güncel açık işler [ROADMAP.tr.md](ROADMAP.tr.md), sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içindedir.
 
+## dev.53 — Redux vendor runtime performans notu
+
+Statik kaynak incelemesinde otomatik onayın 500 ms aralıkla çalışan timer kullandığı, ana sayfa playlist sıralamasının genel `waitForElement` varsayılanı nedeniyle 60 saniye bekleyebildiği görüldü. Yeni kurulumlarda iki ayar varsayılan kapalıya alındı. Otomatik onay popup köküne scoped MutationObserver ile taşındı; playlist beklemesi home subtree ve 6 saniye ile sınırlandı. Bu değişiklikler regresyon testleriyle denetlenir; CPU kazanımı canlı YouTube profilinde ölçülmeden kanıtlanmış sayılmaz.
+
 ## 1. Araştırma ölçütü
 
 Harici projeler şu ölçütlerle incelendi:

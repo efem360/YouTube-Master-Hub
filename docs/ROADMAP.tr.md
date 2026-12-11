@@ -1,10 +1,23 @@
 # Proje Yol Haritası
 
-**Son eşitleme:** 2026-12-10. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
+**Son eşitleme:** 2026-12-11. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-## Güncel temel — dev.41 (main)
+## Güncel temel — dev.53 (çalışma dalı)
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575662433](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575662433) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve artifact yüklemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır.
+
+- Redux otomatik onay ve oynatma listesi sıralaması yeni kurulumlarda varsayılan kapalıdır.
+- Otomatik onay popup kapsamlı observer kullanır; playlist sıralama beklemesi ana sayfaya sınırlandırılmış ve 6 saniyedir.
+- Panel kategori ve ayar kartı tasarımı dev.53 kapsamında yenilendi.
+- Dal CI'ı ve Chrome/Firefox canlı kabulü henüz tamamlanmadı.
+
+## Öncelik 0 — dev.53 kabul kapıları
+
+1. Eski YouTube Arayüzü modülünü açıp otomatik onay kapalıyken popup gözlemcisi kurulmadığını doğrula.
+2. Otomatik onayı açıp gerçek YouTube popup'ında yalnızca hedef onay penceresinin işlendiğini test et.
+3. Ana sayfa playlist sıralamasını aç; hedef seçici bulunmazsa 6 saniye sonunda observer kalmadığını doğrula.
+4. Redux kategorileri ve tüm modül kontrol kartlarında açıklama okunabilirliğini, dar panelde taşma olmadan test et.
+5. SPA geçişlerinde observer/timer sayılarının artmadığını performans tanılamasıyla doğrula.
 
 - Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Testleri statik kaynak kontrolleridir; Chrome/Firefox canlı kabulü beklemektedir.
 - dev.21 toolbar/import işaretleri kullanıcı testinde başarısızdı; sonraki kod düzeltmelerinden sonra tekrar kabul edildiğine dair kanıt yoktur.

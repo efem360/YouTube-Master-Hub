@@ -1,6 +1,14 @@
 # Geliştirme, Test ve CI
 
-> **Güncel geliştirme durumu (10.12.2026):** `main`, `0.1.0-dev.44` sürümündedir. [GitHub Actions CI #48609973811](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48609973811), `npm run check`, tüm Node testleri, Chrome/Firefox derlemeleri ve iki artifact yüklemesini başarıyla tamamladı. Gerçek Chrome/Firefox profillerinde canlı YouTube kabul testi ayrıca yapılmalıdır.
+> **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır.
+
+## dev.53 — Redux çalışma maliyeti ve panel düzeni
+
+- Yeni kurulumlarda `autoConfirm` ve `playlistsFirst` kapalıdır. Önceden kaydedilmiş kullanıcı tercihleri korunur.
+- Otomatik onay 500 ms polling yerine `ytd-popup-container` alt ağacını izler. Gözlemci ve yardımcı timer SPA gezinmesinde cleanup listesine kaydedilir.
+- Oynatma listesi sıralaması yalnızca ana sayfa kökünü izler; 6 saniyede sessizce sonlanır.
+- Redux kategorileri yatay, kompakt gezinme baloncuklarıdır. Ayar kartları kullanıcı dilinde kısa açıklama gösterir.
+- Bu dal için CI ve gerçek YouTube kabulü henüz doğrulanmadı.
 
 ## Araç çubuğu ikon yolu düzeltmesi — dev.44
 

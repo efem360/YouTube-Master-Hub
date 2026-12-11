@@ -1,3 +1,12 @@
+## 0.1.0-dev.53 — Redux performance and panel experience
+
+- Fresh installs now default Redux auto-confirm and home-page playlist sorting to off; previously saved user preferences are preserved.
+- Auto-confirm replaces its 500 ms polling loop with a popup-scoped MutationObserver and cleans it up during SPA navigation.
+- Playlist sorting observes only the home-page subtree and silently gives up after 6 seconds.
+- Module settings show readable inline explanations; Redux uses compact horizontal category pills and explained two-column setting cards.
+- Runtime, panel, entry and package version markers are aligned to dev.53.
+- Regression tests were added. CI and live browser acceptance for this branch are not yet verified.
+
 ## 0.1.0-dev.41 — Anti-Translate / preserve original content
 
 - Add the `anti-translate` module with five independent options: title, description, chapters, thumbnail and audio/auto-dubbing. The module and every option default to off.

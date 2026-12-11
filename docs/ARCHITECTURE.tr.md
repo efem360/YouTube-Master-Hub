@@ -33,6 +33,10 @@ YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, k�
 - **Storage adapter:** Tarayıcının yerel eklenti depolamasını kullanır; Tampermonkey GM API'lerine bağımlı değildir.
 - **Build layer:** Ortak kaynak kodunu Chrome ve Firefox için ayrı manifestlerle paketler.
 
+## Eski YouTube Arayüzü entegrasyon sınırı — dev.53
+
+YouTube Redux, lisansı ve kaynak atfı kayıtlı ayrı bir vendor runtime'dır. Ana modül kapalıyken runtime başlatılmaz. Yeni kurulumlarda sürekli çalışan veya geniş DOM alanı izleyen maliyetli alt özellikler varsayılan kapalı tutulur. Açık özellikler oluşturdukları observer, timer ve event listener kaynaklarını SPA gezinmesinde temizlemelidir. Popup izleme yalnızca `ytd-popup-container` köküne bağlanır; ana sayfa playlist beklemesi home subtree üzerinde ve 6 saniye ile sınırlıdır. Bu entegrasyonun vendor kodundan kaynaklanan istisnaları geliştirme belgesinde ayrıca tutulur.
+
 ## Modül sözleşmesi
 
 Her modül şu kuralları izlemelidir:

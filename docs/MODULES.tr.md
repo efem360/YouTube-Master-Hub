@@ -1,6 +1,14 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır.
+
+## dev.53 — Eski YouTube Arayüzü
+
+- Modül varsayılan olarak kapalı kalır. Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması da kapalıdır; daha önce kaydedilmiş tercihler korunur.
+- Otomatik onay açılırsa popup alanına bağlı MutationObserver kullanır; 500 ms sürekli sorgulama yapmaz.
+- Oynatma listesi sıralaması yalnızca ana sayfada, 6 saniyelik sınırlı beklemeyle çalışır.
+- Kategori gezinmesi yatay ve kompakt; ayar kartları kullanıcı dilinde kısa açıklamalıdır.
+- Durum: **Kod değişikliği ve regresyon testi eklendi; CI ve canlı tarayıcı kabulü bekliyor.**
 
 ## dev.23 performans hotfix durumu
 

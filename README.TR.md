@@ -45,4 +45,4 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-CI statik kontrolleri, otomatik testleri ve paket üretimini doğrular. Canlı YouTube kabulü ayrı izlenir; proje sahibi bu testleri Chrome ve Firefox üzerinde tamamladığını bildirmiştir.
+CI statik kontrolleri, otomatik testleri ve paket üretimini doğrular. Bu geliştirme dalında CI henüz doğrulanmamıştır. Canlı YouTube kabulü her özellik için ayrıca yapılmalıdır; otomatik test başarısı canlı çalışmayı kanıtlamaz.

@@ -1,6 +1,6 @@
 # Gelişmiş Kontrol Paneli — 78 Eklenti Kaynak Denetimi
 
-**Güncel proje temeli:** dev.41 `main` dalında; #8 numaralı PR 10.12.2026 tarihinde birleştirildi. Main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) 203/203 test ve iki tarayıcı derlemesini geçti. Bu belge tarihsel statik kaynak denetimidir; canlı uyumluluk kanıtı değildir. Bu belge tarihsel statik kaynak denetimidir; canlı uyumluluk kanıtı değildir. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
+**Güncel çalışma temeli:** **Güncel çalışma temeli:** `0.1.0-dev.53` · `feature/dev53-redux-performance-panel-polish` dalı · `main` / dev.52 tabanlı. Bu değişiklikler henüz main'e birleştirilmedi; CI ve canlı YouTube kabulü bu dal için ayrıca doğrulanmalıdır. Bu belge tarihsel statik kaynak denetimidir; canlı uyumluluk kanıtı değildir. [CHANGELOG.tr.md](../CHANGELOG.tr.md).
 
 
 > İnceleme tarihi: 2026-12-06. Bu belge kaynak kodundaki kayıtları, `_runtime` fonksiyonlarını ve görünen sayfa kapsamlarını statik olarak envanterler. YouTube üzerinde canlı çalışma testi yapılmış anlamına gelmez.

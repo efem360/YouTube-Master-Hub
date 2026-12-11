@@ -45,4 +45,4 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-CI verifies static checks, automated tests and package builds. Live YouTube acceptance is tracked separately; the project owner reports completing it in Chrome and Firefox.
+CI verifies static checks, automated tests and package builds. Live YouTube acceptance must be performed separately for each feature; automated tests do not prove live behavior.
