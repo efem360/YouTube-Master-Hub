@@ -179,13 +179,43 @@
       return parseDuration(durationElement?.textContent || "");
     }
 
+    function aleaRandom(seed) {
+      // Match DeArrow's official seedrandom.alea(videoID) result so clients
+      // without a submitted thumbnail choose the same deterministic frame.
+      let n = 0xefc8249d;
+      const mash = data => {
+        data = String(data);
+        for (let i = 0; i < data.length; i++) {
+          n += data.charCodeAt(i);
+          let h = 0.02519603282416938 * n;
+          n = h >>> 0;
+          h -= n;
+          h *= n;
+          n = h >>> 0;
+          h -= n;
+          n += h * 0x100000000;
+        }
+        return (n >>> 0) * 2.3283064365386963e-10;
+      };
+      let s0 = mash(" ");
+      let s1 = mash(" ");
+      let s2 = mash(" ");
+      const textSeed = String(seed);
+      s0 -= mash(textSeed); if (s0 < 0) s0 += 1;
+      s1 -= mash(textSeed); if (s1 < 0) s1 += 1;
+      s2 -= mash(textSeed); if (s2 < 0) s2 += 1;
+      let carry = 1;
+      return () => {
+        const value = 2091639 * s0 + carry * 2.3283064365386963e-10;
+        s0 = s1;
+        s1 = s2;
+        s2 = value - (carry = value | 0);
+        return s2;
+      };
+    }
+
     function deterministicRandomTime(id) {
-      let hash = 2166136261;
-      for (let i = 0; i < id.length; i++) {
-        hash ^= id.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      let value = (hash >>> 0) / 4294967296;
+      let value = aleaRandom(id)();
       if (value > 0.9) value -= 0.9;
       return value;
     }
