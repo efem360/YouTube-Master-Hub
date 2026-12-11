@@ -110,3 +110,11 @@ The module exposes five independent default-off options (title, description, cha
 Tests include focused resolver unit cases plus source assertions for the remaining module behavior; they do not execute the live YouTube DOM/player. Before acceptance, test each option in current Chrome/Firefox, including inverted default flags, Shorts, SPA video navigation, missing metadata, absent audio APIs, module stop/start and observer/timer cleanup. The standalone userscript/source mapping is still missing; locate the original input or document an explicit exception.
 
 See [CHANGELOG.md](../CHANGELOG.md) for the version history.
+
+## dev.53 panel feedback fixes
+
+- Removed short/truncated descriptions from inside module setting cards. Selecting a category bubble shows its category explanation, and selecting a setting bubble shows that setting's full description only in the `by Robot efem360` information area.
+- Reduced the legacy YouTube UI category navigation to two columns and tightened setting-card minimum height and padding.
+- Panel and viewport geometry is captured once on pointerdown. Pointermove no longer reads layout dimensions; movement uses `requestAnimationFrame` and `translate3d`.
+- CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) passed 235/235 tests, static checks, and Chrome/Firefox builds.
+- These changes do not replace live YouTube browser acceptance. Verify explanation selection, narrow panel widths and drag smoothness in the actual browser.
