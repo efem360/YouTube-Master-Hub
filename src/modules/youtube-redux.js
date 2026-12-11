@@ -3953,6 +3953,7 @@ function trimViews() {
 	const modifyViews = () => {
 		let views = document.querySelector('#redux-views-count') || document.querySelector('span.view-count:not(#redux-views-count-trimmed)');
 		let reduxViewsTrimmed = document.querySelector('#redux-views-count-trimmed');
+		if (!views || !reduxViewsTrimmed || !views.isConnected || !reduxViewsTrimmed.isConnected) return;
 		reduxViewsTrimmed.textContent = views.textContent.replace(/[^,.\d\s]/g,'').trim();
 	};
 
