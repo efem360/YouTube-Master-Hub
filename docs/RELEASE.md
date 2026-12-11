@@ -14,7 +14,7 @@ Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 
 ## Release lifecycle
 
-1. **Development:** implement features on a branch; static checks and tests are required.
+1. **Development:** routine work is committed directly to `main`; create a short-lived branch/PR only when parallel integration or an explicit review requirement makes it necessary. Static checks and tests are required.
 2. **Alpha:** architecture and primary flows exist, but known gaps remain.
 3. **Beta:** the target feature set is largely complete; regression and browser compatibility testing continue.
 4. **Release Candidate:** feature freeze; only release-blocking defects are fixed.
@@ -48,12 +48,10 @@ Do not describe dev.20 as release-ready until the CI workflow passes, both brows
 ## Branch model
 
 - `main`: integrated and release-ready code.
-- `feature/<name>`: feature development.
-- `fix/<name>`: normal defect correction.
-- `hotfix/<name>`: urgent stable-release correction.
-- `release/<version>`: release-candidate stabilization.
+- `main`: the single active development and integration branch.
+- Temporary branches and PRs are exceptional, not the default workflow; close them after integration.
 
-Avoid unnecessary branches; a separate develop branch is useful only when parallel integration requires it.
+Do not maintain a permanent develop branch or parallel feature branches.
 
 ## Changelog
 
