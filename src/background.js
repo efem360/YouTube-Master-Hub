@@ -419,7 +419,7 @@
         headers: { Accept: "application/json", "Content-Type": "application/json" },
         body: JSON.stringify({
           userID: localUserId, videoID: videoId, categories, downvote, title,
-          userAgent: "YouTube-Master-Hub/0.1.0-dev.35"
+          userAgent: "YouTube-Master-Hub/0.1.0-dev.56"
         }),
         signal: controller.signal
       });

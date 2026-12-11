@@ -427,13 +427,13 @@
           if (fallbackLoaded) {
             record.originalShown = false;
             if (record.button) {
-              record.button.title = "DeArrow: cache görseli henüz hazır değil; YouTube otomatik kare görseli kullanılıyor";
+              record.button.title = "Önerilen görsel henüz hazır değil; videodan alınan kare gösteriliyor.";
             }
           } else {
             record.originalShown = true;
             restoreOriginalThumbnail(imageElement, record);
             if (record.button) {
-              record.button.title = "DeArrow: geçerli küçük resim üretilemedi; özgün görsel korunuyor";
+              record.button.title = "Önerilen görsel alınamadı; YouTube'un kendi görseli gösteriliyor.";
             }
           }
         }
@@ -451,7 +451,7 @@
       button.type = "button";
       button.className = "ytmh-dearrow-original";
       button.textContent = "↶";
-      button.title = "DeArrow: orijinal başlık ve küçük resmi göster";
+      button.title = "Özgün başlığı ve görseli göster";
       button.setAttribute("aria-label", button.title);
       button.style.cssText = "display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-inline-start:4px;padding:0;border:1px solid rgba(255,86,111,.38);border-radius:50%;background:rgba(255,70,98,.13);color:#ff7187;font:700 12px/1 Arial,sans-serif;opacity:.96;cursor:pointer;vertical-align:middle;";
       button.addEventListener("click", event => {
@@ -614,14 +614,14 @@
       }
       const launcher = document.createElement("button");
       launcher.type = "button";
-      launcher.textContent = "DeArrow +";
-      launcher.title = "DeArrow başlık/küçük resim önerisi gönder";
+      launcher.textContent = "Başlık/Görsel +";
+      launcher.title = "Topluluk için başlık veya görsel öner";
       launcher.style.cssText = "position:relative;right:auto;bottom:auto;z-index:1;margin-top:5px;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(18,25,38,.94);color:#fff;font:600 12px Roboto,Arial,sans-serif;cursor:pointer;";
       const panel = document.createElement("div");
       panel.hidden = false;
       panel.style.cssText = "position:relative;right:auto;bottom:auto;z-index:1;display:grid;gap:6px;width:100%;max-width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:#fff;box-shadow:none;font:10px/1.4 Roboto,Arial,sans-serif;";
       const heading = document.createElement("strong");
-      heading.textContent = "DeArrow önerisi gönder";
+      heading.textContent = "Topluluk önerisi gönder";
       heading.style.cssText = "display:block;margin:1px 0 2px;color:#dce7ff;font-size:9px;font-weight:800;";
       const title = document.createElement("input");
       title.type = "text";
@@ -658,9 +658,9 @@
         const duration = Number(activeVideo?.duration);
         const titleValue = title.value.trim();
         const timeValue = timestamp.value.trim() === "" ? null : Number(timestamp.value);
-        if (!titleValue && timeValue === null) { status.textContent = "Başlık veya küçük resim zamanı gir."; return; }
+        if (!titleValue && timeValue === null) { status.textContent = "Bir başlık yaz veya görselin alınacağı saniyeyi gir."; return; }
         if (titleValue.length > 200 || (timeValue !== null && (!Number.isFinite(timeValue) || timeValue < 0 || !Number.isFinite(duration) || timeValue >= duration))) {
-          status.textContent = "Başlık veya zaman damgası geçersiz.";
+          status.textContent = "Başlık veya görsel zamanı geçersiz.";
           return;
         }
         try {
@@ -676,7 +676,7 @@
             thumbnail: timeValue === null ? null : { timestamp: timeValue, original: false },
             videoDuration: duration
           });
-          if (!response?.ok) throw new Error(response?.error || "DeArrow önerisi gönderilemedi.");
+          if (!response?.ok) throw new Error(response?.error || "Öneri gönderilemedi.");
           status.textContent = "Öneri gönderildi.";
           cache.delete(videoId);
           restoreAll();
@@ -717,8 +717,8 @@
             thumbnail: item.original ? { original: true } : { timestamp: Number(item.timestamp), original: false },
             videoDuration: Number(activeVideo?.duration), downvote
           });
-          if (!response?.ok) throw new Error(response?.error || "Küçük resim oyu gönderilemedi.");
-          status.textContent = downvote ? "Küçük resim olumsuz oylandı." : "Küçük resim olumlu oylandı.";
+          if (!response?.ok) throw new Error(response?.error || "Görsel değerlendirmesi gönderilemedi.");
+          status.textContent = downvote ? "Görsel olumsuz değerlendirildi." : "Görsel olumlu değerlendirildi.";
           cache.delete(videoId);
         } catch (error) { status.textContent = error?.message || "Küçük resim oyu gönderilemedi."; }
       };
@@ -733,10 +733,10 @@
         return button;
       };
       voteRow.append(
-        makeVoteButton("Başlık +1", () => voteTitle(false)),
-        makeVoteButton("Başlık -1", () => voteTitle(true)),
-        makeVoteButton("Küçük resim +1", () => voteThumbnail(false)),
-        makeVoteButton("Küçük resim -1", () => voteThumbnail(true))
+        makeVoteButton("Başlığı beğen", () => voteTitle(false)),
+        makeVoteButton("Başlığı beğenme", () => voteTitle(true)),
+        makeVoteButton("Görseli beğen", () => voteThumbnail(false)),
+        makeVoteButton("Görseli beğenme", () => voteThumbnail(true))
       );
       const casualCategories = document.createElement("select");
       casualCategories.multiple = true;
@@ -909,7 +909,7 @@
       id: "dearrow",
       highlightedInVersion: "0.1.0-dev.40",
       storageKeys: ["dearrow.replaceTitles", "dearrow.replaceThumbnails", "dearrow.fallback", "dearrow.submissionEnabled"],
-      label: "DeArrow — Başlık ve Küçük Resim",
+      label: "Topluluk Başlık ve Görsel Önerileri",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.30",
       description: "Videolarda topluluğun önerdiği daha açıklayıcı başlıkları ve video içinden seçilmiş görselleri kullanır.",
