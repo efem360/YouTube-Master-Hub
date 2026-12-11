@@ -3,7 +3,7 @@
   const ID = "legacy-upload-icon";
   const ENABLED_KEY = "module." + ID + ".enabled";
   const STYLE_ID = "ytmh-legacy-upload-icon-style";
-  const CSS_TEMPLATE = "\t\t#end ytd-button-renderer:first-child button {\n\t\t\tbackground: none;\n\t\t\tpadding: 0;\n\t\t}\n\t\t#end ytd-button-renderer:first-child span[role=\"text\"] {\n\t\t\tdisplay: none;\n\t\t}\n\t\t#end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD__') !important;\n\t\t\tfilter: contrast(0.25);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\tytd-masthead[dark] #end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD_DARK__') !important;\n\t\t\tfilter: contrast(1);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\t`,";
+  const CSS_TEMPLATE = "\t\t#end ytd-button-renderer:first-child button {\n\t\t\tbackground: none;\n\t\t\tpadding: 0;\n\t\t}\n\t\t#end ytd-button-renderer:first-child span[role=\"text\"] {\n\t\t\tdisplay: none;\n\t\t}\n\t\t#end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD__') !important;\n\t\t\tfilter: contrast(0.25);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\tytd-masthead[dark] #end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD_DARK__') !important;\n\t\t\tfilter: contrast(1);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\t`";
   const HOST_SELECTOR = "ytd-masthead, ytd-app";
   function createModule(storage) {
     let enabled = false;
