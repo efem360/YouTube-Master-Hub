@@ -107,6 +107,6 @@ test("panel position falls back to origin-local storage when extension storage c
   assert.match(panel, /readPanelPositionFallback\(\)/);
   assert.match(panel, /clearPanelPositionFallback\(\)/);
   assert.match(panel, /if \(isInvalidExtensionContext\(error\)\)/);
-  assert.doesNotMatch(panel, /console\.warn\("\[YTMH\] panel position could not be saved:", error\)/);
+  assert.match(panel, /if \\(isInvalidExtensionContext\\(error\\)\\)[\\s\\S]*?writePanelPositionFallback\\(position\\)/);
   new vm.Script(panel);
 });
