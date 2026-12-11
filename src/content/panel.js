@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.54", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.56", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -837,6 +837,7 @@
     }
 
     function renderModuleControlCenter(module) {
+      const flattened = module.id === "youtube-redux" || module.isReduxView === true;
       const groups = new Map();
       for (const setting of module.settings || []) {
         const group = setting.group || "Genel";
