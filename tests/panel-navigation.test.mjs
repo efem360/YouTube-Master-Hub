@@ -83,7 +83,7 @@ test("action row icons are appended safely and panel dragging avoids per-event l
   assert.match(source, /translate3d\(/);
   assert.match(source, /panel\.style\.left = finalPosition\.left/);
   assert.match(source, /panelWidth: rect\.width/);
-  assert.match(source, /clampPanelPosition\(dragState\.left \+ deltaX, dragState\.top \+ deltaY, dragState\.bounds\)/);
+  assert.match(source, /clampPanelPosition\(\s*dragState\.left \+ pointer\.x - dragState\.x,\s*dragState\.top \+ pointer\.y - dragState\.y,\s*dragState\.bounds\s*\)/);
   assert.match(source, /panel\.style\.willChange = "transform"/);
 });
 
@@ -115,4 +115,27 @@ test("panel tabs have distinct active color systems and the pinned heading uses 
   assert.match(source, /modulesTab\.dataset\.tab = "modules"/);
   assert.match(source, /aboutTab\.dataset\.tab = "about"/);
   assert.match(source, /pinnedTitle\.textContent = "📌"/);
+});
+
+
+test("module setting descriptions do not toggle controls; only the actual checkbox does", () => {
+  const center = source.slice(source.indexOf("function renderModuleControlCenter"), source.indexOf("function renderSettings"));
+  assert.match(center, /const toggle = document\.createElement\("div"\)/);
+  assert.doesNotMatch(center, /const toggle = document\.createElement\("label"\)/);
+  assert.match(center, /input\.setAttribute\("aria-label", setting\.label\)/);
+  assert.match(center, /showSettingInfo\(setting, module\)/);
+});
+
+test("Redux category navigation is separate from two-column setting cards", async () => {
+  assert.match(source, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+  assert.match(source, /module-control-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  const redux = await readFile(new URL("../src/modules/youtube-redux.js", import.meta.url), "utf8");
+  assert.doesNotMatch(redux, /key: "setupGuide"/);
+  assert.match(redux, /item\.key !== "showChangelog"/);
+});
+
+test("category navigation caches group DOM and avoids rebuilding controls on every tab switch", () => {
+  assert.match(source, /const groupViews = new Map\(\)/);
+  assert.match(source, /const cachedGrid = groupViews\.get\(group\)/);
+  assert.match(source, /groupViews\.set\(group, grid\)/);
 });
