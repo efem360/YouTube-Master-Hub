@@ -87,7 +87,6 @@ test("old migrated features no longer request a new-feature marker", async () =>
     "src/modules/subscriptions-only-feed.js",
     "src/modules/hide-members-only.js",
     "src/modules/compact-watch-layout.js",
-    "src/modules/premium-style-logo.js",
     "src/modules/rainbow-theme.js",
     "src/modules/disable-picture-in-picture.js",
     "src/modules/youtube-language.js",

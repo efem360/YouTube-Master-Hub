@@ -32,7 +32,7 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   assert.equal(settings.length, 78);
   assert.equal(new Set(keys).size, keys.length);
   assert.ok(keys.includes("hideJoinButton"), "legacy default must remain available for preference migration");
-  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
+  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon", "altUploadIcon", "extraComments"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -282,7 +282,7 @@ test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-se
   assert.match(moduleSource, /function start\(\)/);
   assert.match(moduleSource, /function stop\(\)/);
   assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
-  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments", "hideDislikes", "hideDownload", "hideVoiceSearch", "classicLogoChoice", "favicon", "altUploadIcon", "extraComments"].includes(item.key)'));
   assert.ok(reduxSource.includes("normalizedSettings.hideJoinButton = false"));
   assert.match(entry, /createHideJoinButtonModule\(storage\)/);
   for (const manifest of [chrome, firefox]) {
@@ -371,13 +371,12 @@ test("dislike, download and voice-search hiding are separate modules", async () 
 
 
 test("YouTube logo variants and favicon controls are combined in one independently managed module", async () => {
-  const [moduleSource, reduxSource, entry, chrome, firefox, premiumSource] = await Promise.all([
+  const [moduleSource, reduxSource, entry, chrome, firefox] = await Promise.all([
     read("src/modules/youtube-logo-style.js"),
     read("src/modules/youtube-redux.js"),
     read("src/content/entry.js"),
     read("manifest.chrome.json").then(JSON.parse),
-    read("manifest.firefox.json").then(JSON.parse),
-    read("src/modules/premium-style-logo.js")
+    read("manifest.firefox.json").then(JSON.parse)
   ]);
   assert.match(moduleSource, /id: ID/);
   assert.match(moduleSource, /label: "YouTube Logo Değiştir"/);
@@ -393,7 +392,6 @@ test("YouTube logo variants and favicon controls are combined in one independent
   assert.ok(reduxSource.includes("normalizedSettings.favicon = 3"));
   assert.ok(entry.includes("createYouTubeLogoStyleModule(storage)"));
   assert.ok(!entry.includes("createPremiumStyleLogoModule()"));
-  assert.ok(premiumSource.includes("Premium Tarzı Logo"));
   for (const manifest of [chrome, firefox]) {
     assert.ok(manifest.content_scripts[0].js.includes("src/modules/youtube-logo-style.js"));
     assert.ok(!manifest.content_scripts[0].js.includes("src/modules/premium-style-logo.js"));
