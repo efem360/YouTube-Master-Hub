@@ -160,7 +160,8 @@ test("SponsorBlock segment votes use the local service identity and validated ba
   const background = await read("src/background.js");
   assert.match(source, /YTMH_SPONSORBLOCK_VOTE/);
   assert.match(source, /identity\?\.generateLocalId\?\.\(\)/);
-  assert.match(source, /generateSubmissionSegmentId\(\)/);  assert.match(source, /voteSegmentAction/);
+  assert.match(source, /generateSubmissionSegmentId\(\)/);
+  assert.match(source, /voteSegmentAction/);
   assert.match(source, /voteButton\("▲", 1\)/);
   assert.match(background, /handleSponsorBlockVote/);
   assert.match(background, /api\/voteOnSponsorTime/);
@@ -212,8 +213,8 @@ test("SponsorBlock segment submission validates user identity and sends bounded 
   assert.match(source, /segments: draftSegments/);
   const identity = await read("src/shared/service-identity.js");
   assert.match(identity, /generateLocalId,/);
-  assert.match(source, /serviceIdentity\?\.generateLocalId\?\.\(\)/);
-  assert.match(background, /handleSponsorBlockSubmit/);
+  assert.match(source, /generateSubmissionSegmentId\(\)/);
+  assert.match(source, /submissionSegmentUUID = uuid/);  assert.match(background, /handleSponsorBlockSubmit/);
   assert.match(background, /api\/skipSegments/);
   assert.match(background, /videoID: videoId, userID: publicUserId/);
   assert.match(background, /segments\.length > 20/);
