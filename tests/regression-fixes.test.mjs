@@ -34,7 +34,7 @@ test("SponsorBlock submissions use the local user ID and required segment fields
   const handler = source.slice(start, end);
   assert.ok(handler.includes("userID: localUserId"));
   assert.ok(handler.includes("segments, videoDuration: duration"));
-  assert.ok(handler.includes('userAgent: "YouTube-Master-Hub/0.1.0-dev.56"'));
+  assert.ok(handler.includes("userAgent: getExtensionUserAgent()"));
   assert.ok(!handler.includes("getPublicUserId(localUserId)"));
   assert.ok(handler.includes("typeof item.description !== \"string\""));
 });
@@ -62,4 +62,10 @@ test("DeArrow uses the same deterministic random frame as the official extension
   const source = await read("src/modules/dearrow.js");
   assert.ok(source.includes("function aleaRandom(seed)"));
   assert.ok(source.includes("aleaRandom(id)()"));
+});
+
+test("Community submissions identify the installed extension and its manifest version", async () => {
+  const background = await read("src/background.js");
+  assert.ok(background.includes("function getExtensionUserAgent()"));
+  assert.ok(background.includes('return (runtime?.id || "YouTube-Master-Hub") + "/v" + version'));
 });
