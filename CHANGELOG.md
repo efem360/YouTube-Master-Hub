@@ -16,7 +16,7 @@
 - Distributed Eski YouTube Arayüzü settings into the main panel sections: player/watch-page settings under Player, subscriber avatar/count and Join-button settings under Subscription Settings, layout and information presentation under Appearance and personalization, and element hiding/filtering under Content control. Remaining advanced/filter-bar options stay under Personalization.
 - The Eski YouTube Arayüzü master switch remains single and authoritative; the four additional category views configure the same module without creating duplicate module toggles. Nested category menus are removed.
 - Clicking a setting card or its caption only displays the explanation. The actual switch track and thumb form the only toggle hit target.
-- YouTube Ad Protection is now enabled by default on fresh installs. Previously saved enabled/disabled user choices remain unchanged.
+- YouTube Ad Protection is enabled by default on fresh installs. On the first upgrade, the module, video filter and network rules are re-enabled once; user changes made after that migration are preserved.
 - The page-world response filter now sends a readiness acknowledgement. The panel reports actual player-filter and dynamic network-rule status separately from modified-response counters.
 - There is no GitHub tag or branch for dev.49; it exists as a changelog entry. The ad-filter implementation files were unchanged from the dev.41 baseline through the pre-patch dev.53 branch. This update changes activation default and readiness reporting, not the response-pruning algorithm.
 - CI [48860186366](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48860186366) passed 234/234 tests, static checks, Chrome/Firefox builds and both artifact uploads.
