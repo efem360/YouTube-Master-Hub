@@ -2,7 +2,7 @@
 
 A modular Manifest V3 YouTube control extension for Chrome and Firefox.
 
-**Current development baseline:** `0.1.0-dev.53` on `feature/dev53-redux-performance-panel-polish`, based on `main` / dev.52. CI [#48847353634](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48847353634) passed 234/234 tests and both browser builds. This branch is not merged into main; live YouTube acceptance remains separate.
+**Current baseline:** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) merged. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed checks, automated tests and Chrome/Firefox builds. Live YouTube acceptance remains a separate manual check.
 
 ## Repository structure
 
