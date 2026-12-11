@@ -1,6 +1,6 @@
 # Proje Yol Haritası
 
-**Son eşitleme:** 2026-12-11. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
+**Son eşitleme:** 2026-12-12. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
 ## Güncel temel — dev.56 / main
 
@@ -27,7 +27,7 @@ Güncel takip işleri:
 - Açık işler bu yol haritasında izlenir. Sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde kayıtlıdır.
 Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olarak korunur.
 
-## Öncelik 0 — dev.41 Anti-Translate kalan kabul işleri
+## Geçmiş kabul kaydı — dev.41 Anti-Translate
 
 İnceleme sırasında bulunan kod düzeyi sorunlar dev.41 dalında düzeltildi:
 - Tekil seçenek kapatıldığında yalnızca kendi DOM/ses değişikliklerini hemen geri yükler.
