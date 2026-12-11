@@ -425,3 +425,33 @@ test("MAIN-world response filter reports the actual installed hook state", async
   });
   assert.equal(messages.filter(message => message.__ytmhAdResponseFilterStatus === true).length, 2);
 });
+
+
+test("first upgrade restores the video ad filter and network rules exactly once", async () => {
+  const source = await read("src/modules/hide-feed-ads.js");
+  const sandbox = { console };
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(source, sandbox);
+  const stored = new Map([
+    ["module.hide-feed-ads.enabled", false],
+    ["youtubeAdBlock.videoAds", false],
+    ["youtubeAdBlock.networkRules", false]
+  ]);
+  const writes = [];
+  const storage = {
+    async get(key, fallback) { return stored.has(key) ? stored.get(key) : fallback; },
+    async set(key, value) { stored.set(key, value); writes.push([key, value]); }
+  };
+  const module = sandbox.YTMH.createHideFeedAdsModule(storage);
+  await module.loadSettings();
+  assert.equal(stored.get("module.hide-feed-ads.enabled"), true);
+  assert.equal(stored.get("youtubeAdBlock.videoAds"), true);
+  assert.equal(stored.get("youtubeAdBlock.networkRules"), true);
+  assert.equal(stored.get("youtubeAdBlock.activationMigration.v1"), true);
+
+  await module.setSetting("videoAds", "off");
+  const writeCount = writes.length;
+  await module.loadSettings();
+  assert.equal(stored.get("youtubeAdBlock.videoAds"), false, "later user changes must not be overwritten");
+  assert.equal(writes.length, writeCount, "migration must run only once");
+});
