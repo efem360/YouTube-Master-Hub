@@ -29,9 +29,10 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   assert.ok(match, "Redux setting definition array must be present");
   const settings = JSON.parse(match[1]);
   const keys = settings.map(setting => setting.key);
-  assert.equal(settings.length, 77);
+  assert.equal(settings.length, 78);
   assert.equal(new Set(keys).size, keys.length);
-  assert.ok(!keys.includes("hideJoinButton"), "join-button ownership must be moved to its own module");
+  assert.ok(keys.includes("hideJoinButton"), "legacy default must remain available for preference migration");
+  assert.ok(source.includes('"hideJoinButton"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -153,7 +154,7 @@ test("Eski YouTube Arayüzü settings do not reload the page and card clicks do 
   assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
   assert.match(panel, /setting\.type === "action"/);
   assert.doesNotMatch(moduleBlock, /key: "setupGuide"|label: "Kurulum Rehberi"/);
-  assert.match(moduleBlock, /item\.key !== "showChangelog"/);
+  assert.match(moduleBlock, /"hideJoinButton"\]\.includes\(item\.key\)/);
 });
 
 test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
