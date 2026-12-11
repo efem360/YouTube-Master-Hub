@@ -48,7 +48,7 @@
 | `trueFullscreen` | Gerçek tam ekran modu | Bağımsız modül | `true-fullscreen` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `favicon` | Favicon tasarımı | Bağımsız modül | `youtube-logo-style` | Üst logo seçimiyle aynı Logo Değiştirici menüsünde sunulur; ayrı seçenek ve depolama değeri olarak korunur. |
 | `squareAvatar` | Kendi avatarını kare yap | Bağımsız modül | `square-own-avatar` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
-| `squareSubs` | Abone avatarlarını kare yap | Bağımsız modül | `square-subscriber-avatars` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
+| `squareSubs` | Abone olduklarının avatarını kare yap| Bağımsız modül | `square-subscriber-avatars` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `noHomeScalingRe` | Ana sayfa ölçeklendirmesini kapat | Eski YouTube Arayüzü | `legacy-home-layout` | Yalnızca eski anasayfa düzeninin parçası. |
 | `squareSearch` | Arama sonuçlarındaki avatarları kare yap | Bağımsız modül | `square-search-avatars` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
 | `squareComments` | Yorumlardaki avatarları kare yap | Bağımsız modül | `square-comment-avatars` | Tek başına etkinleştirilebilir; kendi modül anahtarı ve cleanup sahibi olacak. |
@@ -171,3 +171,12 @@ Bu ilk modül yalnızca CSS ekleyip kaldırır; YouTube SPA içeriği değişti�
 - Eski Redux runtime'ı logo ve favicon değerlerini uygulamaz; yeni modül eski `youtubeRedux.settings` değerlerini kendi anahtarlarına taşır.
 - Logo/favikon değişimi sayfa yenilemesi olmadan uygulanır; modül kapatıldığında önceki favicon bağlantıları ve Premium SVG içeriği geri yüklenir.
 - Gerçek YouTube üzerinde görünüm doğrulaması henüz yapılmadı.
+
+
+## Dev.56 düzeltmeleri
+
+- Panelin Redux ayar görünümünde kullanılan `flattened` değişkeni yeniden tanımlandı; panel açılışındaki ve modül durum güncellemelerindeki ReferenceError giderildi.
+- İndir seçeneği güncel YouTube menü öğesi `ytd-menu-service-item-download-renderer` üzerinden de hedeflenir.
+- Abone avatarı modülünün kullanıcıya görünen adı ve açıklaması düzeltildi.
+- Yeni modül kartlarının açıklamaları yalnızca özelliğin kullanıcıya sağladığı sonucu anlatır.
+- 76 eski ayarın hiçbirinin silinmediği teyit edildi: sekiz seçenek bağımsız modüllere, logo/favikon seçenekleri tek Logo Değiştirici modülüne taşındı; kalan ayarlar eski arayüz modülünde tutulur.
