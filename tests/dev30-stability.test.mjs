@@ -88,3 +88,25 @@ test("DeArrow feed lookups are concurrency-limited and queued work is cleaned up
   assert.match(source, /yt-lockup-metadata-view-model__title-text/);
   new vm.Script(source);
 });
+
+
+test("invalidated extension contexts are handled without repeated SponsorBlock errors", async () => {
+  const sponsor = await read("src/modules/sponsorblock.js");
+  assert.match(sponsor, /uzantı arka plan bağlantısı kullanılamıyor/);
+  assert.match(sponsor, /extensionReloadNoticeShown/);
+  assert.match(sponsor, /Uzantı yeniden yüklenmiş\. SponsorBlock'u yeniden başlatmak için YouTube sekmesini yenileyin\./);
+  assert.match(sponsor, /if \(isInvalidExtensionContext\(error\)\)/);
+  assert.match(sponsor, /console\.warn\("\[YTMH\] SponsorBlock lookup failed:", error\)/);
+  new vm.Script(sponsor);
+});
+
+test("panel position falls back to origin-local storage when extension storage context is invalidated", async () => {
+  const panel = await read("src/content/panel.js");
+  assert.match(panel, /PANEL_POSITION_FALLBACK_KEY = "ytmh\.panel\.position\.fallback\.v1"/);
+  assert.match(panel, /writePanelPositionFallback\(position\)/);
+  assert.match(panel, /readPanelPositionFallback\(\)/);
+  assert.match(panel, /clearPanelPositionFallback\(\)/);
+  assert.match(panel, /if \(isInvalidExtensionContext\(error\)\)/);
+  assert.doesNotMatch(panel, /console\.warn\("\[YTMH\] panel position could not be saved:", error\)/);
+  new vm.Script(panel);
+});
