@@ -111,6 +111,7 @@
       globalThis.YTMH.createDisablePictureInPictureModule(),
       globalThis.YTMH.createYouTubeLanguageModule(storage),
       globalThis.YTMH.createYouTubeRegionModule(storage),
+      globalThis.YTMH.createHideJoinButtonModule(storage),
       globalThis.YTMH.createYouTubeReduxModule(storage),
       globalThis.YTMH.createViewerModeModule(),
       globalThis.YTMH.createHideCommentsModule(storage),
