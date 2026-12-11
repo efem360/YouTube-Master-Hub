@@ -32,7 +32,7 @@ test("setting refreshes do not rebuild module cards or reset the selected contro
 });
 
 test("control group selection updates its own explanation instead of leaving the previous category description", () => {
-  assert.match(source, /detailTitle\.textContent = module\.label \+ " · " \+ group/);
+  assert.match(source, /detailTitle\.textContent = flattened \? module\.label : module\.label \+ " · " \+ group/);
   assert.match(source, /groupDescriptions\[group\]/);
   assert.match(source, /state\.selectedSetting = null/);
 });
