@@ -145,7 +145,7 @@
     async function start() {
       if (enabled) return;
       if (globalThis.YTMH_SUBSCRIPTIONS_ENABLED !== true || globalThis.YTMH_SUBSCRIPTIONS_READY !== true) {
-        const error = new Error("Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.");
+        const error = new Error("Önce Abonelikler bölümünde kanal listesini tamamlayın.");
         error.code = "YTMH_PREREQUISITE_REQUIRED";
         throw error;
       }
@@ -197,7 +197,7 @@
       category: "Abonelikler",
       isNew: false,
       description: "Ana sayfada ve video önerilerinde abone olmadığınız kanalların videolarını gizler.",
-      details: "Abone Kanal Vurgulayıcı özelliğinin kaydettiği listeyi kullanır. Ana sayfada ve video önerilerinde abone olmadığın kanalların videolarını gizler. Hangi kanala ait olduğu anlaşılamayan videolara dokunmaz. Önce Abone Kanal Vurgulayıcı özelliğini açıp abonelik listesini yüklemelisin.",
+      details: "Abone olduğun kanalların videolarını ana sayfada ve video önerilerinde bırakır; diğer kanalların videolarını gizler. Hangi kanala ait olduğu anlaşılamayan videolara dokunmaz. Önce Abonelikler bölümünde kanal listesini tamamlamalısın.",
       defaultEnabled: false,
       requiresModule: "subscriptions-settings",
       canEnable: () => globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true,

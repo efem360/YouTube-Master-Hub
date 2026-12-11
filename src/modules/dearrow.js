@@ -100,11 +100,11 @@
     let submissionLauncher = null;
     let submissionPanel = null;
     const settings = [
-      { key: "titles", group:"Görünüm", label: "Topluluk başlıklarını uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
-      { key: "thumbnails", group:"Görünüm", label: "Topluluk küçük resimlerini uygula", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
-      { key: "fallback", group:"Görünüm", label: "Gönderi yoksa küçük resim", value: "random", options: [{value:"random",label:"Rastgele zaman damgası"},{value:"original",label:"Orijinal küçük resim"}] }
+      { key: "titles", group:"Görünüm", label: "Topluluk önerisi başlıklarını göster", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
+      { key: "thumbnails", group:"Görünüm", label: "Topluluk önerisi görsellerini göster", value: "on", options: [{value:"on",label:"Açık"},{value:"off",label:"Kapalı"}] },
+      { key: "fallback", group:"Görünüm", label: "Öneri yoksa kullanılacak görsel", value: "random", options: [{value:"random",label:"Videodan rastgele kare"},{value:"original",label:"YouTube'un kendi görseli"}] }
     ];
-    settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Başlık / küçük resim önerisi gönder",description:"Kapalıyken katkı ve oylama araçları oluşturulmaz. Açınca bu videoya yeni başlık veya küçük resim zamanı önerebilir, mevcut önerileri oylayabilirsin.",hint:"Varsayılan kapalıdır.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
+    settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Başlık veya görsel önerisi gönder",description:"Açınca bu videoya yeni başlık veya görsel önerebilir, mevcut önerileri olumlu ya da olumsuz değerlendirebilirsin.",hint:"Varsayılan kapalıdır.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
 
     function getVideoIdFromHref(href) {
       try {
@@ -863,8 +863,8 @@
       label: "DeArrow — Başlık ve Küçük Resim",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.30",
-      description: "Topluluk onaylı başlıkları ve zaman damgalı küçük resimleri uygular.",
-      details: "DeArrow topluluk onaylı başlık ve küçük resimleri uygular. Başlık yanındaki küçük simge özgün başlık ve görsele döner. Öneri gönderme ve oylama araçları modül menüsünden ayrıca etkinleştirilir.",
+      description: "Videolarda topluluğun önerdiği daha açıklayıcı başlıkları ve video içinden seçilmiş görselleri kullanır.",
+      details: "Topluluk önerisi bulunan videolarda önerilen başlık ve görseli gösterir. Görünüm değiştiğinde özgün başlık ve görsele dönme düğmesi çıkar. Öneri yoksa istersen videodan rastgele bir kare gösterilir. Yeni başlık veya görsel önerebilir, mevcut önerilere oy verebilirsin.",
       defaultEnabled: false,
       settings,
       loadSettings,

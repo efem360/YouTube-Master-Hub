@@ -236,7 +236,7 @@
     async function start() {
       if (enabled) return;
       if (globalThis.YTMH_SUBSCRIPTIONS_ENABLED !== true || globalThis.YTMH_SUBSCRIPTIONS_READY !== true) {
-        const error = new Error("Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.");
+        const error = new Error("Önce Abonelikler bölümünde kanal listesini tamamlayın.");
         error.code = "YTMH_PREREQUISITE_REQUIRED";
         throw error;
       }
@@ -277,11 +277,11 @@
     return {
       id: "subscribed-channel-highlighter",
       storageKeys: [STORAGE_KEY],
-      label: "Abone Kanal Vurgulayıcı",
+      label: "Abone Olduğun Kanalları Belirginleştir",
       category: "Abonelikler",
       isNew: false,
       description: "Abone olduğunuz kanalların adlarını kırmızıyla belirginleştirir.",
-      details: "Abonelik Ayarları bölümünde tamamlanan kanal listesini kullanır. Kanal ID, handle ve normalize edilmiş ad eşleşmesiyle abone olduğunuz kanalları kırmızıyla belirginleştirir.",
+      details: "Abonelik listen tamamlandıktan sonra abone olduğun kanalların adlarını kırmızıyla belirginleştirir. Böylece video listelerinde hangi kanallara abone olduğunu daha kolay ayırt edebilirsin.",
       defaultEnabled: false,
       requiresModule: "subscriptions-settings",
       canEnable: () => globalThis.YTMH_SUBSCRIPTIONS_ENABLED === true && globalThis.YTMH_SUBSCRIPTIONS_READY === true,

@@ -9,7 +9,7 @@
   const FAVICON_KEY = "module." + ID + ".favicon";
   const STYLE_ID = "ytmh-youtube-logo-style";
   const LOGO_OPTIONS = [
-    ["premium", "Premium tarzı"],
+    ["premium", "Premium logosu"],
     ["XL", "XL"],
     ["2005", "2005"],
     ["2005alt", "2005 (alternatif)"],
@@ -31,7 +31,7 @@
       { key: "classicLogoChoice", label: "YouTube logosu", value: "2017",
         options: LOGO_OPTIONS.map(([value, label]) => ({ value, label })),
         description: "Üst çubukta kullanılacak YouTube logosunu seçer." },
-      { key: "favicon", label: "Sekme simgesi (favicon)", value: "3",
+      { key: "favicon", label: "Tarayıcı sekmesi simgesi", value: "3",
         options: FAVICON_OPTIONS.map(([value, label]) => ({ value, label })),
         description: "Tarayıcı sekmesindeki YouTube simgesini seçer." }
     ];
@@ -334,8 +334,8 @@
       label: "YouTube Logo Değiştir",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.55",
-      description: "YouTube üst logosunu ve sekme simgesini tek menüden seçer.",
-      details: "2005, 2011, 2013, 2015 ve 2017 dönemlerine ait logolar arasından seçim yapabilir; ayrıca Premium tarzı logoyu ve sekme simgesini değiştirebilirsin.",
+      description: "YouTube üst çubuğunda ve tarayıcı sekmesinde kullanılacak görselleri seçer.",
+      details: "Üst çubukta 2005, 2011, 2013, 2015 veya 2017 dönemine ait YouTube logosunu ya da gerçek YouTube Premium logosunu seçebilirsin. Tarayıcı sekmesindeki simgeyi de ayrıca değiştirebilirsin.",
       defaultEnabled: false,
       settings,
       storageKeys: [LEGACY_SETTINGS_KEY, LEGACY_PREMIUM_KEY, CHOICE_KEY, FAVICON_KEY],

@@ -151,7 +151,7 @@
 
     return {
       id: "hide-members-only",
-      label: "Katıl'a Özel Videoları Gizle",
+      label: "Yalnızca Üyelere Açık Videoları Gizle",
       category: "İçerik kontrolü",
       introducedInVersion: "0.1.0-dev.15",
       isNew: true,
