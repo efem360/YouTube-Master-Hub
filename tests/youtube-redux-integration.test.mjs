@@ -397,3 +397,11 @@ test("YouTube logo variants and favicon controls are combined in one independent
     assert.ok(!manifest.content_scripts[0].js.includes("src/modules/premium-style-logo.js"));
   }
 });
+
+
+test("Redux temporary polling intervals are registered for SPA cleanup", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  for (const name of ["loop", "repeatInsert", "checkLoop", "checkingVideo", "splitLoop", "checkForChannelChange", "checkIfChanged"]) {
+    assert.ok(source.includes("intervalsArray.push(() => clearInterval(" + name + "))"), "untracked Redux interval: " + name);
+  }
+});

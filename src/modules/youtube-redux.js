@@ -3272,6 +3272,7 @@ function changeLikesCounter() {
 	const loop = setInterval(() => {
 		fixLikes();
 	}, 100);
+	intervalsArray.push(() => clearInterval(loop));
 
 	setTimeout(() => {
 		if (loop != undefined) {
@@ -3318,6 +3319,7 @@ function recalculateVideoSize() {
 				let specialHeight = document.querySelector('video').offsetHeight;
 				insertRecalcScript(specialWidth, specialHeight);
 			}, 500);
+			intervalsArray.push(() => clearInterval(repeatInsert));
 			setTimeout(() => {
 				clearInterval(repeatInsert);
 			}, 2000);
@@ -3343,6 +3345,7 @@ function recalculateVideoSize() {
 			let checkLoop = setInterval(() => {
 				checkIfProperlyRecalculated(width, height);
 			}, 100);
+			intervalsArray.push(() => clearInterval(checkLoop));
     
 			setTimeout(() => {
 				clearInterval(checkLoop);
@@ -3400,6 +3403,7 @@ function recalculateVideoSize() {
 				}
 			}
 		}, retryInterval);
+		intervalsArray.push(() => clearInterval(checkingVideo));
 	}
 	if (!flags.recalcListenersAdded) {
 		waitForElement('.ytp-size-button', 10, addListenersForRecalc);
@@ -3590,6 +3594,7 @@ function addMissingVideoPageElements() {
 			if (reduxSettings.compatibleDislikesRe) updateDislikes();
 		}
 	}, 250);
+	intervalsArray.push(() => clearInterval(loop));
 	setTimeout(() => clearInterval(loop), 10000);
 }
 
@@ -3619,6 +3624,7 @@ function splitTrending() {
 
 function splitTrendingLoop() {
 	let splitLoop = setInterval(splitTrending, 100);
+	intervalsArray.push(() => clearInterval(splitLoop));
 	setTimeout(() => {clearInterval(splitLoop);}, 5000);
 }
 
@@ -3718,6 +3724,7 @@ function trimStrings() {
 			clearInterval(checkForChannelChange);
 		}
 	}, 50);
+	intervalsArray.push(() => clearInterval(checkForChannelChange));
 
 	setTimeout(() => {
 		if (checkForChannelChange) {
@@ -3902,6 +3909,7 @@ function updateDislikes() {
 				dislikes.innerText = formatNumber(dislikesCount.replace(/[,.\s]/g, ''));
 			}
 		}, 20);
+		intervalsArray.push(() => clearInterval(checkIfChanged));
 		setTimeout(() => {
 			if (checkIfChanged) {
 				clearInterval(checkIfChanged);
