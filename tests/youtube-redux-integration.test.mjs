@@ -32,7 +32,7 @@ test("all upstream Redux settings are exposed to the Master Hub panel", async ()
   assert.equal(settings.length, 78);
   assert.equal(new Set(keys).size, keys.length);
   assert.ok(keys.includes("hideJoinButton"), "legacy default must remain available for preference migration");
-  assert.ok(source.includes('"hideJoinButton", "squareSubs"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
+  assert.ok(source.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments"].includes(item.key)'), "Redux panel settings must no longer expose the migrated key");
   for (const key of ["gridItems", "smallPlayerWidth", "classicLogoChoice", "favicon", "titleFontValue", "hideThanks", "redirectShorts"]) {
     assert.ok(keys.includes(key), "missing setting " + key);
   }
@@ -282,7 +282,7 @@ test("Katıl Düğmesini Gizle is a standalone, reversible module with legacy-se
   assert.match(moduleSource, /function start\(\)/);
   assert.match(moduleSource, /function stop\(\)/);
   assert.match(moduleSource, /getElementById\(STYLE_ID\)\?\.remove\(\)/);
-  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs"].includes(item.key)'));
+  assert.ok(reduxSource.includes('"hideJoinButton", "squareSubs", "squareAvatar", "squareSearch", "squareComments"].includes(item.key)'));
   assert.ok(reduxSource.includes("normalizedSettings.hideJoinButton = false"));
   assert.match(entry, /createHideJoinButtonModule\(storage\)/);
   for (const manifest of [chrome, firefox]) {
@@ -310,4 +310,33 @@ test("Abone Avatarlarını Kare Yap is independently enabled and migrated from t
   for (const manifest of [chrome, firefox]) {
     assert.ok(manifest.content_scripts[0].js.includes("src/modules/square-subscriber-avatars.js"));
   }
+});
+
+
+test("remaining avatar-shape preferences are standalone modules with legacy migration", async () => {
+  const specs = [
+    ["square-own-avatar.js", "square-own-avatar", "createSquareOwnAvatarModule", "squareAvatar"],
+    ["square-search-avatars.js", "square-search-avatars", "createSquareSearchAvatarsModule", "squareSearch"],
+    ["square-comment-avatars.js", "square-comment-avatars", "createSquareCommentAvatarsModule", "squareComments"]
+  ];
+  const [entry, chrome, firefox, reduxSource] = await Promise.all([
+    read("src/content/entry.js"),
+    read("manifest.chrome.json").then(JSON.parse),
+    read("manifest.firefox.json").then(JSON.parse),
+    read("src/modules/youtube-redux.js")
+  ]);
+  for (const [file, id, factory, legacyKey] of specs) {
+    const source = await read("src/modules/" + file);
+    assert.ok(source.includes('id: "' + id + '"'));
+    assert.ok(source.includes("module." + id + ".enabled"));
+    assert.ok(source.includes("legacy?." + legacyKey + " !== false"));
+    assert.match(source, /function start\(\)/);
+    assert.match(source, /function stop\(\)/);
+    assert.ok(entry.includes("create" + factory.slice(6) + "(storage)"));
+    for (const manifest of [chrome, firefox]) {
+      assert.ok(manifest.content_scripts[0].js.includes("src/modules/" + file));
+    }
+    assert.ok(reduxSource.includes("normalizedSettings." + legacyKey + " = false"));
+  }
+  assert.ok(reduxSource.includes('"squareComments"].includes(item.key)'));
 });
