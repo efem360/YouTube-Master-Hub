@@ -24,7 +24,7 @@
       category: "İçerik kontrolü",
       introducedInVersion: "0.1.0-dev.15",
       description: "Video akışlarında topluluk gönderilerini gizler.",
-      details: "Ana sayfa ve video akışlarında topluluk gönderisi olarak tanımlanan alanları gizler. Kanalın topluluk sekmesini veya gönderileri silmez. YouTube'un kart yapısı değişirse bazı gönderiler görünmeye devam edebilir.",
+      details: "Ana sayfada ve video listelerinde görünen topluluk gönderilerini gizler. Kanalın Topluluk sekmesini veya gönderileri silmez. YouTube gönderileri farklı göstermeye başlarsa bazıları görünmeye devam edebilir.",
       defaultEnabled: false,
       start,
       stop

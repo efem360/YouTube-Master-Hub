@@ -405,7 +405,7 @@
       category: "Oynatıcı",
       introducedInVersion: "0.1.0-dev.13",
       description: "Shorts videosu sona yaklaşınca otomatik olarak sonraki videoya geçer.",
-      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. İlerleme yüzdesi Remix düğmesinin dokunma alanında gösterilir; geçiş gecikmesi ayarlanabilir.",
+      details: "Shorts videosu sona yaklaştığında veya bittiğinde otomatik olarak sonraki videoya geçer. Geçiş yüzdesini ekranda gösterir; sonraki videoya geçmeden önce beklenecek süreyi ayarlayabilirsin.",
       defaultEnabled: false,
       settings,
       loadSettings,

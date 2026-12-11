@@ -29,7 +29,7 @@
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.13",
       description: "YouTube üst çubuğunu gizler; üzerine gelince veya klavye odağı alınca gösterir.",
-      details: "YouTube'un üst çubuğunu normal durumda gizler. Fareyle üstüne geldiğinde veya klavyeyle bu alana geçtiğinde yeniden görünür; böylece arama ve hesap düğmelerine ulaşabilirsin.",
+      details: "YouTube'un üst çubuğunu normal durumda gizler. Fareyle üzerine geldiğinde veya klavyeyle bu alana geçtiğinde yeniden görünür; böylece arama ve hesap düğmelerine ulaşabilirsin.",
       defaultEnabled: false,
       start,
       stop

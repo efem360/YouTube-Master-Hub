@@ -254,7 +254,7 @@
       category: "Abonelikler",
       introducedInVersion: "0.1.0-dev.17",
       description: "Abonelik listenizi toplayın, yönetin ve TXT olarak dışa aktarın.",
-      details: "Abonelik listenizi görsel olarak yönetin: Tümünü Tara ile eksik kanalları yükleyin, devam eden taramayı durdurun, listeyi TXT olarak dışa aktarın veya YouTube Abonelikler sayfasını açın. Mevcut kayıtlar eksik tarama nedeniyle silinmez.",
+      details: "Abone olduğun kanalların listesini yönetebilirsin. Eksik kanalları tamamlamak için Tümünü Tara'ya bas, istersen işlemi durdur, listeyi metin dosyası olarak indir veya YouTube Abonelikler sayfasını aç. Daha önce kaydedilen kanallar eksik tarama nedeniyle silinmez.",
       defaultEnabled: false,
       settings: [
         { key: "syncNow", type: "action", label: "Abonelik listesini tamamla", buttonLabel: "Tümünü Tara", successMessage: "Tarama başlatıldı veya tamamlandı." },

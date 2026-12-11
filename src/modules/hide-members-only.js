@@ -156,7 +156,7 @@
       introducedInVersion: "0.1.0-dev.15",
       isNew: true,
       description: "Yalnızca kanal üyelerine açık video kartlarını gizler.",
-      details: "Yalnızca kanal üyelerine açık olan videoları ana sayfa, arama sonuçları ve desteklenen video listelerinde gizler. Herkese açık videolar görünmeye devam eder. YouTube bu içeriklerin işaretini değiştirirse bazı videolar gözden kaçabilir.",
+      details: "Yalnızca kanal üyelerine açık videoları ana sayfada, arama sonuçlarında ve video listelerinde gizler. Herkese açık videolar görünmeye devam eder. YouTube bu videoları farklı göstermeye başlarsa bazıları görünmeye devam edebilir.",
       defaultEnabled: false,
       start,
       stop
