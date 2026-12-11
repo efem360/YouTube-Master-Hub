@@ -1,6 +1,6 @@
 # Mimari ve Proje Yapısı
 
-> **Güncel yayın temeli (10.12.2026):** `main`, [#8 numaralı PR](https://github.com/efem360/YouTube-Master-Hub/pull/8) ile birleştirilen `0.1.0-dev.41` sürümünü içeriyor. Son main CI'ı [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) `npm run check`, 203/203 test ve Chrome/Firefox derlemelerini geçti. Bu bir geliştirme ön sürümüdür; güncel Chrome ve Firefox'ta canlı YouTube kabulü henüz tamamlanmadı.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
 
 ## Amaç
 
