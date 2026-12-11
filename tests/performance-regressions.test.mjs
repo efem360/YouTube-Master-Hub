@@ -161,8 +161,8 @@ test("panel dragging caches geometry and avoids layout reads during pointer move
   assert.match(drag, /getBoundingClientRect\(\)/);
   assert.match(drag, /panelWidth: rect\.width/);
   assert.match(drag, /viewportWidth: window\.innerWidth/);
-  assert.match(drag, /clampPanelPosition\(dragState\.left \+ deltaX, dragState\.top \+ deltaY, dragState\.bounds\)/);
+  assert.match(drag, /clampPanelPosition\(\s*dragState\.left \+ pointer\.x - dragState\.x,\s*dragState\.top \+ pointer\.y - dragState\.y,\s*dragState\.bounds\s*\)/);
   assert.doesNotMatch(drag, /panel\.offsetWidth|panel\.offsetHeight/);
-  assert.match(drag, /panel\.style\.willChange = "transform"/);
+  assert.match(drag, /panel\.style\.willChange = "transform"/);\n  assert.match(drag, /getCoalescedEvents\?\.\(\)/);\n  assert.match(drag, /lostpointercapture/);\n  assert.match(drag, /pendingDragPointer/);
   new vm.Script(panel);
 });
