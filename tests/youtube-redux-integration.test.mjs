@@ -135,3 +135,30 @@ test("Redux DOM waits are event-driven and short polling loops are reduced", asy
   assert.doesNotMatch(source, /setInterval\(addOldAutoplay,\s*10\)/);
   assert.match(source, /function clearStoredIntervals\(\)[\s\S]*?typeof pending === "function"/);
 });
+
+
+test("Eski YouTube Arayüzü settings do not reload the page and card clicks do not toggle", async () => {
+  const [source, panel, manager] = await Promise.all([
+    read("src/modules/youtube-redux.js"),
+    read("src/content/panel.js"),
+    read("src/shared/module-manager.js")
+  ]);
+  const moduleBlock = source.slice(source.indexOf("function createYouTubeReduxModule"), source.indexOf("async function runYouTubeReduxRuntime"));
+  assert.match(moduleBlock, /return \{ requiresReload: running \}/);
+  assert.doesNotMatch(moduleBlock, /if \(running\) location\.reload\(\)/);
+  assert.match(moduleBlock, /settingsRequireReload: true/);
+  assert.match(manager, /module\.settingsRequireReload !== true/);
+  assert.match(manager, /return await module\.setSetting\(key, value\)/);
+  assert.doesNotMatch(panel, /toggleInput\.click\(\)/);
+  assert.match(panel, /setting\.type === "action"/);
+  assert.match(source, /label: "Kurulum Rehberi"/);
+});
+
+test("Eski YouTube Arayüzü safely handles missing video metadata and player nodes", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  assert.doesNotMatch(source, /viewsAndDate\.innerText/);
+  assert.match(source, /viewsAndDate\?\.textContent/);
+  const align = source.slice(source.indexOf("function alignItems()"), source.indexOf("\nfunction changeLikesCounter()"));
+  assert.ok(align.indexOf("if (!playerElement)") < align.indexOf("playerElement.getBoundingClientRect()"));
+  assert.ok(align.indexOf("if (!videoPlayer)") < align.indexOf("videoPlayer.getBoundingClientRect()"));
+});
