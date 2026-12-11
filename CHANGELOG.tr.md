@@ -1,10 +1,12 @@
 ## Main follow-up — 2026-12-12
 
-- Premium logo discovery now traverses open Shadow DOM roots and observes nested logo roots instead of searching only the document light DOM.
-- SponsorBlock segment drafting now generates a secure 36-character fallback ID if the shared identity manager is unavailable, and preserves one draft ID from start to end.
-- Extracted the old upload icon and legacy comment styling into standalone modules; existing Redux preferences migrate when the old Redux module was enabled.
-- Removed the unused duplicate `src/modules/premium-style-logo.js`; the active logo implementation is `youtube-logo-style.js`.
-- Automated tests and Chrome/Firefox builds passed on the latest code commit. Live YouTube acceptance and performance profiling remain open.
+- Premium logo detection now distinguishes the Premium wordmark from the shared default YouTube play-button path and applies the preserved Premium SVG.
+- SponsorBlock submission now uses the local user ID, the server's required description field, the correct full-video/point-of-interest time ranges, and server-generated segment UUIDs. Added a chapter-title input.
+- DeArrow submissions and votes now use the local user ID and invalidate the video's cache after successful requests.
+- Matched the official DeArrow Alea random-frame algorithm and thumbnail-cache request parameters. Thumbnail images are retrieved through the extension background and validated by content type and returned timestamp.
+- Rewrote user-facing feature descriptions and all 78 legacy appearance-setting explanations in plain Turkish.
+- Registered seven temporary legacy-interface timers for SPA cleanup.
+- CI [48900434703](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48900434703) passed 254/254 tests, static checks, and Chrome/Firefox builds. Live YouTube acceptance and a real public SponsorBlock submission remain unperformed.
 
 
 - Eski YouTube Arayüzü içindeki yedi geçici polling timer yolu SPA gezinmesinde merkezi cleanup listesine kaydedildi; timer temizliği için regresyon testi eklendi. Bu, gerçek CPU ölçümü veya canlı performans kabulü değildir.

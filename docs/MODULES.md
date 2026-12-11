@@ -1,6 +1,6 @@
 # Feature Inventory and Implementation Status
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated via [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated via [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [#48900434703](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48900434703) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
 
 **Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.56 · **Base:** `main` · **PR:** #13 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
 
@@ -18,11 +18,19 @@ The current `main` baseline retains the 76 legacy Redux settings and extracts th
 | `hide-dislike-button` | Hide the dislike button |
 | `hide-download-button` | Hide the Download action, including the current video menu entry |
 | `hide-voice-search` | Hide the voice-search button |
-| `youtube-logo-style` | Select historical/Premium-style logo and favicon options |
+| `youtube-logo-style` | Select historical logos, the actual YouTube Premium logo, and the browser-tab icon |
 | `legacy-upload-icon` | Independently restore the old Create/Upload icon |
 | `legacy-comment-view` | Independently restore the legacy comment styling |
 
 The logo module's Turkish panel label is **YouTube Logo Değiştir**. The old upload icon (`altUploadIcon`) and legacy comment appearance (`extraComments`) are now standalone modules. Existing Redux preferences migrate on first load when the legacy Redux module was enabled; their CSS is no longer emitted by the Redux style map. Eight legacy settings were extracted as independent modules; logo and favicon selection are grouped in one additional module. The remaining Redux settings stay in Eski YouTube Arayüzü. This is a partial extraction, not a claim that all 76 settings have become standalone modules.
+
+### 2026-12-12 source fixes
+
+- Fixed Premium-logo detection: the red play-button path shared with the default YouTube logo is no longer treated as proof that the Premium wordmark is already present. Detection now checks the Premium wordmark itself and includes the target path used by the preserved Premium userscript.
+- Aligned SponsorBlock submissions with the official server validation: send the local user ID, use `[0,0]` for full-video actions and `[time,time]` for points of interest, include the required description field, and let the server create the accepted segment UUID. Added a chapter-title field.
+- Aligned DeArrow with its official client: use the local user ID, the official `seedrandom.alea(videoID)` random-frame algorithm, and the official thumbnail-cache parameters for title, official time, livestream state and watch-page generation. Thumbnail bytes are fetched through the extension background rather than directly from the page.
+- Clear the affected DeArrow cache after submissions and votes. Rewrote user-facing feature explanations and all 78 legacy appearance-setting descriptions in plain Turkish.
+- Automated tests and Chrome/Firefox builds passed. Live YouTube acceptance and a real public community submission have not been performed.
 
 ## dev.23 performance hotfix status
 

@@ -6,15 +6,21 @@
 
 dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
 
-Güncel takip işleri:
-- Premium logo araması açık Shadow DOM köklerine genişletildi; gerçek YouTube Premium SVG'sinin canlı kabul testi hâlâ yapılmalı.
-- SponsorBlock segment kimliği için ortak kimlik yöneticisine bağımlı olmayan güvenli yedek üretim eklendi; gerçek API gönderimi ve uçtan uca canlı kabul testi hâlâ yapılmalı.
-- Eski yükleme simgesi ve eski yorum görünümü bağımsız modüllere çıkarıldı; eski Redux tercihleri ilk yüklemede taşınır. Chrome/Firefox canlı kabulü bekliyor.
-- Kalan bağımsız Redux ayarlarını, kayıtlı tercihleri silmeden ve yinelenen kontroller oluşturmadan ayır.
-- Eski YouTube Arayüzü içindeki geçici polling timer'ları SPA geçişlerinde merkezi cleanup listesine alındı; 7 timer yolu için regresyon testi eklendi. Genel CPU/fan yükünü gerçek tarayıcı profiliyle ölçmek ve kalan DOM/polling yükünü değerlendirmek hâlâ açık.
-- Proje ağacındaki diğer yetim dosyaları bağımlılık/test kanıtıyla temizle. Eski feature branch'leri main ile ayrışmış durumda; silme aracı mevcut değil ve güvenli silme henüz yapılmadı.
-- Modül cleanup ve YouTube SPA geçişlerini doğrula; global event-listener monkey patch kullanma.
-- Birleştirilen özellikler için Chrome/Firefox canlı YouTube kabul testi yap. CI, gerçek tarayıcı testinin yerine geçmez.
+Tamamlanan kaynak kodu düzeltmeleri:
+- Premium logosunun yanlışlıkla varsayılan YouTube logosu olarak algılanmasına neden olan ortak oynat simgesi kontrolü değiştirildi. Artık Premium yazı işareti aranıyor; eski Premium betiğinin kullandığı logo hedefi de kapsanıyor.
+- SponsorBlock gönderim gövdesi resmi sunucu kurallarına uyarlandı: yerel kullanıcı kimliği, doğru tam video/önemli an zaman aralıkları, zorunlu açıklama alanı ve sunucunun oluşturduğu gerçek bölüm kimliği. Bölüm başlığı yazma alanı eklendi.
+- DeArrow resmi istemcisiyle uyumlu hale getirildi: yerel kullanıcı kimliği, resmi Alea rastgele kare algoritması, küçük resim önbelleği parametreleri, arka plan üzerinden görsel indirme ve gönderim/oylama sonrası önbellek temizliği.
+- Eski yükleme simgesi ve eski yorum görünümü bağımsız modüllerdir. Eski arayüzdeki 78 ayar tanımının açıklamaları ve paneldeki özellik açıklamaları sade Türkçeyle yeniden yazıldı.
+- Eski YouTube Arayüzü içindeki yedi geçici zamanlayıcı SPA gezinmesinde temizlenir; regresyon testleri eklendi.
+
+Canlı kabul ve kalan işler:
+- Premium logosunu güncel YouTube sayfasında Chrome ve Firefox'ta doğrula.
+- SponsorBlock için gerçek bir gönderim yapmadan önce kontrollü test videosunda uçtan uca doğrulama yap. Bu çalışma sırasında gerçek bir topluluk gönderimi yapılmadı; yalnızca resmi API sözleşmesi ve gönderim kodu denetlendi.
+- DeArrow başlık, görsel, rastgele kare, canlı yayın ve oy akışlarını gerçek YouTube sayfasında test et.
+- CPU/fan yükünü gerçek tarayıcı profiliyle ölç; kod değişikliği tek başına bilgisayardaki donma/ısınmanın çözüldüğünü kanıtlamaz.
+- Kalan bağımsız görünüm ayarlarını kayıtlı tercihleri koruyarak ayır.
+- Kalan dosya temizliğini bağımlılık/test kanıtıyla yap. Eski feature branch'leri main ile ayrışmış durumda; bağlı araçta dal silme işlemi bulunmadığından silinmediler.
+- YouTube SPA gezinmesi ve modül cleanup için canlı kabulü tamamla. CI, gerçek tarayıcı testinin yerine geçmez.
 
 ## Geçmiş kabul notları — dev.53
 

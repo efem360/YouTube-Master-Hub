@@ -1,6 +1,6 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. Main CI [#48900434703](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48900434703) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
 
 ## Eski YouTube Arayüzü — güncel temel (dev.56)
 
@@ -24,11 +24,19 @@ Güncel `main` sürümü 76 eski Redux ayarını korur ve ilk ayrıştırma dili
 | `hide-dislike-button` | Beğenmeme düğmesini gizler |
 | `hide-download-button` | Video menüsündeki güncel İndir seçeneği dahil İndir işlevini gizler |
 | `hide-voice-search` | Sesli arama düğmesini gizler |
-| `youtube-logo-style` | Tarihsel/Premium tarzı logo ve favicon seçeneklerini sunar |
+| `youtube-logo-style` | Tarihsel logoları, gerçek YouTube Premium logosunu ve tarayıcı sekmesi simgesini seçer |
 | `legacy-upload-icon` | Eski Oluştur/Yükle simgesini bağımsız olarak uygular |
 | `legacy-comment-view` | Eski yorum görünümünün stilini bağımsız olarak uygular |
 
 Logo modülünün paneldeki adı **YouTube Logo Değiştir** olarak düzeltildi. Eski yükleme simgesi (`altUploadIcon`) ve eski yorum görünümü (`extraComments`) ayrı modüllere taşındı; önceki Redux tercihleri, eski arayüz modülü etkinse ilk açılışta yeni modül anahtarlarına aktarılır. Sekiz eski ayar bağımsız modüllere, logo/favikon seçimi bir ek modüle taşınmıştır. Kalan Redux ayarları Eski YouTube Arayüzü içinde durur; 76 ayarın tamamının bağımsız modüle dönüştüğü iddia edilmez.
+
+### 2026-12-12 kaynak düzeltmeleri
+
+- Premium logosundaki yanlış algılama düzeltildi: varsayılan YouTube logosunda da bulunan kırmızı oynat simgesinin yolu artık Premium logo göstergesi sayılmıyor; Premium yazı işaretinin kendisi aranıyor. Eski Premium betiğindeki SVG hedefleme yolu da kapsama alındı.
+- SponsorBlock gönderimi resmi sunucu doğrulamasıyla eşleştirildi: kullanıcı kimliği yerel kimlik olarak gönderilir; tam video için `[0,0]`, önemli an için `[zaman,zaman]` kullanılır; her gönderiye açıklama alanı eklenir. Sunucu gerçek bölüm kimliğini kendisi üretir. Bölüm başlığı girme alanı eklendi.
+- DeArrow resmi istemcisiyle eşleştirildi: kullanıcı kimliği yerel kimliktir; rastgele kare seçimi resmi `seedrandom.alea(videoID)` algoritmasını kullanır; küçük resim isteğinde başlık, resmi zaman, canlı yayın ve yalnızca izleme sayfasında anında üretim bilgileri gönderilir. Görsel isteği sayfa içinden değil uzantı arka planından yapılır.
+- DeArrow başlık/görsel önerisi ve oylaması sonrasında ilgili video önbelleği temizlenir. Kullanıcıya görünen açıklamalar ve 78 eski arayüz ayarının açıklamaları sade Türkçeyle yeniden yazıldı.
+- Bu düzeltmeler otomatik test ve Chrome/Firefox derlemelerinden geçti; gerçek YouTube sayfasında canlı kabul ve gerçek bir topluluk gönderimi henüz yapılmadı.
 
 ## dev.23 performans hotfix durumu
 

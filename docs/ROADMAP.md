@@ -6,15 +6,21 @@
 
 The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed. The repository's only active development base is `main`; old feature PRs are closed.
 
-Current follow-up work:
-- Premium logo lookup now traverses open Shadow DOM roots; live acceptance must still confirm that the real Premium SVG appears on YouTube.
-- SponsorBlock now has a secure local segment-ID fallback independent of shared identity startup; verify real API submission and the complete flow live.
-- The old upload icon and legacy comment appearance are standalone modules with first-load preference migration; Chrome/Firefox live acceptance remains open.
-- Continue extracting the remaining independently configurable Redux settings without duplicating controls or deleting stored preferences.
-- Temporary polling timers in Eski YouTube Arayüzü are now registered for centralized SPA cleanup; regression coverage checks seven timer paths. Real-browser CPU/fan profiling and remaining DOM/polling analysis are still open.
-- Audit remaining orphaned files before removal. The old feature branches are divergent from main; the current connector has no branch-delete action, and safe deletion has not been performed.
-- Verify module cleanup and SPA navigation behavior; do not use global event-listener monkey patches.
-- Perform live Chrome/Firefox YouTube acceptance for the merged features; CI is not a substitute for browser testing.
+Completed source-code fixes:
+- Corrected Premium-logo detection: the default YouTube play-button path no longer falsely signals that the Premium wordmark is already present. The wordmark is checked directly, and the original Premium userscript's logo target is included.
+- Aligned SponsorBlock submission payloads with the official server rules: local user ID, correct full-video/point-of-interest time ranges, required description field, and server-generated accepted segment UUID. Added a chapter-title input.
+- Aligned DeArrow with its official client: local user ID, official Alea random-frame algorithm, thumbnail-cache parameters, background-based image retrieval, and cache invalidation after submissions/votes.
+- The old upload icon and legacy comment appearance are standalone modules. Rewrote the feature explanations and all 78 legacy appearance-setting descriptions in plain Turkish.
+- Seven temporary timers in Eski YouTube Arayüzü are registered for SPA cleanup and covered by regression tests.
+
+Live acceptance and remaining work:
+- Verify the Premium logo on current YouTube in Chrome and Firefox.
+- Perform a controlled end-to-end SponsorBlock test before any real public submission. No real community submission was made during this work; the official API contract and request code were reviewed.
+- Test DeArrow titles, thumbnails, random frames, livestream handling and voting on real YouTube pages.
+- Profile CPU/fan usage in a real browser. Source changes alone do not prove that the user's freezes or overheating are resolved.
+- Continue extracting remaining independent appearance settings without losing saved preferences.
+- Audit and remove remaining files only with dependency/test evidence. Old feature branches diverge from main; the connected tools do not provide branch deletion, so they remain.
+- Complete live acceptance for YouTube SPA navigation and module cleanup. CI is not a substitute for browser testing.
 
 ## Historical acceptance notes — dev.53
 
