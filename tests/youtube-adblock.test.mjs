@@ -221,7 +221,7 @@ test("player response pruning covers array-wrapped responses, nested prefetch re
   const result = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/player")).json();
   assert.equal(Object.hasOwn(result[0].playerResponse, "adPlacements"), false);
   assert.equal(Object.hasOwn(result[0].playerResponse, "playerAds"), false);
-  assert.equal(Object.hasOwn(result[0].playerResponse, "no_ads"), false);
+  assert.equal(Object.hasOwn(result[0].playerResponse, "no_ads"), true);
   assert.equal(result[0].playerResponse.videoDetails.title, "Keep");
   assert.equal(Object.hasOwn(result[1].endpoint.watchEndpoint.unserializedPrefetchData.playerResponse, "adSlots"), false);
 });
@@ -462,4 +462,106 @@ test("first upgrade restores the video ad filter and network rules exactly once"
   await module.loadSettings();
   assert.equal(stored.get("youtubeAdBlock.videoAds"), false, "later user changes must not be overwritten");
   assert.equal(writes.length, writeCount, "migration must run only once");
+});
+
+
+test("current uAssets outbound attestation edits are scoped and restored on disable", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const fakeJSON = { stringify: JSON.stringify, parse: JSON.parse };
+  const originalStringify = fakeJSON.stringify;
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => null },
+    fetch: async () => ({ json: async () => ({ untouched: true }) }),
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location, JSON: fakeJSON,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, Promise, Array, String, Number
+  });
+
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: false }
+  });
+  assert.notEqual(fakeJSON.stringify, originalStringify);
+
+  const channelRequest = {
+    attestationRequest: {
+      context: { client: { userAgent: "Mozilla/5.0; channel", clientName: "WEB" } },
+      playbackContext: { contentPlaybackContext: { referer: "https://www.youtube.com/watch?v=abcdefghijk" } }
+    }
+  };
+  fakeJSON.stringify(channelRequest);
+  assert.equal(channelRequest.attestationRequest.context.client.clientScreen, "CHANNEL");
+  assert.equal(channelRequest.attestationRequest.playbackContext.contentPlaybackContext.referer.endsWith("#reloadxhr"), true);
+
+  const oaebRequest = {
+    attestationRequest: { context: { client: { userAgent: "Mozilla/5.0; oaeb", clientName: "WEB" } } }
+  };
+  fakeJSON.stringify(oaebRequest);
+  assert.equal(oaebRequest.attestationRequest.params, "oAEBogYBLg");
+
+  const eafgRequest = {
+    serializedThirdPartyEmbedConfig: {
+      context: { client: { userAgent: "Mozilla/5.0; eafg", clientName: "WEB" } }
+    }
+  };
+  fakeJSON.stringify(eafgRequest);
+  assert.equal(eafgRequest.serializedThirdPartyEmbedConfig.params, "eAFgAQ");
+
+  const ordinary = { title: "ordinary request", nested: { value: 1 } };
+  const ordinaryBefore = JSON.stringify(ordinary);
+  assert.equal(fakeJSON.stringify(ordinary), ordinaryBefore);
+  assert.deepEqual(ordinary, { title: "ordinary request", nested: { value: 1 } });
+
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: false }
+  });
+  assert.equal(fakeJSON.stringify, originalStringify, "disabling video filtering restores JSON.stringify");
+});
+
+test("player response raw JSON neutralizes ad keys using the current uAssets sentinel", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const raw = JSON.stringify({
+    adPlacements: [{ preroll: true }],
+    adSlots: [{ midroll: true }],
+    playerAds: [{ legacy: true }],
+    videoDetails: { title: "keep" }
+  });
+  const response = {
+    text: async () => raw,
+    json: async () => JSON.parse(raw),
+    clone() { return { ...this }; }
+  };
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    fetch: async () => response,
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, JSON, Promise, Array, String, Number
+  });
+  listeners.get("message")({
+    source: fakeWindow, origin: fakeWindow.location.origin,
+    data: { __ytmhAdResponseFilter: true, enabled: true, videoAds: true, shortsAds: false }
+  });
+  const result = await (await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/player")).json();
+  assert.equal(result.no_ads instanceof Array, true);
+  assert.equal(Object.hasOwn(result, "adPlacements"), false);
+  assert.equal(Object.hasOwn(result, "adSlots"), false);
+  assert.equal(Object.hasOwn(result, "playerAds"), false);
+  assert.equal(result.videoDetails.title, "keep");
 });
