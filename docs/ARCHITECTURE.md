@@ -1,6 +1,6 @@
 # Architecture and Project Structure
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated via [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
 
 ## Purpose
 
