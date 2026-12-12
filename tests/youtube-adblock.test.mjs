@@ -31,6 +31,7 @@ test("YouTube ad response hooks stay dormant until the ad module is enabled", as
   const originalFetch = async () => ({ json: async () => ({ untouched: true }) });
   const fakeWindow = {
     location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => JSON.stringify({ enabled: false, videoAds: false, shortsAds: false }) },
     fetch: originalFetch,
     addEventListener(type, callback) { listeners.set(type, callback); },
     removeEventListener(type, callback) { if (listeners.get(type) === callback) listeners.delete(type); },
