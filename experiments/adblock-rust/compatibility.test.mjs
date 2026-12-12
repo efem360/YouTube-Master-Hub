@@ -56,8 +56,7 @@ test("cosmetic CSS selector is exposed for the matching YouTube page", async () 
 test("selected upstream uAssets scriptlet rules are loaded as input but not claimed executable", async () => {
   const source = await readFixture("uassets-youtube.txt");
   const scriptletRules = source
-    .split(/\r?
-/)
+    .split(/\r?\n/)
     .filter(line => line.includes("##+js("));
 
   assert.equal(scriptletRules.length, 17);
