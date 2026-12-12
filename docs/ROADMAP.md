@@ -2,9 +2,9 @@
 
 **Last reconciled:** 2026-12-12. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-## Current baseline — dev.56 on main; dev.57 in progress
+## Current baseline — dev.57 on main
 
-The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) passed. The dev.57 recovery work is isolated in `dev57/bugfixes-and-adblock` until its CI and review gates pass.
+The dev.53–dev.56 line was consolidated through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13); dev.57 was merged through [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, all automated tests, and Chrome/Firefox builds.
 
 Completed source-code fixes:
 - Premium-logo replacement now uses a Master Hub-owned SVG marker for idempotence instead of inferring logo identity from a single SVG path. This avoids treating a default logo variant as already modified; the original Premium userscript's target selector remains supported.
