@@ -17,8 +17,8 @@ const modules = [
 ];
 
 test("dev.34 package version is synchronized", async () => {
-  assert.equal(pkg.version, "0.1.0-dev.58");
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.58"'));
+  assert.equal(pkg.version, "0.1.0-dev.59");
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.59"'));
 });
 
 for (const [id, factory, path] of modules) {
