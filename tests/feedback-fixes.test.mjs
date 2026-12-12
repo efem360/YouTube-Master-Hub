@@ -26,6 +26,7 @@ test("Premium logo replaces and restores the original SVG", async () => {
   assert.match(source, /label: "YouTube Logo Değiştir"/);
   assert.match(source, /function getExtensionRuntime\(\)/);
   assert.match(source, /collectOpenShadowElements\(logo, "svg"\)/);
+  assert.match(source, /data-ytmh-premium-logo/);
   new vm.Script(source);
 });
 
