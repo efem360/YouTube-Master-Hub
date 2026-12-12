@@ -71,14 +71,12 @@
         videoAds: enabled === true && videoAds,
         shortsAds: enabled === true && shortsAds
       };
+      // Persist both enabled and disabled states. The MAIN-world hook reads
+      // this synchronously at document_start, before async extension storage boots.
       try {
-        if (config.enabled && (config.videoAds || config.shortsAds)) {
-          window.localStorage.setItem("__ytmh_ad_response_filter_config__", JSON.stringify({
-            enabled: config.enabled, videoAds: config.videoAds, shortsAds: config.shortsAds
-          }));
-        } else {
-          window.localStorage.removeItem("__ytmh_ad_response_filter_config__");
-        }
+        window.localStorage.setItem("__ytmh_ad_response_filter_config__", JSON.stringify({
+          enabled: config.enabled, videoAds: config.videoAds, shortsAds: config.shortsAds
+        }));
       } catch {}
       try { window.postMessage(config, location.origin); } catch {}
       try { window.postMessage({ __ytmhAdResponseFilterPing: true }, location.origin); } catch {}
@@ -87,7 +85,7 @@
     function publishStats() {
       const setting = settings.find(item => item.key === "stats");
       const pageReady = pageFilterStatus?.enabled === true && pageFilterStatus.videoAds === true &&
-        (pageFilterStatus.fetchHook === true || pageFilterStatus.xhrHook === true || pageFilterStatus.initialDataGuards === true);
+        (pageFilterStatus.requestHook === true || pageFilterStatus.fetchHook === true || pageFilterStatus.xhrHook === true || pageFilterStatus.initialDataGuards === true);
       const pageState = !active ? "Sayfa filtresi: kapalı" :
         !pageFilterStatus ? "Sayfa filtresi: yanıt yok" :
         pageReady ? "Video filtresi: etkin" : "Video filtresi: kapalı";
@@ -116,6 +114,7 @@
           enabled: message.enabled === true,
           videoAds: message.videoAds === true,
           shortsAds: message.shortsAds === true,
+          requestHook: message.requestHook === true,
           fetchHook: message.fetchHook === true,
           xhrHook: message.xhrHook === true,
           initialDataGuards: message.initialDataGuards === true

@@ -2,9 +2,17 @@
 
 **Last reconciled:** 2026-12-12. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-## Current baseline — dev.57 on main
+## Current baseline — dev.57 on main; dev.59 correction in PR #15
 
-The dev.53–dev.56 line was consolidated through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13); dev.57 was merged through [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, all automated tests, and Chrome/Firefox builds.
+The latest merged baseline on `main` remains dev.57, through [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14), with CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed. The HAR-driven dev.59 correction is being developed in draft [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15) and is not merged to `main`.
+
+Dev.59 ad-filter corrections:
+- The supplied HAR captures show `get_watch` returning a top-level array with `playerAds`, `adPlacements`, and `adSlots` under `playerResponse`.
+- The fetch hook now returns a new `Response` containing the sanitized body instead of only wrapping JSON/text methods. Stream, `arrayBuffer()`, and cloned-response consumers receive the same sanitized body.
+- If no page-local config exists on first load, the default-enabled filter installs at `document_start`; an explicit disabled state is persisted.
+- Chrome CI now installs the extension through Selenium BiDi instead of the `--load-extension` switch removed from branded Chrome 137+.
+- Live YouTube pre-roll/mid-roll acceptance is still pending. CI does not by itself prove live ad removal, and the full uBlock Origin scriptlet engine is not shipped in production.
+
 
 Completed source-code fixes:
 - Premium-logo replacement now uses a Master Hub-owned SVG marker for idempotence instead of inferring logo identity from a single SVG path. This avoids treating a default logo variant as already modified; the original Premium userscript's target selector remains supported.
