@@ -153,6 +153,7 @@ test("both manifests load the dormant MAIN-world filter and declare DNR permissi
   assert.match(background, /id: 9305/);
   assert.match(background, /googlevideo\.com\/videoplayback/);
   assert.match(background, /requestMethods: \["get"\]/);
+  assert.match(background, /domainType: "thirdParty"/);
   assert.match(background, /resourceTypes: \["xmlhttprequest"\]/);
 });
 
