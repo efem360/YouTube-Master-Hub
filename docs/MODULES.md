@@ -1,8 +1,8 @@
 # Feature Inventory and Implementation Status
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [ #48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
 
-**Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.57 · **Base:** `main` · **PR:** #13 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
+**Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.57 · **Base:** `main` · **PR:** #14 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
 
 ## dev.54–dev.56 extracted modules
 
@@ -26,11 +26,14 @@ The logo module's Turkish panel label is **YouTube Logo Değiştir**. The old up
 
 ### 2026-12-12 source fixes
 
-- Fixed Premium-logo detection: the red play-button path shared with the default YouTube logo is no longer treated as proof that the Premium wordmark is already present. Detection now checks the Premium wordmark itself and includes the target path used by the preserved Premium userscript. A missing tab-icon asset no longer interrupts logo updates.
+- Premium-logo replacement now uses a Master Hub-owned SVG marker for idempotence rather than inferring logo identity from a single path. The original SVG is restored when the module is disabled; a missing tab-icon asset no longer interrupts logo discovery.
 - Aligned SponsorBlock submissions with the official server validation: send the local user ID, use `[0,0]` for full-video actions and `[time,time]` for points of interest, include the required description field, and let the server create the accepted segment UUID. Added a chapter-title field.
 - Aligned DeArrow with its official client: use the local user ID, the official `seedrandom.alea(videoID)` random-frame algorithm, and the official thumbnail-cache parameters for title, official time, livestream state and watch-page generation. Thumbnail bytes are fetched through the extension background rather than directly from the page.
 - Clear the affected DeArrow cache after submissions and votes. Rewrote user-facing feature explanations and all 78 legacy appearance-setting descriptions in plain Turkish.
-- Automated tests and Chrome/Firefox builds passed. Live YouTube acceptance and a real public community submission have not been performed.
+- Members-only filtering now recognizes current camelCase badge markup and the membership-star SVG path, alongside legacy badge selectors.
+- The toolbar can recover a stale YouTube content-script context after an explicit click by requiring a storage acknowledgement and reloading only a completed tab that does not respond.
+- A narrow third-party Googlevideo GET/XHR rule was added; it does not target `media` requests. This is not a complete uBlock Origin integration.
+- CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed all tests and both browser builds. Live YouTube acceptance, actual video-ad removal and playback integrity remain unverified.
 
 ## dev.23 performance hotfix status
 
