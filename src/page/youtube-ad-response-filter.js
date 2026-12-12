@@ -24,7 +24,9 @@
   // Content scripts persist only these non-sensitive booleans in page storage.
   // Reading them synchronously lets MAIN-world hooks install before YouTube's
   // first player request on reload, instead of racing asynchronous extension storage.
-  const bootConfig = readBootConfig();
+  // The module is default-enabled. Bootstrap before YouTube's first player/get_watch
+  // fetch; an explicit stored false value still disables the hooks.
+  const bootConfig = readBootConfig() || { enabled: true, videoAds: true, shortsAds: true };
   const AD_FIELDS = ["adPlacements", "adSlots", "playerAds", "adBreakHeartbeatParams", "adBreakParams"];
   const TARGET_PATHS = new Set([
     "/youtubei/v1/player",
@@ -240,8 +242,43 @@
     }
   }
 
-  function patchResponse(response, url) {
-    if (!response || response.__ytmhAdResponsePatched) return response;
+  async function patchResponse(response, url) {
+    if (!response) return response;
+
+    // Return a new Response whose actual body is filtered. Wrapping only
+    // response.json()/text() is insufficient when YouTube reads body streams,
+    // arrayBuffer(), or clones the response before parsing it.
+    if (typeof Response === "function" && response instanceof Response &&
+        response.body && response.status > 0) {
+      try {
+        const raw = await response.clone().text();
+        const sanitized = sanitizeJsonText(raw, url);
+        if (sanitized === raw) return response;
+
+        const headers = new Headers(response.headers);
+        for (const name of ["content-length", "content-encoding", "content-md5", "digest"]) {
+          headers.delete(name);
+        }
+        const filtered = new Response(sanitized, {
+          status: response.status,
+          statusText: response.statusText,
+          headers
+        });
+        try {
+          Object.defineProperties(filtered, {
+            url: { configurable: true, value: response.url },
+            redirected: { configurable: true, value: response.redirected },
+            type: { configurable: true, value: response.type }
+          });
+        } catch {}
+        return filtered;
+      } catch {
+        return response;
+      }
+    }
+
+    // Compatibility fallback for test doubles and non-standard response objects.
+    if (response.__ytmhAdResponsePatched) return response;
     try {
       Object.defineProperty(response, "__ytmhAdResponsePatched", { value: true });
       const originalJson = response.json;
