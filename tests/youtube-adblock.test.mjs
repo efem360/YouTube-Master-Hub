@@ -177,6 +177,9 @@ test("members-only video filter supports current YouTube badge classes and locku
   assert.match(source, /yt-badge-shape--membership/);
   assert.match(source, /badge-style-type-members-only/);
   assert.match(source, /badge-shape-wiz__text/);
+  assert.match(source, /ytBadgeShapeText/);
+  assert.match(source, /ytBadgeShapeCommerce/);
+  assert.match(source, /M6 \.5a5\.5 5\.5 0/);
   assert.match(source, /yt-lockup-view-model--wrapper/);
   assert.match(source, /:has\(/);
   assert.match(source, /badge\.matches\(MEMBERSHIP_BADGE_MARKERS\)/);
