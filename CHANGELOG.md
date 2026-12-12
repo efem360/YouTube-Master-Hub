@@ -1,3 +1,10 @@
+## 0.1.0-dev.57 — Stale extension-context recovery
+
+- The toolbar toggle now sends a per-tab storage acknowledgement probe when direct content-script messaging fails.
+- If a completed YouTube tab does not acknowledge the request, the background reloads that tab so the current extension content script is injected again. The recovery runs only after an explicit toolbar click; normal tab switching and navigation are not interrupted.
+- This release does not change the video-ad filtering engine. In-video ad blocking remains an open engineering task and is not represented as fixed.
+- Automated regression coverage checks acknowledgement handling and prevents reloads of tabs that are still loading. Chrome/Firefox CI and live browser acceptance are pending.
+
 ## Main follow-up — 2026-12-12
 
 - Fixed Premium-logo detection so the default YouTube play-button path cannot be mistaken for the Premium wordmark; the preserved Premium SVG is applied directly.
