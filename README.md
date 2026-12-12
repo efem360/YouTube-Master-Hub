@@ -2,7 +2,7 @@
 
 A modular Manifest V3 YouTube control extension for Chrome and Firefox.
 
-**Current baseline:** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) merged. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed checks, automated tests and Chrome/Firefox builds. Live YouTube acceptance remains a separate manual check.
+**Current baseline:** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) merged. CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, all automated tests and Chrome/Firefox builds. Live YouTube acceptance remains a separate manual check.
 
 ## Repository structure
 
