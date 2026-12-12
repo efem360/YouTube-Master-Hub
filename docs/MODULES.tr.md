@@ -1,8 +1,8 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. Main CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
 
-## Eski YouTube Arayüzü — güncel temel (dev.56)
+## Eski YouTube Arayüzü — güncel temel (dev.57)
 
 - Modül varsayılan olarak kapalı kalır. Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması da kapalıdır; daha önce kaydedilmiş tercihler korunur.
 - Otomatik onay açılırsa popup alanına bağlı MutationObserver kullanır; 500 ms sürekli sorgulama yapmaz.
@@ -10,7 +10,7 @@
 - Kategori gezinmesi yatay ve kompakt; ayar kartları kullanıcı dilinde kısa açıklamalıdır.
 - Durum: **Kod ve regresyon testleri main içindedir; main CI başarılıdır. Canlı YouTube kabulü ayrıca beklemektedir.**
 
-## dev.54–dev.56 bağımsız modüllere ayrılan özellikler
+## dev.54–dev.57 bağımsız modüllere ayrılan özellikler
 
 Güncel `main` sürümü 76 eski Redux ayarını korur ve ilk ayrıştırma dilimindeki kontrolleri bağımsız modüllere taşır:
 
