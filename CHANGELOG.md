@@ -4,7 +4,7 @@
 - Added a narrowly scoped YouTube `googlevideo.com/videoplayback` GET/XHR DNR rule based on the uBlock-style filter pattern. It does not match `media` resource requests; normal video media remains outside this rule.
 - Expanded the members-only filter for YouTube's camelCase `ytBadgeShapeText` / `ytBadgeShapeCommerce` markup and the membership-star SVG path, in addition to the older dash-case badges.
 - If a completed YouTube tab does not acknowledge the request, the background reloads that tab so the current extension content script is injected again. The recovery runs only after an explicit toolbar click; normal tab switching and navigation are not interrupted.
-- This release does not change the video-ad filtering engine. In-video ad blocking remains an open engineering task and is not represented as fixed.
+- The production filter still does not include the isolated uBlock Origin Rust/WASM engine. The new GET/XHR rule is a narrow additional network rule, not proof that all in-video ads are blocked; real playback regression testing remains required.
 - Automated regression coverage checks acknowledgement handling and prevents reloads of tabs that are still loading. Chrome/Firefox CI and live browser acceptance are pending.
 
 ## Main follow-up — 2026-12-12
