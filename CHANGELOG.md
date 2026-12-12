@@ -1,3 +1,10 @@
+## 0.1.0-dev.59 — HAR-driven response-body filtering
+
+- Confirmed from the supplied HAR captures that `get_watch` returns a top-level array containing ad placements under `playerResponse.playerAds`, `adPlacements`, and `adSlots`.
+- The fetch filter now sanitizes the response body and returns a new `Response`, so `body` streams and `arrayBuffer()` receive the filtered payload as well as `json()` / `text()` consumers.
+- When no page-local config exists on first load, the default-enabled ad filter starts at `document_start`. Explicitly disabled state is persisted and is not overridden by the first-run default.
+- Added a regression test for the HAR-shaped `get_watch` array response body.
+- Switched the Chrome CI harness to Selenium BiDi because branded Chrome 137+ ignores `--load-extension`.
 ## 0.1.0-dev.58 — uAssets-based ad filtering
 
 - Added selected current uAssets quick-fix attestation/embed request edits to the YouTube MAIN-world filter. Only matching YouTube request objects are modified; the original `JSON.stringify` is restored when the module is disabled.
