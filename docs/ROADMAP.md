@@ -15,7 +15,7 @@ Completed source-code fixes:
 
 Live acceptance and remaining work:
 - Dev.57 adds a toolbar-triggered acknowledgement check and reload recovery for completed YouTube tabs whose content script no longer responds after an extension context invalidation. This is not a background auto-reload and does not interrupt ordinary tab switching.
-- Video-ad blocking remains unresolved: the production extension does not yet run the isolated uBlock Origin Rust/WASM prototype in a browser extension context.
+- Video-ad blocking remains incomplete: Dev.57 adds a narrow GET/XHR rule based on a uBlock-style pattern, but the isolated uBlock Origin Rust/WASM prototype is still not running in a browser extension context. The new rule requires live playback regression testing.
 - Verify the Premium logo on current YouTube in Chrome and Firefox.
 - Perform a controlled end-to-end SponsorBlock test before any real public submission. No real community submission was made during this work; the official API contract and request code were reviewed.
 - Test DeArrow titles, thumbnails, random frames, livestream handling and voting on real YouTube pages.
