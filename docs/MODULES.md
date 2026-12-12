@@ -1,8 +1,8 @@
 # Feature Inventory and Implementation Status
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated via [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). Main CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [ #48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
 
-**Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.56 · **Base:** `main` · **PR:** #13 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
+**Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.57 · **Base:** `main` · **PR:** #13 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
 
 ## dev.54–dev.56 extracted modules
 
