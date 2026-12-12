@@ -1,6 +1,6 @@
 # Geliştirme, Test ve CI
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) statik kontrolleri, testleri ve Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ayrıca izlenir.
+> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) statik kontrolleri, testleri ve Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ayrıca izlenir.
 
 ## Geçmiş uygulama notları — dev.53 Redux çalışma maliyeti ve panel düzeni
 
