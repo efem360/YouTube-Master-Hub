@@ -2,15 +2,16 @@
 
 **Son eşitleme:** 2026-12-12. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-## Güncel temel — dev.57 / main; dev.58 PR #15
+## Güncel temel — dev.57 / main; dev.59 düzeltmesi PR #15
 
-`main` dalındaki son kararlı taban dev.57'dir; [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ve CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) tamamlandı. Dev.58 reklam filtresi çalışması [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15) içinde taslak olarak sürüyor; henüz `main` dalına alınmadı.
+`main` dalındaki son birleştirilmiş taban dev.57'dir; [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ve CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) tamamlandı. HAR tabanlı dev.59 düzeltmesi [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15) içinde geliştiriliyor; henüz `main` dalına alınmadı.
 
-Dev.58 reklam filtresi değişiklikleri:
-- Güncel uAssets quick-fixes kaynağındaki seçilmiş attestation/embed istek düzenlemeleri MAIN-world `JSON.stringify` katmanına taşındı; yalnızca eşleşen nesneler etkilenir ve modül kapatılınca özgün fonksiyon geri yüklenir.
-- `player`, `get_watch` ve `resolve_url` yanıtlarında ham JSON reklam anahtarları `no_ads` işaretine dönüştürülür; bilinen diğer reklam alanları ayrıştırılmış yanıtlardan temizlenir.
-- Dev.57'nin geniş Googlevideo XHR kuralı kaldırıldı; uAssets quick-fixes içindeki koşullu `expire` regex kuralı kullanılır. Normal `media` istekleri engellenmez.
-- Gerçek YouTube pre-roll/mid-roll kabul testi hâlâ açık. CI başarısı canlı reklam engellemenin kanıtı değildir; uBlock Origin'in tüm scriptlet motoru production'a aktarılmış değildir.
+Dev.59 reklam filtresi düzeltmeleri:
+- HAR kayıtları `get_watch` yanıtının üst düzey dizi olduğunu ve `playerResponse` içinde `playerAds`, `adPlacements`, `adSlots` taşıdığını gösterdi.
+- Fetch yanıtı artık JSON/text metotlarını sarmakla kalmıyor; temizlenmiş gövdeyi yeni `Response` olarak döndürüyor. Akış, `arrayBuffer()` ve klonlanmış yanıtlar da aynı temizlenmiş gövdeyi alıyor.
+- İlk açılışta yapılandırma yoksa varsayılan açık filtre `document_start` aşamasında kurulur; açıkça kapalı durum kalıcı olarak saklanır.
+- Chrome CI, Chrome 137+ branded build üzerinde kullanımdan kaldırılmış `--load-extension` anahtarı yerine Selenium BiDi ile uzantıyı yüklüyor.
+- Gerçek YouTube pre-roll/mid-roll kabul testi henüz yapılmadı. CI sonucu canlı reklamların kalktığını tek başına kanıtlamaz; tüm uBlock Origin scriptlet motoru production'a aktarılmış değildir.
 
 
 Tamamlanan kaynak kodu düzeltmeleri:
