@@ -150,6 +150,10 @@ test("both manifests load the dormant MAIN-world filter and declare DNR permissi
   assert.match(background, /9301/);
   assert.match(background, /9304/);
   assert.match(background, /googlevideo\.com\/initplayback/);
+  assert.match(background, /id: 9305/);
+  assert.match(background, /googlevideo\.com\/videoplayback/);
+  assert.match(background, /requestMethods: \["get"\]/);
+  assert.match(background, /resourceTypes: \["xmlhttprequest"\]/);
 });
 
 test("ad protection settings render in the inline module control center", async () => {
