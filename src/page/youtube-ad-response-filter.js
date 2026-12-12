@@ -32,6 +32,11 @@
     "/youtubei/v1/resolve_url",
     "/youtubei/v1/reel/reel_watch_sequence"
   ]);
+  const RAW_RESPONSE_REWRITE_PATHS = new Set([
+    "/youtubei/v1/player",
+    "/youtubei/v1/get_watch",
+    "/youtubei/v1/resolve_url"
+  ]);
 
   let enabled = bootConfig?.enabled === true;
   let videoAds = enabled && bootConfig?.videoAds === true;
@@ -218,12 +223,7 @@
     // uAssets uses raw-response key neutralization on player/get_watch and
     // resolve_url, in addition to parsed-object pruning. Preserve the "no_ads"
     // sentinel: it replaces the ad keys and must not be pruned as an ad field.
-    const responseRewritePaths = new Set([
-      "/youtubei/v1/player",
-      "/youtubei/v1/get_watch",
-      "/youtubei/v1/resolve_url"
-    ]);
-    const rewritten = responseRewritePaths.has(url.pathname)
+    const rewritten = RAW_RESPONSE_REWRITE_PATHS.has(url.pathname)
       ? text
           .replace(/"adPlacements"\s*:/g, '"no_ads":')
           .replace(/"adSlots"\s*:/g, '"no_ads":')
@@ -291,6 +291,12 @@
 
   function editTrustedYouTubeRequest(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const attestation = value.attestationRequest;
+    const embeddedConfig = value.serializedThirdPartyEmbedConfig;
+    const embeddedPlayer = value.context?.thirdParty?.embeddedPlayerContext;
+    if ((!attestation || typeof attestation !== "object") &&
+        (!embeddedConfig || typeof embeddedConfig !== "object") &&
+        (!embeddedPlayer || typeof embeddedPlayer !== "object")) return false;
     let changed = false;
 
     const patchClientContext = (context, requestRoot, userAgentOverride) => {
@@ -322,17 +328,14 @@
       }
     };
 
-    const attestation = value.attestationRequest;
     if (attestation && typeof attestation === "object") {
       patchClientContext(attestation.context, attestation);
     }
 
-    const embeddedConfig = value.serializedThirdPartyEmbedConfig;
     if (embeddedConfig && typeof embeddedConfig === "object") {
       patchClientContext(embeddedConfig.context, embeddedConfig);
     }
 
-    const embeddedPlayer = value.context?.thirdParty?.embeddedPlayerContext;
     if (embeddedPlayer && typeof embeddedPlayer === "object") {
       const userAgent = embeddedPlayer.context?.client?.userAgent;
       const contentPlayback = embeddedPlayer.playbackContext?.contentPlaybackContext;
