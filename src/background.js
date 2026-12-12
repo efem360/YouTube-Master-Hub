@@ -25,6 +25,36 @@
   const tabTokens = new Map();
   const isSupportedTabUrl = value => /^https:\/\/(?:www|m)\.youtube\.com\//i.test(String(value || ""));
 
+  async function waitForContentScriptAck(tabToken, requestId, timeoutMs = 900) {
+    if (!tabToken) return false;
+    const key = "diagnostics.syncAck." + tabToken;
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      try {
+        const result = await extensionApi.storage.local.get(key);
+        if (result?.[key]?.id === requestId) return true;
+      } catch {
+        return false;
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return false;
+  }
+
+  async function recoverStaleContentScript(tab) {
+    if (tab?.id == null || tab.status !== "complete" || tabSupported.get(tab.id) === false) return false;
+    try {
+      tabTokens.delete(tab.id);
+      tabVisibility.set(tab.id, false);
+      await extensionApi.tabs.reload(tab.id);
+      console.info("[YTMH] YouTube sekmesi eski uzantı bağlamını yenilemek için yeniden yüklendi.", tab.id);
+      return true;
+    } catch (error) {
+      console.warn("[YTMH] Eski YouTube sekmesi otomatik yenilenemedi:", error);
+      return false;
+    }
+  }
+
   // Register the toolbar click handler before the rest of the service-worker
   // initialization. A later subsystem failure must not disable the main button.
   async function handleActionClick(tab) {
@@ -74,16 +104,29 @@
     }
 
     const tabToken = tabTokens.get(tab.id);
+    let fallbackAcknowledged = false;
     if (tabToken) {
       try {
+        const startedAt = Date.now();
         await extensionApi.storage.local.set({
-          "panel.toggleRequest": { id: requestId, tabToken, requestedAt: Date.now() }
+          "panel.toggleRequest": { id: requestId, tabToken, requestedAt: startedAt },
+          "diagnostics.syncProbe": { id: requestId, startedAt }
         });
+        fallbackAcknowledged = await waitForContentScriptAck(tabToken, requestId);
       } catch (error) {
         console.error("[YTMH] toolbar toggle fallback failed:", error);
       }
-    } else {
-      console.warn("[YTMH] toolbar toggle could not be delivered: no registered tab token.", tab.id);
+    }
+
+    // A stale content script cannot regain an invalidated extension context.
+    // The storage probe distinguishes a live script from a stale tab token;
+    // reload only after an explicit toolbar click and only for a completed
+    // YouTube tab, so normal navigation is not interrupted.
+    if (!fallbackAcknowledged) {
+      const recovered = await recoverStaleContentScript(tab);
+      if (!recovered) {
+        console.warn("[YTMH] toolbar toggle could not be delivered; content script did not acknowledge the request.", tab.id);
+      }
     }
     await syncTabState(tab.id);
   }
