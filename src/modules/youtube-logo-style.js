@@ -102,6 +102,8 @@
           else svg.setAttribute(name, value);
         }
         svg.replaceChildren(...original.children.map(node => node.cloneNode(true)));
+        if (original.premiumMarker === null) svg.removeAttribute("data-ytmh-premium-logo");
+        else svg.setAttribute("data-ytmh-premium-logo", original.premiumMarker);
       }
       for (const [logo, original] of originalLogoFlags) {
         if (!logo.isConnected) continue;
@@ -147,11 +149,12 @@
       }
 
       for (const svg of collectOpenShadowElements(logo, "svg")) {
-        if (svg.querySelector('g#youtube-paths_yt19 path[d^="M32.1819 2.10016"]')) continue;
+        if (svg.getAttribute("data-ytmh-premium-logo") === "true") continue;
         if (!originalLogos.has(svg)) originalLogos.set(svg, {
           width: svg.getAttribute("width"),
           height: svg.getAttribute("height"),
           viewBox: svg.getAttribute("viewBox"),
+          premiumMarker: svg.getAttribute("data-ytmh-premium-logo"),
           children: [...svg.childNodes].map(node => node.cloneNode(true))
         });
         const parsed = new DOMParser().parseFromString(
@@ -164,6 +167,7 @@
         }
         svg.setAttribute("width", "101");
         svg.setAttribute("viewBox", "0 0 101 20");
+        svg.setAttribute("data-ytmh-premium-logo", "true");
         svg.replaceChildren(...[...parsed.documentElement.childNodes].map(node => document.importNode(node, true)));
       }
     }
