@@ -756,7 +756,10 @@
       priority: 2,
       action: { type: "block" },
       condition: {
-        urlFilter: "||googlevideo.com/videoplayback",
+        // Exact narrow uAssets quick-fix pattern; do not block every XHR
+        // videoplayback request because YouTube also transports normal media
+        // segments through XHR on some clients.
+        regexFilter: "\\.googlevideo\\.com/videoplayback\\?expire=(?:[02-9]\\d+|1[1-68-9]\\d+|17[1-7]\\d+)&",
         initiatorDomains: ["youtube.com"],
         domainType: "thirdParty",
         requestMethods: ["get"],
