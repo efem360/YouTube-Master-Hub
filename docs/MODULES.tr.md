@@ -36,7 +36,10 @@ Logo modülünün paneldeki adı **YouTube Logo Değiştir** olarak düzeltildi.
 - SponsorBlock gönderimi resmi sunucu doğrulamasıyla eşleştirildi: kullanıcı kimliği yerel kimlik olarak gönderilir; tam video için `[0,0]`, önemli an için `[zaman,zaman]` kullanılır; her gönderiye açıklama alanı eklenir. Sunucu gerçek bölüm kimliğini kendisi üretir. Bölüm başlığı girme alanı eklendi.
 - DeArrow resmi istemcisiyle eşleştirildi: kullanıcı kimliği yerel kimliktir; rastgele kare seçimi resmi `seedrandom.alea(videoID)` algoritmasını kullanır; küçük resim isteğinde başlık, resmi zaman, canlı yayın ve yalnızca izleme sayfasında anında üretim bilgileri gönderilir. Görsel isteği sayfa içinden değil uzantı arka planından yapılır.
 - DeArrow başlık/görsel önerisi ve oylaması sonrasında ilgili video önbelleği temizlenir. Kullanıcıya görünen açıklamalar ve 78 eski arayüz ayarının açıklamaları sade Türkçeyle yeniden yazıldı.
-- Bu düzeltmeler otomatik test ve Chrome/Firefox derlemelerinden geçti; gerçek YouTube sayfasında canlı kabul ve gerçek bir topluluk gönderimi henüz yapılmadı.
+- Katıl'a özel video filtresi güncel camelCase rozet işaretlerini ve üyelik yıldızının SVG yolunu da tanır.
+- Araç çubuğu tıklamasında eski YouTube content script yanıt vermezse depolama onayı aranır; yalnızca tamamlanmış ve yanıt vermeyen sekme yenilenir.
+- Googlevideo için üçüncü taraf GET/XHR kuralı eklendi; `media` kaynak türünü hedeflemez. Bu, tam uBlock Origin entegrasyonu değildir.
+- CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) tüm testleri ve iki tarayıcı derlemesini geçti. Canlı YouTube reklam kaldırma ve oynatma bütünlüğü henüz doğrulanmadı; gerçek SponsorBlock topluluk gönderimi de yapılmadı.
 
 ## dev.23 performans hotfix durumu
 
