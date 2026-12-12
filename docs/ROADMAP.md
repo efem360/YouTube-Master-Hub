@@ -2,15 +2,16 @@
 
 **Last reconciled:** 2026-12-12. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-## Current baseline — dev.57 on main; dev.58 PR #15
+## Current baseline — dev.57 on main; dev.59 correction in PR #15
 
-The latest stable baseline on `main` is dev.57, merged through [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14), with CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed. The dev.58 ad-filter work is in draft [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15) and has not been merged to `main`.
+The latest merged baseline on `main` remains dev.57, through [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14), with CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed. The HAR-driven dev.59 correction is being developed in draft [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15) and is not merged to `main`.
 
-Dev.58 ad-filter changes:
-- Selected current uAssets quick-fix attestation/embed request edits are applied in the MAIN-world `JSON.stringify` layer, scoped to matching request objects and restored when the module is disabled.
-- Raw ad keys are neutralized to the `no_ads` sentinel in `player`, `get_watch`, and `resolve_url` responses; other known ad fields are pruned from parsed responses.
-- Dev.57's broad Googlevideo XHR rule is removed and replaced with the conditional `expire` regex from uAssets quick-fixes. Normal `media` requests are not blocked.
-- Live YouTube pre-roll/mid-roll acceptance remains open. CI success does not prove live ad removal; the complete uBlock Origin scriptlet engine is not shipped in production.
+Dev.59 ad-filter corrections:
+- The supplied HAR captures show `get_watch` returning a top-level array with `playerAds`, `adPlacements`, and `adSlots` under `playerResponse`.
+- The fetch hook now returns a new `Response` containing the sanitized body instead of only wrapping JSON/text methods. Stream, `arrayBuffer()`, and cloned-response consumers receive the same sanitized body.
+- If no page-local config exists on first load, the default-enabled filter installs at `document_start`; an explicit disabled state is persisted.
+- Chrome CI now installs the extension through Selenium BiDi instead of the `--load-extension` switch removed from branded Chrome 137+.
+- Live YouTube pre-roll/mid-roll acceptance is still pending. CI does not by itself prove live ad removal, and the full uBlock Origin scriptlet engine is not shipped in production.
 
 
 Completed source-code fixes:
