@@ -1,3 +1,10 @@
+## 0.1.0-dev.59 — HAR tabanlı yanıt gövdesi filtresi
+
+- Sağlanan HAR kayıtlarında `get_watch` yanıtının üst düzey dizi olarak geldiği ve reklam yerleşimlerini `playerResponse.playerAds`, `adPlacements`, `adSlots` alanlarında taşıdığı doğrulandı.
+- Fetch filtresi artık yalnızca `json()` / `text()` metotlarını sarmak yerine yanıt gövdesini temizleyip yeni bir `Response` döndürür. Böylece `body` akışı ve `arrayBuffer()` üzerinden okuma da filtrelenmiş içeriği alır.
+- İlk açılışta sayfa yerel yapılandırması yoksa varsayılan açık reklam filtresi `document_start` aşamasında etkinleşir. Kullanıcının açıkça kapattığı durum ayrıca saklanır ve varsayılanla ezilmez.
+- HAR biçimindeki `get_watch` dizisi için yanıt gövdesi regresyon testi eklendi.
+- Chrome 137+ branded build ortamında `--load-extension` kullanılamadığı için CI Chrome uzantı yüklemesi Selenium BiDi'ye taşındı.
 ## 0.1.0-dev.58 — uAssets tabanlı reklam filtresi
 
 - YouTube MAIN-world filtresine güncel uAssets quick-fixes içindeki seçilmiş attestation/embed istek düzenlemeleri eklendi. Yalnızca eşleşen YouTube istek nesneleri değiştirilir; modül kapatıldığında özgün `JSON.stringify` geri yüklenir.
