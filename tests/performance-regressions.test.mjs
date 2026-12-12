@@ -27,7 +27,8 @@ test("premium logo observer processes only inserted logo subtrees", async () => 
   assert.ok(source.includes("applyPremiumRoot(node)"));
   assert.ok(source.includes('document.querySelector("ytd-masthead, #masthead-container")'));
   assert.ok(source.includes('document.querySelector("ytd-app") || document.documentElement'));
-  assert.ok(source.includes("svg.querySelector('g#youtube-paths_yt19 path[d^=\"M32.1819 2.10016\"]')"));
+  assert.ok(source.includes('svg.getAttribute("data-ytmh-premium-logo") === "true"'));
+  assert.ok(source.includes('svg.setAttribute("data-ytmh-premium-logo", "true")'));
   assert.ok(source.includes('document.addEventListener("yt-navigate-finish", refresh)'));
   assert.ok(source.includes('document.addEventListener("yt-page-data-updated", refresh)'));
   assert.ok(source.includes("function observe()"));
