@@ -1,6 +1,6 @@
 # Development, Testing and CI
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · consolidated by [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed static checks, tests and Chrome/Firefox builds. Live YouTube acceptance is tracked separately.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated by [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, tests and Chrome/Firefox builds. Live YouTube acceptance is tracked separately.
 
 ## Repository workflow
 
