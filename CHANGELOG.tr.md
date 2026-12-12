@@ -1,3 +1,12 @@
+## 0.1.0-dev.58 — uAssets tabanlı reklam filtresi
+
+- YouTube MAIN-world filtresine güncel uAssets quick-fixes içindeki seçilmiş attestation/embed istek düzenlemeleri eklendi. Yalnızca eşleşen YouTube istek nesneleri değiştirilir; modül kapatıldığında özgün `JSON.stringify` geri yüklenir.
+- `player`, `get_watch` ve `resolve_url` yanıtlarında `adPlacements` / `adSlots` ham JSON anahtarları uAssets'teki `no_ads` işaretine dönüştürülür; kalan bilinen reklam alanları ayrıştırılmış yanıtta temizlenir.
+- Dev.57'nin tüm Googlevideo XHR isteklerini hedefleyebilen geniş kuralı kaldırıldı. Yerine uAssets quick-fixes içindeki koşullu `expire` regex kuralı kondu; `media` kaynak türü engellenmez.
+- Reklam filtresi durumuna outbound request hook ölçümü eklendi.
+- Regresyon testleri istek düzenleme, ham yanıt dönüştürme ve geniş Googlevideo kuralının yokluğu için genişletildi.
+- Bu sürümün CI ve Chrome/Firefox derlemeleri geçmesi gerekir. Gerçek YouTube pre-roll/mid-roll reklamlarının tamamen engellendiği canlı oturum testi olmadan başarı kabul edilmez. uBlock Origin'in tüm scriptlet motoru production'a entegre edilmiş değildir.
+
 ## 0.1.0-dev.57 — YouTube bağlam kurtarma ve reklam filtresi
 
 - Araç çubuğundan panel açma isteği content script'e doğrudan iletilemezse sekme başına depolama onayı istenir. Tamamlanmış YouTube sekmesi yanıt vermezse, yalnızca araç çubuğu tıklaması sonrasında sekme yenilenerek güncel eklenti bağlamı kurulur.
