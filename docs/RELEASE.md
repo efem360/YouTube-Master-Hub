@@ -1,6 +1,6 @@
 # Versioning and Release Process
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated by [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, all tests and Chrome/Firefox builds. Live YouTube acceptance is tracked separately.
+> **Current baseline (2026-12-12):** `main` remains `0.1.0-dev.57` from [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). The `0.1.0-dev.59` HAR-driven ad-response correction is under draft [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15); CI and live YouTube acceptance for this correction are pending.
 
 ## Semantic versioning
 
