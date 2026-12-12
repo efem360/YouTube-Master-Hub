@@ -566,3 +566,106 @@ test("player response raw JSON neutralizes ad keys using the current uAssets sen
   assert.equal(Object.hasOwn(result, "playerAds"), false);
   assert.equal(result.videoDetails.title, "keep");
 });
+
+
+test("first-run default-enabled ad filter hooks fetch before YouTube's first request", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const originalFetch = async () => new Response("{}", { headers: { "content-type": "application/json" } });
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => null },
+    fetch: originalFetch,
+    addEventListener() {},
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, JSON, Promise, Array, String, Number,
+    Response, Headers
+  });
+  assert.notEqual(fakeWindow.fetch, originalFetch,
+    "default-enabled module must install MAIN-world hooks synchronously when no page-local config exists");
+});
+
+test("explicitly disabled page-local ad filter state remains disabled at document_start", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const originalFetch = async () => new Response("{}", { headers: { "content-type": "application/json" } });
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => JSON.stringify({ enabled: false, videoAds: false, shortsAds: false }) },
+    fetch: originalFetch,
+    addEventListener() {},
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, JSON, Promise, Array, String, Number,
+    Response, Headers
+  });
+  assert.equal(fakeWindow.fetch, originalFetch,
+    "persisted disabled state must not be overridden by first-run defaults");
+});
+
+test("HAR-shaped get_watch array response is filtered in the actual Response body stream", async () => {
+  const source = await read("src/page/youtube-ad-response-filter.js");
+  const listeners = new Map();
+  const harLikePayload = [
+    {
+      playerResponse: {
+        playerAds: [{ playerLegacyDesktopWatchAdsRenderer: { enabled: true } }],
+        adPlacements: [{ adPlacementRenderer: { config: { adTimeOffset: { offsetStartMilliseconds: "73079" } } } }],
+        adSlots: [{ adSlotRenderer: { adSlotMetadata: { slotType: "SLOT_TYPE_PLAYER_BYTES" } } }],
+        adBreakHeartbeatParams: "Q0FBJTNE",
+        videoDetails: { videoId: "abcdefghijk", title: "Keep this video" }
+      }
+    },
+    { responseContext: { responseId: "test" } }
+  ];
+  const originalFetch = async () => new Response(JSON.stringify(harLikePayload), {
+    status: 200,
+    headers: { "content-type": "application/json; charset=UTF-8", "content-length": "9999" }
+  });
+  const fakeWindow = {
+    location: { href: "https://www.youtube.com/watch?v=abcdefghijk", origin: "https://www.youtube.com" },
+    localStorage: { getItem: () => JSON.stringify({ enabled: true, videoAds: true, shortsAds: false }) },
+    fetch: originalFetch,
+    addEventListener(type, callback) { listeners.set(type, callback); },
+    removeEventListener() {},
+    postMessage() {}
+  };
+  fakeWindow.window = fakeWindow;
+  vm.runInNewContext(source, {
+    window: fakeWindow, location: fakeWindow.location,
+    document: { addEventListener() {}, removeEventListener() {} },
+    URL, Object, Set, WeakMap, WeakSet, Reflect, JSON, Promise, Array, String, Number,
+    Response, Headers
+  });
+
+  const filteredResponse = await fakeWindow.fetch("https://www.youtube.com/youtubei/v1/get_watch?prettyPrint=false");
+  assert.ok(filteredResponse instanceof Response);
+  assert.equal(filteredResponse.headers.get("content-length"), null,
+    "stale wire Content-Length must not survive body replacement");
+  const bodyText = await filteredResponse.text();
+  const result = JSON.parse(bodyText);
+  const player = result[0].playerResponse;
+
+  assert.equal(Object.hasOwn(player, "playerAds"), false);
+  assert.equal(Object.hasOwn(player, "adBreakHeartbeatParams"), false);
+  assert.equal(Object.hasOwn(player, "adPlacements"), false);
+  assert.equal(Object.hasOwn(player, "adSlots"), false);
+  assert.ok(player.no_ads, "uAssets-compatible no_ads sentinel must remain");
+  assert.equal(player.videoDetails.title, "Keep this video");
+  assert.equal(result[1].responseContext.responseId, "test");
+});
+
+test("disabling ad protection persists an explicit false MAIN-world bootstrap config", async () => {
+  const source = await read("src/modules/hide-feed-ads.js");
+  assert.match(source, /localStorage\.setItem\("__ytmh_ad_response_filter_config__"/);
+  assert.doesNotMatch(source, /localStorage\.removeItem\("__ytmh_ad_response_filter_config__"/);
+});
