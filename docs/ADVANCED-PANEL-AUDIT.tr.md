@@ -1,6 +1,6 @@
 # Gelişmiş Kontrol Paneli — 78 Eklenti Kaynak Denetimi
 
-**Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır. Bu belgedeki önceki denetim/araştırma tarihsel kayıttır; güncel işler [ROADMAP.tr.md](ROADMAP.tr.md) içinde tutulur.
+**Güncel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) başarılıdır. Bu belgedeki önceki denetim/araştırma tarihsel kayıttır; güncel işler [ROADMAP.tr.md](ROADMAP.tr.md) içinde tutulur.
 
 
 > İnceleme tarihi: 2026-12-06. Bu belge kaynak kodundaki kayıtları, `_runtime` fonksiyonlarını ve görünen sayfa kapsamlarını statik olarak envanterler. YouTube üzerinde canlı çalışma testi yapılmış anlamına gelmez.
