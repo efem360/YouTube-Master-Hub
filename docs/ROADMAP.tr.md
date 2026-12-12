@@ -2,9 +2,16 @@
 
 **Son eşitleme:** 2026-12-12. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-## Güncel temel — dev.56 / main
+## Güncel temel — dev.57 / main; dev.58 PR #15
 
-dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
+`main` dalındaki son kararlı taban dev.57'dir; [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ve CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) tamamlandı. Dev.58 reklam filtresi çalışması [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15) içinde taslak olarak sürüyor; henüz `main` dalına alınmadı.
+
+Dev.58 reklam filtresi değişiklikleri:
+- Güncel uAssets quick-fixes kaynağındaki seçilmiş attestation/embed istek düzenlemeleri MAIN-world `JSON.stringify` katmanına taşındı; yalnızca eşleşen nesneler etkilenir ve modül kapatılınca özgün fonksiyon geri yüklenir.
+- `player`, `get_watch` ve `resolve_url` yanıtlarında ham JSON reklam anahtarları `no_ads` işaretine dönüştürülür; bilinen diğer reklam alanları ayrıştırılmış yanıtlardan temizlenir.
+- Dev.57'nin geniş Googlevideo XHR kuralı kaldırıldı; uAssets quick-fixes içindeki koşullu `expire` regex kuralı kullanılır. Normal `media` istekleri engellenmez.
+- Gerçek YouTube pre-roll/mid-roll kabul testi hâlâ açık. CI başarısı canlı reklam engellemenin kanıtı değildir; uBlock Origin'in tüm scriptlet motoru production'a aktarılmış değildir.
+
 
 Tamamlanan kaynak kodu düzeltmeleri:
 - Premium logosunun yanlışlıkla varsayılan YouTube logosu olarak algılanmasına neden olan ortak oynat simgesi kontrolü değiştirildi. Artık Premium yazı işareti aranıyor; eski Premium betiğinin kullandığı logo hedefi de kapsanıyor.
