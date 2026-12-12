@@ -62,13 +62,13 @@ jobs:
       - name: Checkout Master Hub
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Checkout pinned uBlock Origin source
         uses: actions/checkout@v7
         with:
           repository: gorhill/uBlock
-          ref: 7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500
+          ref: 1492d7f9795e404762998014658984e5fa37aa4c
           path: upstream/uBlock
 
       - name: Install stable Rust toolchain
