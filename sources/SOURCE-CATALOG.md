@@ -1,6 +1,6 @@
 # Main Source Catalog — efem360 YouTube Control Panel
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) merged. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) passed; live YouTube acceptance remains separate.
+> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) merged. CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed; live YouTube acceptance remains separate.
 
 This catalog documents the **23 JavaScript files** copied from the main upstream source pool for the **efem360 YouTube Control Panel** project. Five additional files supplied separately are also stored in this same `sources/` directory; their provenance is documented in [ADDITIONAL-SOURCES.md](ADDITIONAL-SOURCES.md). The root archive now contains 30 JavaScript files, including two new standalone dev.22 scripts; eight raw inputs are separately preserved in `incoming/`.
 
