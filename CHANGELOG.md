@@ -1,3 +1,12 @@
+## 0.1.0-dev.58 — uAssets-based ad filtering
+
+- Added selected current uAssets quick-fix attestation/embed request edits to the YouTube MAIN-world filter. Only matching YouTube request objects are modified; the original `JSON.stringify` is restored when the module is disabled.
+- Raw `adPlacements` / `adSlots` keys are neutralized to the uAssets `no_ads` sentinel in `player`, `get_watch`, and `resolve_url` responses; remaining known ad fields are pruned from parsed responses.
+- Removed Dev.57's broad Googlevideo XHR rule. Replaced it with the conditional `expire` regex from uAssets quick-fixes; `media` resource types are not blocked.
+- Added outbound request-hook status to ad-filter diagnostics.
+- Expanded regression coverage for request edits, raw response rewriting, and absence of the broad Googlevideo rule.
+- CI and Chrome/Firefox builds must pass. This release is not accepted as fully blocking live YouTube pre-roll/mid-roll ads until verified in a real session. The complete uBlock Origin scriptlet engine is not yet integrated into production.
+
 ## 0.1.0-dev.57 — Stale extension-context recovery
 
 - The toolbar toggle now sends a per-tab storage acknowledgement probe when direct content-script messaging fails.
