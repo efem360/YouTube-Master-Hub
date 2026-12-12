@@ -707,7 +707,7 @@
     await syncAllTabs();
   });
 
-  const ADBLOCK_RULE_IDS = [9301, 9302, 9303, 9304];
+  const ADBLOCK_RULE_IDS = [9301, 9302, 9303, 9304, 9305];
   const ADBLOCK_RULES = [
     {
       id: 9301,
@@ -746,6 +746,19 @@
       condition: {
         urlFilter: "||googlevideo.com/initplayback?source=youtube&*c=TVHTML5&*oad=",
         initiatorDomains: ["youtube.com"],
+        resourceTypes: ["xmlhttprequest"]
+      }
+    },
+    {
+      // Narrow uBlock-style video-ad request filter: XHR only, never media.
+      // Ordinary googlevideo videoplayback media requests remain untouched.
+      id: 9305,
+      priority: 2,
+      action: { type: "block" },
+      condition: {
+        urlFilter: "||googlevideo.com/videoplayback",
+        initiatorDomains: ["youtube.com"],
+        requestMethods: ["get"],
         resourceTypes: ["xmlhttprequest"]
       }
     }
