@@ -28,7 +28,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def wait_result(driver, browser_name):
+def wait_result(driver, browser_name, extension_id=None):
     deadline = time.time() + 40
     last = None
     while time.time() < deadline:
@@ -55,7 +55,7 @@ def wait_result(driver, browser_name):
                 if spoof_count != "1":
                     raise RuntimeError(f"{browser_name} page-origin spoof changed bridge state: {spoof_count!r}")
                 print(json.dumps({"browser": browser_name, "version": driver.capabilities.get("browserVersion"),
-                                  "status": last["status"], "checks": checks,
+                                  "extension_id": extension_id, "status": last["status"], "checks": checks,
                                   "page_spoof_rejected": True}, sort_keys=True))
                 return
         except Exception:
@@ -113,10 +113,11 @@ def run_chrome():
     options.add_argument("--no-first-run")
     options.add_argument("--disable-default-apps")
     options.add_argument("--enable-logging=stderr")
-    options.add_argument(f"--disable-extensions-except={CHROME_EXT}")
-    options.add_argument(f"--load-extension={CHROME_EXT}")
     options.set_capability("goog:loggingPrefs", {"browser": "ALL"})
-    options.add_experimental_option("excludeSwitches", ["disable-extensions"])
+    # Chrome 137+ ignores --load-extension in Google Chrome branded builds.
+    # Selenium BiDi installs the unpacked MV3 extension after session startup.
+    options.enable_webextensions = True
+    options.enable_bidi = True
     binary = (os.environ.get("CHROME_BIN") or os.environ.get("CHROME_PATH") or
               os.environ.get("GOOGLE_CHROME_BIN") or shutil.which("chrome") or
               shutil.which("chromium") or shutil.which("google-chrome"))
@@ -125,8 +126,11 @@ def run_chrome():
     driver = webdriver.Chrome(options=options)
     driver.set_page_load_timeout(30)
     try:
+        extension_id = driver.webextension.install(path=str(CHROME_EXT))
+        if not extension_id:
+            raise RuntimeError("Chrome BiDi did not return an extension ID.")
         driver.get(f"http://127.0.0.1:{PORT}/index.html")
-        wait_result(driver, "Chrome")
+        wait_result(driver, "Chrome", extension_id)
     finally:
         driver.quit()
 
