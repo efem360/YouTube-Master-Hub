@@ -11,6 +11,9 @@ Completed source-code fixes:
 - Aligned SponsorBlock submission payloads with the official server rules: local user ID, correct full-video/point-of-interest time ranges, required description field, and server-generated accepted segment UUID. Added a chapter-title input.
 - Aligned DeArrow with its official client: local user ID, official Alea random-frame algorithm, thumbnail-cache parameters, background-based image retrieval, and cache invalidation after submissions/votes.
 - The old upload icon and legacy comment appearance are standalone modules. Rewrote the feature explanations and all 78 legacy appearance-setting descriptions in plain Turkish.
+- Members-only filtering now recognizes YouTube's current camelCase badge markup and the membership-star SVG path, in addition to legacy selectors.
+- The toolbar-triggered recovery probes for a live content script and reloads a completed YouTube tab only when its context is stale.
+- A narrow third-party Googlevideo GET/XHR DNR rule was added without matching `media` requests; it is not a complete uBlock Origin engine integration.
 - Seven temporary timers in Eski YouTube Arayüzü are registered for SPA cleanup and covered by regression tests.
 
 Live acceptance and remaining work:
