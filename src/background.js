@@ -758,6 +758,7 @@
       condition: {
         urlFilter: "||googlevideo.com/videoplayback",
         initiatorDomains: ["youtube.com"],
+        domainType: "thirdParty",
         requestMethods: ["get"],
         resourceTypes: ["xmlhttprequest"]
       }
