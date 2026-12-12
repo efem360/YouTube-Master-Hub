@@ -65,15 +65,15 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new markers are restricted to exact current-release feature metadata", async () => {
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.58"'));
+  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.59"'));
   assert.match(entry, /module\.isNew = isCurrentRelease\(module\.introducedInVersion\)/);
   assert.match(entry, /setting\.isNew = module\.isNew \|\|/);
   assert.match(entry, /isCurrentRelease\(setting\.introducedInVersion\)/);
   assert.doesNotMatch(entry, /module\.isNew = module\.isNew === true/);
   assert.doesNotMatch(entry, /importBadgePending/);
-  assert.ok(entry.includes('"0.1.0-dev.58"'));
+  assert.ok(entry.includes('"0.1.0-dev.59"'));
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('version = "0.1.0-dev.58"'));
+  assert.ok(panel.includes('version = "0.1.0-dev.59"'));
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
   const manager = await read("src/shared/module-manager.js");
