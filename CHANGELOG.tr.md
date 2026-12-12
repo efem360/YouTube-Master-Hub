@@ -1,3 +1,10 @@
+## 0.1.0-dev.57 — YouTube bağlam kurtarma ve reklam filtresi
+
+- Araç çubuğundan panel açma isteği content script'e doğrudan iletilemezse sekme başına depolama onayı istenir. Tamamlanmış YouTube sekmesi yanıt vermezse, yalnızca araç çubuğu tıklaması sonrasında sekme yenilenerek güncel eklenti bağlamı kurulur.
+- uBlock tarzı dar bir Googlevideo GET/XHR reklam isteği kuralı eklendi. Kural medya kaynak türüne uygulanmaz; normal video medya isteklerini hedeflemez.
+- Katıl üyelerine özel video filtresi, YouTube'un camelCase rozet sınıflarını ve üyelik yıldızının SVG yolunu da tanır.
+- Otomatik testler ve Chrome/Firefox derlemeleri CI ile doğrulanmalıdır. Gerçek YouTube oturumunda canlı kabul testi ayrıca gereklidir.
+
 ## Main follow-up — 2026-12-12
 
 - Premium logo detection now distinguishes the Premium wordmark from the shared default YouTube play-button path and applies the preserved Premium SVG.
