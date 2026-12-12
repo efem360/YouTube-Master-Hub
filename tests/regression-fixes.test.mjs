@@ -6,7 +6,8 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
 test("Premium logo detection checks the wordmark, not only the shared play icon", async () => {
   const source = await read("src/modules/youtube-logo-style.js");
-  assert.ok(source.includes('g#youtube-paths_yt19 path[d^="M32.1819 2.10016"]'));
+  assert.ok(source.includes('svg.getAttribute("data-ytmh-premium-logo") === "true"'));
+  assert.ok(source.includes('svg.setAttribute("data-ytmh-premium-logo", "true")'));
   assert.ok(source.includes("ytd-logo > yt-icon > span > div"));
 });
 
