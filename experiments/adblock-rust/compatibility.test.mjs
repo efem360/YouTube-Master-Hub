@@ -56,10 +56,14 @@ test("cosmetic CSS selector is exposed for the matching YouTube page", async () 
 test("selected upstream uAssets scriptlet rules are loaded as input but not claimed executable", async () => {
   const source = await readFixture("uassets-youtube.txt");
   const scriptletRules = source
-    .split(/\r?\n/)
+    .split(/\r?
+/)
     .filter(line => line.includes("##+js("));
 
-  assert.equal(scriptletRules.length, 3);
+  assert.equal(scriptletRules.length, 17);
+  for (const name of ["json-prune", "trusted-edit-inbound-object", "json-prune-fetch-response", "json-prune-xhr-response", "trusted-rpfr", "trusted-prevent-dom-bypass"]) {
+    assert.ok(scriptletRules.some(line => line.includes("##+js(" + name + ",")), name);
+  }
   assert.ok(scriptletRules.every(line => /##\+js\(/.test(line)));
 
   // Parsing a +js filter is not proof that its uBO scriptlet implementation
