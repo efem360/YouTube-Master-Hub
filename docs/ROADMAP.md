@@ -2,18 +2,20 @@
 
 **Last reconciled:** 2026-12-12. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-## Current baseline — dev.56 on main
+## Current baseline — dev.56 on main; dev.57 in progress
 
-The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) passed. The repository's only active development base is `main`; old feature PRs are closed.
+The dev.53–dev.56 development line is consolidated in `main` through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13). CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) passed. The dev.57 recovery work is isolated in `dev57/bugfixes-and-adblock` until its CI and review gates pass.
 
 Completed source-code fixes:
-- Corrected Premium-logo detection: the default YouTube play-button path no longer falsely signals that the Premium wordmark is already present. The wordmark is checked directly, and the original Premium userscript's logo target is included.
+- Premium-logo replacement now uses a Master Hub-owned SVG marker for idempotence instead of inferring logo identity from a single SVG path. This avoids treating a default logo variant as already modified; the original Premium userscript's target selector remains supported.
 - Aligned SponsorBlock submission payloads with the official server rules: local user ID, correct full-video/point-of-interest time ranges, required description field, and server-generated accepted segment UUID. Added a chapter-title input.
 - Aligned DeArrow with its official client: local user ID, official Alea random-frame algorithm, thumbnail-cache parameters, background-based image retrieval, and cache invalidation after submissions/votes.
 - The old upload icon and legacy comment appearance are standalone modules. Rewrote the feature explanations and all 78 legacy appearance-setting descriptions in plain Turkish.
 - Seven temporary timers in Eski YouTube Arayüzü are registered for SPA cleanup and covered by regression tests.
 
 Live acceptance and remaining work:
+- Dev.57 adds a toolbar-triggered acknowledgement check and reload recovery for completed YouTube tabs whose content script no longer responds after an extension context invalidation. This is not a background auto-reload and does not interrupt ordinary tab switching.
+- Video-ad blocking remains incomplete: Dev.57 adds a narrow GET/XHR rule based on a uBlock-style pattern, but the isolated uBlock Origin Rust/WASM prototype is still not running in a browser extension context. The new rule requires live playback regression testing.
 - Verify the Premium logo on current YouTube in Chrome and Firefox.
 - Perform a controlled end-to-end SponsorBlock test before any real public submission. No real community submission was made during this work; the official API contract and request code were reviewed.
 - Test DeArrow titles, thumbnails, random frames, livestream handling and voting on real YouTube pages.

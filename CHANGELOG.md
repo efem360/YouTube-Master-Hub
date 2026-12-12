@@ -1,3 +1,13 @@
+## 0.1.0-dev.57 — Stale extension-context recovery
+
+- The toolbar toggle now sends a per-tab storage acknowledgement probe when direct content-script messaging fails.
+- Added a narrowly scoped YouTube `googlevideo.com/videoplayback` GET/XHR DNR rule based on the uBlock-style filter pattern. It does not match `media` resource requests; normal video media remains outside this rule.
+- Expanded the members-only filter for YouTube's camelCase `ytBadgeShapeText` / `ytBadgeShapeCommerce` markup and the membership-star SVG path, in addition to the older dash-case badges.
+- Made Premium-logo replacement idempotent with a Master Hub-owned SVG marker instead of inferring that the logo is already Premium from a single path shared across logo variants. Original SVG content and the marker are restored when the module is disabled.
+- If a completed YouTube tab does not acknowledge the request, the background reloads that tab so the current extension content script is injected again. The recovery runs only after an explicit toolbar click; normal tab switching and navigation are not interrupted.
+- The production filter still does not include the isolated uBlock Origin Rust/WASM engine. The new GET/XHR rule is a narrow additional network rule, not proof that all in-video ads are blocked; real playback regression testing remains required.
+- Automated regression coverage checks acknowledgement handling and prevents reloads of tabs that are still loading. Chrome/Firefox CI and live browser acceptance are pending.
+
 ## Main follow-up — 2026-12-12
 
 - Fixed Premium-logo detection so the default YouTube play-button path cannot be mistaken for the Premium wordmark; the preserved Premium SVG is applied directly.

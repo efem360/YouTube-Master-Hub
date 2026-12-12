@@ -12,18 +12,25 @@
     ".yt-lockup-view-model--wrapper", "ytm-compact-video-renderer",
     "ytm-video-with-context-renderer"
   ].join(",");
-  const MEMBERSHIP_BADGE_MARKERS = ".yt-badge-shape--membership, .badge-style-type-members-only";
+  const MEMBERSHIP_BADGE_MARKERS = [
+    ".yt-badge-shape--membership", ".badge-style-type-members-only",
+    '.ytBadgeShapeText[ytBadgeShapeText="Members only" i]',
+    '[aria-label="Members only" i]',
+    'svg path[d^="M6 .5a5.5 5.5 0"]'
+  ].join(",");
   const BADGE_SELECTOR = [
     "ytd-badge-supported-renderer", "ytd-badge-supported-renderer .badge",
     "ytm-badge", "ytm-badge-shape", "yt-badge-shape", "badge-shape",
     ".yt-badge-shape", ".yt-badge-shape__text", ".badge-shape-wiz__text",
+    ".ytBadgeShapeText", ".ytBadgeShapeCommerce", "[ytBadgeShapeText]",
     ".ytContentMetadataViewModelBadge", ".yt-content-metadata-view-model-wiz__badge",
     ".yt-badge-shape--membership", ".badge-style-type-members-only",
     '[aria-label*="member" i]', '[aria-label*="üye" i]',
-    '[aria-label*="katıl" i]', '[aria-label*="join to watch" i]',
+    '[aria-label*="katıl" i]', '[aria-label*="join to watch" i]', '[aria-label="Members only" i]',
     '[aria-description*="member" i]', '[aria-description*="üye" i]', '[aria-description*="katıl" i]',
     '[data-tooltip-text*="member" i]', '[data-tooltip-text*="üye" i]', '[data-tooltip-text*="katıl" i]',
-    '[title*="member" i]', '[title*="üye" i]', '[title*="katıl" i]'
+    '[title*="member" i]', '[title*="üye" i]', '[title*="katıl" i]',
+    '[ytBadgeShapeText="Members only" i]', '[ytBadgeShapeText="Üyelere özel" i]'
   ].join(",");
   const isMembersOnlyLabel = globalThis.YTMH.isMembersOnlyLabel;
 

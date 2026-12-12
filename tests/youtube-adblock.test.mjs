@@ -150,6 +150,11 @@ test("both manifests load the dormant MAIN-world filter and declare DNR permissi
   assert.match(background, /9301/);
   assert.match(background, /9304/);
   assert.match(background, /googlevideo\.com\/initplayback/);
+  assert.match(background, /id: 9305/);
+  assert.match(background, /googlevideo\.com\/videoplayback/);
+  assert.match(background, /requestMethods: \["get"\]/);
+  assert.match(background, /domainType: "thirdParty"/);
+  assert.match(background, /resourceTypes: \["xmlhttprequest"\]/);
 });
 
 test("ad protection settings render in the inline module control center", async () => {
@@ -173,6 +178,9 @@ test("members-only video filter supports current YouTube badge classes and locku
   assert.match(source, /yt-badge-shape--membership/);
   assert.match(source, /badge-style-type-members-only/);
   assert.match(source, /badge-shape-wiz__text/);
+  assert.match(source, /ytBadgeShapeText/);
+  assert.match(source, /ytBadgeShapeCommerce/);
+  assert.match(source, /M6 \.5a5\.5 5\.5 0/);
   assert.match(source, /yt-lockup-view-model--wrapper/);
   assert.match(source, /:has\(/);
   assert.match(source, /badge\.matches\(MEMBERSHIP_BADGE_MARKERS\)/);
