@@ -81,6 +81,70 @@
     "yt-thumbnail-view-model *:not(.ytThumbnailViewModelBlurredImage) img"
   ].join(",");
 
+  function createDeArrowScanScheduler(processor, concurrency = 6, onError = () => {}) {
+    const limit = Math.max(1, Math.floor(Number(concurrency) || 1));
+    let queue = [];
+    let pending = new WeakMap();
+    let active = 0;
+    let maxActive = 0;
+    const stats = { queued: 0, started: 0, completed: 0, failed: 0, dropped: 0, maxActive: 0 };
+    const idleWaiters = [];
+    function settleIdle() {
+      if (active !== 0 || queue.length !== 0) return;
+      for (const resolve of idleWaiters.splice(0)) resolve();
+    }
+    function pump() {
+      while (active < limit && queue.length) {
+        const job = queue.shift();
+        if (pending.get(job.item) !== job.token) continue;
+        active++;
+        stats.started++;
+        maxActive = Math.max(maxActive, active);
+        stats.maxActive = maxActive;
+        Promise.resolve().then(() => processor(job.item)).then(() => {
+          stats.completed++;
+        }).catch(error => {
+          stats.failed++;
+          try { onError(job.item, error); } catch {}
+        }).finally(() => {
+          active--;
+          if (pending.get(job.item) === job.token) pending.delete(job.item);
+          pump();
+          settleIdle();
+        });
+      }
+      settleIdle();
+    }
+    return {
+      enqueue(items) {
+        let added = 0;
+        for (const item of items || []) {
+          if (!item || (typeof item !== "object" && typeof item !== "function") || pending.has(item)) continue;
+          const token = {};
+          pending.set(item, token);
+          queue.push({ item, token });
+          stats.queued++;
+          added++;
+        }
+        pump();
+        return added;
+      },
+      clear() {
+        stats.dropped += queue.length;
+        queue = [];
+        pending = new WeakMap();
+        settleIdle();
+      },
+      idle() {
+        if (active === 0 && queue.length === 0) return Promise.resolve();
+        return new Promise(resolve => idleWaiters.push(resolve));
+      },
+      snapshot() {
+        return { ...stats, active, pending: queue.length + active, concurrency: limit };
+      }
+    };
+  }
+
   function createDeArrowModule(storage) {
     let enabled = false;
     let replaceTitles = true;
@@ -96,30 +160,73 @@
     const trackedByCard = new WeakMap();
     const originalShownByVideo = new Map();
     const scheduledNodes = new Set();
-    const requestQueue = [];
-    let activeRequests = 0;
-    const MAX_CONCURRENT_REQUESTS = 3;
+    let lifecycleGeneration = 0;
+    const cardRunTokens = new WeakMap();
+    const scanDiagnostics = {
+      scanned: 0, recognized: 0, applied: 0, skipped: 0, failed: 0,
+      byReason: Object.create(null), recent: []
+    };
+    const brandingQueue = createRequestQueue(4);
+    const metadataQueue = createRequestQueue(2);
+    const sponsorQueue = createRequestQueue(2);
 
-    function enqueueRequest(operation) {
-      return new Promise((resolve, reject) => {
-        requestQueue.push({ operation, resolve, reject });
-        pumpRequestQueue();
-      });
-    }
-
-    function pumpRequestQueue() {
-      while (activeRequests < MAX_CONCURRENT_REQUESTS && requestQueue.length) {
-        const job = requestQueue.shift();
-        activeRequests++;
-        Promise.resolve().then(job.operation).then(job.resolve, job.reject).finally(() => {
-          activeRequests--;
-          pumpRequestQueue();
-        });
+    function createRequestQueue(limit) {
+      const queue = [];
+      let active = 0;
+      function pump() {
+        while (active < limit && queue.length) {
+          const job = queue.shift();
+          active++;
+          Promise.resolve().then(job.operation).then(job.resolve, job.reject).finally(() => {
+            active--;
+            pump();
+          });
+        }
       }
+      return {
+        enqueue(operation) {
+          return new Promise((resolve, reject) => {
+            queue.push({ operation, resolve, reject });
+            pump();
+          });
+        },
+        clear() {
+          for (const job of queue.splice(0)) job.resolve(null);
+        }
+      };
     }
 
-    function clearQueuedRequests() {
-      for (const job of requestQueue.splice(0)) job.resolve(null);
+    function finishScan(entry, status, reason) {
+      if (entry.finished) return;
+      entry.finished = true;
+      entry.status = status;
+      entry.reason = reason || "unspecified";
+      entry.finishedAt = Date.now();
+      if (status === "applied") scanDiagnostics.applied++;
+      else if (status === "failed") scanDiagnostics.failed++;
+      else scanDiagnostics.skipped++;
+      scanDiagnostics.byReason[entry.reason] = (scanDiagnostics.byReason[entry.reason] || 0) + 1;
+      scanDiagnostics.recent.push({ ...entry });
+      if (scanDiagnostics.recent.length > 200) scanDiagnostics.recent.shift();
+    }
+
+    function getScanDiagnostics() {
+      return {
+        scanned: scanDiagnostics.scanned,
+        recognized: scanDiagnostics.recognized,
+        applied: scanDiagnostics.applied,
+        skipped: scanDiagnostics.skipped,
+        failed: scanDiagnostics.failed,
+        byReason: { ...scanDiagnostics.byReason },
+        recent: scanDiagnostics.recent.map(item => ({ ...item })),
+        scheduler: cardScheduler?.snapshot?.() || null
+      };
+    }
+
+    function clearPendingMarkers() {
+      for (const card of document.querySelectorAll("[data-ytmh-de-arrow-pending]")) {
+        delete card.dataset.ytmhDeArrowPending;
+      }
     }
     let submissionLauncher = null;
     let submissionPanel = null;
@@ -158,6 +265,14 @@
       } catch { return ""; }
     }
 
+    function withTimeout(promise, milliseconds) {
+      let timer = null;
+      return Promise.race([
+        promise,
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), milliseconds); })
+      ]).finally(() => clearTimeout(timer));
+    }
+
     function getRuntime() {
       try {
         const api = globalThis.browser || globalThis.chrome;
@@ -178,7 +293,7 @@
       if (pending.has(id)) return pending.get(id);
       const runtime = getRuntime();
       if (!runtime) return Promise.resolve(null);
-      const request = enqueueRequest(() => {
+      const request = brandingQueue.enqueue(() => {
         if (!enabled) return null;
         return runtime.sendMessage({ type: MESSAGE, videoId: id });
       }).then(response => {
@@ -215,7 +330,7 @@
       if (metadataPending.has(videoId)) return metadataPending.get(videoId);
       const runtime = getRuntime();
       if (!runtime) return null;
-      const request = enqueueRequest(() => {
+      const request = metadataQueue.enqueue(() => {
         if (!enabled) return null;
         return runtime.sendMessage({ type: "YTMH_DEARROW_METADATA_FETCH", videoId });
       }).then(response => {
@@ -260,15 +375,18 @@
     async function getDuration(branding, card, videoId) {
       const apiDuration = Number(branding?.videoDuration);
       if (Number.isFinite(apiDuration) && apiDuration > 0) return apiDuration;
-      const pageDuration = Number(window.ytInitialPlayerResponse?.videoDetails?.lengthSeconds);
-      if (Number.isFinite(pageDuration) && pageDuration > 0) return pageDuration;
-      const activeVideo = card?.querySelector?.("video") || document.querySelector("#movie_player video");
-      if (Number.isFinite(activeVideo?.duration) && activeVideo.duration > 0) return activeVideo.duration;
       const durationElement = card?.querySelector?.(
         "ytd-thumbnail-overlay-time-status-renderer #text, .yt-badge-shape--thumbnail-duration .yt-badge-shape__text, .badge-shape-wiz--thumbnail-duration .badge-shape-wiz__text, .yt-badge-shape--thumbnail-duration, .badge-shape-wiz--thumbnail-duration, .badge-shape-wiz__text, .yt-badge-shape__text, .ytd-thumbnail-overlay-time-status-renderer"
       );
       const parsedDuration = parseDuration(durationElement?.textContent || "");
       if (parsedDuration > 0) return parsedDuration;
+      const pageVideoId = window.ytInitialPlayerResponse?.videoDetails?.videoId || "";
+      if (pageVideoId === videoId) {
+        const pageDuration = Number(window.ytInitialPlayerResponse?.videoDetails?.lengthSeconds);
+        if (Number.isFinite(pageDuration) && pageDuration > 0) return pageDuration;
+        const activeVideo = document.querySelector("#movie_player video");
+        if (Number.isFinite(activeVideo?.duration) && activeVideo.duration > 0) return activeVideo.duration;
+      }
       const metadata = await fetchVideoMetadata(videoId);
       const metadataDuration = Number(metadata?.duration);
       return Number.isFinite(metadataDuration) && metadataDuration > 0 ? metadataDuration : 0;
@@ -324,7 +442,7 @@
         const runtime = getRuntime();
         if (!runtime) return candidate;
         try {
-          const response = await enqueueRequest(() => {
+          const response = await withTimeout(sponsorQueue.enqueue(() => {
             if (!enabled) return null;
             return runtime.sendMessage({
               type: "YTMH_SPONSORBLOCK_FETCH",
@@ -332,7 +450,7 @@
               categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
               actionTypes: ["skip"]
             });
-          });
+          }), 2500);
           if (!response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return candidate;
           ranges = response.segments
             .filter(item => item?.actionType === "skip" && Array.isArray(item.segment) &&
@@ -693,15 +811,22 @@
 
     async function applyToCard(card, forcedId = "") {
       if (!enabled || !card?.isConnected) return;
+      const scanEntry = { videoId: "", status: "pending", reason: "", titleFound: false, thumbnailFound: false, branding: "not-requested", timestamp: null, startedAt: Date.now() };
+      scanDiagnostics.scanned++;
       const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, ytd-playlist-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model, ytm-thumbnail-cover, .media-item-thumbnail-container, .video-thumbnail-container-compact, .video-thumbnail-container-vertical, .amsterdam-playlist-thumbnail-wrapper, .ux-thumb-wrap");
       const thumbnailImage = card.querySelector(IMAGE_SELECTOR);
       const link = findCardVideoLink(card, thumbnail, thumbnailImage);
       const id = forcedId || getVideoIdFromHref(link?.href || "");
-      if (!id) return;
+      if (!id) { finishScan(scanEntry, "skipped", "no-video-id"); return; }
+      scanEntry.videoId = id;
+      scanDiagnostics.recognized++;
       const priorId = card.dataset.ytmhDeArrowId || "";
       const currentTitleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      scanEntry.titleFound = Boolean(currentTitleElement);
+      scanEntry.thumbnailFound = Boolean(thumbnailImage);
       const existing = trackedByCard.get(card);
-      if (card.dataset.ytmhDeArrowPending === id) return;
+      if (card.dataset.ytmhDeArrowPending === id) { finishScan(scanEntry, "skipped", "already-pending"); return; }
+      if (!currentTitleElement && !thumbnailImage) { finishScan(scanEntry, "skipped", "missing-title-and-thumbnail"); return; }
       if (priorId === id && existing) {
         if (existing.titleElement === currentTitleElement && existing.imageElement === thumbnailImage) {
           const oldRecord = existing.record;
@@ -721,6 +846,7 @@
               thumbnailImage?.closest?.("a[href]")?.parentElement || card;
             addOriginalToggle(parent, currentTitleElement, thumbnailImage, oldRecord, titleLink);
           }
+          finishScan(scanEntry, "skipped", "already-current");
           return;
         }
         const old = existing.record;
@@ -756,18 +882,27 @@
       }
       card.dataset.ytmhDeArrowId = id;
       card.dataset.ytmhDeArrowPending = id;
-      const branding = await fetchBranding(id);
-      if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
-      if (!branding) {
-        delete card.dataset.ytmhDeArrowPending;
-        return;
-      }
+      const runToken = {};
+      const runGeneration = lifecycleGeneration;
+      cardRunTokens.set(card, runToken);
+      try {
+      const brandingResponse = await fetchBranding(id);
+      if (!enabled || runGeneration !== lifecycleGeneration || !card.isConnected ||
+          cardRunTokens.get(card) !== runToken || card.dataset.ytmhDeArrowPending !== id) return;
+      const branding = brandingResponse || {};
+      scanEntry.branding = brandingResponse ? "ok" : "failed";
+      if (!brandingResponse) scanEntry.reason = "branding-fetch-failed;fallback-continued";
       let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: originalShownByVideo.get(id) === true, customUnavailable: false, videoId: id, fallbackImageUrl: "" };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
       const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
-      if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
+      scanEntry.timestamp = timestamp;
+      if (replaceThumbnails && fallback === "random" && timestamp === null) {
+        scanEntry.reason = [scanEntry.reason, "timestamp-unavailable"].filter(Boolean).join(";");
+      }
+      if (!enabled || runGeneration !== lifecycleGeneration || !card.isConnected ||
+          cardRunTokens.get(card) !== runToken || card.dataset.ytmhDeArrowPending !== id) return;
 
       // Re-query after the asynchronous branding lookup and timestamp resolution.
       // YouTube can mount or replace either node while metadata or SponsorBlock loads.
@@ -833,7 +968,52 @@
         const parent = titleLink?.parentElement || titleElement?.parentElement || imageElement?.closest?.("a[href]")?.parentElement || card;
         addOriginalToggle(parent, titleElement, imageElement, record, titleLink);
       }
-      if (card.dataset.ytmhDeArrowPending === id) delete card.dataset.ytmhDeArrowPending;
+      finishScan(scanEntry, changed ? "applied" : "skipped",
+        changed ? (scanEntry.reason || "content-changed") : (scanEntry.reason || "no-community-change"));
+      } catch (error) {
+        finishScan(scanEntry, "failed", "processing-error");
+        throw error;
+      } finally {
+        if (!scanEntry.finished) finishScan(scanEntry, "skipped", "stale-or-cancelled");
+        if (cardRunTokens.get(card) === runToken) {
+          cardRunTokens.delete(card);
+          if (card.dataset.ytmhDeArrowPending === id) delete card.dataset.ytmhDeArrowPending;
+        }
+      }
+    }
+
+    const cardScheduler = createDeArrowScanScheduler(
+      card => applyToCard(card),
+      6,
+      (card, error) => {
+        if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow card processing failed:", error);
+      }
+    );
+
+    globalThis.YTMH.DeArrowDiagnostics = Object.freeze({
+      snapshot: getScanDiagnostics,
+      reset() {
+        scanDiagnostics.scanned = 0;
+        scanDiagnostics.recognized = 0;
+        scanDiagnostics.applied = 0;
+        scanDiagnostics.skipped = 0;
+        scanDiagnostics.failed = 0;
+        scanDiagnostics.byReason = Object.create(null);
+        scanDiagnostics.recent = [];
+      }
+    });
+
+    function prioritizeVisibleCards(cards) {
+      const height = window.innerHeight || document.documentElement?.clientHeight || 0;
+      return [...cards].map((card, index) => {
+        let priority = 2;
+        try {
+          const rect = card.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < height) priority = 0;
+          else if (rect.top >= height) priority = 1;
+        } catch {}
+        return { card, index, priority };
+      }).sort((a, b) => a.priority - b.priority || a.index - b.index).map(item => item.card);
     }
 
     function collectCards(root) {
@@ -862,11 +1042,7 @@
           const card = root.closest?.(CARD_SELECTOR);
           if (card && !card.querySelector(CARD_SELECTOR)) cards.add(card);
         }
-        for (const card of cards) {
-          void applyToCard(card).catch(error => {
-            if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow queued card processing failed:", error);
-          });
-        }
+        cardScheduler.enqueue(prioritizeVisibleCards([...cards]));
         if (scheduledNodes.size) scheduleNodes([]);
       });
     }
@@ -1064,11 +1240,7 @@
     function scanPage() {
       if (!enabled) return;
       const cards = collectCards(document.body);
-      for (const card of cards) {
-        void applyToCard(card).catch(error => {
-          if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow card processing failed:", error);
-        });
-      }
+      cardScheduler.enqueue(prioritizeVisibleCards(cards));
       const watchId = getVideoIdFromHref(location.href);
       const watchRoot = document.querySelector("ytd-watch-metadata, ytd-watch-flexy #columns");
       if (watchId && watchRoot) {
@@ -1161,6 +1333,9 @@
         throw new Error("Bilinmeyen ayar.");
       }
       if (enabled) {
+        lifecycleGeneration++;
+        cardScheduler.clear();
+        clearPendingMarkers();
         restoreAll();
         cache.clear();
         scanPage();
@@ -1169,6 +1344,9 @@
 
     function onNavigation() {
       if (!enabled) return;
+      lifecycleGeneration++;
+      cardScheduler.clear();
+      clearPendingMarkers();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       scheduledNodes.clear();
@@ -1182,6 +1360,7 @@
 
     function start() {
       if (enabled) return;
+      lifecycleGeneration++;
       enabled = true;
       navigationHandler = onNavigation;
       document.addEventListener("yt-navigate-finish", navigationHandler);
@@ -1191,6 +1370,7 @@
 
     function stop() {
       if (!enabled) return;
+      lifecycleGeneration++;
       enabled = false;
       document.removeEventListener("yt-navigate-finish", navigationHandler);
       document.removeEventListener("yt-page-data-updated", navigationHandler);
@@ -1198,11 +1378,15 @@
       observer?.disconnect();
       observer = null;
       observedRoot = null;
-      clearQueuedRequests();
+      brandingQueue.clear();
+      metadataQueue.clear();
+      sponsorQueue.clear();
+      cardScheduler.clear();
       metadataPending.clear();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       scheduledNodes.clear();
+      clearPendingMarkers();
       restoreAll();
       removeSubmissionControls();
     }
@@ -1225,5 +1409,6 @@
     };
   }
 
+  globalThis.YTMH.createDeArrowScanScheduler = createDeArrowScanScheduler;
   globalThis.YTMH.createDeArrowModule = createDeArrowModule;
 })();

@@ -134,3 +134,15 @@ Bu güncelleme, upstream SponsorBlock ve DeArrow projelerinin tüm seçeneklerin
 - DeArrow: gönderilmiş başlık/thumbnail katkısını düzenleme veya geri çekme, kanal bazlı override/allow/deny profilleri ve upstream'in tüm sayfa yüzeylerine özel selector/lifecycle eşitliği.
 
 Bu işler, API'nin ilgili uç noktaları ve kullanıcı arayüzü ayrıca tasarlanıp test edilmeden tamamlanmış sayılmaz. Dev.61'in kabul kriteri önce mevcut temel işlevlerin veri akışı ve SPA yaşam döngüsünde güvenilir çalışmasıdır; CI başarısı canlı YouTube testi yerine geçmez.
+
+
+## Dev.62 — kart işleme hattı ve tanılama
+
+- Branding, metadata ve SponsorBlock sorguları ayrı kuyruklara ayrıldı; her kuyruk kendi eşzamanlılık sınırına sahip.
+- Kart işleme hattı altı eşzamanlı kartla çalışır ve görünür viewport kartlarına öncelik verir.
+- Modül yaşam döngüsü nesli, eski ağ yanıtlarının yeniden açılmış modülün DOM'una yazmasını engeller.
+- Branding başarısızlığı rastgele kare fallback'ini durdurmaz. Segment sorgusu zaman aşımında aday kare korunur.
+- Video süresi için kart rozeti önceliklidir; global oynatıcı yalnızca aynı video kimliği doğrulandığında kaynak kabul edilir.
+- Tarama tanılaması globalThis.YTMH.DeArrowDiagnostics.snapshot() ile alınır. Son 200 kartın durum ve neden kayıtları tutulur.
+- tests/dev62-dearrow-pipeline.test.mjs 125 sentetik kart, eşzamanlılık sınırı, kuyruk temizliği ve tanılama nedenlerini doğrular.
+- Canlı YouTube ana sayfasında 100+ kart testi henüz çalıştırılmış sayılmaz. Bu aşama gerçek tarayıcı kabulü olarak ayrıca yapılmalıdır.
