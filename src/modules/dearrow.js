@@ -47,7 +47,6 @@
     "a.yt-lockup-metadata-view-model__title",
     "a.yt-lockup-metadata-view-model__title-link",
     "a.yt-lockup-metadata-view-model-wiz__title",
-    ".yt-lockup-metadata-view-model-wiz__title",
     ".yt-lockup-metadata-view-model__title a",
     ".ytLockupMetadataViewModelTitle a",
     ".yt-lockup-metadata-view-model__title-text a",
@@ -66,7 +65,6 @@
     ".compact-media-item-headline .yt-core-attributed-string",
     ".YtmCompactMediaItemHeadline .ytAttributedStringHost",
     "#video-title",
-    ".yt-lockup-metadata-view-model__title",
     ".yt-lockup-metadata-view-model__title-text",
     "h3 a",
     "h3"
@@ -138,7 +136,9 @@
       const direct = [
         card?.matches?.("a[href]") ? card : null,
         card?.querySelector?.("a#thumbnail, a.reel-item-endpoint, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-view-model__content-image, a.ytLockupViewModelContentImage, a.yt-lockup-metadata-view-model-wiz__title"),
+        thumbnail?.matches?.("a[href]") ? thumbnail : null,
         thumbnail?.querySelector?.("a[href]"),
+        thumbnail?.closest?.("a[href]"),
         thumbnailImage?.parentElement?.matches?.("a[href]") ? thumbnailImage.parentElement : null,
         thumbnailImage?.closest?.("a[href]"),
         thumbnail?.parentElement?.closest?.("a[href]"),
@@ -695,7 +695,7 @@
 
     async function applyToCard(card, forcedId = "") {
       if (!enabled || !card?.isConnected) return;
-      const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model");
+      const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, ytd-playlist-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model, ytm-thumbnail-cover, .media-item-thumbnail-container, .video-thumbnail-container-compact, .video-thumbnail-container-vertical, .amsterdam-playlist-thumbnail-wrapper, .ux-thumb-wrap");
       const thumbnailImage = card.querySelector(IMAGE_SELECTOR);
       const link = findCardVideoLink(card, thumbnail, thumbnailImage);
       const id = forcedId || getVideoIdFromHref(link?.href || "");
