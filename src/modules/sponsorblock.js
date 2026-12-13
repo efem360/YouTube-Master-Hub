@@ -35,6 +35,7 @@
     let requestToken = 0;
     let segments = [];
     let observer = null;
+    let documentObserver = null;
     let playerRoot = null;
     let retryTimer = null;
     let retryCount = 0;
@@ -209,9 +210,12 @@
           control.addEventListener("click", event => {
             event.preventDefault();
             event.stopPropagation();
-            void voteSegmentAction(voteSegment, vote);
             control.disabled = true;
-            control.textContent = "✓";
+            void voteSegmentAction(voteSegment, vote).then(success => {
+              control.disabled = !success;
+              control.textContent = success ? "✓" : label;
+              if (!success) control.title = "Oy gönderilemedi; tekrar deneyebilirsin.";
+            });
           });
           return control;
         };
@@ -233,9 +237,12 @@
         categoryVote.addEventListener("click", event => {
           event.preventDefault();
           event.stopPropagation();
-          void voteSegmentAction(voteSegment, null, categorySelect.value);
           categoryVote.disabled = true;
-          categoryVote.textContent = "✓";
+          void voteSegmentAction(voteSegment, null, categorySelect.value).then(success => {
+            categoryVote.disabled = !success;
+            categoryVote.textContent = success ? "✓" : "Düzelt";
+            if (!success) categoryVote.title = "Kategori oyu gönderilemedi; tekrar deneyebilirsin.";
+          });
         });
         notice.append(categorySelect, categoryVote);
       }
@@ -327,8 +334,10 @@
         });
         if (!response?.ok) throw new Error(response?.error || "SponsorBlock oyu gönderilemedi.");
         showActionNotice("vote:" + segment.id, "Değerlendirmen kaydedildi.", "Tamam", () => {}, 1800, true);
+        return true;
       } catch (error) {
         console.warn("[YTMH] SponsorBlock vote failed:", error);
+        return false;
       }
     }
 
@@ -669,6 +678,8 @@
       video.removeEventListener("timeupdate", timeUpdateHandler);
       video.removeEventListener("loadedmetadata", metadataHandler);
       video.removeEventListener("emptied", metadataHandler);
+      video.removeEventListener("seeked", metadataHandler);
+      video.removeEventListener("ratechange", metadataHandler);
       video = null;
     }
 
@@ -769,6 +780,13 @@
     function onTimeUpdate() {
       if (!enabled || !video || !segments.length || !videoId || getVideoId() !== videoId) return;
       const current = video.currentTime;
+      // A segment is considered skipped only for the current visit. Once playback
+      // leaves its interval, seeking back to it must be able to trigger it again.
+      for (const item of segments) {
+        if (skipped.has(item.id) && (current < item.start || current >= item.end)) {
+          skipped.delete(item.id);
+        }
+      }
       const muteSegment = muteSegmentsEnabled
         ? segments.find(item => item.actionType === "mute" && current >= item.start && current < item.end)
         : null;
@@ -792,10 +810,14 @@
           "Atlanacak bölüm: " + getCategoryLabel(segment.category, segment.actionType),
           "Atla",
           () => {
-            skipped.add(segment.id);
-            lastSkipped = { id: segment.id, start: segment.start, end: segment.end, videoId, time: Date.now() };
-            if (Number.isFinite(video.duration) && video.duration > 0) {
-              video.currentTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05));
+            if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+            const targetTime = Math.min(segment.end + 0.05, Math.max(0, video.duration - 0.05));
+            try {
+              video.currentTime = targetTime;
+              skipped.add(segment.id);
+              lastSkipped = { id: segment.id, start: segment.start, end: segment.end, videoId, time: Date.now() };
+            } catch (error) {
+              console.debug("[YTMH] SponsorBlock manual seek failed:", error);
             }
           },
           0,
@@ -805,12 +827,18 @@
         return;
       }
       if (skipped.has(segment.id)) return;
-      skipped.add(segment.id);
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
       const start = segment.start;
       const end = segment.end;
+      const targetTime = Math.min(end + 0.05, Math.max(0, video.duration - 0.05));
+      try {
+        video.currentTime = targetTime;
+      } catch (error) {
+        console.debug("[YTMH] SponsorBlock automatic seek failed:", error);
+        return;
+      }
+      skipped.add(segment.id);
       lastSkipped = { id: segment.id, start, end, videoId, time: Date.now() };
-      video.currentTime = Math.min(end + 0.05, Math.max(0, video.duration - 0.05));
       showActionNotice(
         "undo:" + segment.id,
         getCategoryLabel(segment.category, segment.actionType) + " bölümü atlandı",
@@ -828,7 +856,7 @@
     }
 
     function bindVideo() {
-      const candidate = document.querySelector("#movie_player video.html5-main-video, #shorts-player video, ytd-shorts video, ytd-reel-video-renderer video, video");
+      const candidate = document.querySelector("#movie_player video.html5-main-video, #movie_player video, #shorts-player video, ytd-shorts video, ytd-reel-video-renderer video");
       if (!candidate) {
         if (retryTimer === null && retryCount < 6) {
           retryCount++;
@@ -851,7 +879,21 @@
       video.addEventListener("timeupdate", timeUpdateHandler);
       video.addEventListener("loadedmetadata", metadataHandler);
       video.addEventListener("emptied", metadataHandler);
+      video.addEventListener("seeked", metadataHandler);
+      video.addEventListener("ratechange", metadataHandler);
       onTimeUpdate();
+    }
+
+    function attachDocumentObserver() {
+      if (documentObserver || !document.documentElement) return;
+      documentObserver = new MutationObserver(() => {
+        const root = document.querySelector("#movie_player, #shorts-player, ytd-shorts, ytd-reel-video-renderer");
+        if (root && root !== playerRoot) {
+          attachPlayerObserver();
+          bindVideo();
+        }
+      });
+      documentObserver.observe(document.documentElement, { childList: true, subtree: true });
     }
 
     function attachPlayerObserver() {
@@ -1066,6 +1108,7 @@
       removeNotice();
       removePreviewbar();
       syncVideo();
+      attachDocumentObserver();
       attachPlayerObserver();
     }
 
@@ -1090,6 +1133,8 @@
       stopWatchingVideo();
       observer?.disconnect();
       observer = null;
+      documentObserver?.disconnect();
+      documentObserver = null;
       playerRoot = null;
       clearTimeout(retryTimer);
       retryTimer = null;

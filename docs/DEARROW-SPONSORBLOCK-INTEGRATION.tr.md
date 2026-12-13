@@ -1,3 +1,83 @@
+# Güncel denetim — 2026-12-13 / Dev.61
+
+Bu bölüm, aşağıdaki dev.30 tarihsel incelemesinin yerine geçmez; güncel kodu ve Morphe'nin Android YouTube uygulamasındaki ilgili uygulamayı karşılaştıran ek denetimdir.
+
+**Master Hub çalışma dalı:** `dev61/dearrow-sponsorblock-reliability`  
+**PR:** https://github.com/efem360/YouTube-Master-Hub/pull/17  
+**Base:** `dev60/dearrow-upstream-rework`  
+**Main'e aktarım:** yapılmadı.
+
+## Doğrudan kod taramasında bulunan hatalar
+
+### DeArrow
+
+1. `scheduleNodes()` yeni DOM düğümlerini yalnızca `requestAnimationFrame` beklemiyorsa kabul ediyordu. Aynı kare içinde gelen ek kartlar kuyruk dışında kalabiliyordu. Dev.61'de düğüm biriktiren kuyruk eklendi.
+2. `applyToCard()` aynı video ID'si ve kayıtlı kart için erken dönüyordu. YouTube aynı kartı koruyup başlık veya img elementini değiştirdiğinde yeni element işlenmiyordu. Dev.61'de mevcut kayıt tekrar denetleniyor ve element referansları güncelleniyor.
+3. Orijinal/topluluk düğmesinin click handler'ı ilk işlenen title/img elementlerini closure içinde saklıyordu. Kart yeniden kullanıldığında düğme eski ve DOM dışı elemente işlem yapabiliyordu. Dev.61'de click anında `trackedByCard` üzerinden güncel element alınıyor.
+4. Thumbnail yükleme beklemesi `load` veya `error` olayı gelmezse sonsuza kadar açık kalabiliyordu. Dev.61'de 5 saniyelik timeout ve event listener temizliği eklendi.
+
+### SponsorBlock
+
+1. Otomatik atlama yolu, video süresi hazır olmadan önce segmenti `skipped` olarak işaretleyebiliyordu. Bu durumda ilk segment atlanmadan kalabiliyordu. Dev.61'de süre doğrulaması seek işaretinden önceye taşındı.
+2. Atlanan segmentin işareti video boyunca kalıyordu. Kullanıcı geri alıp daha sonra aynı bölüme yeniden geldiğinde segment tekrar çalışmayabiliyordu. Dev.61'de oynatma segment aralığından çıkınca işaret temizleniyor.
+3. Player kökü değiştiğinde yalnızca eski player elementini gözleyen observer bağlı kalabiliyordu. Dev.61'de document seviyesinde kök değişimi izleniyor ve yeni player/video'ya yeniden bağlanılıyor.
+4. Genel sayfadaki herhangi bir `video` elementine düşen selector, kart önizlemesini gerçek oynatıcı sanabilirdi. Dev.61'de yalnızca YouTube player/Shorts kapsayıcıları hedefleniyor; `seeked` ve `ratechange` de izleniyor.
+5. Segment oyu API'ye gönderilirken kontrol hemen ✓ gösteriyordu; API başarısız olsa da başarı izlenimi oluşuyordu. Dev.61'de başarı işareti yalnızca olumlu API yanıtından sonra gösteriliyor.
+
+Bu düzeltmeler kaynak kod ve regresyon testleriyle ele alındı. Gerçek YouTube oturumunda Chrome/Firefox kabul testi yapılmadan canlı çalışma garantisi verilmez.
+
+## Morphe ile özellik farkı — henüz Master Hub'da bulunmayanlar
+
+### DeArrow
+
+| İşlev | Morphe Android | Master Hub mevcut durum |
+|---|---|---|
+| Yüzeye göre ayrı ayar | Home, Subscriptions, Library, Player, Search | Global başlık/küçük resim ayarı |
+| Küçük resim kaynağı | Original, DeArrow, DeArrow + still images, still images | Topluluk görseli veya orijinal/rastgele kare fallback |
+| YouTube still-image kalite fallback'i | Başlangıç/orta/son kare ve kalite fallback'i | Yerel video/canvas kare üretimi; doğrudan akış ve CORS koşullarına bağlı |
+| Casual mode | Casual vote sayısı/eşik ve orijinal başlık eşleştirmesiyle uygulanır | Casual oy gönderimi var; casual oyların başlık gösterimine etkisi/eşik ayarı yok |
+| Görsel cache / view lifecycle | Image model anahtarını ayırma, yükleme hedefi takibi ve ilgili view remount | Dev.61 kart ve img element takibi iyileştirildi; native Glide/Litho eşdeğeri yok |
+
+### SponsorBlock
+
+| İşlev | Morphe Android | Master Hub mevcut durum |
+|---|---|---|
+| Kategori davranışı | Kategori başına otomatik atla, bir kez atla, manuel, yalnızca seekbar, yok say | Kategori aç/kapat + tek global otomatik/manuel modu |
+| Zamanlama | Playback speed'e göre ileri zamanlama, gecikmeli show/hide ve eski timer doğrulaması | `timeupdate` temelli anlık kontrol; ileri zamanlama henüz yok |
+| İç içe/çakışan segmentler | İç içe segment önceliği ve undo aralığı yönetimi | Sıralı ilk eşleşme; gelişmiş iç içe segment çözümlemesi yok |
+| Kanal whitelist | Var | Yok |
+| Offline segment cache | Var | Yok |
+| İzlenme istatistiği | Skip viewed API, yerel tasarruf süresi ve segment sayısı | Yok |
+| Chapter deneyimi | Chapter verisi ve arayüz entegrasyonu | Chapter action alınır ve zaman çizelgesinde işaretlenir; ayrı chapter gezinme arayüzü yok |
+| Skip düğmesi auto-hide | Var | Yok |
+| API sunucu adresi | Ayarlanabilir | Sabit SponsorBlock endpoint'i |
+
+### Master Hub'da zaten bulunan ve korunacak işlevler
+
+- SponsorBlock kategori seçimi, kategori rengi/opaklığı, zaman çizelgesi, otomatik/manuel atlama, mute, full/POI/chapter segmentleri, gönderim, olumlu/olumsuz oy ve kategori düzeltme oyu.
+- DeArrow topluluk başlığı/küçük resmi, orijinale dönme, başlık/küçük resim gönderimi, başlık/küçük resim oylaması ve casual vote gönderimi.
+- SponsorBlock ve DeArrow servis kimlikleri ayrı tutulur; API istekleri uzantı arka planından yapılır.
+
+## Sonraki uygulama sırası
+
+1. Dev.61 güvenilirlik düzeltmelerinin canlı Chrome/Firefox kabul testi.
+2. SponsorBlock kategori başına davranış modeli ve playback-speed-aware scheduler.
+3. SponsorBlock kanal whitelist, offline cache, viewed/time-saved istatistikleri ve chapter arayüzü.
+4. DeArrow yüzey bazlı ayarlar, still-image seçenekleri/kalite fallback'i ve casual mode.
+5. Her iki modül için DOM/player lifecycle senaryolarını gerçek tarayıcıda test eden otomasyon.
+
+## Morphe kaynak referansları
+
+- [Morphe DeArrowPatch.java](https://github.com/MorpheApp/morphe-patches/blob/main/extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/dearrow/DeArrowPatch.java)
+- [Morphe DeArrowBrandingRequest.java](https://github.com/MorpheApp/morphe-patches/blob/main/extensions/youtube/src/main/java/app/morphe/extension/youtube/patches/dearrow/DeArrowBrandingRequest.java)
+- [Morphe SegmentPlaybackController.java](https://github.com/MorpheApp/morphe-patches/blob/main/extensions/shared-youtube/library/src/main/java/app/morphe/extension/shared/sponsorblock/SegmentPlaybackController.java)
+- [Morphe SBRequester.java](https://github.com/MorpheApp/morphe-patches/blob/main/extensions/shared-youtube/library/src/main/java/app/morphe/extension/shared/sponsorblock/requests/SBRequester.java)
+- [Morphe CategoryBehaviour.java](https://github.com/MorpheApp/morphe-patches/blob/main/extensions/shared-youtube/library/src/main/java/app/morphe/extension/shared/sponsorblock/objects/CategoryBehaviour.java)
+
+Morphe deposu GPL-3.0 lisanslıdır. Bu nedenle kaynak kodu doğrudan kopyalamak yerine, API sözleşmeleri ve gözlenen davranışlar referans alınarak Master Hub için bağımsız WebExtension uygulaması yazılmalıdır.
+
+---
+
 # SponsorBlock ve DeArrow Kaynak İncelemesi / Master-Hub Eşleme
 
 **Tarihsel temel:** 0.1.0-dev.30  
