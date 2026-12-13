@@ -5,8 +5,8 @@ This prototype consumes upstream sources only in its isolated validation workflo
 | Project | Version / revision | Purpose | License |
 |---|---|---|---|
 | Brave adblock-rust | crate `adblock = 0.13.6` | Rust engine and `resource-assembler` feature | MPL-2.0 |
-| gorhill/uBlock | release `1.77.5b9`, commit `7713ca5d1fdf9909b0e0bf7f7dccee46b0e3f500` | `redirect-resources.js`, web-accessible redirect resources, current ES-module scriptlet sources | GPL-3.0-or-later |
-| uBlockOrigin/uAssets | commit `fc08b28196e22052fe67565f6da193dddbf51e87` | Selected YouTube filter fixtures | GPL-3.0 |
+| gorhill/uBlock | commit `1492d7f9795e404762998014658984e5fa37aa4c` | `redirect-resources.js`, web-accessible redirect resources, current ES-module scriptlet sources | GPL-3.0-or-later |
+| uBlockOrigin/uAssets | commit `db82e51471b53810b36c1e8e1397180d43bfe945` | Selected YouTube filter fixtures | GPL-3.0 |
 
 ## Reproducibility
 

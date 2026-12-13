@@ -24,13 +24,20 @@
   // Content scripts persist only these non-sensitive booleans in page storage.
   // Reading them synchronously lets MAIN-world hooks install before YouTube's
   // first player request on reload, instead of racing asynchronous extension storage.
-  const bootConfig = readBootConfig();
-  const AD_FIELDS = ["adPlacements", "adSlots", "playerAds", "adBreakHeartbeatParams", "adBreakParams", "no_ads"];
+  // The module is default-enabled. Bootstrap before YouTube's first player/get_watch
+  // fetch; an explicit stored false value still disables the hooks.
+  const bootConfig = readBootConfig() || { enabled: true, videoAds: true, shortsAds: true };
+  const AD_FIELDS = ["adPlacements", "adSlots", "playerAds", "adBreakHeartbeatParams", "adBreakParams"];
   const TARGET_PATHS = new Set([
     "/youtubei/v1/player",
     "/youtubei/v1/get_watch",
     "/youtubei/v1/resolve_url",
     "/youtubei/v1/reel/reel_watch_sequence"
+  ]);
+  const RAW_RESPONSE_REWRITE_PATHS = new Set([
+    "/youtubei/v1/player",
+    "/youtubei/v1/get_watch",
+    "/youtubei/v1/resolve_url"
   ]);
 
   let enabled = bootConfig?.enabled === true;
@@ -215,28 +222,63 @@
 
   function sanitizeJsonText(text, url) {
     if (!isTargetEnabled(url) || typeof text !== "string" || text.length === 0 || text.length > 8_000_000) return text;
-    // Current uBlock Origin filters neutralize these two get_watch keys at the
-    // response-text layer. This is a bounded, endpoint-only equivalent.
-    if (url.pathname === "/youtubei/v1/get_watch") {
-      const rewritten = text
-        .replace(/"adPlacements"\s*:/g, '"no_ads":')
-        .replace(/"adSlots"\s*:/g, '"no_ads":');
-      if (rewritten !== text) {
-        notifyFilteredResponse(url);
-        return rewritten;
-      }
-    }
+    // uAssets uses raw-response key neutralization on player/get_watch and
+    // resolve_url, in addition to parsed-object pruning. Preserve the "no_ads"
+    // sentinel: it replaces the ad keys and must not be pruned as an ad field.
+    const rewritten = RAW_RESPONSE_REWRITE_PATHS.has(url.pathname)
+      ? text
+          .replace(/"adPlacements"\s*:/g, '"no_ads":')
+          .replace(/"adSlots"\s*:/g, '"no_ads":')
+      : text;
     try {
-      const data = JSON.parse(text);
-      if (!sanitizePayload(data, url)) return text;
+      const data = JSON.parse(rewritten);
+      const changed = rewritten !== text || sanitizePayload(data, url);
+      if (!changed) return text;
+      if (rewritten !== text) sanitizePayload(data, url);
+      notifyFilteredResponse(url);
       return JSON.stringify(data);
     } catch {
       return text;
     }
   }
 
-  function patchResponse(response, url) {
-    if (!response || response.__ytmhAdResponsePatched) return response;
+  async function patchResponse(response, url) {
+    if (!response) return response;
+
+    // Return a new Response whose actual body is filtered. Wrapping only
+    // response.json()/text() is insufficient when YouTube reads body streams,
+    // arrayBuffer(), or clones the response before parsing it.
+    if (typeof Response === "function" && response instanceof Response &&
+        response.body && response.status > 0) {
+      try {
+        const raw = await response.clone().text();
+        const sanitized = sanitizeJsonText(raw, url);
+        if (sanitized === raw) return response;
+
+        const headers = new Headers(response.headers);
+        for (const name of ["content-length", "content-encoding", "content-md5", "digest"]) {
+          headers.delete(name);
+        }
+        const filtered = new Response(sanitized, {
+          status: response.status,
+          statusText: response.statusText,
+          headers
+        });
+        try {
+          Object.defineProperties(filtered, {
+            url: { configurable: true, value: response.url },
+            redirected: { configurable: true, value: response.redirected },
+            type: { configurable: true, value: response.type }
+          });
+        } catch {}
+        return filtered;
+      } catch {
+        return response;
+      }
+    }
+
+    // Compatibility fallback for test doubles and non-standard response objects.
+    if (response.__ytmhAdResponsePatched) return response;
     try {
       Object.defineProperty(response, "__ytmhAdResponsePatched", { value: true });
       const originalJson = response.json;
@@ -247,7 +289,7 @@
         Object.defineProperty(response, "json", {
           configurable: true,
           value: async function () {
-            if (url.pathname === "/youtubei/v1/get_watch" && typeof originalText === "function") {
+            if (typeof originalText === "function") {
               const raw = await Reflect.apply(originalText, this, []);
               const sanitized = sanitizeJsonText(raw, url);
               try { return JSON.parse(sanitized); }
@@ -279,6 +321,103 @@
       }
     } catch {}
     return response;
+  }
+
+  let originalStringifyDescriptor = null;
+  let wrappedStringify = null;
+
+  function editTrustedYouTubeRequest(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const attestation = value.attestationRequest;
+    const embeddedConfig = value.serializedThirdPartyEmbedConfig;
+    const embeddedPlayer = value.context?.thirdParty?.embeddedPlayerContext;
+    if ((!attestation || typeof attestation !== "object") &&
+        (!embeddedConfig || typeof embeddedConfig !== "object") &&
+        (!embeddedPlayer || typeof embeddedPlayer !== "object")) return false;
+    let changed = false;
+
+    const patchClientContext = (context, requestRoot, userAgentOverride) => {
+      const client = context?.client;
+      const userAgent = String(userAgentOverride ?? client?.userAgent ?? "");
+      if (!client || !userAgent) return;
+      if (/channel/i.test(userAgent) && client.clientName === "WEB" &&
+          client.clientScreen !== "CHANNEL") {
+        client.clientScreen = "CHANNEL";
+        changed = true;
+      }
+      if (requestRoot && /oaeb/i.test(userAgent) &&
+          requestRoot.params !== "oAEBogYBLg") {
+        requestRoot.params = "oAEBogYBLg";
+        changed = true;
+      } else if (requestRoot && /eafg/i.test(userAgent) &&
+          requestRoot.params !== "eAFgAQ") {
+        requestRoot.params = "eAFgAQ";
+        changed = true;
+      }
+      const contentPlayback = requestRoot?.playbackContext?.contentPlaybackContext;
+      if (contentPlayback && /channel|oaeb|eafg|yaf4/i.test(userAgent) &&
+          typeof contentPlayback.referer === "string") {
+        const referer = contentPlayback.referer.replace(/(?:#reloadxhr)?$/, "#reloadxhr");
+        if (referer !== contentPlayback.referer) {
+          contentPlayback.referer = referer;
+          changed = true;
+        }
+      }
+    };
+
+    if (attestation && typeof attestation === "object") {
+      patchClientContext(attestation.context, attestation);
+    }
+
+    if (embeddedConfig && typeof embeddedConfig === "object") {
+      patchClientContext(embeddedConfig.context, embeddedConfig);
+    }
+
+    if (embeddedPlayer && typeof embeddedPlayer === "object") {
+      const userAgent = embeddedPlayer.context?.client?.userAgent;
+      const contentPlayback = embeddedPlayer.playbackContext?.contentPlaybackContext;
+      if (/channel|eafg|yaf4/i.test(String(userAgent || "")) &&
+          typeof contentPlayback?.referer === "string") {
+        const referer = contentPlayback.referer.replace(/(?:#reloadxhr)?$/, "#reloadxhr");
+        if (referer !== contentPlayback.referer) {
+          contentPlayback.referer = referer;
+          changed = true;
+        }
+      }
+    }
+
+    return changed;
+  }
+
+  function installStringifyHook() {
+    if (wrappedStringify || !videoAds || typeof JSON.stringify !== "function") return;
+    originalStringifyDescriptor = Object.getOwnPropertyDescriptor(JSON, "stringify");
+    const original = originalStringifyDescriptor?.value || JSON.stringify;
+    if (typeof original !== "function") return;
+    wrappedStringify = function (value, replacer, space) {
+      if (enabled && videoAds) {
+        try { editTrustedYouTubeRequest(value); } catch {}
+      }
+      return Reflect.apply(original, this, [value, replacer, space]);
+    };
+    try {
+      Object.defineProperty(JSON, "stringify", {
+        ...(originalStringifyDescriptor || { configurable: true, writable: true }),
+        value: wrappedStringify
+      });
+    } catch {
+      wrappedStringify = null;
+      originalStringifyDescriptor = null;
+    }
+  }
+
+  function uninstallStringifyHook() {
+    if (!wrappedStringify) return;
+    if (JSON.stringify === wrappedStringify && originalStringifyDescriptor) {
+      try { Object.defineProperty(JSON, "stringify", originalStringifyDescriptor); } catch {}
+    }
+    wrappedStringify = null;
+    originalStringifyDescriptor = null;
   }
 
   function installFetchHook() {
@@ -360,6 +499,7 @@
   function installHooks() {
     if (installed || (!videoAds && !shortsAds)) return;
     installed = true;
+    installStringifyHook();
     installFetchHook();
     installXhrHooks();
   }
@@ -371,6 +511,7 @@
         enabled,
         videoAds,
         shortsAds,
+        requestHook: Boolean(wrappedStringify && JSON.stringify === wrappedStringify),
         fetchHook: Boolean(wrappedFetch && window.fetch === wrappedFetch),
         xhrHook: Boolean(xhrPrototype && wrappedOpen && xhrPrototype.open === wrappedOpen),
         initialDataGuards: initialDataGuardsInstalled
@@ -381,6 +522,7 @@
   function uninstallHooks() {
     if (!installed) return;
     installed = false;
+    uninstallStringifyHook();
     if (wrappedFetch && window.fetch === wrappedFetch && originalFetch) {
       try { window.fetch = originalFetch; } catch {}
     }

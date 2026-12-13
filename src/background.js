@@ -404,6 +404,116 @@
     return hashHex;
   }
 
+
+  const deArrowMetadataCache = new Map();
+  const deArrowMetadataPending = new Map();
+
+  async function handleDeArrowMetadataRequest(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const videoId = message?.videoId;
+    if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId)) {
+      return { ok: false, error: "Invalid DeArrow metadata video ID." };
+    }
+    const cached = deArrowMetadataCache.get(videoId);
+    if (cached && Date.now() - cached.time < 30 * 60 * 1000) {
+      return { ok: true, videoId, metadata: cached.metadata };
+    }
+    if (deArrowMetadataPending.has(videoId)) return deArrowMetadataPending.get(videoId);
+    const request = (async () => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000);
+      try {
+        const endpoint = "https://www.youtube.com/youtubei/v1/player";
+        const requestPlayer = async (url, body, headers = {}) => {
+          const response = await fetch(url, {
+            method: "POST",
+            credentials: "omit",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json", ...headers },
+            body: JSON.stringify(body),
+            signal: controller.signal
+          });
+          if (!response.ok) return null;
+          const json = await response.json();
+          return json?.videoDetails?.videoId === videoId ? json : null;
+        };
+        const extractPlaybackFormats = json => {
+          const formats = [
+            ...(Array.isArray(json?.streamingData?.adaptiveFormats) ? json.streamingData.adaptiveFormats : []),
+            ...(Array.isArray(json?.streamingData?.formats) ? json.streamingData.formats : [])
+          ];
+          return formats
+            .filter(item => typeof item?.url === "string" && /^https:\/\//i.test(item.url) &&
+              typeof item.mimeType === "string" && item.mimeType.startsWith("video/") &&
+              Number(item.width) > 0 && Number(item.height) > 0)
+            .map(item => ({
+              url: item.url,
+              width: Number(item.width),
+              height: Number(item.height),
+              mimeType: item.mimeType
+            }))
+            .sort((a, b) => (b.width * b.height) - (a.width * a.height))
+            .slice(0, 8);
+        };
+
+        // Follow maze-utils: try the desktop WEB player first, then Android
+        // when playback URLs are absent or not directly usable.
+        let json = await requestPlayer(endpoint, {
+          context: { client: { clientName: "WEB", clientVersion: "2.20230327.07.00" } },
+          videoId
+        });
+        let playbackFormats = extractPlaybackFormats(json);
+        if (!json || !playbackFormats.length) {
+          const apiKey = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w";
+          const clientVersion = "17.31.35";
+          const androidJson = await requestPlayer(endpoint + "?key=" + apiKey, {
+            context: { client: {
+              clientName: "ANDROID",
+              clientVersion,
+              androidSdkVersion: 31,
+              osName: "Android",
+              osVersion: "12",
+              hl: "en",
+              gl: "US"
+            }},
+            videoId,
+            params: "8AEB",
+            playbackContext: { contentPlaybackContext: { html5Preference: "HTML5_PREF_WANTS" }},
+            contentCheckOk: true,
+            racyCheckOk: true
+          }, {
+            "X-Youtube-Client-Name": "3",
+            "X-Youtube-Client-Version": clientVersion
+          });
+          const androidFormats = extractPlaybackFormats(androidJson);
+          if (androidJson && (!json || androidFormats.length > playbackFormats.length)) {
+            json = androidJson;
+            playbackFormats = androidFormats;
+          }
+        }
+        if (!json) return { ok: false, error: "YouTube returned no matching video metadata." };
+        const metadata = {
+          duration: Number(json?.videoDetails?.lengthSeconds) || null,
+          isLive: json?.videoDetails?.isLiveContent === true || json?.videoDetails?.isLive === true,
+          isUpcoming: json?.videoDetails?.isUpcoming === true,
+          playbackFormats
+        };
+        deArrowMetadataCache.set(videoId, { time: Date.now(), metadata });
+        if (deArrowMetadataCache.size > 250) deArrowMetadataCache.delete(deArrowMetadataCache.keys().next().value);
+        return { ok: true, videoId, metadata };
+      } catch (error) {
+        return { ok: false, error: error?.name === "AbortError" ? "YouTube metadata request timed out." : (error?.message || "YouTube metadata request failed.") };
+      } finally {
+        clearTimeout(timeout);
+      }
+    })().finally(() => deArrowMetadataPending.delete(videoId));
+    deArrowMetadataPending.set(videoId, request);
+    return request;
+  }
+
   async function handleDeArrowSubmit(message, sender) {
     const senderUrl = sender?.url || sender?.tab?.url || "";
     if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) return { ok: false, error: "Unauthorized request origin." };
@@ -756,7 +866,10 @@
       priority: 2,
       action: { type: "block" },
       condition: {
-        urlFilter: "||googlevideo.com/videoplayback",
+        // Exact narrow uAssets quick-fix pattern; do not block every XHR
+        // videoplayback request because YouTube also transports normal media
+        // segments through XHR on some clients.
+        regexFilter: "\\.googlevideo\\.com/videoplayback\\?expire=(?:[02-9]\\d+|1[1-68-9]\\d+|17[1-7]\\d+)&",
         initiatorDomains: ["youtube.com"],
         domainType: "thirdParty",
         requestMethods: ["get"],
@@ -834,6 +947,10 @@
     }
     if (message?.type === "YTMH_SERVICE_IDENTITY_HASH") {
       handlePublicIdentityHash(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_DEARROW_METADATA_FETCH") {
+      handleDeArrowMetadataRequest(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type === "YTMH_DEARROW_THUMBNAIL_FETCH") {

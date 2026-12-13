@@ -2,9 +2,17 @@
 
 **Son eşitleme:** 2026-12-12. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-## Güncel temel — dev.56 / main
+## Güncel temel — dev.57 / main; dev.59 düzeltmesi PR #15
 
-dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
+`main` dalındaki son birleştirilmiş taban dev.57'dir; [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ve CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) tamamlandı. HAR tabanlı dev.59 düzeltmesi [PR #15](https://github.com/efem360/YouTube-Master-Hub/pull/15) içinde geliştiriliyor; henüz `main` dalına alınmadı.
+
+Dev.59 reklam filtresi düzeltmeleri:
+- HAR kayıtları `get_watch` yanıtının üst düzey dizi olduğunu ve `playerResponse` içinde `playerAds`, `adPlacements`, `adSlots` taşıdığını gösterdi.
+- Fetch yanıtı artık JSON/text metotlarını sarmakla kalmıyor; temizlenmiş gövdeyi yeni `Response` olarak döndürüyor. Akış, `arrayBuffer()` ve klonlanmış yanıtlar da aynı temizlenmiş gövdeyi alıyor.
+- İlk açılışta yapılandırma yoksa varsayılan açık filtre `document_start` aşamasında kurulur; açıkça kapalı durum kalıcı olarak saklanır.
+- Chrome CI, Chrome 137+ branded build üzerinde kullanımdan kaldırılmış `--load-extension` anahtarı yerine Selenium BiDi ile uzantıyı yüklüyor.
+- Gerçek YouTube pre-roll/mid-roll kabul testi henüz yapılmadı. CI sonucu canlı reklamların kalktığını tek başına kanıtlamaz; tüm uBlock Origin scriptlet motoru production'a aktarılmış değildir.
+
 
 Tamamlanan kaynak kodu düzeltmeleri:
 - Premium logosunun yanlışlıkla varsayılan YouTube logosu olarak algılanmasına neden olan ortak oynat simgesi kontrolü değiştirildi. Artık Premium yazı işareti aranıyor; eski Premium betiğinin kullandığı logo hedefi de kapsanıyor.
