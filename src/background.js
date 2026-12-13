@@ -237,7 +237,7 @@
   function getExtensionUserAgent() {
     const api = globalThis.chrome || globalThis.browser;
     const runtime = api?.runtime;
-    let version = "0.1.0-dev.56";
+    let version = "0.1.0-dev.61";
     try {
       version = runtime?.getManifest?.().version || version;
     } catch {}
@@ -328,7 +328,6 @@
       const query = new URLSearchParams({
         categories: JSON.stringify([...new Set(categories)]),
         actionTypes: JSON.stringify(actionTypes),
-        trimUUIDs: "5"
       });
       const response = await fetch("https://sponsor.ajay.app/api/skipSegments/" + hash.slice(0, 5) + "?" + query, {
         method: "GET",
