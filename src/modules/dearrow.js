@@ -72,6 +72,7 @@
     const pending = new Map();
     const tracked = new Set();
     const trackedByCard = new WeakMap();
+    const scheduledNodes = new Set();
     const requestQueue = [];
     let activeRequests = 0;
     const MAX_CONCURRENT_REQUESTS = 3;
@@ -602,14 +603,17 @@
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
+        const currentItem = record.card ? trackedByCard.get(record.card) : null;
+        const activeTitle = currentItem?.titleElement?.isConnected ? currentItem.titleElement : titleElement;
+        const activeImage = currentItem?.imageElement?.isConnected ? currentItem.imageElement : imageElement;
         record.originalShown = !record.originalShown;
         if (!record.originalShown) { record.customUnavailable = false; record.thumbnailRetryCount = 0; }
-        if (titleElement && record.originalTitle !== null) {
-          titleElement.textContent = record.originalShown ? record.originalTitle : record.customTitle;
+        if (activeTitle && record.originalTitle !== null) {
+          activeTitle.textContent = record.originalShown ? record.originalTitle : record.customTitle;
         }
-        if (imageElement && record.originalImage) {
-          if (record.originalShown) restoreOriginalThumbnail(imageElement, record);
-          else setCommunityThumbnail(imageElement, record);
+        if (activeImage && record.originalImage) {
+          if (record.originalShown) restoreOriginalThumbnail(activeImage, record);
+          else void setCommunityThumbnail(activeImage, record);
         }
         button.textContent = record.originalShown ? "↷" : "↶";
         button.setAttribute("aria-pressed", String(record.originalShown));
@@ -640,7 +644,42 @@
       const id = forcedId || getVideoIdFromHref(link?.href || "");
       if (!id) return;
       const priorId = card.dataset.ytmhDeArrowId || "";
-      if (priorId && priorId !== id) {
+      const currentTitleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      const existing = trackedByCard.get(card);
+      if (card.dataset.ytmhDeArrowPending === id) return;
+      if (priorId === id && existing) {
+        if (existing.titleElement === currentTitleElement && existing.imageElement === thumbnailImage) {
+          const oldRecord = existing.record;
+          if (thumbnailImage && oldRecord.customImage && !oldRecord.originalShown &&
+              !oldRecord.thumbnailLoading && !oldRecord.customUnavailable &&
+              thumbnailImage.getAttribute("src") !== oldRecord.customObjectUrl) {
+            void setCommunityThumbnail(thumbnailImage, oldRecord);
+          }
+          if (!oldRecord.button?.isConnected) {
+            const titleLink = currentTitleElement?.matches?.("a[href]") ? currentTitleElement :
+              currentTitleElement?.querySelector?.("a[href]") || null;
+            const parent = titleLink?.parentElement || currentTitleElement?.parentElement ||
+              thumbnailImage?.closest?.("a[href]")?.parentElement || card;
+            addOriginalToggle(parent, currentTitleElement, thumbnailImage, oldRecord, titleLink);
+          }
+          return;
+        }
+        const old = existing.record;
+        if (existing.titleElement?.isConnected && old.originalTitle !== null) {
+          existing.titleElement.textContent = old.originalTitle;
+          delete existing.titleElement.dataset.ytmhDeArrowApplied;
+          delete existing.titleElement.dataset.ytmhDeArrowOriginal;
+        }
+        restoreOriginalThumbnail(existing.imageElement?.isConnected ? existing.imageElement : null, old);
+        if (existing.imageElement?.isConnected) {
+          delete existing.imageElement.dataset.ytmhDeArrowApplied;
+          delete existing.imageElement.dataset.ytmhDeArrowOriginal;
+          delete existing.imageElement.dataset.ytmhDeArrowRequest;
+        }
+        old.button?.remove();
+        tracked.delete(existing);
+        trackedByCard.delete(card);
+      } else if (priorId && priorId !== id) {
         const previous = trackedByCard.get(card);
         if (previous) {
           const old = previous.record;
@@ -650,20 +689,19 @@
             delete previous.titleElement.dataset.ytmhDeArrowOriginal;
           }
           restoreOriginalThumbnail(previous.imageElement?.isConnected ? previous.imageElement : null, old);
-          previous.record.button?.remove();
+          old.button?.remove();
           tracked.delete(previous);
           trackedByCard.delete(card);
         }
         delete card.dataset.ytmhDeArrowPending;
       }
-      if (card.dataset.ytmhDeArrowPending === id || (priorId === id && trackedByCard.has(card))) return;
       card.dataset.ytmhDeArrowId = id;
       card.dataset.ytmhDeArrowPending = id;
       const branding = await fetchBranding(id);
       if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
       delete card.dataset.ytmhDeArrowPending;
       if (!branding) return;
-      const titleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      const titleElement = currentTitleElement;
       // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
       const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
       const previousItem = trackedByCard.get(card);
@@ -729,6 +767,9 @@
           tracked.add(item);
           trackedByCard.set(card, item);
         }
+        record.card = card;
+        record.titleElement = titleElement;
+        record.imageElement = imageElement;
         const titleLink = titleElement?.matches?.("a[href]") ? titleElement :
           titleElement?.querySelector?.("a[href]") ||
           [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id && (anchor.matches("a#video-title,a#video-title-link,.yt-lockup-metadata-view-model__title a,.ytLockupMetadataViewModelTitle a") || anchor.closest("h3"))) ||
@@ -749,10 +790,15 @@
     }
 
     function scheduleNodes(nodes) {
-      if (!enabled || frame !== null) return;
-      const roots = [...nodes].filter(node => node?.nodeType === Node.ELEMENT_NODE);
+      if (!enabled) return;
+      for (const node of nodes) {
+        if (node?.nodeType === Node.ELEMENT_NODE) scheduledNodes.add(node);
+      }
+      if (frame !== null || !scheduledNodes.size) return;
       frame = requestAnimationFrame(() => {
         frame = null;
+        const roots = [...scheduledNodes];
+        scheduledNodes.clear();
         const cards = new Set();
         for (const root of roots) {
           for (const card of collectCards(root)) cards.add(card);
@@ -764,6 +810,7 @@
             if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow queued card processing failed:", error);
           });
         }
+        if (scheduledNodes.size) scheduleNodes([]);
       });
     }
 
@@ -1095,6 +1142,7 @@
       metadataPending.clear();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
+      scheduledNodes.clear();
       restoreAll();
       removeSubmissionControls();
     }
