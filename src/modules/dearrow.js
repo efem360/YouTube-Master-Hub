@@ -703,10 +703,12 @@
 
     function collectCards(root) {
       if (!root || root.nodeType !== Node.ELEMENT_NODE) return [];
-      const result = [];
-      if (root.matches?.(CARD_SELECTOR)) result.push(root);
-      result.push(...root.querySelectorAll(CARD_SELECTOR));
-      return result;
+      const candidates = [];
+      if (root.matches?.(CARD_SELECTOR)) candidates.push(root);
+      candidates.push(...root.querySelectorAll(CARD_SELECTOR));
+      // YouTube frequently nests the real video lockup inside layout wrappers.
+      // Process the innermost matching card only to avoid duplicate titles/buttons.
+      return candidates.filter(card => !card.querySelector(CARD_SELECTOR));
     }
 
     function scheduleNodes(nodes) {
@@ -718,7 +720,7 @@
         for (const root of roots) {
           for (const card of collectCards(root)) cards.add(card);
           const card = root.closest?.(CARD_SELECTOR);
-          if (card) cards.add(card);
+          if (card && !card.querySelector(CARD_SELECTOR)) cards.add(card);
         }
         for (const card of cards) {
           void applyToCard(card).catch(error => {
@@ -920,7 +922,7 @@
 
     function scanPage() {
       if (!enabled) return;
-      const cards = document.querySelectorAll(CARD_SELECTOR);
+      const cards = collectCards(document.body);
       for (const card of cards) {
         void applyToCard(card).catch(error => {
           if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow card processing failed:", error);
