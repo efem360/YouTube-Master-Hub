@@ -1020,6 +1020,7 @@
           delete card.dataset.ytmhDeArrowId;
           delete card.dataset.ytmhDeArrowPending;
         }
+        if (card) trackedByCard.delete(card);
       }
       tracked.clear();
     }
