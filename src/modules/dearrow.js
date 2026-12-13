@@ -764,14 +764,6 @@
         delete card.dataset.ytmhDeArrowPending;
         return;
       }
-      const previousItem = trackedByCard.get(card);
-      if (previousItem && imageElement && previousItem.imageElement === imageElement &&
-          previousItem.record.customObjectUrl &&
-          imageElement.getAttribute("src") !== previousItem.record.customObjectUrl &&
-          !previousItem.record.thumbnailLoading &&
-          !previousItem.record.originalShown && !previousItem.record.customUnavailable) {
-        setCommunityThumbnail(imageElement, previousItem.record);
-      }
       let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: originalShownByVideo.get(id) === true, customUnavailable: false, videoId: id, fallbackImageUrl: "" };
       let changed = false;
 
@@ -814,8 +806,6 @@
       }
 
       if (changed) {
-        const titleElement = liveTitleElement;
-        const imageElement = liveImageElement;
         const previous = [...tracked].find(item => item.card === card && item.titleElement === titleElement);
         if (previous) {
           if (record.originalImage) {
