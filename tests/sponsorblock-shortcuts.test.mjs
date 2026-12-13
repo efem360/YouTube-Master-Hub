@@ -44,3 +44,12 @@ test("SponsorBlock tracks player root replacement and rebinds the active video",
   assert.match(source, /if \(root && root !== playerRoot\) \{\s*attachPlayerObserver\(\);\s*bindVideo\(\);/);
   assert.doesNotMatch(source, /#movie_player video\.html5-main-video, #shorts-player video, ytd-shorts video, ytd-reel-video-renderer video, video/);
 });
+
+
+test("SponsorBlock vote controls show success only after the API confirms the vote", async () => {
+  const source = await read("src/modules/sponsorblock.js");
+  assert.match(source, /voteSegmentAction\(voteSegment, vote\)\.then\(success => \{/);
+  assert.match(source, /control\.textContent = success \? "✓" : label/);
+  assert.match(source, /voteSegmentAction\(voteSegment, null, categorySelect\.value\)\.then\(success => \{/);
+  assert.match(source, /return true;[\s\S]*?return false;[\s\S]*?SponsorBlock vote failed/);
+});
