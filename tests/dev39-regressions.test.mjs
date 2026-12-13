@@ -13,7 +13,7 @@ test("DeArrow thumbnail cache queues feed-card renders and generates immediately
 });
 
 test("DeArrow retries temporary thumbnail-cache misses before restoring the original image", () => {
-  assert.match(dearrow, /retryDelays = \[0, 1800, 4000, 8000, 14000\]/);
+  assert.match(dearrow, /retryDelays = \[0, 1800, 4000, 8000\]/);
   assert.match(dearrow, /retryDelays/);
   assert.match(dearrow, /record\.customImageRequest = record\.customImage/);
   assert.match(dearrow, /customUnavailable = true/);
