@@ -25,12 +25,12 @@ test("DeArrow reprocesses a recycled card when its image or title node changes",
   assert.match(source, /originalShown: originalShownByVideo\.get\(id\) === true/);
   assert.match(source, /function updateOriginalToggleButton\(record\)/);
   assert.match(source, /button\.setAttribute\("aria-label", title\)/);
-  assert.match(source, /function findCardVideoLink\\(card, thumbnail, thumbnailImage\\)/);
-  assert.match(source, /ytLockupMetadataViewModelTitle \\.ytAttributedStringHost/);
-  assert.match(source, /img\\.video-thumbnail-img/);
-  assert.match(source, /const timestamp = replaceThumbnails \\? await getTimestamp\\(branding, card, id\\) : null;[\\s\\S]*?const titleElement = card\\.matches/);
-  assert.match(source, /if \\(!branding\\) \\{\\s*delete card\\.dataset\\.ytmhDeArrowPending;\\s*return;\\s*\\}/);
-  assert.match(source, /if \\(card\\.dataset\\.ytmhDeArrowPending === id\\) delete card\\.dataset\\.ytmhDeArrowPending;/);
+  assert.match(source, /function findCardVideoLink\(card, thumbnail, thumbnailImage\)/);
+  assert.match(source, /ytLockupMetadataViewModelTitle \.ytAttributedStringHost/);
+  assert.match(source, /img\.video-thumbnail-img/);
+  assert.match(source, /const timestamp = replaceThumbnails \? await getTimestamp\(branding, card, id\) : null;[\s\S]*?const titleElement = card\.matches/);
+  assert.match(source, /if \(!branding\) \{\s*delete card\.dataset\.ytmhDeArrowPending;\s*return;\s*\}/);
+  assert.match(source, /if \(card\.dataset\.ytmhDeArrowPending === id\) delete card\.dataset\.ytmhDeArrowPending;/);
   const sponsorBlock = await read("src/modules/sponsorblock.js");
   assert.match(sponsorBlock, /categorySelect\.value = voteSegment\.category/);
 });
