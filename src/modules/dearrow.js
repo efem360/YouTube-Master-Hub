@@ -196,14 +196,14 @@
       let cleaned = original;
       try {
         cleaned = cleaned
-          .replace(/ ((?=\\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\\S(?:\\uFE0F?\\uFE0E?\\p{Emoji_Modifier}?\\u200D?)*)+(?= )/ug, "")
-          .replace(/(\\p{L}|[\\uFE0F\\uFE0E🆎🆑])(?:(?=\\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\\S(?:\\uFE0F?\\uFE0E?\\p{Emoji_Modifier}?\\u200D?)*)+(?=\\p{L}|[🅰🆎🅱🆑🅾])/ug, "$1 ")
-          .replace(/(?=\\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\\S(?:\\uFE0F?\\uFE0E?\\p{Emoji_Modifier}?\\u200D?)*/ug, "");
+          .replace(/ ((?=\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\S(?:\uFE0F?\uFE0E?\p{Emoji_Modifier}?\u200D?)*)+(?= )/ug, "")
+          .replace(/(\p{L}|[\uFE0F\uFE0E🆎🆑])(?:(?=\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\S(?:\uFE0F?\uFE0E?\p{Emoji_Modifier}?\u200D?)*)+(?=\p{L}|[🅰🆎🅱🆑🅾])/ug, "$1 ")
+          .replace(/(?=\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\S(?:\uFE0F?\uFE0E?\p{Emoji_Modifier}?\u200D?)*/ug, "");
       } catch {
         cleaned = original;
       }
       if (!cleaned.trim()) cleaned = original;
-      return cleaned.replace(/(^|\\s)>(\\S)/gu, "$1$2").replace(/\\s+/gu, " ").trim();
+      return cleaned.replace(/(^|\s)>(\S)/gu, "$1$2").replace(/\s+/gu, " ").trim();
     }
 
     function parseDuration(value) {
