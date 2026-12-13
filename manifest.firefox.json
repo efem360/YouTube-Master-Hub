@@ -120,6 +120,7 @@
     }
   },
   "host_permissions": [
+    "https://www.youtube.com/youtubei/*",
     "https://returnyoutubedislikeapi.com/*",
     "https://sponsor.ajay.app/*",
     "https://dearrow-thumb.ajay.app/*"
