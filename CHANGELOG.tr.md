@@ -1,3 +1,11 @@
+## 0.1.0-dev.60 — DeArrow upstream davranışlarının yeniden yapılandırılması
+
+- DeArrow API sıralaması upstream ile uyumlu hâle getirildi: yalnızca ilk sonuç değerlendirilir; ilk sonuç güvenilir değilse uygulanmaz.
+- Eksik video süresi ve doğrudan oynatılabilir akış bilgileri YouTube Innertube player uç noktasından alınır.
+- DeArrow küçük resim önbelleği istenen kareyi sağlayamazsa yalıtılmış video elementiyle yerel kare üretimi denenir; üretim başarısızsa özgün görsel korunur.
+- YouTube kartlarının video bağlantısı değiştiğinde yeniden işlenmesi ve iç içe kartların çift işlenmesinin önlenmesi sağlandı.
+- DeArrow metaveri, kare üretimi, güven ve SPA regresyon testleri eklendi.
+
 ## 0.1.0-dev.59 — HAR tabanlı yanıt gövdesi filtresi
 
 - Sağlanan HAR kayıtlarında `get_watch` yanıtının üst düzey dizi olarak geldiği ve reklam yerleşimlerini `playerResponse.playerAds`, `adPlacements`, `adSlots` alanlarında taşıdığı doğrulandı.
