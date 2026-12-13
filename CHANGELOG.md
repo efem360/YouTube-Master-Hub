@@ -1,3 +1,15 @@
+## 0.1.0-dev.61 — DeArrow and SponsorBlock reliability fixes
+
+- Accumulate DeArrow DOM work while an animation frame is pending so newly added cards are not dropped.
+- Reprocess recycled YouTube cards when their title or thumbnail element changes, even when the video ID remains the same.
+- Resolve DeArrow original/community toggles against the card's current DOM elements.
+- Validate SponsorBlock full-video and point-of-interest segments using their action-specific range rules.
+- Do not mark an automatic SponsorBlock skip as completed until the player duration is available.
+- Show vote success only after the API confirms the vote; failed votes remain retryable.
+- Observe the document root so SponsorBlock detects players mounted after SPA navigation.
+- Stop requesting truncated segment UUIDs so full IDs remain compatible with vote validation.
+- Add DeArrow/SponsorBlock regression checks. Live YouTube acceptance remains separate.
+
 ## 0.1.0-dev.60 — DeArrow upstream behavior rework
 
 - Align DeArrow result trust handling with upstream ordering: only the first result is considered, and untrusted first results are not applied.
