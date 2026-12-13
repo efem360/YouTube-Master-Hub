@@ -650,6 +650,10 @@
       if (priorId === id && existing) {
         if (existing.titleElement === currentTitleElement && existing.imageElement === thumbnailImage) {
           const oldRecord = existing.record;
+          if (currentTitleElement && oldRecord.originalTitle !== null) {
+            const expectedTitle = oldRecord.originalShown ? oldRecord.originalTitle : oldRecord.customTitle;
+            if (currentTitleElement.textContent !== expectedTitle) currentTitleElement.textContent = expectedTitle;
+          }
           if (thumbnailImage && oldRecord.customImage && !oldRecord.originalShown &&
               !oldRecord.thumbnailLoading && !oldRecord.customUnavailable &&
               thumbnailImage.getAttribute("src") !== oldRecord.customObjectUrl) {
@@ -1112,6 +1116,9 @@
 
     function onNavigation() {
       if (!enabled) return;
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      scheduledNodes.clear();
       restoreAll();
       cache.clear();
       metadataCache.clear();
