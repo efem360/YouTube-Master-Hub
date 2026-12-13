@@ -44,12 +44,8 @@
   const TITLE_SELECTOR = [
     "a#video-title",
     "a#video-title-link",
-    "a.yt-lockup-metadata-view-model__title",
-    "a.yt-lockup-metadata-view-model__title-link",
-    "a.yt-lockup-metadata-view-model-wiz__title",
-    ".yt-lockup-metadata-view-model__title a",
-    ".ytLockupMetadataViewModelTitle a",
-    ".yt-lockup-metadata-view-model__title-text a",
+    "#movie-title",
+    "#description #title",
     ".yt-lockup-metadata-view-model-wiz__title .yt-core-attributed-string",
     ".yt-lockup-metadata-view-model__title .yt-core-attributed-string",
     ".ytLockupMetadataViewModelTitle .yt-core-attributed-string",
@@ -64,8 +60,10 @@
     ".details > .ytAttributedStringHost",
     ".compact-media-item-headline .yt-core-attributed-string",
     ".YtmCompactMediaItemHeadline .ytAttributedStringHost",
-    "#video-title",
-    ".yt-lockup-metadata-view-model__title-text",
+    ".amsterdam-playlist-title .yt-core-attributed-string",
+    ".ytPageHeaderViewModelTitle .ytAttributedStringHost",
+    ".autonav-endscreen-video-title .yt-core-attributed-string",
+    ".autonav-endscreen-video-title .ytAttributedStringHost",
     "h3 a",
     "h3"
   ].join(",");
@@ -829,7 +827,7 @@
         record.titleElement = titleElement;
         record.imageElement = imageElement;
         const titleLink = titleElement?.matches?.("a[href]") ? titleElement :
-          titleElement?.querySelector?.("a[href]") ||
+          titleElement?.closest?.("a[href]") || titleElement?.querySelector?.("a[href]") ||
           [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id && (anchor.matches("a#video-title,a#video-title-link,.yt-lockup-metadata-view-model__title a,.ytLockupMetadataViewModelTitle a") || anchor.closest("h3"))) ||
           [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id) || null;
         const parent = titleLink?.parentElement || titleElement?.parentElement || imageElement?.closest?.("a[href]")?.parentElement || card;
