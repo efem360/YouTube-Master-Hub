@@ -7,7 +7,8 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 test("DeArrow applies only the first API result when it is trusted", async () => {
   const source = await read("src/modules/dearrow.js");
   assert.match(source, /const first = items\[0\];/);
-  assert.match(source, /first\.locked === true \|\| Number\(first\.votes\) >= 0/);
+  assert.match(source, /first\.locked === true \|\| hasNonNegativeVotes/);
+  assert.match(source, /votes !== null && votes !== undefined/);
   assert.doesNotMatch(source, /items\.find\(item => item && \(item\.locked/);
 });
 
@@ -38,6 +39,7 @@ test("DeArrow uses a bounded, isolated local video render when thumbnail cache i
 test("DeArrow reprocesses recycled cards when their video href changes", async () => {
   const source = await read("src/modules/dearrow.js");
   assert.match(source, /attributeFilter: \["href", "src", "srcset"\]/);
+  assert.match(source, /document\.querySelector\("ytd-app"\)/);
   assert.match(source, /const priorId = card\.dataset\.ytmhDeArrowId/);
   assert.match(source, /priorId !== id/);
   assert.match(source, /trackedByCard\.delete\(card\)/);
