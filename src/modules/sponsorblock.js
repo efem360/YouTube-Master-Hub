@@ -210,9 +210,12 @@
           control.addEventListener("click", event => {
             event.preventDefault();
             event.stopPropagation();
-            void voteSegmentAction(voteSegment, vote);
             control.disabled = true;
-            control.textContent = "✓";
+            void voteSegmentAction(voteSegment, vote).then(success => {
+              control.disabled = !success;
+              control.textContent = success ? "✓" : label;
+              if (!success) control.title = "Oy gönderilemedi; tekrar deneyebilirsin.";
+            });
           });
           return control;
         };
@@ -234,9 +237,12 @@
         categoryVote.addEventListener("click", event => {
           event.preventDefault();
           event.stopPropagation();
-          void voteSegmentAction(voteSegment, null, categorySelect.value);
           categoryVote.disabled = true;
-          categoryVote.textContent = "✓";
+          void voteSegmentAction(voteSegment, null, categorySelect.value).then(success => {
+            categoryVote.disabled = !success;
+            categoryVote.textContent = success ? "✓" : "Düzelt";
+            if (!success) categoryVote.title = "Kategori oyu gönderilemedi; tekrar deneyebilirsin.";
+          });
         });
         notice.append(categorySelect, categoryVote);
       }
@@ -328,8 +334,10 @@
         });
         if (!response?.ok) throw new Error(response?.error || "SponsorBlock oyu gönderilemedi.");
         showActionNotice("vote:" + segment.id, "Değerlendirmen kaydedildi.", "Tamam", () => {}, 1800, true);
+        return true;
       } catch (error) {
         console.warn("[YTMH] SponsorBlock vote failed:", error);
+        return false;
       }
     }
 
