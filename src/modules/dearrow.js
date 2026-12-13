@@ -172,8 +172,10 @@
       if (metadataPending.has(videoId)) return metadataPending.get(videoId);
       const runtime = getRuntime();
       if (!runtime) return null;
-      const request = runtime.sendMessage({ type: "YTMH_DEARROW_METADATA_FETCH", videoId })
-        .then(response => {
+      const request = enqueueRequest(() => {
+        if (!enabled) return null;
+        return runtime.sendMessage({ type: "YTMH_DEARROW_METADATA_FETCH", videoId });
+      }).then(response => {
           if (!response?.ok || response.videoId !== videoId || !response.metadata) return null;
           const data = response.metadata;
           metadataCache.set(videoId, { time: Date.now(), data });
