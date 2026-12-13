@@ -610,6 +610,14 @@
       button.title = "Özgün başlığı ve görseli göster";
       button.setAttribute("aria-label", button.title);
       button.style.cssText = "display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-inline-start:4px;padding:0;border:1px solid rgba(255,86,111,.38);border-radius:50%;background:rgba(255,70,98,.13);color:#ff7187;font:700 12px/1 Arial,sans-serif;opacity:.96;cursor:pointer;vertical-align:middle;";
+      button.textContent = record.originalShown ? "↷" : "↶";
+      button.setAttribute("aria-pressed", String(record.originalShown));
+      if (record.originalShown) {
+        button.title = "DeArrow: topluluk başlığı ve küçük resmini göster";
+        button.style.color = "#aabbd3";
+        button.style.background = "rgba(148,163,184,.10)";
+        button.style.borderColor = "rgba(148,163,184,.24)";
+      }
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
