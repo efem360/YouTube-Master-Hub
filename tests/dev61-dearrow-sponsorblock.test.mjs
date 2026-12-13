@@ -20,6 +20,9 @@ test("DeArrow reprocesses a recycled card when its image or title node changes",
   assert.match(source, /oldRecord\.originalShown \? oldRecord\.originalTitle : oldRecord\.customTitle/);
   assert.match(source, /record\.card = card/);
   assert.match(source, /const activeImage = currentItem\?\.imageElement\?\.isConnected \? currentItem\.imageElement : imageElement/);
+  assert.match(source, /const originalShownByVideo = new Map\(\)/);
+  assert.match(source, /rememberOriginalShown\(record\.videoId, record\.originalShown\)/);
+  assert.match(source, /originalShown: originalShownByVideo\.get\(id\) === true/);
 });
 
 test("DeArrow cancels stale queued DOM work on navigation and stop", async () => {
