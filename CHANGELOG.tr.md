@@ -1,3 +1,13 @@
+## 0.1.0-dev.62 — DeArrow kart işleme hattı ve tanılama
+
+- DeArrow branding, InnerTube metadata ve SponsorBlock segment istekleri ayrı, sınırlı eşzamanlı kuyruklara ayrıldı.
+- Ana sayfa ve dinamik DOM taramalarında görünür kartlar önce işlenir; kart işleme eşzamanlılığı altı ile sınırlandırılır.
+- Modül kapatma/açma, ayar değişimi ve SPA gezinmesi eski işlerin yeni taramaya sızmasını engelleyen nesil belirteçleriyle korunur; bekleyen kart işaretleri topluca temizlenir.
+- Branding isteği başarısız olsa bile rastgele kare fallback'i bağımsız sürdürülür; SponsorBlock segment sorgusu 2,5 saniyede sonuç vermezse aday kare zamanı korunur.
+- Video süresi çözümlemesinde kartın kendi süre rozeti global oynatıcı süresinden önce gelir. Oynatıcı süresi yalnızca video kimliği eşleştiğinde kullanılır.
+- Her kartın tarama sonucu, video kimliği, başlık/görsel eşleşmesi, branding durumu, timestamp ve atlanma/hata nedeni YTMH.DeArrowDiagnostics.snapshot() üzerinden okunabilir.
+- 125 kartlık sentetik tarama stres testi eklendi. Bu test gerçek YouTube DOM'u veya canlı API kabul testi değildir.
+
 ## 0.1.0-dev.61 — DeArrow ve SponsorBlock güvenilirlik düzeltmeleri
 
 - DeArrow DOM işleme kuyruğu, aynı animation frame beklenirken gelen kartları biriktirir; geç gelen kartlar artık sessizce düşürülmez.
