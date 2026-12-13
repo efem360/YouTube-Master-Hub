@@ -536,10 +536,20 @@
             if (!blob.size) continue;
             const objectUrl = URL.createObjectURL(blob);
             const loaded = await new Promise(resolve => {
-              const onLoad = () => resolve(imageElement.naturalWidth > 0 && imageElement.naturalHeight > 0);
-              const onError = () => resolve(false);
-              imageElement.addEventListener("load", onLoad, { once: true });
-              imageElement.addEventListener("error", onError, { once: true });
+              let settled = false;
+              const finish = value => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(loadTimeout);
+                imageElement.removeEventListener("load", onLoad);
+                imageElement.removeEventListener("error", onError);
+                resolve(value);
+              };
+              const onLoad = () => finish(imageElement.naturalWidth > 0 && imageElement.naturalHeight > 0);
+              const onError = () => finish(false);
+              const loadTimeout = setTimeout(() => finish(false), 5000);
+              imageElement.addEventListener("load", onLoad);
+              imageElement.addEventListener("error", onError);
               imageElement.src = objectUrl;
               imageElement.removeAttribute("srcset");
             });
