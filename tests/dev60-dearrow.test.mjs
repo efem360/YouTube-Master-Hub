@@ -20,6 +20,8 @@ test("DeArrow fetches missing video duration and playback formats through the ba
   assert.match(source, /metadata\?\.duration/);
   assert.match(background, /async function handleDeArrowMetadataRequest/);
   assert.match(background, /youtubei\/v1\/player/);
+  assert.match(background, /clientName: "WEB"/);
+  assert.match(background, /clientName: "ANDROID"/);
   assert.match(background, /playbackFormats/);
   assert.match(background, /json\?\.videoDetails\?\.videoId !== videoId/);
 });
