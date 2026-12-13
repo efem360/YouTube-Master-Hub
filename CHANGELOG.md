@@ -1,3 +1,11 @@
+## 0.1.0-dev.60 — DeArrow upstream behavior rework
+
+- Align DeArrow result trust handling with upstream ordering: only the first result is considered, and untrusted first results are not applied.
+- Fetch missing duration and direct playback formats through the YouTube Innertube player endpoint.
+- Add isolated local video-frame rendering when the DeArrow thumbnail cache cannot provide the requested frame; preserve the original thumbnail if rendering fails.
+- Reprocess recycled YouTube cards on video-link changes and avoid duplicate nested-card processing.
+- Add DeArrow metadata, rendering, trust and SPA regression coverage.
+
 ## 0.1.0-dev.59 — HAR-driven response-body filtering
 
 - Confirmed from the supplied HAR captures that `get_watch` returns a top-level array containing ad placements under `playerResponse.playerAds`, `adPlacements`, and `adSlots`.
