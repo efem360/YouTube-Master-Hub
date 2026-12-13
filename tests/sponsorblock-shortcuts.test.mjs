@@ -51,5 +51,5 @@ test("SponsorBlock vote controls show success only after the API confirms the vo
   assert.match(source, /voteSegmentAction\(voteSegment, vote\)\.then\(success => \{/);
   assert.match(source, /control\.textContent = success \? "✓" : label/);
   assert.match(source, /voteSegmentAction\(voteSegment, null, categorySelect\.value\)\.then\(success => \{/);
-  assert.match(source, /return true;[\s\S]*?return false;[\s\S]*?SponsorBlock vote failed/);
+  assert.match(source, /console\.warn\("\[YTMH\] SponsorBlock vote failed:", error\);\s*return false;/);
 });
