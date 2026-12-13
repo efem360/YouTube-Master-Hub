@@ -28,9 +28,11 @@ test("DeArrow uses a bounded, isolated local video render when thumbnail cache i
   const source = await read("src/modules/dearrow.js");
   assert.match(source, /async function renderLocalThumbnail/);
   assert.match(source, /video\.crossOrigin = "anonymous"/);
-  assert.match(source, /video\.currentTime = safeTime/);
+  assert.match(source, /video\.currentTime = targetTimestamp/);
   assert.match(source, /context\.drawImage\(video, 0, 0, canvas\.width, canvas\.height\)/);
   assert.match(source, /canvas\.toBlob/);
+  assert.match(source, /targetTimestamp = Number\.isFinite\(duration\)/);
+  assert.match(source, /setTimeout\(\(\) => finish\(false\), 5000\)/);
   assert.match(source, /response\?\.pending/);
   assert.match(source, /renderLocalThumbnail\(imageElement, record, record\.videoId, requestId, requestedTime\)/);
   assert.match(source, /12000/);
