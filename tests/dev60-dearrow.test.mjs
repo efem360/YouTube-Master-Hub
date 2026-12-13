@@ -23,7 +23,7 @@ test("DeArrow fetches missing video duration and playback formats through the ba
   assert.match(background, /clientName: "WEB"/);
   assert.match(background, /clientName: "ANDROID"/);
   assert.match(background, /playbackFormats/);
-  assert.match(background, /json\?\.videoDetails\?\.videoId !== videoId/);
+  assert.match(background, /json\?\.videoDetails\?\.videoId === videoId/);
 });
 
 test("DeArrow uses a bounded, isolated local video render when thumbnail cache is unavailable", async () => {
