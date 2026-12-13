@@ -49,6 +49,7 @@ test("DeArrow reprocesses recycled cards when their video href changes", async (
   assert.match(source, /const priorId = card\.dataset\.ytmhDeArrowId/);
   assert.match(source, /priorId !== id/);
   assert.match(source, /trackedByCard\.delete\(card\)/);
+  assert.match(source, /if \(card\) trackedByCard\.delete\(card\)/);
 });
 
 test("DeArrow keeps original-title fallback conservative and restores the original title", async () => {
