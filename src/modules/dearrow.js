@@ -156,7 +156,10 @@
     function accepted(items) {
       if (!Array.isArray(items) || !items.length) return null;
       const first = items[0];
-      if (!first || !(first.locked === true || Number(first.votes) >= 0)) return null;
+      const votes = first?.votes;
+      const hasNonNegativeVotes = votes !== null && votes !== undefined &&
+        Number.isFinite(Number(votes)) && Number(votes) >= 0;
+      if (!first || !(first.locked === true || hasNonNegativeVotes)) return null;
       return first;
     }
 
@@ -939,7 +942,7 @@
     }
 
     function attachObserver() {
-      const root = document.querySelector("#contents, ytd-watch-flexy #columns, ytd-app") || document.body;
+      const root = document.querySelector("ytd-app") || document.body;
       if (!root || root === observedRoot) return;
       observer?.disconnect();
       observedRoot = root;
@@ -948,7 +951,14 @@
         for (const record of records) {
           for (const node of record.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) added.push(node);
           if (record.type === "attributes" && record.target?.nodeType === Node.ELEMENT_NODE) {
-            added.push(record.target.closest?.(CARD_SELECTOR) || record.target);
+            const target = record.target;
+            if (record.attributeName === "href" && target.matches?.("a[href]") &&
+                getVideoIdFromHref(target.href)) {
+              added.push(target.closest?.(CARD_SELECTOR) || target);
+            } else if ((record.attributeName === "src" || record.attributeName === "srcset") &&
+                target.matches?.("img")) {
+              added.push(target.closest?.(CARD_SELECTOR) || target);
+            }
           }
         }
         if (added.length) scheduleNodes(added);
