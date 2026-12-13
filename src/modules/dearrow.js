@@ -573,15 +573,13 @@
           const fallbackLoaded = await renderLocalThumbnail(imageElement, record, record.videoId, requestId, requestedTimestamp);
           if (fallbackLoaded) {
             record.originalShown = false;
-            if (record.button) {
-              record.button.title = "Önerilen görsel henüz hazır değil; videodan alınan kare gösteriliyor.";
-            }
+            rememberOriginalShown(record.videoId, false);
+            updateOriginalToggleButton(record);
           } else {
             record.originalShown = true;
+            rememberOriginalShown(record.videoId, true);
             restoreOriginalThumbnail(imageElement, record);
-            if (record.button) {
-              record.button.title = "Önerilen görsel alınamadı; YouTube'un kendi görseli gösteriliyor.";
-            }
+            updateOriginalToggleButton(record);
           }
         }
       } finally {
@@ -601,6 +599,23 @@
       }
     }
 
+    function updateOriginalToggleButton(record) {
+      const button = record?.button;
+      if (!button) return;
+      button.textContent = record.originalShown ? "↷" : "↶";
+      button.setAttribute("aria-pressed", String(record.originalShown));
+      const title = record.customUnavailable && record.originalShown
+        ? "DeArrow: özgün küçük resim kullanılıyor; topluluk görseli yüklenemedi"
+        : record.originalShown
+          ? "DeArrow: topluluk başlığı ve küçük resmini göster"
+          : "DeArrow: orijinal başlık ve küçük resmini göster";
+      button.title = title;
+      button.setAttribute("aria-label", title);
+      button.style.color = record.originalShown ? "#aabbd3" : "#ff7187";
+      button.style.background = record.originalShown ? "rgba(148,163,184,.10)" : "rgba(255,70,98,.13)";
+      button.style.borderColor = record.originalShown ? "rgba(148,163,184,.24)" : "rgba(255,86,111,.38)";
+    }
+
     function addOriginalToggle(parent, titleElement, imageElement, record, titleLink = null) {
       if (!parent || record.button?.isConnected) return;
       const button = document.createElement("button");
@@ -610,14 +625,7 @@
       button.title = "Özgün başlığı ve görseli göster";
       button.setAttribute("aria-label", button.title);
       button.style.cssText = "display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-inline-start:4px;padding:0;border:1px solid rgba(255,86,111,.38);border-radius:50%;background:rgba(255,70,98,.13);color:#ff7187;font:700 12px/1 Arial,sans-serif;opacity:.96;cursor:pointer;vertical-align:middle;";
-      button.textContent = record.originalShown ? "↷" : "↶";
-      button.setAttribute("aria-pressed", String(record.originalShown));
-      if (record.originalShown) {
-        button.title = "DeArrow: topluluk başlığı ve küçük resmini göster";
-        button.style.color = "#aabbd3";
-        button.style.background = "rgba(148,163,184,.10)";
-        button.style.borderColor = "rgba(148,163,184,.24)";
-      }
+      updateOriginalToggleButton({ ...record, button });
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -634,20 +642,12 @@
           if (record.originalShown) restoreOriginalThumbnail(activeImage, record);
           else void setCommunityThumbnail(activeImage, record);
         }
-        button.textContent = record.originalShown ? "↷" : "↶";
-        button.setAttribute("aria-pressed", String(record.originalShown));
-        button.style.color = record.originalShown ? "#aabbd3" : "#ff7187";
-        button.style.background = record.originalShown ? "rgba(148,163,184,.10)" : "rgba(255,70,98,.13)";
-        button.style.borderColor = record.originalShown ? "rgba(148,163,184,.24)" : "rgba(255,86,111,.38)";
-        button.title = record.customUnavailable
-          ? "DeArrow: özgün küçük resim kullanılıyor; topluluk görseli yüklenemedi"
-          : record.originalShown
-            ? "DeArrow: topluluk başlığı ve küçük resmini göster"
-            : "DeArrow: orijinal başlık ve küçük resmini göster";
+        updateOriginalToggleButton(record);
       });
       if (titleLink?.isConnected && typeof titleLink.insertAdjacentElement === "function") titleLink.insertAdjacentElement("afterend", button);
       else parent.append(button);
       record.button = button;
+      updateOriginalToggleButton(record);
     }
 
     async function applyToCard(card, forcedId = "") {
@@ -675,7 +675,7 @@
           }
           if (thumbnailImage && oldRecord.customImage && !oldRecord.originalShown &&
               !oldRecord.thumbnailLoading && !oldRecord.customUnavailable &&
-              thumbnailImage.getAttribute("src") !== oldRecord.customObjectUrl) {
+              (thumbnailImage.currentSrc !== oldRecord.customObjectUrl || thumbnailImage.hasAttribute("srcset"))) {
             void setCommunityThumbnail(thumbnailImage, oldRecord);
           }
           if (!oldRecord.button?.isConnected) {
