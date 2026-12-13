@@ -771,8 +771,8 @@
       const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
       if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
 
-      // Resolve both nodes after all asynchronous work. YouTube can mount or
-      // replace either node while branding, metadata, or SponsorBlock loads.
+      // Re-query after the asynchronous branding lookup and timestamp resolution.
+      // YouTube can mount or replace either node while metadata or SponsorBlock loads.
       const titleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
       const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
       if (titleElement && titleElement.dataset.ytmhDeArrowApplied !== id) {
