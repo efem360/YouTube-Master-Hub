@@ -232,6 +232,7 @@
           option.textContent = getCategoryLabel(category);
           categorySelect.append(option);
         }
+        if (CATEGORIES.all.includes(voteSegment.category)) categorySelect.value = voteSegment.category;
         const categoryVote = document.createElement("button");
         categoryVote.type = "button";
         categoryVote.textContent = "Düzelt";
