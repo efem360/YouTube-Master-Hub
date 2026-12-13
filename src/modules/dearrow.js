@@ -189,6 +189,21 @@
       return request;
     }
 
+    function normalizeTitleText(value) {
+      const original = String(value || "");
+      let cleaned = original;
+      try {
+        cleaned = cleaned
+          .replace(/ ((?=\\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\\S(?:\\uFE0F?\\uFE0E?\\p{Emoji_Modifier}?\\u200D?)*)+(?= )/ug, "")
+          .replace(/(\\p{L}|[\\uFE0F\\uFE0E🆎🆑])(?:(?=\\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\\S(?:\\uFE0F?\\uFE0E?\\p{Emoji_Modifier}?\\u200D?)*)+(?=\\p{L}|[🅰🆎🅱🆑🅾])/ug, "$1 ")
+          .replace(/(?=\\p{Extended_Pictographic}|☆)(?=[^🅰🆎🅱🆑🅾])\\S(?:\\uFE0F?\\uFE0E?\\p{Emoji_Modifier}?\\u200D?)*/ug, "");
+      } catch {
+        cleaned = original;
+      }
+      if (!cleaned.trim()) cleaned = original;
+      return cleaned.replace(/(^|\\s)>(\\S)/gu, "$1$2").replace(/\\s+/gu, " ").trim();
+    }
+
     function parseDuration(value) {
       const parts = String(value || "").match(/\d+/g)?.map(Number) || [];
       if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
@@ -662,10 +677,10 @@
 
       const title = replaceTitles ? accepted(branding.titles) : null;
       if (titleElement && titleElement.dataset.ytmhDeArrowApplied !== id) {
-        const originalText = (titleElement.textContent || "").replace(/\\s+/gu, " ").trim();
+        const originalText = normalizeTitleText(titleElement.textContent || "");
         const trustedCustom = title && !title.original && typeof title.title === "string" && title.title.trim();
         const formattedText = trustedCustom
-          ? title.title.replace(/‹/gu, "<").replace(/\\s+/gu, " ").trim()
+          ? normalizeTitleText(title.title.replace(/‹/gu, "<"))
           : originalText;
         if (formattedText && formattedText !== originalText) {
           record.originalTitle = originalText;
