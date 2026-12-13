@@ -206,12 +206,19 @@
           control.textContent = label;
           control.title = vote === 1 ? "Bu bölümü doğru bul" : "Bu bölümü yanlış bul";
           control.style.cssText = "flex:0 0 auto;min-width:24px;padding:3px 5px;border:1px solid rgba(255,255,255,.3);border-radius:6px;background:rgba(255,255,255,.1);color:#fff;font:700 10px/1 Arial,sans-serif;cursor:pointer;";
-          control.addEventListener("click", event => {
+          control.addEventListener("click", async event => {
             event.preventDefault();
             event.stopPropagation();
-            void voteSegmentAction(voteSegment, vote);
             control.disabled = true;
-            control.textContent = "✓";
+            const success = await voteSegmentAction(voteSegment, vote);
+            control.disabled = false;
+            if (success) {
+              control.textContent = "✓";
+              control.disabled = true;
+            } else {
+              control.textContent = label;
+              control.title = "Oy gönderilemedi; tekrar deneyebilirsin.";
+            }
           });
           return control;
         };
@@ -225,17 +232,25 @@
           option.textContent = getCategoryLabel(category);
           categorySelect.append(option);
         }
+        if (CATEGORIES.all.includes(voteSegment.category)) categorySelect.value = voteSegment.category;
         const categoryVote = document.createElement("button");
         categoryVote.type = "button";
         categoryVote.textContent = "Düzelt";
         categoryVote.title = "Bölüm türünü düzelt";
         categoryVote.style.cssText = "padding:3px 5px;border:1px solid rgba(255,255,255,.3);border-radius:5px;background:rgba(255,255,255,.1);color:#fff;font:600 9px Arial,sans-serif;cursor:pointer;white-space:nowrap;";
-        categoryVote.addEventListener("click", event => {
+        categoryVote.addEventListener("click", async event => {
           event.preventDefault();
           event.stopPropagation();
-          void voteSegmentAction(voteSegment, null, categorySelect.value);
           categoryVote.disabled = true;
-          categoryVote.textContent = "✓";
+          const success = await voteSegmentAction(voteSegment, null, categorySelect.value);
+          categoryVote.disabled = false;
+          if (success) {
+            categoryVote.textContent = "✓";
+            categoryVote.disabled = true;
+          } else {
+            categoryVote.textContent = "Düzelt";
+            categoryVote.title = "Kategori oyu gönderilemedi; tekrar deneyebilirsin.";
+          }
         });
         notice.append(categorySelect, categoryVote);
       }
@@ -327,8 +342,10 @@
         });
         if (!response?.ok) throw new Error(response?.error || "SponsorBlock oyu gönderilemedi.");
         showActionNotice("vote:" + segment.id, "Değerlendirmen kaydedildi.", "Tamam", () => {}, 1800, true);
+        return true;
       } catch (error) {
         console.warn("[YTMH] SponsorBlock vote failed:", error);
+        return false;
       }
     }
 
@@ -694,20 +711,27 @@
         if (!response?.ok || response.videoId !== id || !Array.isArray(response.segments)) {
           throw new Error(response?.error || "SponsorBlock yanıtı geçersiz.");
         }
-        const valid = response.segments.filter(item =>
-          item && Array.isArray(item.segment) &&
-          Number.isFinite(item.segment[0]) &&
-          (Number.isFinite(item.segment[1]) || ["full", "poi", "chapter"].includes(item.actionType)) &&
-          item.segment[0] >= 0 &&
-          (Number.isFinite(item.segment[1]) ? item.segment[1] > item.segment[0] : true) &&
-          typeof item.UUID === "string"
-        ).map(item => {
+        const valid = response.segments.filter(item => {
+          if (!item || !Array.isArray(item.segment) || !Number.isFinite(item.segment[0]) ||
+              item.segment[0] < 0 || typeof item.UUID !== "string" ||
+              !/^[A-Za-z0-9-]{8,64}$/.test(item.UUID)) return false;
           const actionType = ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType) ? item.actionType : "skip";
           const start = item.segment[0];
-          const end = Number.isFinite(item.segment[1])
-            ? item.segment[1]
-            : actionType === "full" ? Number.MAX_SAFE_INTEGER : start + 0.2;
-          return { id: item.UUID, start, end, category: typeof item.category === "string" ? item.category : "sponsor", actionType };
+          const end = item.segment[1];
+          if (actionType === "full") return start === 0 && Number(end) === 0;
+          if (actionType === "poi") return Number.isFinite(end) && end === start;
+          return Number.isFinite(end) && end > start;
+        }).map(item => {
+          const actionType = ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType) ? item.actionType : "skip";
+          const start = item.segment[0];
+          const end = actionType === "full"
+            ? Number.MAX_SAFE_INTEGER
+            : actionType === "poi" ? start + 0.2 : item.segment[1];
+          return {
+            id: item.UUID, start, end,
+            category: CATEGORIES.all.includes(item.category) ? item.category : "sponsor",
+            actionType
+          };
         }).sort((a, b) => a.start - b.start);
         cache.set(key, { time: Date.now(), items: valid });
         if (cache.size > 80) cache.delete(cache.keys().next().value);
@@ -805,8 +829,8 @@
         return;
       }
       if (skipped.has(segment.id)) return;
-      skipped.add(segment.id);
       if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      skipped.add(segment.id);
       const start = segment.start;
       const end = segment.end;
       lastSkipped = { id: segment.id, start, end, videoId, time: Date.now() };
@@ -830,6 +854,7 @@
     function bindVideo() {
       const candidate = document.querySelector("#movie_player video.html5-main-video, #shorts-player video, ytd-shorts video, ytd-reel-video-renderer video, video");
       if (!candidate) {
+        if (video && !video.isConnected) stopWatchingVideo();
         if (retryTimer === null && retryCount < 6) {
           retryCount++;
           retryTimer = setTimeout(() => {
@@ -855,7 +880,9 @@
     }
 
     function attachPlayerObserver() {
-      const root = document.querySelector("#movie_player, #shorts-player, ytd-shorts, ytd-reel-video-renderer");
+      // The player may be mounted after SPA navigation. Observe the document
+      // root so a late player/video insertion is not missed by the short retry.
+      const root = document.body || document.documentElement;
       if (!root || root === playerRoot) return;
       observer?.disconnect();
       playerRoot = root;

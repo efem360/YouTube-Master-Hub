@@ -1,6 +1,17 @@
 # Proje Yol Haritası
 
-**Son eşitleme:** 2026-12-12. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
+**Son eşitleme:** 2026-12-13.
+
+## Dev.61 — DeArrow ve SponsorBlock düzeltmeleri (geliştirme dalı)
+
+`dev61/dearrow-sponsorblock-parity` dalı, Dev.60 tabanında hazırlanıyor. Bu dal henüz `main` üzerine alınmadı.
+
+- DeArrow kart kuyruğu, geri dönüştürülen kart ve güncel DOM öğesi senkronizasyonu düzeltildi.
+- SponsorBlock `full` / `poi` segment doğrulaması, oynatıcı hazır olma kontrolü, oy sonucu geri bildirimi ve geç yüklenen oynatıcı gözlemi düzeltildi.
+- SponsorBlock sorgusundan UUID kısaltma parametresi kaldırıldı; oy için gereken tam UUID korunuyor.
+
+Bu değişiklikler, SponsorBlock/DeArrow upstream projelerinin bütün gelişmiş özellikleriyle tam işlev eşitliği anlamına gelmez. Gelişmiş kanal profilleri, yerel segment yönetimi ve DeArrow katkı düzenleme/geri çekme gibi henüz uygulanmamış upstream özellikleri ayrı kapsam olarak kalır. Canlı YouTube kabul testi yapılmadan tam çalışma garantisi verilmez.
+ Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
 ## Güncel temel — dev.57 / main; dev.59 düzeltmesi PR #15
 

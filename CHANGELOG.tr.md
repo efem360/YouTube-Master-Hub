@@ -1,3 +1,15 @@
+## 0.1.0-dev.61 — DeArrow ve SponsorBlock güvenilirlik düzeltmeleri
+
+- DeArrow DOM işleme kuyruğu, aynı animation frame beklenirken gelen kartları biriktirir; geç gelen kartlar artık sessizce düşürülmez.
+- Yeniden kullanılan YouTube kartlarında aynı video kimliği korunurken başlık/görsel DOM öğesi değişirse eski öğe temizlenip yenisi yeniden işlenir.
+- DeArrow orijinale dönme düğmesi, kartın güncel DOM öğelerine bağlanır; YouTube'un yeniden oluşturduğu thumbnail üzerinde eski öğeye yazma yapılmaz.
+- SponsorBlock API yanıtında `full` ve `poi` segmentleri kendi geçerli zaman aralığı kurallarıyla doğrulanır; eşit başlangıç/bitişli POI ve [0,0] tam-video segmentleri elenmez.
+- SponsorBlock otomatik atlama, oynatıcı süresi hazır değilken segmenti tamamlandı olarak işaretlemez.
+- SponsorBlock oy düğmeleri yalnızca API başarılı yanıt verirse onay işareti gösterir; başarısız oy yeniden denenebilir.
+- SponsorBlock oyuncu gözlemcisi, SPA geçişinde oynatıcı henüz DOM'a eklenmemiş olsa da belge kökünden geç gelen video öğelerini yakalar.
+- Kısaltılmış segment UUID parametresi kaldırıldı; tam UUID korunarak oy isteği doğrulamasıyla uyum sağlandı.
+- Yeni DeArrow/SponsorBlock regresyon kontrolleri eklendi. Canlı YouTube kabul testi ayrıca gereklidir.
+
 ## 0.1.0-dev.60 — DeArrow upstream davranışlarının yeniden yapılandırılması
 
 - DeArrow API sıralaması upstream ile uyumlu hâle getirildi: yalnızca ilk sonuç değerlendirilir; ilk sonuç güvenilir değilse uygulanmaz.

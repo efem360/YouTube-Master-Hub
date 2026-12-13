@@ -17,6 +17,15 @@
     "ytd-compact-movie-renderer",
     "ytd-playlist-video-renderer",
     "ytd-playlist-panel-video-renderer",
+    "ytd-compact-playlist-renderer",
+    "ytd-playlist-renderer",
+    "ytd-hero-playlist-thumbnail-renderer",
+    "ytm-video-with-context-renderer",
+    "ytm-compact-video-renderer",
+    "ytm-playlist-video-renderer",
+    "ytm-compact-playlist-renderer",
+    "ytm-channel-featured-video-renderer",
+    "ytm-video-card-renderer",
     "ytd-grid-playlist-renderer",
     "ytd-grid-show-renderer",
     "ytd-structured-description-video-lockup-renderer",
@@ -35,16 +44,26 @@
   const TITLE_SELECTOR = [
     "a#video-title",
     "a#video-title-link",
-    "a.yt-lockup-metadata-view-model__title",
-    "a.yt-lockup-metadata-view-model__title-link",
-    "a.yt-lockup-metadata-view-model-wiz__title",
-    ".yt-lockup-metadata-view-model-wiz__title",
-    ".yt-lockup-metadata-view-model__title a",
-    ".ytLockupMetadataViewModelTitle a",
-    ".yt-lockup-metadata-view-model__title-text a",
-    "#video-title",
-    ".yt-lockup-metadata-view-model__title",
-    ".yt-lockup-metadata-view-model__title-text",
+    "#movie-title",
+    "#description #title",
+    ".yt-lockup-metadata-view-model-wiz__title .yt-core-attributed-string",
+    ".yt-lockup-metadata-view-model__title .yt-core-attributed-string",
+    ".ytLockupMetadataViewModelTitle .yt-core-attributed-string",
+    ".ytLockupMetadataViewModelTitle .ytAttributedStringHost",
+    ".shortsLockupViewModelHostMetadataTitle .ytAttributedStringHost",
+    ".ShortsLockupViewModelHostMetadataTitle .yt-core-attributed-string",
+    ".shortsLockupViewModelHostMetadataTitle .yt-core-attributed-string",
+    ".details .media-item-headline .yt-core-attributed-string",
+    ".media-item-headline .ytAttributedStringHost",
+    ".reel-item-metadata h3 .yt-core-attributed-string",
+    ".details > .yt-core-attributed-string",
+    ".details > .ytAttributedStringHost",
+    ".compact-media-item-headline .yt-core-attributed-string",
+    ".YtmCompactMediaItemHeadline .ytAttributedStringHost",
+    ".amsterdam-playlist-title .yt-core-attributed-string",
+    ".ytPageHeaderViewModelTitle .ytAttributedStringHost",
+    ".autonav-endscreen-video-title .yt-core-attributed-string",
+    ".autonav-endscreen-video-title .ytAttributedStringHost",
     "h3 a",
     "h3"
   ].join(",");
@@ -53,6 +72,9 @@
   const IMAGE_SELECTOR = [
     "ytd-thumbnail:not([hidden]) img",
     "ytd-playlist-thumbnail yt-image:not(.blurred-image) img",
+    "img.video-thumbnail-img",
+    "img.amsterdam-playlist-thumbnail",
+    ".ux-thumb-wrap img:not(.cbCustomThumbnailCanvas)",
     "yt-img-shadow.ytd-hero-playlist-thumbnail-renderer img",
     "ytm-shorts-lockup-view-model img",
     "yt-content-preview-image-view-model img",
@@ -72,6 +94,8 @@
     const pending = new Map();
     const tracked = new Set();
     const trackedByCard = new WeakMap();
+    const originalShownByVideo = new Map();
+    const scheduledNodes = new Set();
     const requestQueue = [];
     let activeRequests = 0;
     const MAX_CONCURRENT_REQUESTS = 3;
@@ -105,6 +129,25 @@
       { key: "fallback", group:"Görünüm", label: "Öneri yoksa kullanılacak görsel", value: "random", options: [{value:"random",label:"Videodan rastgele kare"},{value:"original",label:"YouTube'un kendi görseli"}] }
     ];
     settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Başlık veya görsel önerisi gönder",description:"Açınca bu videoya yeni başlık veya görsel önerebilir, mevcut önerileri olumlu ya da olumsuz değerlendirebilirsin.",hint:"Varsayılan kapalıdır.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
+
+    function findCardVideoLink(card, thumbnail, thumbnailImage) {
+      const direct = [
+        card?.matches?.("a[href]") ? card : null,
+        card?.querySelector?.("a#thumbnail, a.reel-item-endpoint, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-view-model__content-image, a.ytLockupViewModelContentImage, a.yt-lockup-metadata-view-model-wiz__title"),
+        thumbnail?.matches?.("a[href]") ? thumbnail : null,
+        thumbnail?.querySelector?.("a[href]"),
+        thumbnail?.closest?.("a[href]"),
+        thumbnailImage?.parentElement?.matches?.("a[href]") ? thumbnailImage.parentElement : null,
+        thumbnailImage?.closest?.("a[href]"),
+        thumbnail?.parentElement?.closest?.("a[href]"),
+        card?.querySelector?.("a[href*='watch?v='],a[href*='/shorts/'],a[href*='/live/']")
+      ].filter(Boolean);
+      for (const anchor of direct) {
+        if (getVideoIdFromHref(anchor.href || anchor.getAttribute?.("href") || "")) return anchor;
+      }
+      return [...(card?.querySelectorAll?.("a[href]") || [])].find(anchor =>
+        getVideoIdFromHref(anchor.href || anchor.getAttribute("href") || "")) || null;
+    }
 
     function getVideoIdFromHref(href) {
       try {
@@ -571,15 +614,13 @@
           const fallbackLoaded = await renderLocalThumbnail(imageElement, record, record.videoId, requestId, requestedTimestamp);
           if (fallbackLoaded) {
             record.originalShown = false;
-            if (record.button) {
-              record.button.title = "Önerilen görsel henüz hazır değil; videodan alınan kare gösteriliyor.";
-            }
+            rememberOriginalShown(record.videoId, false);
+            updateOriginalToggleButton(record);
           } else {
             record.originalShown = true;
+            rememberOriginalShown(record.videoId, true);
             restoreOriginalThumbnail(imageElement, record);
-            if (record.button) {
-              record.button.title = "Önerilen görsel alınamadı; YouTube'un kendi görseli gösteriliyor.";
-            }
+            updateOriginalToggleButton(record);
           }
         }
       } finally {
@@ -588,6 +629,32 @@
           record.thumbnailLoading = false;
         }
       }
+    }
+
+    function rememberOriginalShown(videoId, shown) {
+      if (!videoId) return;
+      originalShownByVideo.delete(videoId);
+      originalShownByVideo.set(videoId, shown === true);
+      if (originalShownByVideo.size > 500) {
+        originalShownByVideo.delete(originalShownByVideo.keys().next().value);
+      }
+    }
+
+    function updateOriginalToggleButton(record) {
+      const button = record?.button;
+      if (!button) return;
+      button.textContent = record.originalShown ? "↷" : "↶";
+      button.setAttribute("aria-pressed", String(record.originalShown));
+      const title = record.customUnavailable && record.originalShown
+        ? "DeArrow: özgün küçük resim kullanılıyor; topluluk görseli yüklenemedi"
+        : record.originalShown
+          ? "DeArrow: topluluk başlığı ve küçük resmini göster"
+          : "DeArrow: orijinal başlık ve küçük resmini göster";
+      button.title = title;
+      button.setAttribute("aria-label", title);
+      button.style.color = record.originalShown ? "#aabbd3" : "#ff7187";
+      button.style.background = record.originalShown ? "rgba(148,163,184,.10)" : "rgba(255,70,98,.13)";
+      button.style.borderColor = record.originalShown ? "rgba(148,163,184,.24)" : "rgba(255,86,111,.38)";
     }
 
     function addOriginalToggle(parent, titleElement, imageElement, record, titleLink = null) {
@@ -599,48 +666,79 @@
       button.title = "Özgün başlığı ve görseli göster";
       button.setAttribute("aria-label", button.title);
       button.style.cssText = "display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-inline-start:4px;padding:0;border:1px solid rgba(255,86,111,.38);border-radius:50%;background:rgba(255,70,98,.13);color:#ff7187;font:700 12px/1 Arial,sans-serif;opacity:.96;cursor:pointer;vertical-align:middle;";
+      updateOriginalToggleButton({ ...record, button });
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
+        const currentItem = record.card ? trackedByCard.get(record.card) : null;
+        const activeTitle = currentItem?.titleElement?.isConnected ? currentItem.titleElement : titleElement;
+        const activeImage = currentItem?.imageElement?.isConnected ? currentItem.imageElement : imageElement;
         record.originalShown = !record.originalShown;
+        rememberOriginalShown(record.videoId, record.originalShown);
         if (!record.originalShown) { record.customUnavailable = false; record.thumbnailRetryCount = 0; }
-        if (titleElement && record.originalTitle !== null) {
-          titleElement.textContent = record.originalShown ? record.originalTitle : record.customTitle;
+        if (activeTitle && record.originalTitle !== null) {
+          activeTitle.textContent = record.originalShown ? record.originalTitle : record.customTitle;
         }
-        if (imageElement && record.originalImage) {
-          if (record.originalShown) restoreOriginalThumbnail(imageElement, record);
-          else setCommunityThumbnail(imageElement, record);
+        if (activeImage && record.originalImage) {
+          if (record.originalShown) restoreOriginalThumbnail(activeImage, record);
+          else void setCommunityThumbnail(activeImage, record);
         }
-        button.textContent = record.originalShown ? "↷" : "↶";
-        button.setAttribute("aria-pressed", String(record.originalShown));
-        button.style.color = record.originalShown ? "#aabbd3" : "#ff7187";
-        button.style.background = record.originalShown ? "rgba(148,163,184,.10)" : "rgba(255,70,98,.13)";
-        button.style.borderColor = record.originalShown ? "rgba(148,163,184,.24)" : "rgba(255,86,111,.38)";
-        button.title = record.customUnavailable
-          ? "DeArrow: özgün küçük resim kullanılıyor; topluluk görseli yüklenemedi"
-          : record.originalShown
-            ? "DeArrow: topluluk başlığı ve küçük resmini göster"
-            : "DeArrow: orijinal başlık ve küçük resmini göster";
+        updateOriginalToggleButton(record);
       });
       if (titleLink?.isConnected && typeof titleLink.insertAdjacentElement === "function") titleLink.insertAdjacentElement("afterend", button);
       else parent.append(button);
       record.button = button;
+      updateOriginalToggleButton(record);
     }
 
     async function applyToCard(card, forcedId = "") {
       if (!enabled || !card?.isConnected) return;
-      const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model");
+      const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, ytd-playlist-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model, ytm-thumbnail-cover, .media-item-thumbnail-container, .video-thumbnail-container-compact, .video-thumbnail-container-vertical, .amsterdam-playlist-thumbnail-wrapper, .ux-thumb-wrap");
       const thumbnailImage = card.querySelector(IMAGE_SELECTOR);
-      const link = card.matches?.("a[href]") ? card :
-        card.querySelector("a#thumbnail, a.reel-item-endpoint, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-view-model__content-image, a.ytLockupViewModelContentImage, a.yt-lockup-metadata-view-model-wiz__title") ||
-        card.querySelector("a[href*='watch?v='],a[href*='/shorts/'],a[href*='/live/']") ||
-        thumbnailImage?.closest?.("a[href]") ||
-        thumbnail?.parentElement?.closest?.("a[href]") ||
-        card.querySelector(TITLE_SELECTOR)?.closest?.("a[href]");
+      const link = findCardVideoLink(card, thumbnail, thumbnailImage);
       const id = forcedId || getVideoIdFromHref(link?.href || "");
       if (!id) return;
       const priorId = card.dataset.ytmhDeArrowId || "";
-      if (priorId && priorId !== id) {
+      const currentTitleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      const existing = trackedByCard.get(card);
+      if (card.dataset.ytmhDeArrowPending === id) return;
+      if (priorId === id && existing) {
+        if (existing.titleElement === currentTitleElement && existing.imageElement === thumbnailImage) {
+          const oldRecord = existing.record;
+          if (currentTitleElement && oldRecord.originalTitle !== null) {
+            const expectedTitle = oldRecord.originalShown ? oldRecord.originalTitle : oldRecord.customTitle;
+            if (currentTitleElement.textContent !== expectedTitle) currentTitleElement.textContent = expectedTitle;
+          }
+          if (thumbnailImage && oldRecord.customImage && !oldRecord.originalShown &&
+              !oldRecord.thumbnailLoading && !oldRecord.customUnavailable &&
+              (thumbnailImage.currentSrc !== oldRecord.customObjectUrl || thumbnailImage.hasAttribute("srcset"))) {
+            void setCommunityThumbnail(thumbnailImage, oldRecord);
+          }
+          if (!oldRecord.button?.isConnected) {
+            const titleLink = currentTitleElement?.matches?.("a[href]") ? currentTitleElement :
+              currentTitleElement?.querySelector?.("a[href]") || null;
+            const parent = titleLink?.parentElement || currentTitleElement?.parentElement ||
+              thumbnailImage?.closest?.("a[href]")?.parentElement || card;
+            addOriginalToggle(parent, currentTitleElement, thumbnailImage, oldRecord, titleLink);
+          }
+          return;
+        }
+        const old = existing.record;
+        if (existing.titleElement?.isConnected && old.originalTitle !== null) {
+          existing.titleElement.textContent = old.originalTitle;
+          delete existing.titleElement.dataset.ytmhDeArrowApplied;
+          delete existing.titleElement.dataset.ytmhDeArrowOriginal;
+        }
+        restoreOriginalThumbnail(existing.imageElement?.isConnected ? existing.imageElement : null, old);
+        if (existing.imageElement?.isConnected) {
+          delete existing.imageElement.dataset.ytmhDeArrowApplied;
+          delete existing.imageElement.dataset.ytmhDeArrowOriginal;
+          delete existing.imageElement.dataset.ytmhDeArrowRequest;
+        }
+        old.button?.remove();
+        tracked.delete(existing);
+        trackedByCard.delete(card);
+      } else if (priorId && priorId !== id) {
         const previous = trackedByCard.get(card);
         if (previous) {
           const old = previous.record;
@@ -650,34 +748,31 @@
             delete previous.titleElement.dataset.ytmhDeArrowOriginal;
           }
           restoreOriginalThumbnail(previous.imageElement?.isConnected ? previous.imageElement : null, old);
-          previous.record.button?.remove();
+          old.button?.remove();
           tracked.delete(previous);
           trackedByCard.delete(card);
         }
         delete card.dataset.ytmhDeArrowPending;
       }
-      if (card.dataset.ytmhDeArrowPending === id || (priorId === id && trackedByCard.has(card))) return;
       card.dataset.ytmhDeArrowId = id;
       card.dataset.ytmhDeArrowPending = id;
       const branding = await fetchBranding(id);
       if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
-      delete card.dataset.ytmhDeArrowPending;
-      if (!branding) return;
-      const titleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
-      // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
-      const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
-      const previousItem = trackedByCard.get(card);
-      if (previousItem && imageElement && previousItem.imageElement === imageElement &&
-          previousItem.record.customObjectUrl &&
-          imageElement.getAttribute("src") !== previousItem.record.customObjectUrl &&
-          !previousItem.record.thumbnailLoading &&
-          !previousItem.record.originalShown && !previousItem.record.customUnavailable) {
-        setCommunityThumbnail(imageElement, previousItem.record);
+      if (!branding) {
+        delete card.dataset.ytmhDeArrowPending;
+        return;
       }
-      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: false, customUnavailable: false, videoId: id, fallbackImageUrl: "" };
+      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: originalShownByVideo.get(id) === true, customUnavailable: false, videoId: id, fallbackImageUrl: "" };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
+      const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
+      if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
+
+      // Re-query after the asynchronous branding lookup and timestamp resolution.
+      // YouTube can mount or replace either node while metadata or SponsorBlock loads.
+      const titleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
       if (titleElement && titleElement.dataset.ytmhDeArrowApplied !== id) {
         const originalText = normalizeTitleText(titleElement.textContent || "");
         const trustedCustom = title && !title.original && typeof title.title === "string" && title.title.trim();
@@ -687,14 +782,13 @@
         if (formattedText && formattedText !== originalText) {
           record.originalTitle = originalText;
           record.customTitle = formattedText;
-          titleElement.textContent = formattedText;
+          titleElement.textContent = record.originalShown ? originalText : formattedText;
           titleElement.dataset.ytmhDeArrowOriginal = originalText;
           titleElement.dataset.ytmhDeArrowApplied = id;
           changed = true;
         }
       }
 
-      const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
       if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
@@ -703,7 +797,7 @@
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
           imageElement.dataset.ytmhDeArrowApplied = id;
-          setCommunityThumbnail(imageElement, record);
+          if (!record.originalShown) setCommunityThumbnail(imageElement, record);
           imageElement.dataset.ytmhDeArrowFallback = "";
           changed = true;
         }
@@ -729,13 +823,17 @@
           tracked.add(item);
           trackedByCard.set(card, item);
         }
+        record.card = card;
+        record.titleElement = titleElement;
+        record.imageElement = imageElement;
         const titleLink = titleElement?.matches?.("a[href]") ? titleElement :
-          titleElement?.querySelector?.("a[href]") ||
+          titleElement?.closest?.("a[href]") || titleElement?.querySelector?.("a[href]") ||
           [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id && (anchor.matches("a#video-title,a#video-title-link,.yt-lockup-metadata-view-model__title a,.ytLockupMetadataViewModelTitle a") || anchor.closest("h3"))) ||
           [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id) || null;
         const parent = titleLink?.parentElement || titleElement?.parentElement || imageElement?.closest?.("a[href]")?.parentElement || card;
         addOriginalToggle(parent, titleElement, imageElement, record, titleLink);
       }
+      if (card.dataset.ytmhDeArrowPending === id) delete card.dataset.ytmhDeArrowPending;
     }
 
     function collectCards(root) {
@@ -749,10 +847,15 @@
     }
 
     function scheduleNodes(nodes) {
-      if (!enabled || frame !== null) return;
-      const roots = [...nodes].filter(node => node?.nodeType === Node.ELEMENT_NODE);
+      if (!enabled) return;
+      for (const node of nodes) {
+        if (node?.nodeType === Node.ELEMENT_NODE) scheduledNodes.add(node);
+      }
+      if (frame !== null || !scheduledNodes.size) return;
       frame = requestAnimationFrame(() => {
         frame = null;
+        const roots = [...scheduledNodes];
+        scheduledNodes.clear();
         const cards = new Set();
         for (const root of roots) {
           for (const card of collectCards(root)) cards.add(card);
@@ -764,6 +867,7 @@
             if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow queued card processing failed:", error);
           });
         }
+        if (scheduledNodes.size) scheduleNodes([]);
       });
     }
 
@@ -1065,6 +1169,9 @@
 
     function onNavigation() {
       if (!enabled) return;
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      scheduledNodes.clear();
       restoreAll();
       cache.clear();
       metadataCache.clear();
@@ -1095,6 +1202,7 @@
       metadataPending.clear();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
+      scheduledNodes.clear();
       restoreAll();
       removeSubmissionControls();
     }

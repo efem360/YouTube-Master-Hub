@@ -101,3 +101,36 @@ SponsorBlock ve DeArrow upstream depoları GPL-3.0 lisansını kullanır. dev.29
 ## dev.30 güncelleme notu
 
 Dev.30'da SponsorBlock zaman çizelgesi önizlemesi, kategori başına renk/opaklık ve atlama ayarları, mute, olumlu/olumsuz segment oyu ve temel segment gönderme eklendi. DeArrow random thumbnail fallback'i SponsorBlock skip segmentlerini dikkate alır. Bu eklemeler tam upstream özellik eşitliği anlamına gelmez; yukarıdaki açık maddeler hâlâ tamamlanmamıştır.
+
+## Dev.61 kaynak denetimi — güncel uygulama ve açık kapsam
+
+**Denetim tabanı:** `dev61/dearrow-sponsorblock-parity` (Dev.60 üzerine yığılmış geliştirme dalı).
+
+### Dev.61'de düzeltilen işlevsel kusurlar
+
+- DeArrow MutationObserver kuyruğunda bekleyen animation frame sırasında gelen yeni DOM düğümleri artık kaybolmaz.
+- Aynı video kimliğiyle yeniden kullanılan kartlarda başlık veya thumbnail elementi değiştiğinde eski kayıt temizlenir ve yeni element işlenir.
+- DeArrow orijinal/topluluk seçimi video kimliğine göre saklanır; YouTube kartı yeniden mount edildiğinde tercih korunur.
+- DeArrow düğmesi, tıklama anında kartın güncel title/image elementlerini kullanır.
+- SponsorBlock tam-video (`full`) ve önemli an (`poi`) segmentleri eylem türüne özgü zaman aralığı kurallarıyla doğrulanır. `[0,0]` ve `[t,t]` geçerli kayıtları reddedilmez.
+- SponsorBlock otomatik atlama, video süresi hazır değilken segmenti atlandı olarak işaretlemez.
+- Oy ve kategori düzeltme kontrolleri, başarı işaretini yalnızca API isteği başarılı olduğunda gösterir.
+- SponsorBlock gözlemcisi SPA geçişinde oynatıcı geç eklense de video öğesini bulur.
+- Segment sorgusundaki UUID kısaltması kaldırılmıştır; tam UUID, oy isteğinin doğrulamasıyla korunur.
+
+### Bu dalda zaten bulunan SponsorBlock işlevleri
+
+Kategori profilleri (sponsor/tümü/özel), kategori bazında açma-kapama, renk ve opaklık, otomatik/manuel atlama, bildirim ve geri alma, zaman çizelgesi önizlemesi, mute segmentleri, klavye kısayolları, segment oylama ve kategori düzeltme oyu, temel segment gönderimi (skip/mute/full/poi/chapter) mevcuttur. Bunların canlı YouTube DOM'unda ve gerçek API yanıtlarıyla kabul testi ayrıca yapılmalıdır.
+
+### Bu dalda zaten bulunan DeArrow işlevleri
+
+İlk API sonucunun güven kontrolü, topluluk başlığı ve thumbnail uygulama, orijinale dönme, deterministik rastgele kare seçimi, SponsorBlock aralıklarından kaçınma, thumbnail cache yanıtı beklemedeyken yerel kare üretimini deneme, başlık/thumbnail önerisi gönderme ve casual vote akışı mevcuttur.
+
+### Hâlâ uygulanmamış upstream parity işleri
+
+Bu güncelleme, upstream SponsorBlock ve DeArrow projelerinin tüm seçeneklerinin birebir taşındığı anlamına gelmez. Kaynak denetiminde ayrı kapsam olarak kalan başlıca işler:
+
+- SponsorBlock: mevcut yayımlanmış segmenti zaman aralığıyla düzenleme/geri çekme, kullanıcıya ait segmentleri listeleme ve yönetme, kanal bazlı skip profilleri ve gelişmiş skip rules.
+- DeArrow: gönderilmiş başlık/thumbnail katkısını düzenleme veya geri çekme, kanal bazlı override/allow/deny profilleri ve upstream'in tüm sayfa yüzeylerine özel selector/lifecycle eşitliği.
+
+Bu işler, API'nin ilgili uç noktaları ve kullanıcı arayüzü ayrıca tasarlanıp test edilmeden tamamlanmış sayılmaz. Dev.61'in kabul kriteri önce mevcut temel işlevlerin veri akışı ve SPA yaşam döngüsünde güvenilir çalışmasıdır; CI başarısı canlı YouTube testi yerine geçmez.
