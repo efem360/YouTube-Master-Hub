@@ -358,6 +358,7 @@
     async function renderLocalThumbnail(imageElement, record, videoId, requestId, timestamp) {
       if (!imageElement || !imageElement.isConnected || !enabled || record.originalShown) return false;
       const metadata = await fetchVideoMetadata(videoId);
+      if (record.thumbnailRequestId !== requestId || !enabled || record.originalShown) return false;
       const formats = Array.isArray(metadata?.playbackFormats) ? metadata.playbackFormats : [];
       const format = formats.find(item => item && typeof item.url === "string" &&
         /^https:\/\//i.test(item.url) && Number(item.width) >= 320 && Number(item.height) >= 180) ||
@@ -380,6 +381,7 @@
       try {
         const blob = await new Promise((resolve, reject) => {
           let settled = false;
+          let targetTimestamp = timestamp;
           const finish = (error, value) => {
             if (settled) return;
             settled = true;
@@ -391,7 +393,7 @@
           };
           const onError = () => finish(new Error("Video akışı yüklenemedi."));
           const onReady = () => {
-            if (video.readyState < 2 || video.seeking || Math.abs(video.currentTime - timestamp) > 0.25) return;
+            if (video.readyState < 2 || video.seeking || Math.abs(video.currentTime - targetTimestamp) > 0.25) return;
             try {
               const canvas = document.createElement("canvas");
               canvas.width = video.videoWidth;
@@ -416,19 +418,29 @@
               return;
             }
             const duration = Number(video.duration);
-            const safeTime = Number.isFinite(duration) && duration > 0
+            targetTimestamp = Number.isFinite(duration) && duration > 0
               ? Math.max(0, Math.min(duration - 0.05, timestamp))
               : timestamp;
-            try { video.currentTime = safeTime; } catch (error) { finish(error); }
+            try { video.currentTime = targetTimestamp; } catch (error) { finish(error); }
           }, { once: true });
         });
         if (record.thumbnailRequestId !== requestId || !enabled || record.originalShown || !imageElement.isConnected) return false;
         const objectUrl = URL.createObjectURL(blob);
         const loaded = await new Promise(resolve => {
-          const onLoad = () => resolve(imageElement.naturalWidth > 0 && imageElement.naturalHeight > 0);
-          const onError = () => resolve(false);
-          imageElement.addEventListener("load", onLoad, { once: true });
-          imageElement.addEventListener("error", onError, { once: true });
+          let settled = false;
+          const finish = value => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeout);
+            imageElement.removeEventListener("load", onLoad);
+            imageElement.removeEventListener("error", onError);
+            resolve(value);
+          };
+          const onLoad = () => finish(imageElement.naturalWidth > 0 && imageElement.naturalHeight > 0);
+          const onError = () => finish(false);
+          const timeout = setTimeout(() => finish(false), 5000);
+          imageElement.addEventListener("load", onLoad);
+          imageElement.addEventListener("error", onError);
           imageElement.src = objectUrl;
           imageElement.removeAttribute("srcset");
         });
@@ -463,7 +475,7 @@
       // The official cache service returns HTTP 204 while a timestamp is queued.
       // Never assign that endpoint to img.src: only display a validated image
       // response, and retry the queued request with bounded backoff.
-      const retryDelays = [0, 1800, 4000, 8000, 14000];
+      const retryDelays = [0, 1800, 4000, 8000];
       try {
         for (let attempt = 0; attempt < retryDelays.length; attempt++) {
           if (retryDelays[attempt]) {
