@@ -54,6 +54,8 @@ test("DeArrow reprocesses recycled cards when their video href changes", async (
 test("DeArrow keeps original-title fallback conservative and restores the original title", async () => {
   const source = await read("src/modules/dearrow.js");
   assert.match(source, /const trustedCustom = title && !title\.original/);
+  assert.match(source, /function normalizeTitleText\(value\)/);
+  assert.match(source, /\\p\{Extended_Pictographic\}/);
   assert.match(source, /: originalText;/);
   assert.match(source, /record\.originalTitle = originalText/);
   assert.match(source, /titleElement\.textContent = record\.originalTitle/);
