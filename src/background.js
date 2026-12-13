@@ -426,18 +426,50 @@
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
       try {
-        const apiKey = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w";
-        const clientVersion = "17.31.35";
-        const response = await fetch("https://www.youtube.com/youtubei/v1/player?key=" + apiKey, {
-          method: "POST",
-          credentials: "omit",
-          cache: "no-store",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Youtube-Client-Name": "3",
-            "X-Youtube-Client-Version": clientVersion
-          },
-          body: JSON.stringify({
+        const endpoint = "https://www.youtube.com/youtubei/v1/player";
+        const requestPlayer = async (url, body, headers = {}) => {
+          const response = await fetch(url, {
+            method: "POST",
+            credentials: "omit",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json", ...headers },
+            body: JSON.stringify(body),
+            signal: controller.signal
+          });
+          if (!response.ok) return null;
+          const json = await response.json();
+          return json?.videoDetails?.videoId === videoId ? json : null;
+        };
+        const extractPlaybackFormats = json => {
+          const formats = [
+            ...(Array.isArray(json?.streamingData?.adaptiveFormats) ? json.streamingData.adaptiveFormats : []),
+            ...(Array.isArray(json?.streamingData?.formats) ? json.streamingData.formats : [])
+          ];
+          return formats
+            .filter(item => typeof item?.url === "string" && /^https:\/\//i.test(item.url) &&
+              typeof item.mimeType === "string" && item.mimeType.startsWith("video/") &&
+              Number(item.width) > 0 && Number(item.height) > 0)
+            .map(item => ({
+              url: item.url,
+              width: Number(item.width),
+              height: Number(item.height),
+              mimeType: item.mimeType
+            }))
+            .sort((a, b) => (b.width * b.height) - (a.width * a.height))
+            .slice(0, 8);
+        };
+
+        // Follow maze-utils: try the desktop WEB player first, then Android
+        // when playback URLs are absent or not directly usable.
+        let json = await requestPlayer(endpoint, {
+          context: { client: { clientName: "WEB", clientVersion: "2.20230327.07.00" } },
+          videoId
+        });
+        let playbackFormats = extractPlaybackFormats(json);
+        if (!json || !playbackFormats.length) {
+          const apiKey = "AIzaSyA8eiZmM1FaDVjRy-df2KTyQ_vz_yYM39w";
+          const clientVersion = "17.31.35";
+          const androidJson = await requestPlayer(endpoint + "?key=" + apiKey, {
             context: { client: {
               clientName: "ANDROID",
               clientVersion,
@@ -452,30 +484,17 @@
             playbackContext: { contentPlaybackContext: { html5Preference: "HTML5_PREF_WANTS" }},
             contentCheckOk: true,
             racyCheckOk: true
-          }),
-          signal: controller.signal
-        });
-        if (!response.ok) return { ok: false, error: "YouTube metadata HTTP " + response.status };
-        const json = await response.json();
-        if (json?.videoDetails?.videoId !== videoId) {
-          return { ok: false, error: "YouTube returned mismatched video metadata." };
+          }, {
+            "X-Youtube-Client-Name": "3",
+            "X-Youtube-Client-Version": clientVersion
+          });
+          const androidFormats = extractPlaybackFormats(androidJson);
+          if (androidJson && (!json || androidFormats.length > playbackFormats.length)) {
+            json = androidJson;
+            playbackFormats = androidFormats;
+          }
         }
-        const formats = [
-          ...(Array.isArray(json?.streamingData?.adaptiveFormats) ? json.streamingData.adaptiveFormats : []),
-          ...(Array.isArray(json?.streamingData?.formats) ? json.streamingData.formats : [])
-        ];
-        const playbackFormats = formats
-          .filter(item => typeof item?.url === "string" && /^https:\/\//i.test(item.url) &&
-            typeof item.mimeType === "string" && item.mimeType.startsWith("video/") &&
-            Number(item.width) > 0 && Number(item.height) > 0)
-          .map(item => ({
-            url: item.url,
-            width: Number(item.width),
-            height: Number(item.height),
-            mimeType: item.mimeType
-          }))
-          .sort((a, b) => (b.width * b.height) - (a.width * a.height))
-          .slice(0, 8);
+        if (!json) return { ok: false, error: "YouTube returned no matching video metadata." };
         const metadata = {
           duration: Number(json?.videoDetails?.lengthSeconds) || null,
           isLive: json?.videoDetails?.isLiveContent === true || json?.videoDetails?.isLive === true,
