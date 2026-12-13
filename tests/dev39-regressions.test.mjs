@@ -20,7 +20,7 @@ test("DeArrow retries temporary thumbnail-cache misses before restoring the orig
 });
 
 test("DeArrow watches YouTube lazy-loader image URL changes and reapplies its selected thumbnail", () => {
-  assert.match(dearrow, /attributeFilter: \["src", "srcset"\]/);
+  assert.match(dearrow, /attributeFilter: \["href", "src", "srcset"\]/);
   assert.match(dearrow, /previousItem\.record\.customObjectUrl/);
   assert.match(dearrow, /setCommunityThumbnail\(imageElement, previousItem\.record\)/);
 });
