@@ -72,6 +72,7 @@
     const pending = new Map();
     const tracked = new Set();
     const trackedByCard = new WeakMap();
+    const originalShownByVideo = new Map();
     const scheduledNodes = new Set();
     const requestQueue = [];
     let activeRequests = 0;
@@ -591,6 +592,15 @@
       }
     }
 
+    function rememberOriginalShown(videoId, shown) {
+      if (!videoId) return;
+      originalShownByVideo.delete(videoId);
+      originalShownByVideo.set(videoId, shown === true);
+      if (originalShownByVideo.size > 500) {
+        originalShownByVideo.delete(originalShownByVideo.keys().next().value);
+      }
+    }
+
     function addOriginalToggle(parent, titleElement, imageElement, record, titleLink = null) {
       if (!parent || record.button?.isConnected) return;
       const button = document.createElement("button");
@@ -607,6 +617,7 @@
         const activeTitle = currentItem?.titleElement?.isConnected ? currentItem.titleElement : titleElement;
         const activeImage = currentItem?.imageElement?.isConnected ? currentItem.imageElement : imageElement;
         record.originalShown = !record.originalShown;
+        rememberOriginalShown(record.videoId, record.originalShown);
         if (!record.originalShown) { record.customUnavailable = false; record.thumbnailRetryCount = 0; }
         if (activeTitle && record.originalTitle !== null) {
           activeTitle.textContent = record.originalShown ? record.originalTitle : record.customTitle;
@@ -716,7 +727,7 @@
           !previousItem.record.originalShown && !previousItem.record.customUnavailable) {
         setCommunityThumbnail(imageElement, previousItem.record);
       }
-      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: false, customUnavailable: false, videoId: id, fallbackImageUrl: "" };
+      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: originalShownByVideo.get(id) === true, customUnavailable: false, videoId: id, fallbackImageUrl: "" };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
@@ -729,7 +740,7 @@
         if (formattedText && formattedText !== originalText) {
           record.originalTitle = originalText;
           record.customTitle = formattedText;
-          titleElement.textContent = formattedText;
+          titleElement.textContent = record.originalShown ? originalText : formattedText;
           titleElement.dataset.ytmhDeArrowOriginal = originalText;
           titleElement.dataset.ytmhDeArrowApplied = id;
           changed = true;
@@ -745,7 +756,7 @@
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
           imageElement.dataset.ytmhDeArrowApplied = id;
-          setCommunityThumbnail(imageElement, record);
+          if (!record.originalShown) setCommunityThumbnail(imageElement, record);
           imageElement.dataset.ytmhDeArrowFallback = "";
           changed = true;
         }
