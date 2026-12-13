@@ -760,11 +760,10 @@
       card.dataset.ytmhDeArrowPending = id;
       const branding = await fetchBranding(id);
       if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
-      delete card.dataset.ytmhDeArrowPending;
-      if (!branding) return;
-      const titleElement = currentTitleElement;
-      // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
-      const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
+      if (!branding) {
+        delete card.dataset.ytmhDeArrowPending;
+        return;
+      }
       const previousItem = trackedByCard.get(card);
       if (previousItem && imageElement && previousItem.imageElement === imageElement &&
           previousItem.record.customObjectUrl &&
@@ -777,6 +776,13 @@
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
+      const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
+      if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
+
+      // Resolve both nodes after all asynchronous work. YouTube can mount or
+      // replace either node while branding, metadata, or SponsorBlock loads.
+      const titleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
       if (titleElement && titleElement.dataset.ytmhDeArrowApplied !== id) {
         const originalText = normalizeTitleText(titleElement.textContent || "");
         const trustedCustom = title && !title.original && typeof title.title === "string" && title.title.trim();
@@ -793,19 +799,7 @@
         }
       }
 
-      const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
-      if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
-      // Both title and thumbnail may be mounted while metadata / SponsorBlock
-      // lookups are pending. Resolve the live nodes only after every await.
-      const liveTitleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
-      const liveImageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
-      if (liveTitleElement && liveTitleElement !== titleElement && record.originalTitle !== null) {
-        const originalText = normalizeTitleText(liveTitleElement.textContent || "");
-        liveTitleElement.textContent = record.originalShown ? originalText : record.customTitle;
-        record.originalTitle = originalText;
-      }
-      if (timestamp !== null && liveImageElement && liveImageElement.dataset.ytmhDeArrowApplied !== id) {
-        const imageElement = liveImageElement;
+      if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
         record.originalImageAttribute = record.originalImage;
@@ -851,6 +845,7 @@
         const parent = titleLink?.parentElement || titleElement?.parentElement || imageElement?.closest?.("a[href]")?.parentElement || card;
         addOriginalToggle(parent, titleElement, imageElement, record, titleLink);
       }
+      if (card.dataset.ytmhDeArrowPending === id) delete card.dataset.ytmhDeArrowPending;
     }
 
     function collectCards(root) {
