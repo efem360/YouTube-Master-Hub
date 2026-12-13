@@ -17,6 +17,15 @@
     "ytd-compact-movie-renderer",
     "ytd-playlist-video-renderer",
     "ytd-playlist-panel-video-renderer",
+    "ytd-compact-playlist-renderer",
+    "ytd-playlist-renderer",
+    "ytd-hero-playlist-thumbnail-renderer",
+    "ytm-video-with-context-renderer",
+    "ytm-compact-video-renderer",
+    "ytm-playlist-video-renderer",
+    "ytm-compact-playlist-renderer",
+    "ytm-channel-featured-video-renderer",
+    "ytm-video-card-renderer",
     "ytd-grid-playlist-renderer",
     "ytd-grid-show-renderer",
     "ytd-structured-description-video-lockup-renderer",
@@ -42,6 +51,20 @@
     ".yt-lockup-metadata-view-model__title a",
     ".ytLockupMetadataViewModelTitle a",
     ".yt-lockup-metadata-view-model__title-text a",
+    ".yt-lockup-metadata-view-model-wiz__title .yt-core-attributed-string",
+    ".yt-lockup-metadata-view-model__title .yt-core-attributed-string",
+    ".ytLockupMetadataViewModelTitle .yt-core-attributed-string",
+    ".ytLockupMetadataViewModelTitle .ytAttributedStringHost",
+    ".shortsLockupViewModelHostMetadataTitle .ytAttributedStringHost",
+    ".ShortsLockupViewModelHostMetadataTitle .yt-core-attributed-string",
+    ".shortsLockupViewModelHostMetadataTitle .yt-core-attributed-string",
+    ".details .media-item-headline .yt-core-attributed-string",
+    ".media-item-headline .ytAttributedStringHost",
+    ".reel-item-metadata h3 .yt-core-attributed-string",
+    ".details > .yt-core-attributed-string",
+    ".details > .ytAttributedStringHost",
+    ".compact-media-item-headline .yt-core-attributed-string",
+    ".YtmCompactMediaItemHeadline .ytAttributedStringHost",
     "#video-title",
     ".yt-lockup-metadata-view-model__title",
     ".yt-lockup-metadata-view-model__title-text",
@@ -53,6 +76,9 @@
   const IMAGE_SELECTOR = [
     "ytd-thumbnail:not([hidden]) img",
     "ytd-playlist-thumbnail yt-image:not(.blurred-image) img",
+    "img.video-thumbnail-img",
+    "img.amsterdam-playlist-thumbnail",
+    ".ux-thumb-wrap img:not(.cbCustomThumbnailCanvas)",
     "yt-img-shadow.ytd-hero-playlist-thumbnail-renderer img",
     "ytm-shorts-lockup-view-model img",
     "yt-content-preview-image-view-model img",
@@ -107,6 +133,23 @@
       { key: "fallback", group:"Görünüm", label: "Öneri yoksa kullanılacak görsel", value: "random", options: [{value:"random",label:"Videodan rastgele kare"},{value:"original",label:"YouTube'un kendi görseli"}] }
     ];
     settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Başlık veya görsel önerisi gönder",description:"Açınca bu videoya yeni başlık veya görsel önerebilir, mevcut önerileri olumlu ya da olumsuz değerlendirebilirsin.",hint:"Varsayılan kapalıdır.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
+
+    function findCardVideoLink(card, thumbnail, thumbnailImage) {
+      const direct = [
+        card?.matches?.("a[href]") ? card : null,
+        card?.querySelector?.("a#thumbnail, a.reel-item-endpoint, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-view-model__content-image, a.ytLockupViewModelContentImage, a.yt-lockup-metadata-view-model-wiz__title"),
+        thumbnail?.querySelector?.("a[href]"),
+        thumbnailImage?.parentElement?.matches?.("a[href]") ? thumbnailImage.parentElement : null,
+        thumbnailImage?.closest?.("a[href]"),
+        thumbnail?.parentElement?.closest?.("a[href]"),
+        card?.querySelector?.("a[href*='watch?v='],a[href*='/shorts/'],a[href*='/live/']")
+      ].filter(Boolean);
+      for (const anchor of direct) {
+        if (getVideoIdFromHref(anchor.href || anchor.getAttribute?.("href") || "")) return anchor;
+      }
+      return [...(card?.querySelectorAll?.("a[href]") || [])].find(anchor =>
+        getVideoIdFromHref(anchor.href || anchor.getAttribute("href") || "")) || null;
+    }
 
     function getVideoIdFromHref(href) {
       try {
@@ -654,12 +697,7 @@
       if (!enabled || !card?.isConnected) return;
       const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model");
       const thumbnailImage = card.querySelector(IMAGE_SELECTOR);
-      const link = card.matches?.("a[href]") ? card :
-        card.querySelector("a#thumbnail, a.reel-item-endpoint, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-view-model__content-image, a.ytLockupViewModelContentImage, a.yt-lockup-metadata-view-model-wiz__title") ||
-        card.querySelector("a[href*='watch?v='],a[href*='/shorts/'],a[href*='/live/']") ||
-        thumbnailImage?.closest?.("a[href]") ||
-        thumbnail?.parentElement?.closest?.("a[href]") ||
-        card.querySelector(TITLE_SELECTOR)?.closest?.("a[href]");
+      const link = findCardVideoLink(card, thumbnail, thumbnailImage);
       const id = forcedId || getVideoIdFromHref(link?.href || "");
       if (!id) return;
       const priorId = card.dataset.ytmhDeArrowId || "";
@@ -756,7 +794,18 @@
       }
 
       const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
-      if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
+      if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
+      // Both title and thumbnail may be mounted while metadata / SponsorBlock
+      // lookups are pending. Resolve the live nodes only after every await.
+      const liveTitleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      const liveImageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
+      if (liveTitleElement && liveTitleElement !== titleElement && record.originalTitle !== null) {
+        const originalText = normalizeTitleText(liveTitleElement.textContent || "");
+        liveTitleElement.textContent = record.originalShown ? originalText : record.customTitle;
+        record.originalTitle = originalText;
+      }
+      if (timestamp !== null && liveImageElement && liveImageElement.dataset.ytmhDeArrowApplied !== id) {
+        const imageElement = liveImageElement;
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
         record.originalImageAttribute = record.originalImage;
@@ -771,6 +820,8 @@
       }
 
       if (changed) {
+        const titleElement = liveTitleElement;
+        const imageElement = liveImageElement;
         const previous = [...tracked].find(item => item.card === card && item.titleElement === titleElement);
         if (previous) {
           if (record.originalImage) {
