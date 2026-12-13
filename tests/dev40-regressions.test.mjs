@@ -18,7 +18,7 @@ test("DeArrow thumbnail images are fetched safely through the extension backgrou
   assert.ok(background.includes("base64: btoa(binary)"));
   assert.ok(source.includes("URL.createObjectURL(blob)"));
   assert.ok(source.includes("naturalWidth > 0 && imageElement.naturalHeight > 0"));
-  assert.ok(source.includes("retryDelays = [0, 1800, 4000, 8000, 14000]"));
+  assert.ok(source.includes("retryDelays = [0, 1800, 4000, 8000]"));
   assert.ok(source.includes("function renderLocalThumbnail"));
   assert.ok(source.includes("YTMH_DEARROW_METADATA_FETCH"));
   assert.ok(source.includes('video.crossOrigin = "anonymous"'));
