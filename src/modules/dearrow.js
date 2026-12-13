@@ -732,7 +732,7 @@
       const resolvedTitleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
       const resolvedImageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
       const previousItem = trackedByCard.get(card);
-      if (previousItem && resolvedImageElement && previousItem.resolvedImageElement === resolvedImageElement &&
+      if (previousItem && resolvedImageElement && previousItem.imageElement === resolvedImageElement &&
           previousItem.record.customObjectUrl &&
           resolvedImageElement.getAttribute("src") !== previousItem.record.customObjectUrl &&
           !previousItem.record.thumbnailLoading &&
@@ -775,14 +775,14 @@
       }
 
       if (changed) {
-        const previous = [...tracked].find(item => item.card === card && item.resolvedTitleElement === resolvedTitleElement);
+        const previous = [...tracked].find(item => item.card === card && item.titleElement === resolvedTitleElement);
         if (previous) {
           if (record.originalImage) {
             previous.record.originalImage = record.originalImage;
             previous.record.originalImageAttribute = record.originalImageAttribute;
             previous.record.originalSrcset = record.originalSrcset;
             previous.record.customImage = record.customImage;
-            previous.resolvedImageElement = resolvedImageElement;
+            previous.imageElement = resolvedImageElement;
           }
           if (record.originalTitle !== null && previous.record.originalTitle === null) {
             previous.record.originalTitle = record.originalTitle;
@@ -790,7 +790,7 @@
           }
           record = previous.record;
         } else {
-          const item = { card, resolvedTitleElement, resolvedImageElement, record };
+          const item = { card, titleElement: resolvedTitleElement, imageElement: resolvedImageElement, record };
           tracked.add(item);
           trackedByCard.set(card, item);
         }
