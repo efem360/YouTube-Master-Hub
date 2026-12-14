@@ -236,6 +236,10 @@
       { key: "fallback", group:"Görünüm", label: "Öneri yoksa kullanılacak görsel", value: "random", options: [{value:"random",label:"Videodan rastgele kare"},{value:"original",label:"YouTube'un kendi görseli"}] }
     ];
     settings.push({key:"submissionEnabled",group:"Öneri gönder",type:"submission-toggle",label:"Başlık veya görsel önerisi gönder",description:"Açınca bu videoya yeni başlık veya görsel önerebilir, mevcut önerileri olumlu ya da olumsuz değerlendirebilirsin.",hint:"Varsayılan kapalıdır.",value:"off",mountSubmission:container=>createSubmissionControls(container)});
+    settings.push(
+      { key: "resetDiagnostics", group: "Tanılama", type: "info-action", label: "DeArrow test sayaçlarını sıfırla", value: "300 kartlık yeni ölçümden önce", buttonLabel: "Sıfırla", buttonTitle: "DeArrow tarama sayaçlarını sıfırla", actionKey: "resetDiagnostics", successMessage: "DeArrow tanı sayaçları sıfırlandı." },
+      { key: "copyDiagnostics", group: "Tanılama", type: "info-action", label: "DeArrow tanı verisini kopyala", value: "Kart eşleşmesi, API ve görsel sonuçları", buttonLabel: "Kopyala", buttonTitle: "Son 200 kartın DeArrow tanı verisini panoya kopyala", actionKey: "copyDiagnostics", successMessage: "DeArrow tanı verisi panoya kopyalandı.", errorMessage: "Tanı verisi kopyalanamadı." }
+    );
 
     function findCardVideoLink(card, thumbnail, thumbnailImage) {
       const direct = [
@@ -1313,6 +1317,17 @@
     }
 
     async function setSetting(key, value) {
+      if (key === "resetDiagnostics") {
+        globalThis.YTMH?.DeArrowDiagnostics?.reset();
+        return getScanDiagnostics();
+      }
+      if (key === "copyDiagnostics") {
+        const clipboard = globalThis.navigator?.clipboard;
+        if (typeof clipboard?.writeText !== "function") throw new Error("Bu tarayıcı panoya yazmaya izin vermedi.");
+        const report = getScanDiagnostics();
+        await clipboard.writeText(JSON.stringify(report, null, 2));
+        return report;
+      }
       if(key==="submissionEnabled"&&["on","off"].includes(value)){await storage.set("dearrow.submissionEnabled",value==="on");const sub=settings.find(x=>x.key===key);if(sub)sub.value=value;if(value==="off")removeSubmissionControls();return;}
       if (key === "titles" || key === "thumbnails") {
         if (!["on", "off"].includes(value)) throw new Error("Geçersiz ayar.");
