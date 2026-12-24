@@ -47,3 +47,8 @@ SponsorBlock data/API use is subject to its published data terms, including CC B
 ## Decision pending
 
 This audit does not choose MIT, GPL-3.0, Apache-2.0 or All Rights Reserved for the repository as a whole. The source archive has mixed and unresolved provenance. The distributed extension has at least one identified MIT-derived code adaptation and must ship its notice. Resolve [Unresolved Source Provenance](UNRESOLVED-SOURCES.md) and confirm icon/artwork rights before choosing a repository-wide license.
+
+
+## Project owner's licensing preference
+
+Kemal Kalender (efem360) has selected GPL-3.0-only for original project code for which he holds the rights. This preference does not relicense third-party material or resolve outstanding provenance findings. Adding a repository-wide LICENSE remains gated on completion of the existing source provenance and artwork rights review.
