@@ -46,3 +46,8 @@ npm run build:firefox
 ```
 
 CI statik kontrolleri, otomatik testleri ve paket üretimini doğrular. Bu geliştirme dalında CI henüz doğrulanmamıştır. Canlı YouTube kabulü her özellik için ayrıca yapılmalıdır; otomatik test başarısı canlı çalışmayı kanıtlamaz.
+
+
+## Proje sahibinin lisans tercihi
+
+Kemal Kalender (efem360), haklarına sahip olduğu özgün proje kodu için GPL-3.0-only standardını seçmiştir. Bu tercih üçüncü taraf kaynaklarının yeniden lisanslandığı veya çözümlenmemiş kaynak kökeni maddelerinin kapatıldığı anlamına gelmez. Depo genelinde LICENSE eklenmesi, mevcut kaynak kökeni ve görsel hakları denetiminin tamamlanmasına bağlıdır.
