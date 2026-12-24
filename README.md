@@ -46,3 +46,8 @@ npm run build:firefox
 ```
 
 CI verifies static checks, automated tests and package builds. Live YouTube acceptance must be performed separately for each feature; automated tests do not prove live behavior.
+
+
+## Project owner's licensing preference
+
+Kemal Kalender (efem360) has selected GPL-3.0-only for original project code for which he holds the rights. This preference does not relicense third-party material or resolve outstanding provenance findings. Adding a repository-wide LICENSE remains gated on completion of the existing source provenance and artwork rights review.
