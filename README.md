@@ -14,11 +14,14 @@
 ![Manifest](https://img.shields.io/badge/Manifest-V3-7C3AED?style=for-the-badge)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
-![Status](https://img.shields.io/badge/Status-Development-F59E0B?style=for-the-badge)
+[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+![Source](https://img.shields.io/badge/Source-Active%20Development-F59E0B?style=for-the-badge)
 
 [English](./README.md) · [Türkçe](./README.TR.md) · [Installation](#installation) · [Modules](#modules) · [Roadmap](./docs/ROADMAP.md) · [GitHub Issues](https://github.com/efem360/YouTube-Master-Hub/issues)
 
 **More control. A more personal YouTube.**
+
+[**Get it for Firefox**](https://addons.mozilla.org/addon/youtube-master-hub/) · [Download source](https://github.com/efem360/YouTube-Master-Hub/archive/refs/heads/main.zip)
 
 </div>
 
@@ -30,6 +33,37 @@
 ## Overview
 
 YouTube Master Hub is a modular Manifest V3 browser extension for Chrome and Firefox. It brings playback, subscriptions, content filtering, appearance and comment management into a single panel with independently controlled features.
+
+## Contents
+
+[Purpose](#purpose) · [Installation](#installation) · [Modules](#modules) · [Detailed module catalog](#catalog) · [Repository library](#library) · [Troubleshooting](#troubleshooting) · [License](./LICENSE)
+
+<a id="purpose"></a>
+
+## Purpose and design philosophy
+
+YouTube Master Hub brings independent YouTube customization tools together in a shared browser extension rather than requiring users to install and manage separate scripts. Its goal is to give viewers control over playback, content selection, appearance and interactions while allowing developers to maintain each feature independently.
+
+- **One control center:** Manage modules in a shared panel and enable only the features you need.
+- **Personalization:** Adapt playback speed, comment layout, subscription filtering and legacy appearance to your preferences.
+- **Transparency:** Executable code, historical sources, tests and outstanding work are kept separate.
+- **Reversibility:** Module cleanup is an architectural goal; live acceptance is tracked separately.
+- **Cross-browser design:** Separate Chrome and Firefox manifests share a JavaScript runtime.
+
+The project does not provide a YouTube Premium subscription, claim to unlock paid features, or imply official affiliation with Google.
+
+## Publication and distribution
+
+| Channel | Information |
+|---|---|
+| Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) — publication reported by the project owner |
+| GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
+| Source manifest version | 0.1.0 |
+| Development package | 0.1.0-dev.57 |
+| Firefox requirement | Firefox 140+ in source manifest |
+| Chrome | Unpacked source installation; store publication not verified |
+
+The store release and GitHub development version may differ. Consult the store listing for its current version and compatibility.
 
 <a id="modules"></a>
 
@@ -54,6 +88,12 @@ Full feature inventory and individual acceptance status: [MODULES.md](./docs/MOD
 <a id="installation"></a>
 
 ## Installation
+
+### Firefox — store installation
+
+Open the [Mozilla Add-ons listing](https://addons.mozilla.org/addon/youtube-master-hub/), choose Add to Firefox, review permissions and complete installation. Open YouTube and use the extension toolbar icon. Node.js is not required for store installation.
+
+### Development installation from source
 
 Requirements: Node.js 20+, npm and a current Chrome or Firefox browser.
 
@@ -116,6 +156,150 @@ Automated tests and both browser builds passed in the recorded dev.57 CI run. Li
 | [Changelog](./CHANGELOG.md) | Version history |
 | [Source archive](./sources/README.md) | Source archive |
 | [Feature workflow](./docs/FEATURE-WORKFLOW.tr.md) | Feature migration workflow (TR) |
+
+
+<a id="catalog"></a>
+
+## Detailed module and source code catalog
+
+The catalog groups the 40 module files in the repository by function. File presence does not prove activation in the store release or live acceptance. In particular, disable-autoplay and hide-live-chat are not registered in the current manifest list.
+
+### Playback
+
+| Source file | Function |
+|---|---|
+| [`playback-speed.js`](./src/modules/playback-speed.js) | Adjust playback speed from 0.5× to 5×. |
+| [`shorts-auto-skip.js`](./src/modules/shorts-auto-skip.js) | Advance Shorts near completion. |
+| [`disable-picture-in-picture.js`](./src/modules/disable-picture-in-picture.js) | Disable supported PiP entry paths. |
+| [`disable-autoplay.js`](./src/modules/disable-autoplay.js) | Autoplay-related controls; verify registration before use. |
+| [`auto-like-at-progress.js`](./src/modules/auto-like-at-progress.js) | Optional real like at a configured watch percentage. |
+
+### Subscriptions
+
+| Source file | Function |
+|---|---|
+| [`subscriptions-settings.js`](./src/modules/subscriptions-settings.js) | Scan rendered subscriptions, cancel and export TXT; full sync remains partial. |
+| [`subscribed-channel-highlighter.js`](./src/modules/subscribed-channel-highlighter.js) | Highlight channels using validated local subscriptions. |
+| [`subscriptions-only-feed.js`](./src/modules/subscriptions-only-feed.js) | Filter recommendations using local subscriptions; coverage is partial. |
+
+### Filtering
+
+| Source file | Function |
+|---|---|
+| [`blacklist-manager.js`](./src/modules/blacklist-manager.js) | Manage local blocklist and allowlist. |
+| [`hide-members-only.js`](./src/modules/hide-members-only.js) | Hide detected members-only cards. |
+| [`hide-shorts.js`](./src/modules/hide-shorts.js) | Hide Shorts cards and navigation entries. |
+| [`hide-community-posts.js`](./src/modules/hide-community-posts.js) | Hide community post surfaces. |
+| [`hide-feed-ads.js`](./src/modules/hide-feed-ads.js) | Hide selected promotions; limited ad filtering. |
+
+### Layout
+
+| Source file | Function |
+|---|---|
+| [`comments-side.js`](./src/modules/comments-side.js) | Arrange comments beside video; six layout previews. |
+| [`compact-watch-layout.js`](./src/modules/compact-watch-layout.js) | Compact watch-page recommendations. |
+| [`tabbed-watch-layout.js`](./src/modules/tabbed-watch-layout.js) | Organize watch content in tabs; conflicts with comments-side. |
+| [`hide-comments.js`](./src/modules/hide-comments.js) | Hide comment area. |
+| [`hide-live-chat.js`](./src/modules/hide-live-chat.js) | Live-chat controls; verify registration before use. |
+| [`hide-masthead.js`](./src/modules/hide-masthead.js) | Hide/reveal the top header. |
+| [`viewer-mode.js`](./src/modules/viewer-mode.js) | Hide selected creator entry points; not a security boundary. |
+
+### Appearance
+
+| Source file | Function |
+|---|---|
+| [`custom-wallpaper.js`](./src/modules/custom-wallpaper.js) | Store a custom wallpaper locally. |
+| [`rainbow-theme.js`](./src/modules/rainbow-theme.js) | Apply rainbow page styling. |
+| [`youtube-logo-style.js`](./src/modules/youtube-logo-style.js) | Select historical logos and favicon. |
+| [`youtube-redux.js`](./src/modules/youtube-redux.js) | Legacy appearance settings; extraction ongoing. |
+| [`legacy-upload-icon.js`](./src/modules/legacy-upload-icon.js) | Restore legacy Create icon. |
+| [`legacy-comment-view.js`](./src/modules/legacy-comment-view.js) | Restore legacy comment styling. |
+| [`square-comment-avatars.js`](./src/modules/square-comment-avatars.js) | Square comment avatars. |
+| [`square-own-avatar.js`](./src/modules/square-own-avatar.js) | Square own account avatar. |
+| [`square-search-avatars.js`](./src/modules/square-search-avatars.js) | Square search avatars. |
+| [`square-subscriber-avatars.js`](./src/modules/square-subscriber-avatars.js) | Square subscribed-channel avatars. |
+| [`hide-join-button.js`](./src/modules/hide-join-button.js) | Hide Join button. |
+| [`hide-dislike-button.js`](./src/modules/hide-dislike-button.js) | Hide dislike button. |
+| [`hide-download-button.js`](./src/modules/hide-download-button.js) | Hide Download action. |
+| [`hide-voice-search.js`](./src/modules/hide-voice-search.js) | Hide voice-search button. |
+
+### Localization
+
+| Source file | Function |
+|---|---|
+| [`youtube-language.js`](./src/modules/youtube-language.js) | Change interface language preference. |
+| [`youtube-region.js`](./src/modules/youtube-region.js) | Change region preference, not IP or account country. |
+| [`anti-translate.js`](./src/modules/anti-translate.js) | Original title, description, chapters, thumbnail and audio options. |
+
+### Services
+
+| Source file | Function |
+|---|---|
+| [`return-dislike-display.js`](./src/modules/return-dislike-display.js) | Estimated dislike counts from external API. |
+| [`sponsorblock.js`](./src/modules/sponsorblock.js) | Community segment lookup and optional contributions. |
+| [`dearrow.js`](./src/modules/dearrow.js) | Community title and thumbnail alternatives. |
+
+<a id="library"></a>
+
+## Repository library — where to find everything
+
+| What you need | File or directory |
+|---|---|
+| Feature status | [docs/MODULES.md](./docs/MODULES.md) |
+| Architecture | [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) |
+| Development and tests | [docs/DEVELOPMENT.md](./docs/DEVELOPMENT.md) |
+| Roadmap | [docs/ROADMAP.md](./docs/ROADMAP.md) |
+| Release gates | [docs/RELEASE.md](./docs/RELEASE.md) |
+| Advanced panel audit | [docs/ADVANCED-PANEL-AUDIT.md](./docs/ADVANCED-PANEL-AUDIT.md) |
+| Licensing | [docs/LICENSING.md](./docs/LICENSING.md) |
+| Unresolved sources | [docs/UNRESOLVED-SOURCES.md](./docs/UNRESOLVED-SOURCES.md) |
+| Source archive guide | [sources/README.md](./sources/README.md) |
+| Main source catalog | [sources/SOURCE-CATALOG.md](./sources/SOURCE-CATALOG.md) |
+| Additional sources | [sources/ADDITIONAL-SOURCES.md](./sources/ADDITIONAL-SOURCES.md) |
+| Privacy | [PRIVACY.md](./PRIVACY.md) |
+| Version history | [CHANGELOG.md](./CHANGELOG.md) |
+| Panel UI | [`src/content/panel.js`](./src/content/panel.js) |
+| Content startup | [`src/content/entry.js`](./src/content/entry.js) |
+| Background | [`src/background.js`](./src/background.js) |
+| Module lifecycle | [`src/shared/module-manager.js`](./src/shared/module-manager.js) |
+| Storage | [`src/shared/storage.js`](./src/shared/storage.js) |
+| Shared DOM observer | [`src/shared/dom-mutation-bus.js`](./src/shared/dom-mutation-bus.js) |
+| Runtime adapter | [`src/shared/runtime.js`](./src/shared/runtime.js) |
+| Service identity | [`src/shared/service-identity.js`](./src/shared/service-identity.js) |
+| Membership detection | [`src/shared/membership.js`](./src/shared/membership.js) |
+| Page response filtering | [`src/page/youtube-ad-response-filter.js`](./src/page/youtube-ad-response-filter.js) |
+| Vendor assets | [`src/vendor/youtube-redux`](./src/vendor/youtube-redux) |
+| Raw inputs | [`sources/incoming`](./sources/incoming) |
+| Third-party notices | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) |
+| Security | [`SECURITY.md`](./SECURITY.md) |
+| Contribution | [`CONTRIBUTING.md`](./CONTRIBUTING.md) |
+| CI | [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) |
+| Tests | [`tests`](./tests) |
+| Build utility | [`scripts/build.mjs`](./scripts/build.mjs) |
+| Static checker | [`scripts/check.mjs`](./scripts/check.mjs) |
+| Adblock experiments | [`experiments/adblock-rust/README.md`](./experiments/adblock-rust/README.md) |
+
+### Source archive versus executable extension
+
+`sources/` holds historical userscripts and comparison inputs. `sources/incoming/` preserves separately supplied raw files. These files are not executed directly by the browser package. When researching a feature, start with the source catalog, then inspect the corresponding `src/modules/` implementation and tests. `experiments/` contains prototypes, not production feature guarantees.
+
+<a id="troubleshooting"></a>
+
+## Troubleshooting and frequently asked questions
+
+| Problem | Suggested action |
+|---|---|
+| Panel does not open | Check that the extension is enabled, refresh YouTube, then use the toolbar icon or Ctrl+Alt+Y. |
+| Error after updating | Refresh open YouTube tabs; old content-script contexts may be invalidated. |
+| Subscription filter cannot be enabled | Enable Subscription Settings and create a valid non-empty local list. |
+| Comment layouts conflict | Do not use tabbed watch layout and comments-side together. |
+| Ads still appear | Filtering is limited; not all ads are blocked. |
+| Temporary Firefox install disappeared | Use the store installation or reload the temporary package. |
+| Moving settings | Use panel backup options and review new settings after importing older backups. |
+
+## Permissions and technical scope
+
+Source manifests declare storage, clipboardRead, clipboardWrite and declarativeNetRequest. Content scripts match www.youtube.com and m.youtube.com. External service hosts are explicitly listed in the manifests. Review the [privacy policy](./PRIVACY.md) and [Firefox manifest](./manifest.firefox.json) together for declared data categories and actual processing scope.
 
 ## Support and contributions
 
