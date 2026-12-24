@@ -4,20 +4,30 @@
 
 # ✦ efem360 YouTube Master Hub
 
+[English](./README.md) · [Türkçe](./README.TR.md)
+
 ### YouTube Control Center · Playback · Content Filtering · Appearance
 
 **Personalize your YouTube experience from one modular control panel.**
 
 [![Version](https://img.shields.io/badge/Version-0.1.0--dev.57-E11D48?style=for-the-badge)](./CHANGELOG.md)
-![Chrome](https://img.shields.io/badge/Chrome-Extension-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
-![Firefox](https://img.shields.io/badge/Firefox-Extension-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
-![Manifest](https://img.shields.io/badge/Manifest-V3-7C3AED?style=for-the-badge)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-![Source](https://img.shields.io/badge/Source-Active%20Development-F59E0B?style=for-the-badge)
 
-[English](./README.md) · [Türkçe](./README.TR.md) · [Installation](#installation) · [Modules](#modules) · [Roadmap](./docs/ROADMAP.md) · [GitHub Issues](https://github.com/efem360/YouTube-Master-Hub/issues)
+[![Download](https://img.shields.io/badge/Download-0F766E?style=for-the-badge)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Installation](https://img.shields.io/badge/Installation-0F766E?style=for-the-badge)](#installation)
+[![Documentation](https://img.shields.io/badge/Documentation-0F766E?style=for-the-badge)](#library)
+[![Features](https://img.shields.io/badge/Features-0F766E?style=for-the-badge)](#modules)
+
+[![Screenshots](https://img.shields.io/badge/Screenshots-1D4ED8?style=for-the-badge)](#screenshots)
+[![Roadmap](https://img.shields.io/badge/Roadmap-1D4ED8?style=for-the-badge)](./docs/ROADMAP.md)
+[![Changelog](https://img.shields.io/badge/Changelog-1D4ED8?style=for-the-badge)](./CHANGELOG.md)
+[![Privacy Policy](https://img.shields.io/badge/Privacy%20Policy-1D4ED8?style=for-the-badge)](./PRIVACY.md)
+
+[![FAQ](https://img.shields.io/badge/FAQ-6D28D9?style=for-the-badge)](#troubleshooting)
+[![Report a Bug](https://img.shields.io/badge/Report%20a%20Bug-6D28D9?style=for-the-badge)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BBug%5D%20&body=Browser%20and%20extension%20versions%0A%0AAffected%20module%20and%20page%0A%0ASteps%20to%20reproduce%0A%0AExpected%20result%0A%0AActual%20result%0A%0ARemove%20private%20data.%20Follow%20SECURITY.md%20for%20security%20reports.)
+[![Feature Request](https://img.shields.io/badge/Feature%20Request-6D28D9?style=for-the-badge)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BFeature%5D%20&body=What%20problem%20are%20you%20trying%20to%20solve%3F%0A%0ASuggested%20behavior%0A%0AExample%20use%20case%0A%0AAlternatives%20considered)
+[![Languages](https://img.shields.io/badge/Languages-6D28D9?style=for-the-badge)](#languages)
 
 **More control. A more personal YouTube.**
 
@@ -31,6 +41,12 @@
 > Development baseline: `0.1.0-dev.57` · `main` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). The recorded CI run passed static checks, automated tests and both browser builds. Live YouTube acceptance remains separate and incomplete. [CI #48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248)
 
 ## Overview
+
+![Chrome](https://img.shields.io/badge/Chrome-Extension-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Firefox](https://img.shields.io/badge/Firefox-Extension-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
+![Manifest](https://img.shields.io/badge/Manifest-V3-7C3AED?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Source](https://img.shields.io/badge/Source-Active%20Development-F59E0B?style=for-the-badge)
 
 YouTube Master Hub is a modular Manifest V3 browser extension for Chrome and Firefox. It brings playback, subscriptions, content filtering, appearance and comment management into a single panel with independently controlled features.
 
@@ -56,7 +72,7 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 
 | Channel | Information |
 |---|---|
-| Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) — publication reported by the project owner |
+| Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
 | Source manifest version | 0.1.0 |
 | Development package | 0.1.0-dev.57 |
@@ -84,6 +100,14 @@ Full feature inventory and individual acceptance status: [MODULES.md](./docs/MOD
 
 > [!NOTE]
 > Ad filtering is limited; comprehensive video-ad blocking is not claimed. Extraction of legacy Redux settings into independent modules is ongoing.
+
+<a id="screenshots"></a>
+
+## Screenshots
+
+[![YouTube Master Hub panel showing playback, subscription, appearance and content controls in Turkish](https://addons.mozilla.org/user-media/previews/thumbs/476/476422.jpg?modified=1796919634)](https://addons.mozilla.org/addon/youtube-master-hub/)
+
+[Panel preview on Firefox Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · In the **Features** tab, select a category to expand its settings. Use the star to pin frequently used controls.
 
 <a id="installation"></a>
 
@@ -301,7 +325,17 @@ The catalog groups the 40 module files in the repository by function. File prese
 
 Source manifests declare storage, clipboardRead, clipboardWrite and declarativeNetRequest. Content scripts match www.youtube.com and m.youtube.com. External service hosts are explicitly listed in the manifests. Review the [privacy policy](./PRIVACY.md) and [Firefox manifest](./manifest.firefox.json) together for declared data categories and actual processing scope.
 
+<a id="languages"></a>
+
+## Languages
+
+[English README](./README.md) · [Türkçe README](./README.TR.md)
+
+These links switch the guide language. Look for the `.tr.md` suffix in the library for Turkish documentation.
+
 ## Support and contributions
+
+[Code of conduct](./CODE_OF_CONDUCT.md#english) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md)
 
 When reporting a bug, include browser and extension versions, the affected module, reproduction steps and any console errors with personal information removed.
 
