@@ -4,20 +4,30 @@
 
 # ✦ efem360 YouTube Master Hub
 
+[English](./README.md) · [Türkçe](./README.TR.md)
+
 ### YouTube Kontrol Merkezi · Oynatma · İçerik Filtreleme · Görünüm
 
 **YouTube deneyiminizi tek bir modüler kontrol panelinden kişiselleştirin.**
 
 [![Version](https://img.shields.io/badge/Version-0.1.0--dev.57-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
-![Chrome](https://img.shields.io/badge/Chrome-Extension-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
-![Firefox](https://img.shields.io/badge/Firefox-Extension-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
-![Manifest](https://img.shields.io/badge/Manifest-V3-7C3AED?style=for-the-badge)
-![JavaScript](https://img.shields.io/badge/JavaScript-ES-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-![Source](https://img.shields.io/badge/Source-Active%20Development-F59E0B?style=for-the-badge)
 
-[English](./README.md) · [Türkçe](./README.TR.md) · [Kurulum](#installation) · [Modüller](#modules) · [Yol haritası](./docs/ROADMAP.tr.md) · [GitHub Issues](https://github.com/efem360/YouTube-Master-Hub/issues)
+[![İndir](https://img.shields.io/badge/%C4%B0ndir-0F766E?style=for-the-badge)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Kurulum](https://img.shields.io/badge/Kurulum-0F766E?style=for-the-badge)](#installation)
+[![Belgeler](https://img.shields.io/badge/Belgeler-0F766E?style=for-the-badge)](#library)
+[![Özellikler](https://img.shields.io/badge/%C3%96zellikler-0F766E?style=for-the-badge)](#modules)
+
+[![Ekran Görüntüleri](https://img.shields.io/badge/Ekran%20G%C3%B6r%C3%BCnt%C3%BCleri-1D4ED8?style=for-the-badge)](#screenshots)
+[![Yol Haritası](https://img.shields.io/badge/Yol%20Haritas%C4%B1-1D4ED8?style=for-the-badge)](./docs/ROADMAP.tr.md)
+[![Değişiklikler](https://img.shields.io/badge/De%C4%9Fi%C5%9Fiklikler-1D4ED8?style=for-the-badge)](./CHANGELOG.tr.md)
+[![Gizlilik](https://img.shields.io/badge/Gizlilik-1D4ED8?style=for-the-badge)](./PRIVACY.tr.md)
+
+[![Sık Sorulanlar](https://img.shields.io/badge/S%C4%B1k%20Sorulanlar-6D28D9?style=for-the-badge)](#troubleshooting)
+[![Hata Bildir](https://img.shields.io/badge/Hata%20Bildir-6D28D9?style=for-the-badge)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BHata%5D%20&body=Taray%C4%B1c%C4%B1%20ve%20eklenti%20s%C3%BCr%C3%BCm%C3%BC%0A%0AEtkilenen%20mod%C3%BCl%20ve%20sayfa%0A%0ASorunu%20yeniden%20olu%C5%9Fturma%20ad%C4%B1mlar%C4%B1%0A%0ABeklenen%20sonu%C3%A7%0A%0AGer%C3%A7ekle%C5%9Fen%20sonu%C3%A7%0A%0AKi%C5%9Fisel%20verileri%20%C3%A7%C4%B1kar%C4%B1n.%20G%C3%BCvenlik%20a%C3%A7%C4%B1klar%C4%B1%20i%C3%A7in%20SECURITY.md%20dosyas%C4%B1n%C4%B1%20izleyin.)
+[![Özellik Öner](https://img.shields.io/badge/%C3%96zellik%20%C3%96ner-6D28D9?style=for-the-badge)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5B%C3%96neri%5D%20&body=Hangi%20sorunu%20ya%C5%9F%C4%B1yorsunuz%3F%0A%0A%C3%96nerdi%C4%9Finiz%20davran%C4%B1%C5%9F%0A%0A%C3%96rnek%20kullan%C4%B1m%0A%0AVarsa%20alternatifler)
+[![Diller](https://img.shields.io/badge/Diller-6D28D9?style=for-the-badge)](#languages)
 
 **Daha fazla kontrol. Daha kişisel bir YouTube.**
 
@@ -31,6 +41,12 @@
 > Geliştirme sürümü: `0.1.0-dev.57` · `main` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Kayıtlı CI çalışması statik kontrolleri, otomatik testleri ve iki tarayıcı derlemesini geçti. Canlı YouTube kabul testleri ayrı ve henüz tamamlanmamıştır. [CI #48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248)
 
 ## Genel bakış
+
+![Chrome](https://img.shields.io/badge/Chrome-Extension-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Firefox](https://img.shields.io/badge/Firefox-Extension-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)
+![Manifest](https://img.shields.io/badge/Manifest-V3-7C3AED?style=for-the-badge)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Source](https://img.shields.io/badge/Source-Active%20Development-F59E0B?style=for-the-badge)
 
 YouTube Master Hub, Chrome ve Firefox için Manifest V3 tabanlı modüler bir tarayıcı eklentisidir. Oynatma, abonelik, içerik filtreleme, görünüm ve yorum yönetimini bağımsız açılıp kapatılabilen özelliklerle tek panelde birleştirir.
 
@@ -56,7 +72,7 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 
 | Kanal | Bilgi |
 |---|---|
-| Firefox Add-ons | [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) — proje sahibinin bildirdiği yayın |
+| Firefox Add-ons | [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
 | Kaynak manifest sürümü | 0.1.0 |
 | Geliştirme paketi | 0.1.0-dev.57 |
@@ -84,6 +100,14 @@ Tam özellik listesi ve her modülün doğrulama durumu: [MODULES.tr.md](./docs/
 
 > [!NOTE]
 > Reklam filtreleme sınırlıdır; tüm video reklamlarının engellendiği iddia edilmez. Eski Redux ayarlarının bağımsız modüllere taşınması devam etmektedir.
+
+<a id="screenshots"></a>
+
+## Ekran görüntüleri
+
+[![YouTube Master Hub panelinde oynatma, abonelik, görünüm ve içerik kontrolü bölümleri](https://addons.mozilla.org/user-media/previews/thumbs/476/476422.jpg?modified=1796919634)](https://addons.mozilla.org/addon/youtube-master-hub/)
+
+[Firefox mağazasındaki panel görünümü](https://addons.mozilla.org/addon/youtube-master-hub/) · **Özellikler** sekmesinde bir bölüm başlığına tıklayarak ayarlarını açın. Sık kullandığınız özellikleri yıldız simgesiyle sabitleyin.
 
 <a id="installation"></a>
 
@@ -301,7 +325,17 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 
 Kaynak manifestleri storage, clipboardRead, clipboardWrite ve declarativeNetRequest izinlerini bildirir. İçerik betikleri www.youtube.com ve m.youtube.com üzerinde çalışır. Harici servis alanları manifestlerde açıkça listelenir. Firefox manifestindeki veri kategorileri ile gerçek veri işleme kapsamını birlikte değerlendirmek için [gizlilik politikası](./PRIVACY.tr.md) ve [manifest](./manifest.firefox.json) dosyasını inceleyin.
 
+<a id="languages"></a>
+
+## Diller
+
+[English README](./README.md) · [Türkçe README](./README.TR.md)
+
+Bu bağlantılar rehberin dilini değiştirir. Türkçe belgeleri kitaplıkta `.tr.md` uzantısıyla bulabilirsiniz.
+
 ## Destek ve katkı
+
+[Davranış kuralları](./CODE_OF_CONDUCT.md#turkce) · [Katkı rehberi](./CONTRIBUTING.md) · [Güvenlik](./SECURITY.md)
 
 Hata bildirirken tarayıcı sürümünü, eklenti sürümünü, ilgili modülü, yeniden üretme adımlarını ve varsa kişisel bilgilerden arındırılmış konsol hatasını paylaşın.
 
