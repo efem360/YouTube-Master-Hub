@@ -44,4 +44,7 @@ Bu denetim depo geneli için MIT, GPL-3.0, Apache-2.0 veya All Rights Reserved s
 
 ## Proje sahibinin lisans tercihi
 
-Kemal Kalender (efem360), haklarına sahip olduğu özgün proje kodu için GPL-3.0-only standardını seçmiştir. Bu tercih üçüncü taraf kaynaklarının yeniden lisanslandığı veya çözümlenmemiş kaynak kökeni maddelerinin kapatıldığı anlamına gelmez. Depo genelinde LICENSE eklenmesi, mevcut kaynak kökeni ve görsel hakları denetiminin tamamlanmasına bağlıdır.
+Kemal Kalender (efem360), haklarına sahip olduğu özgün proje kodu için GPL-3.0-only standardını seçmiştir. Bu tercih üçüncü taraf kaynaklarının yeniden lisanslandığı veya çözümlenmemiş kaynak kökeni maddelerinin kapatıldığı anlamına gelmez. Kök LICENSE dosyası proje sahibine ait kodu kapsar; üçüncü taraf kaynak ve görsel hakları ayrıca değerlendirilir.
+
+
+**Güncel lisans:** [GPL-3.0-only](../LICENSE) — Copyright © 2026 Kemal Kalender (efem360). Proje sahibinin özgün kodu kapsamındadır; mevcut üçüncü taraf bildirimleri ve önceki lisans hakları korunur.
