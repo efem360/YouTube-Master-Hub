@@ -51,4 +51,7 @@ This audit does not choose MIT, GPL-3.0, Apache-2.0 or All Rights Reserved for t
 
 ## Project owner's licensing preference
 
-Kemal Kalender (efem360) has selected GPL-3.0-only for original project code for which he holds the rights. This preference does not relicense third-party material or resolve outstanding provenance findings. Adding a repository-wide LICENSE remains gated on completion of the existing source provenance and artwork rights review.
+Kemal Kalender (efem360) has selected GPL-3.0-only for original project code for which he holds the rights. This preference does not relicense third-party material or resolve outstanding provenance findings. The root LICENSE now applies to project-owned code; unresolved third-party provenance and artwork remain outside any blanket rights claim.
+
+
+**Current license:** [GPL-3.0-only](../LICENSE) — Copyright © 2026 Kemal Kalender (efem360). Applies to project-owned original code; existing third-party notices and previously granted rights remain intact.
