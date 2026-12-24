@@ -40,3 +40,8 @@ SponsorBlock API/veri kullanımı, CC BY-NC-SA 4.0 atıf, ticari olmayan kullan�
 ## Henüz verilmemiş karar
 
 Bu denetim depo geneli için MIT, GPL-3.0, Apache-2.0 veya All Rights Reserved seçmez. Kaynak arşivinde farklı ve çözümlenmemiş kökenler vardır. Dağıtılan eklentide en az bir MIT türevi kod uyarlaması belirlenmiştir ve bildiriminin pakette bulunması gerekir. Depo lisansı seçilmeden önce [Çözümlenmemiş Kaynak Kökeni](UNRESOLVED-SOURCES.tr.md) maddelerini çözün; ikon ve görsel haklarını doğrulayın.
+
+
+## Proje sahibinin lisans tercihi
+
+Kemal Kalender (efem360), haklarına sahip olduğu özgün proje kodu için GPL-3.0-only standardını seçmiştir. Bu tercih üçüncü taraf kaynaklarının yeniden lisanslandığı veya çözümlenmemiş kaynak kökeni maddelerinin kapatıldığı anlamına gelmez. Depo genelinde LICENSE eklenmesi, mevcut kaynak kökeni ve görsel hakları denetiminin tamamlanmasına bağlıdır.
