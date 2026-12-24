@@ -14,11 +14,14 @@
 ![Manifest](https://img.shields.io/badge/Manifest-V3-7C3AED?style=for-the-badge)
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
-![Status](https://img.shields.io/badge/Status-Development-F59E0B?style=for-the-badge)
+[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+![Source](https://img.shields.io/badge/Source-Active%20Development-F59E0B?style=for-the-badge)
 
 [English](./README.md) · [Türkçe](./README.TR.md) · [Kurulum](#installation) · [Modüller](#modules) · [Yol haritası](./docs/ROADMAP.tr.md) · [GitHub Issues](https://github.com/efem360/YouTube-Master-Hub/issues)
 
 **Daha fazla kontrol. Daha kişisel bir YouTube.**
+
+[**Firefox için hemen yükle**](https://addons.mozilla.org/addon/youtube-master-hub/) · [Kaynak kodu indir](https://github.com/efem360/YouTube-Master-Hub/archive/refs/heads/main.zip)
 
 </div>
 
@@ -30,6 +33,37 @@
 ## Genel bakış
 
 YouTube Master Hub, Chrome ve Firefox için Manifest V3 tabanlı modüler bir tarayıcı eklentisidir. Oynatma, abonelik, içerik filtreleme, görünüm ve yorum yönetimini bağımsız açılıp kapatılabilen özelliklerle tek panelde birleştirir.
+
+## İçindekiler
+
+[Projenin amacı](#purpose) · [Kurulum](#installation) · [Modüller](#modules) · [Ayrıntılı modül kataloğu](#catalog) · [Kitaplık rehberi](#library) · [Sorun giderme](#troubleshooting) · [Lisans](./LICENSE)
+
+<a id="purpose"></a>
+
+## Projenin amacı ve yaklaşımı
+
+YouTube Master Hub, farklı YouTube kişiselleştirme araçlarını ayrı ayrı kurup yönetmek yerine ortak bir tarayıcı eklentisinde bir araya getirmek için geliştirilmiştir. Hedef; izleyicinin oynatma, içerik seçimi, görünüm ve etkileşim tercihlerini kendi belirlemesi, geliştiricinin ise her özelliği bağımsız olarak geliştirebilmesidir.
+
+- **Tek merkez:** Modül ayarlarını ortak panelde yönetin; her özelliği ihtiyaca göre açın veya kapatın.
+- **Kişiselleştirme:** Oynatma hızından yorum düzenine, abonelik filtrelerinden eski YouTube görünümüne kadar farklı ihtiyaçları karşılayın.
+- **Şeffaflık:** Çalışan kod, tarihsel kaynaklar, testler ve açık işler ayrı tutulur.
+- **Geri alınabilirlik:** Modül kapatıldığında eklenen davranışların temizlenmesi mimari hedeftir; canlı kabul sonuçları ayrıca izlenir.
+- **Tarayıcı uyumu:** Chrome ve Firefox için ayrı manifestler, ortak JavaScript altyapısı.
+
+Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini açtığını iddia etmez ve Google ile resmî bağlantısı yoktur.
+
+## Yayın ve dağıtım
+
+| Kanal | Bilgi |
+|---|---|
+| Firefox Add-ons | [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) — proje sahibinin bildirdiği yayın |
+| GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
+| Kaynak manifest sürümü | 0.1.0 |
+| Geliştirme paketi | 0.1.0-dev.57 |
+| Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
+| Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
+
+Mağazadaki sürüm ve GitHub geliştirme sürümü aynı olmak zorunda değildir. Mağazanın güncel sürüm ve uyumluluk bilgisini kendi sayfasından kontrol edin.
 
 <a id="modules"></a>
 
@@ -54,6 +88,12 @@ Tam özellik listesi ve her modülün doğrulama durumu: [MODULES.tr.md](./docs/
 <a id="installation"></a>
 
 ## Kurulum
+
+### Firefox — mağazadan kurulum
+
+[Mozilla Add-ons sayfasını](https://addons.mozilla.org/addon/youtube-master-hub/) açın, Firefox'a ekle seçeneğini kullanın, izinleri inceleyin ve kurulumu tamamlayın. YouTube'u açıp araç çubuğundaki eklenti simgesini kullanın. Mağaza kurulumu için Node.js gerekmez.
+
+### Kaynaktan geliştirme kurulumu
 
 Gereksinimler: Node.js 20+, npm ve güncel Chrome veya Firefox.
 
@@ -116,6 +156,150 @@ Otomatik testler ve iki tarayıcı derlemesi kayıtlı dev.57 CI çalışmasınd
 | [Changelog](./CHANGELOG.tr.md) | Sürüm geçmişi |
 | [Source archive](./sources/README.tr.md) | Kaynak arşivi |
 | [Feature workflow](./docs/FEATURE-WORKFLOW.tr.md) | Özellik taşıma süreci |
+
+
+<a id="catalog"></a>
+
+## Ayrıntılı modül ve kaynak kodu kataloğu
+
+Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. Dosyanın bulunması mağaza sürümünde etkin olduğu veya canlı testten geçtiği anlamına gelmez. Özellikle disable-autoplay ve hide-live-chat mevcut manifest listesinde kayıtlı değildir.
+
+### Oynatma
+
+| Kaynak dosyası | İşlev |
+|---|---|
+| [`playback-speed.js`](./src/modules/playback-speed.js) | Oynatma hızını 0,5×–5× arasında ayarlar. |
+| [`shorts-auto-skip.js`](./src/modules/shorts-auto-skip.js) | Shorts bitimine yakın sonraki videoya geçer. |
+| [`disable-picture-in-picture.js`](./src/modules/disable-picture-in-picture.js) | Desteklenen resim içinde resim yollarını kapatır. |
+| [`disable-autoplay.js`](./src/modules/disable-autoplay.js) | Otomatik oynatma kontrolleri; kullanım öncesi kayıt durumunu doğrulayın. |
+| [`auto-like-at-progress.js`](./src/modules/auto-like-at-progress.js) | Belirlenen izleme yüzdesinde isteğe bağlı gerçek beğeni. |
+
+### Abonelik
+
+| Kaynak dosyası | İşlev |
+|---|---|
+| [`subscriptions-settings.js`](./src/modules/subscriptions-settings.js) | Görünen abonelikleri tarar, durdurur ve TXT aktarır; tam eşitleme kısmi. |
+| [`subscribed-channel-highlighter.js`](./src/modules/subscribed-channel-highlighter.js) | Doğrulanmış yerel aboneliklerle kanalları vurgular. |
+| [`subscriptions-only-feed.js`](./src/modules/subscriptions-only-feed.js) | Yerel aboneliklerle önerileri filtreler; kapsam kısmi. |
+
+### Filtreleme
+
+| Kaynak dosyası | İşlev |
+|---|---|
+| [`blacklist-manager.js`](./src/modules/blacklist-manager.js) | Yerel engel ve izin listelerini yönetir. |
+| [`hide-members-only.js`](./src/modules/hide-members-only.js) | Algılanan üyeye özel kartları gizler. |
+| [`hide-shorts.js`](./src/modules/hide-shorts.js) | Shorts kartlarını ve gezinme öğelerini gizler. |
+| [`hide-community-posts.js`](./src/modules/hide-community-posts.js) | Topluluk gönderilerini gizler. |
+| [`hide-feed-ads.js`](./src/modules/hide-feed-ads.js) | Seçili tanıtımları gizler; reklam filtresi sınırlıdır. |
+
+### Düzen
+
+| Kaynak dosyası | İşlev |
+|---|---|
+| [`comments-side.js`](./src/modules/comments-side.js) | Yorumları video yanına taşır; altı düzen önizlemesi. |
+| [`compact-watch-layout.js`](./src/modules/compact-watch-layout.js) | İzleme sayfasındaki önerileri sıkıştırır. |
+| [`tabbed-watch-layout.js`](./src/modules/tabbed-watch-layout.js) | İzleme içeriğini sekmelerde düzenler; yorum yanı düzeniyle çakışır. |
+| [`hide-comments.js`](./src/modules/hide-comments.js) | Yorum alanını gizler. |
+| [`hide-live-chat.js`](./src/modules/hide-live-chat.js) | Canlı sohbet kontrolü; kullanım öncesi kayıt durumunu doğrulayın. |
+| [`hide-masthead.js`](./src/modules/hide-masthead.js) | Üst başlığı gizler veya gösterir. |
+| [`viewer-mode.js`](./src/modules/viewer-mode.js) | Seçili içerik üretici girişlerini gizler; güvenlik sınırı değildir. |
+
+### Görünüm
+
+| Kaynak dosyası | İşlev |
+|---|---|
+| [`custom-wallpaper.js`](./src/modules/custom-wallpaper.js) | Özel duvar kâğıdını yerelde saklar. |
+| [`rainbow-theme.js`](./src/modules/rainbow-theme.js) | Gökkuşağı görünümü uygular. |
+| [`youtube-logo-style.js`](./src/modules/youtube-logo-style.js) | Tarihsel logoları ve sekme simgesini seçer. |
+| [`youtube-redux.js`](./src/modules/youtube-redux.js) | Eski görünüm ayarları; bağımsızlaştırma sürüyor. |
+| [`legacy-upload-icon.js`](./src/modules/legacy-upload-icon.js) | Eski oluşturma simgesini geri getirir. |
+| [`legacy-comment-view.js`](./src/modules/legacy-comment-view.js) | Eski yorum görünümünü geri getirir. |
+| [`square-comment-avatars.js`](./src/modules/square-comment-avatars.js) | Yorum avatarlarını kare yapar. |
+| [`square-own-avatar.js`](./src/modules/square-own-avatar.js) | Hesap avatarını kare yapar. |
+| [`square-search-avatars.js`](./src/modules/square-search-avatars.js) | Arama avatarlarını kare yapar. |
+| [`square-subscriber-avatars.js`](./src/modules/square-subscriber-avatars.js) | Abone kanal avatarlarını kare yapar. |
+| [`hide-join-button.js`](./src/modules/hide-join-button.js) | Katıl düğmesini gizler. |
+| [`hide-dislike-button.js`](./src/modules/hide-dislike-button.js) | Beğenmeme düğmesini gizler. |
+| [`hide-download-button.js`](./src/modules/hide-download-button.js) | İndir işlemini gizler. |
+| [`hide-voice-search.js`](./src/modules/hide-voice-search.js) | Sesli arama düğmesini gizler. |
+
+### Yerelleştirme
+
+| Kaynak dosyası | İşlev |
+|---|---|
+| [`youtube-language.js`](./src/modules/youtube-language.js) | Arayüz dil tercihini değiştirir. |
+| [`youtube-region.js`](./src/modules/youtube-region.js) | Bölge tercihini değiştirir; IP veya hesap ülkesi değişmez. |
+| [`anti-translate.js`](./src/modules/anti-translate.js) | Özgün başlık, açıklama, bölüm, küçük resim ve ses seçenekleri. |
+
+### Servisler
+
+| Kaynak dosyası | İşlev |
+|---|---|
+| [`return-dislike-display.js`](./src/modules/return-dislike-display.js) | Harici API üzerinden tahmini beğenmeme sayıları. |
+| [`sponsorblock.js`](./src/modules/sponsorblock.js) | Topluluk bölüm sorgusu ve isteğe bağlı katkılar. |
+| [`dearrow.js`](./src/modules/dearrow.js) | Topluluk başlık ve küçük resim alternatifleri. |
+
+<a id="library"></a>
+
+## Kitaplık rehberi — neyi nerede bulabilirim?
+
+| Aradığınız bilgi | Dosya veya klasör |
+|---|---|
+| Özellik durumları | [docs/MODULES.tr.md](./docs/MODULES.tr.md) |
+| Mimari | [docs/ARCHITECTURE.tr.md](./docs/ARCHITECTURE.tr.md) |
+| Geliştirme ve test | [docs/DEVELOPMENT.tr.md](./docs/DEVELOPMENT.tr.md) |
+| Yol haritası | [docs/ROADMAP.tr.md](./docs/ROADMAP.tr.md) |
+| Yayın kriterleri | [docs/RELEASE.tr.md](./docs/RELEASE.tr.md) |
+| Gelişmiş panel denetimi | [docs/ADVANCED-PANEL-AUDIT.tr.md](./docs/ADVANCED-PANEL-AUDIT.tr.md) |
+| Lisans kapsamı | [docs/LICENSING.tr.md](./docs/LICENSING.tr.md) |
+| Açık kaynak kökeni kayıtları | [docs/UNRESOLVED-SOURCES.tr.md](./docs/UNRESOLVED-SOURCES.tr.md) |
+| Kaynak arşivi rehberi | [sources/README.tr.md](./sources/README.tr.md) |
+| Ana kaynak kataloğu | [sources/SOURCE-CATALOG.tr.md](./sources/SOURCE-CATALOG.tr.md) |
+| Ek kaynaklar | [sources/ADDITIONAL-SOURCES.tr.md](./sources/ADDITIONAL-SOURCES.tr.md) |
+| Gizlilik | [PRIVACY.tr.md](./PRIVACY.tr.md) |
+| Sürüm geçmişi | [CHANGELOG.tr.md](./CHANGELOG.tr.md) |
+| Panel arayüzü | [`src/content/panel.js`](./src/content/panel.js) |
+| İçerik başlangıcı | [`src/content/entry.js`](./src/content/entry.js) |
+| Arka plan | [`src/background.js`](./src/background.js) |
+| Modül yaşam döngüsü | [`src/shared/module-manager.js`](./src/shared/module-manager.js) |
+| Ayar deposu | [`src/shared/storage.js`](./src/shared/storage.js) |
+| Ortak DOM gözlemcisi | [`src/shared/dom-mutation-bus.js`](./src/shared/dom-mutation-bus.js) |
+| Çalışma altyapısı | [`src/shared/runtime.js`](./src/shared/runtime.js) |
+| Servis kimliği | [`src/shared/service-identity.js`](./src/shared/service-identity.js) |
+| Üyelik algılama | [`src/shared/membership.js`](./src/shared/membership.js) |
+| Sayfa yanıt filtresi | [`src/page/youtube-ad-response-filter.js`](./src/page/youtube-ad-response-filter.js) |
+| Harici kaynak varlıkları | [`src/vendor/youtube-redux`](./src/vendor/youtube-redux) |
+| Ham kaynaklar | [`sources/incoming`](./sources/incoming) |
+| Üçüncü taraf bildirimleri | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) |
+| Güvenlik | [`SECURITY.md`](./SECURITY.md) |
+| Katkı | [`CONTRIBUTING.md`](./CONTRIBUTING.md) |
+| CI iş akışı | [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) |
+| Testler | [`tests`](./tests) |
+| Derleme aracı | [`scripts/build.mjs`](./scripts/build.mjs) |
+| Statik kontrol | [`scripts/check.mjs`](./scripts/check.mjs) |
+| Reklam filtresi deneyleri | [`experiments/adblock-rust/README.md`](./experiments/adblock-rust/README.md) |
+
+### Kaynak arşivi ile çalışan eklenti arasındaki fark
+
+`sources/` tarihsel UserScript örneklerini ve karşılaştırma girdilerini barındırır. `sources/incoming/` ayrı gelen ham dosyaları korur. Bu dosyalar tarayıcı paketinde doğrudan çalıştırılmaz. Yeni bir özellik araştırırken önce kaynak kataloğunu, ardından ilgili `src/modules/` dosyasını ve testleri inceleyin. `experiments/` deneysel çalışmaları içerir; üretim özelliği olarak değerlendirilmemelidir.
+
+<a id="troubleshooting"></a>
+
+## Sorun giderme ve sık sorulan sorular
+
+| Sorun | Önerilen işlem |
+|---|---|
+| Panel açılmıyor | Eklentinin etkin olduğunu kontrol edin, YouTube sekmesini yenileyin, araç çubuğu simgesini veya Ctrl+Alt+Y kullanın. |
+| Güncellemeden sonra hata | Açık YouTube sekmelerini yenileyin; eski içerik betiği bağlamı geçersiz kalabilir. |
+| Abonelik filtresi etkinleşmiyor | Abonelik Ayarları modülünü açın ve geçerli, boş olmayan yerel liste oluşturun. |
+| Yorum düzeni çakışıyor | Sekmeli izleme düzeni ve yan yorum düzenini aynı anda kullanmayın. |
+| Reklam görünmeye devam ediyor | Filtreleme sınırlıdır; tüm reklamlar engellenmez. |
+| Firefox geçici kurulum kayboldu | Mağaza kurulumunu kullanın veya geçici paketi yeniden yükleyin. |
+| Ayarları taşımak istiyorum | Paneldeki yedekleme seçeneklerini kullanın; eski yedeklerde yeni ayarları kontrol edin. |
+
+## İzinler ve teknik kapsam
+
+Kaynak manifestleri storage, clipboardRead, clipboardWrite ve declarativeNetRequest izinlerini bildirir. İçerik betikleri www.youtube.com ve m.youtube.com üzerinde çalışır. Harici servis alanları manifestlerde açıkça listelenir. Firefox manifestindeki veri kategorileri ile gerçek veri işleme kapsamını birlikte değerlendirmek için [gizlilik politikası](./PRIVACY.tr.md) ve [manifest](./manifest.firefox.json) dosyasını inceleyin.
 
 ## Destek ve katkı
 
