@@ -8,7 +8,7 @@
 Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik günlüğünü](CHANGELOG.tr.md) ve [yol haritasını](docs/ROADMAP.tr.md) kontrol edin.
 
 - `README.TR.md`, `docs/ARCHITECTURE.md` ve `docs/MODULES.md` belgelerini oku.
-- `sources/` içindeki özgün JavaScript dosyalarını değiştirme.
+- Bağımsız UserScript kaynakları [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunda tutulur; bu depoya kopyalanmaz.
 - Kaynak lisansını, atıf koşullarını, izinleri ve dış bağımlılıkları incele.
 - Uzaktan çalıştırılabilir kod veya gereksiz geniş host izni ekleme.
 
@@ -36,4 +36,4 @@ Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik g
 
 ## Teslimat kapsamı
 
-Varsayılan teslimat, `src/` altındaki WebExtension kodudur. Bağımsız Tampermonkey betiği yalnızca kullanıcı ayrıca istediğinde veya özellik kapsamı bunu açıkça gerektirdiğinde hazırlanır. Özgün kaynak sağlanmışsa `sources/incoming/` altında değiştirilmeden korunur; kaynak yoksa dosya adı veya kaynak eşlemesi uydurulmaz. Ayrıntılar için [özellik iş akışına](docs/FEATURE-WORKFLOW.tr.md) bakın.
+Varsayılan teslimat, `src/` altındaki WebExtension kodudur. Bağımsız Tampermonkey betiği yalnızca kullanıcı ayrıca istediğinde veya özellik kapsamı bunu açıkça gerektirdiğinde hazırlanır. Özgün kaynak sağlanmışsa harici kaynak deposundaki ilgili betik incelenir; Master Hub deposuna ham UserScript arşivi eklenmez. Kaynak yoksa dosya adı veya kaynak eşlemesi uydurulmaz. Ayrıntılar için [özellik iş akışına](docs/FEATURE-WORKFLOW.tr.md) bakın.

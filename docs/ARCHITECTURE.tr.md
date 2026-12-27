@@ -69,7 +69,7 @@ Modüller harici depolama değişikliklerini `storageKeys` listesiyle tanımlar.
 
 ## Kaynak ve uygulama ayrımı
 
-`sources/` arşivdir; eklenti bu dosyaları doğrudan yüklemez. Eklentinin çalıştırdığı kod yalnızca `src/` ve derleme çıktısıdır. Kaynakta yapılacak düzeltme veya tarayıcı uyarlaması ayrı bir modülde gerçekleştirilir. Böylece kaynak ile yeni uygulama arasındaki farklar denetlenebilir.
+Bağımsız Tampermonkey betikleri [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunda tutulur; bu depoda ham UserScript arşivi bulunmaz. Master Hub'ın çalıştırdığı kod `src/` ağacı ve bundan üretilen tarayıcı paketleridir. Harici betikler eklenti tarafından uzaktan yüklenmez veya çalışma zamanında enjekte edilmez. Bir özellik WebExtension'a uyarlanacaksa uygulama `src/modules/` altında bağımsız modül olarak geliştirilir.
 
 ## 0.1.0-dev.6 özellikleri
 
@@ -99,7 +99,7 @@ Kategori ızgaralarında CSS `display:grid` kuralı, tarayıcının `[hidden]` d
 
 Otomatik Beğeni ayarlarına `resetTotal` eylemi eklendi; sayaç sıfırlama yerel depolamadaki toplamı da sıfırlar. Hızlı erişim alanında yalnızca `/feed/history` bağlantısı bulunur.
 
-dev.15 ile MIT lisanslı `sources/efem360 Master-Hub.js` içindeki davranışlardan dört ayrı CSS modülü yeniden uygulandı: Shorts kartlarını gizleme, geniş ekranda yorum sütunu, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Hepsi varsayılan kapalıdır ve kapatıldığında ekledikleri stil öğelerini kaldırır. Yorum sütunu yalnızca 1100 px ve üzerindeki ekranlarda etkin düzen uygular.
+dev.15 ile harici [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposundaki Master-Hub betiğinde bulunan davranışlardan dört ayrı CSS modülü yeniden uygulandı: Shorts kartlarını gizleme, geniş ekranda yorum sütunu, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Hepsi varsayılan kapalıdır ve kapatıldığında ekledikleri stil öğelerini kaldırır. Yorum sütunu yalnızca 1100 px ve üzerindeki ekranlarda etkin düzen uygular.
 
 ## 0.1.0-dev.17 — Abonelik bağımlılıkları ve panel ayarları
 

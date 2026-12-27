@@ -156,7 +156,7 @@ Open YouTube and use the toolbar icon or Ctrl+Alt+Y. Enable the modules you need
 | `icons/` | Extension icons |
 | `tests/` | Automated and regression tests |
 | `scripts/` | Check and build utilities |
-| `sources/`, `sources/incoming/` | Historical userscripts and raw source archive; not executed directly |
+| External source repository | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) — standalone scripts are maintained there |
 | `docs/` | Technical documentation |
 | `.github/workflows/` | CI / packaging |
 
@@ -178,7 +178,7 @@ Automated tests and both browser builds passed in the recorded dev.57 CI run. Li
 | [Roadmap](./docs/ROADMAP.md) | Open work and priorities |
 | [Release](./docs/RELEASE.md) | Release gates |
 | [Changelog](./CHANGELOG.md) | Version history |
-| [Source archive](./sources/README.md) | Source archive |
+| [Source locations](./docs/SOURCES.md) | Where to find standalone scripts |
 | [Feature workflow](./docs/FEATURE-WORKFLOW.tr.md) | Feature migration workflow (TR) |
 
 
@@ -277,9 +277,9 @@ The catalog groups the 40 module files in the repository by function. File prese
 | Advanced panel audit | [docs/ADVANCED-PANEL-AUDIT.md](./docs/ADVANCED-PANEL-AUDIT.md) |
 | Licensing | [docs/LICENSING.md](./docs/LICENSING.md) |
 | Unresolved sources | [docs/UNRESOLVED-SOURCES.md](./docs/UNRESOLVED-SOURCES.md) |
-| Source archive guide | [sources/README.md](./sources/README.md) |
-| Main source catalog | [sources/SOURCE-CATALOG.md](./sources/SOURCE-CATALOG.md) |
-| Additional sources | [sources/ADDITIONAL-SOURCES.md](./sources/ADDITIONAL-SOURCES.md) |
+| Source locations | [docs/SOURCES.md](./docs/SOURCES.md) |
+| Standalone scripts | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
+| Source lookup guide | [docs/SOURCES.md](./docs/SOURCES.md) |
 | Privacy | [PRIVACY.md](./PRIVACY.md) |
 | Version history | [CHANGELOG.md](./CHANGELOG.md) |
 | Panel UI | [`src/content/panel.js`](./src/content/panel.js) |
@@ -293,7 +293,7 @@ The catalog groups the 40 module files in the repository by function. File prese
 | Membership detection | [`src/shared/membership.js`](./src/shared/membership.js) |
 | Page response filtering | [`src/page/youtube-ad-response-filter.js`](./src/page/youtube-ad-response-filter.js) |
 | Vendor assets | [`src/vendor/youtube-redux`](./src/vendor/youtube-redux) |
-| Raw inputs | [`sources/incoming`](./sources/incoming) |
+| Standalone UserScript sources | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
 | Third-party notices | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) |
 | Security | [`SECURITY.md`](./SECURITY.md) |
 | Contribution | [`CONTRIBUTING.md`](./CONTRIBUTING.md) |
@@ -303,9 +303,9 @@ The catalog groups the 40 module files in the repository by function. File prese
 | Static checker | [`scripts/check.mjs`](./scripts/check.mjs) |
 | Adblock experiments | [`experiments/adblock-rust/README.md`](./experiments/adblock-rust/README.md) |
 
-### Source archive versus executable extension
+### Executable extension versus standalone sources
 
-`sources/` holds historical userscripts and comparison inputs. `sources/incoming/` preserves separately supplied raw files. These files are not executed directly by the browser package. When researching a feature, start with the source catalog, then inspect the corresponding `src/modules/` implementation and tests. `experiments/` contains prototypes, not production feature guarantees.
+This repository contains the runtime code for YouTube Master Hub and its development/verification files. Standalone Tampermonkey scripts are maintained separately and are not loaded by this extension. To locate or inspect original standalone scripts, use the [Tampermonkey-Scripts / YouTube repository](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube). See [Source locations](./docs/SOURCES.md). The `experiments/` directory contains prototypes, not production feature guarantees.
 
 <a id="troubleshooting"></a>
 

@@ -1,8 +1,8 @@
 # Çözümlenmemiş Kaynak Kökeni Listesi
 
-> Denetim tarihi: 10.12.2026. Depo geneli lisans veya sınırsız yeniden dağıtım beyanı yapılmadan önce bu maddeler için kanıt ya da bilinçli dışlama kararı gerekir. “Çözümlenmemiş” ifadesi ihlal tespit edildiği anlamına gelmez.
+> Denetim tarihi: 10.12.2026. Kaynak betikler bu depodan çıkarılmıştır; bağımsız betikler [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) konumunda tutulur. Depo geneli lisans veya sınırsız yeniden dağıtım beyanı yapılmadan önce bu maddeler için kanıt ya da bilinçli dışlama kararı gerekir. “Çözümlenmemiş” ifadesi ihlal tespit edildiği anlamına gelmez.
 
-| Öğe | Depodaki konum / varlık | Mevcut bulgu | Gerekli çözüm |
+| Öğe | Kaynak / varlık | Mevcut bulgu | Gerekli çözüm |
 |---|---|---|---|
 | Nagomi abonelik vurgulayıcı kökeni | `sources/efem360 YouTube Abone Kanal Vurgulayıcı.js`; ek girdi `Youtube Abone Kontrolü yap.js` | Güncelleme URL'si/ayar tanımlayıcıları ve katalog Nagomi kökenine işaret ediyor; kesin upstream kaynak ve lisans/izin belirlenmedi. | Kesin upstream URL/sürümünü belirle; lisans/izin kanıtı edin veya üçüncü taraf türevi içeriği yeniden dağıtımdan çıkar. |
 | Berumic YouTube Music kökeni | `sources/efem360 YouTube Music Kontrol Merkezi.js`; `Youtube Music Control paneli.js` | Ek kaynak başlığında Berumic adı var; depodaki iki kopyanın JavaScript gövdeleri eşleşiyor. Sahiplik/lisans kanıtı yetersiz. | Kaynağı ve lisans/izni belirle; değişiklikleri belgele ve gerekli bildirimleri koru. |
@@ -18,4 +18,4 @@
 
 ## İşleme kuralı
 
-Çözümlenmemiş bir satırı yalnızca proje sahibi beyanı, Git commit yazarı veya doğrulanmamış dosya başlığıyla sahiplik iddiasına dönüştürme. Kanıt kaydedilene kadar ilgili kaynağı kapsamı açık biçimde arşivde tut veya yeniden dağıtımdan çıkar. Kaynak arşivi WebExtension derlemesine veya bildirim dosyasındaki MIT iznine otomatik olarak dahil değildir.
+Çözümlenmemiş bir satırı yalnızca proje sahibi beyanı, Git commit yazarı veya doğrulanmamış dosya başlığıyla sahiplik iddiasına dönüştürme. Kanıt kaydedilene kadar ilgili kaynağı kapsamı açık biçimde arşivde tut veya yeniden dağıtımdan çıkar. Bağımsız kaynak betikleri harici depoda tutulur ve bu WebExtension derlemesine dahil edilmez.

@@ -149,7 +149,7 @@ Otomatik oynatmayı engelleme ve canlı sohbeti varsayılan gizleme aktif panel 
 
 ## Ek kaynak dosyalarının karşılaştırma sonucu
 
-2026-12-06 tarihinde `sources/` içindeki dört ek JS, efem360 kaynak karşılıklarıyla metadata hariç karşılaştırıldı. Abone Kontrolü / Abone Kanal Vurgulayıcı, Music Control / Music Kontrol Merkezi ve abonelik filtresi çiftlerinin JavaScript gövdeleri birebir aynıdır. Bu dosyalar yeni özellik sayılmaz; ilgili modüllerin kaynak referanslarıdır. Otomatik Soru Sordur ile efem360 Otomatik Özetleyici farklıdır: efem360 sürümünde ek `labelTexts` ve genişletilmiş Türkçe/İngilizce/Japonca arayüz etiketi eşleştirmeleri vardır. Bu farklar korunmalı ve kaynak işlevleriyle eşleştirilmelidir.
+2026-12-06 tarihinde o tarihte bu depoda bulunan dört ek JS, efem360 kaynak karşılıklarıyla metadata hariç karşılaştırıldı. Kaynak dosyaları daha sonra [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposuna taşındı. Abone Kontrolü / Abone Kanal Vurgulayıcı, Music Control / Music Kontrol Merkezi ve abonelik filtresi çiftlerinin JavaScript gövdeleri birebir aynıdır. Bu dosyalar yeni özellik sayılmaz; ilgili modüllerin kaynak referanslarıdır. Otomatik Soru Sordur ile efem360 Otomatik Özetleyici farklıdır: efem360 sürümünde ek `labelTexts` ve genişletilmiş Türkçe/İngilizce/Japonca arayüz etiketi eşleştirmeleri vardır. Bu farklar korunmalı ve kaynak işlevleriyle eşleştirilmelidir.
 
 ### Bu kaynaklardan panel modüllerine aktarılacak işlev kapsamı
 
@@ -162,7 +162,7 @@ Bu maddeler kaynakta bulunan işlev kapsamını tanımlar; henüz panelde tamaml
 
 ## Çift teslimat standardı
 
-Kabul edilen her özellik için ham/orijinal JS `sources/incoming/` altında korunur, bağımsız efem360 Tampermonkey betiği `sources/` kökünde tutulur ve ayrı WebExtension modülü `src/modules/` altında uygulanır. İki çalışma zamanı birbirine bağımlı değildir. Sağlanan Yaş Sınırı Atlama kaynağı üçüncü tarafa kimlik doğrulama verisi aktardığı için kapsam dışında kalır.
+Kabul edilen her özellik için bağımsız efem360 Tampermonkey betiği [harici kaynak deposunda](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) tutulur; WebExtension karşılığı bu depoda `src/modules/` altında uygulanır. Ham UserScript arşivi Master Hub deposuna eklenmez. İki çalışma zamanı birbirine bağımlı değildir. Sağlanan Yaş Sınırı Atlama kaynağı üçüncü tarafa kimlik doğrulama verisi aktardığı için kapsam dışında kalır.
 
 ## Tamamlanma ölçütü
 
@@ -198,7 +198,7 @@ Bunlar kaynak-modül eşlemesi ve statik bulgulardır. dev.22 CI, kodu ve paketl
 - **Otomatik kabul:** CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) 206/206 testi ve iki tarayıcı derlemesini geçti. Chrome/Firefox canlı YouTube kabul kaydı yoktur.
 - **Ses uygulaması:** iç içe/non-enumerable track tanımları çözülür; tekil üst düzey varsayılan işareti ters descriptor işaretlerini düzeltebilir; otomatik dublaj olmayan kanal tercih edilir; `setAudioTrack` tam kanal nesnesi alır; Shorts için `#shorts-player` kullanılır; durum video kimliğine bağlıdır ve kullanıcı sonradan kanal değiştirirse geri yükleme müdahale etmez.
 - **Observer ve geri yükleme:** tekil seçenekler kendi değişikliklerini geri alır; küçük resmin `src`, `srcset`, `sizes` nitelikleri korunur; observer izleme/Shorts kökleriyle sınırlıdır ve tüm seçenekler kapalıyken kurulmaz.
-- **Teslimat eşitliği:** Güncel kaynak envanterinde `sources/incoming/` altında eşleşen ham girdi veya bağımsız userscript yoktur. Kaynak kökeni ve çift teslimat durumu açıktır.
+- **Teslimat eşitliği:** Güncel [harici kaynak deposunda](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) eşleşen ham girdi veya bağımsız userscript doğrulanmamıştır. Kaynak kökeni ve çift teslimat durumu açıktır.
 
 Dev.19–dev.41 ekleme, kaldırma, erteleme ve geri alma kayıtları [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde tutulur.
 

@@ -156,7 +156,7 @@ YouTube'u açın ve araç çubuğu simgesini veya Ctrl+Alt+Y kısayolunu kullan�
 | `icons/` | Eklenti simgeleri |
 | `tests/` | Otomatik ve regresyon testleri |
 | `scripts/` | Kontrol ve derleme araçları |
-| `sources/`, `sources/incoming/` | Tarihsel UserScript ve ham kaynak arşivi; doğrudan çalıştırılmaz |
+| Harici kaynak deposu | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) — bağımsız betikler burada tutulur |
 | `docs/` | Teknik belgeler |
 | `.github/workflows/` | CI / paketleme |
 
@@ -178,7 +178,7 @@ Otomatik testler ve iki tarayıcı derlemesi kayıtlı dev.57 CI çalışmasınd
 | [Roadmap](./docs/ROADMAP.tr.md) | Açık işler ve öncelikler |
 | [Release](./docs/RELEASE.tr.md) | Yayın kriterleri |
 | [Changelog](./CHANGELOG.tr.md) | Sürüm geçmişi |
-| [Source archive](./sources/README.tr.md) | Kaynak arşivi |
+| [Kaynakların konumu](./docs/SOURCES.tr.md) | Bağımsız betiklerin bulunduğu depo |
 | [Feature workflow](./docs/FEATURE-WORKFLOW.tr.md) | Özellik taşıma süreci |
 
 
@@ -277,9 +277,9 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | Gelişmiş panel denetimi | [docs/ADVANCED-PANEL-AUDIT.tr.md](./docs/ADVANCED-PANEL-AUDIT.tr.md) |
 | Lisans kapsamı | [docs/LICENSING.tr.md](./docs/LICENSING.tr.md) |
 | Açık kaynak kökeni kayıtları | [docs/UNRESOLVED-SOURCES.tr.md](./docs/UNRESOLVED-SOURCES.tr.md) |
-| Kaynak arşivi rehberi | [sources/README.tr.md](./sources/README.tr.md) |
-| Ana kaynak kataloğu | [sources/SOURCE-CATALOG.tr.md](./sources/SOURCE-CATALOG.tr.md) |
-| Ek kaynaklar | [sources/ADDITIONAL-SOURCES.tr.md](./sources/ADDITIONAL-SOURCES.tr.md) |
+| Kaynakların konumu | [docs/SOURCES.tr.md](./docs/SOURCES.tr.md) |
+| Bağımsız betikler | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
+| Kaynak arama rehberi | [docs/SOURCES.tr.md](./docs/SOURCES.tr.md) |
 | Gizlilik | [PRIVACY.tr.md](./PRIVACY.tr.md) |
 | Sürüm geçmişi | [CHANGELOG.tr.md](./CHANGELOG.tr.md) |
 | Panel arayüzü | [`src/content/panel.js`](./src/content/panel.js) |
@@ -293,7 +293,7 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | Üyelik algılama | [`src/shared/membership.js`](./src/shared/membership.js) |
 | Sayfa yanıt filtresi | [`src/page/youtube-ad-response-filter.js`](./src/page/youtube-ad-response-filter.js) |
 | Harici kaynak varlıkları | [`src/vendor/youtube-redux`](./src/vendor/youtube-redux) |
-| Ham kaynaklar | [`sources/incoming`](./sources/incoming) |
+| Bağımsız UserScript kaynakları | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
 | Üçüncü taraf bildirimleri | [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) |
 | Güvenlik | [`SECURITY.md`](./SECURITY.md) |
 | Katkı | [`CONTRIBUTING.md`](./CONTRIBUTING.md) |
@@ -303,9 +303,9 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | Statik kontrol | [`scripts/check.mjs`](./scripts/check.mjs) |
 | Reklam filtresi deneyleri | [`experiments/adblock-rust/README.md`](./experiments/adblock-rust/README.md) |
 
-### Kaynak arşivi ile çalışan eklenti arasındaki fark
+### Çalışan eklenti ve bağımsız kaynakların ayrımı
 
-`sources/` tarihsel UserScript örneklerini ve karşılaştırma girdilerini barındırır. `sources/incoming/` ayrı gelen ham dosyaları korur. Bu dosyalar tarayıcı paketinde doğrudan çalıştırılmaz. Yeni bir özellik araştırırken önce kaynak kataloğunu, ardından ilgili `src/modules/` dosyasını ve testleri inceleyin. `experiments/` deneysel çalışmaları içerir; üretim özelliği olarak değerlendirilmemelidir.
+Bu depoda yalnızca YouTube Master Hub'ın çalışma kodu ve geliştirme/doğrulama dosyaları tutulur. Bağımsız Tampermonkey betikleri bu depoda bulunmaz ve eklenti tarafından yüklenmez. Kaynak aramak veya özgün betikleri incelemek için [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunu kullanın. Ayrıntı: [Kaynakların konumu](./docs/SOURCES.tr.md). `experiments/` deneysel çalışmaları içerir; üretim özelliği olarak değerlendirilmemelidir.
 
 <a id="troubleshooting"></a>
 
