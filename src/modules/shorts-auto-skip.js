@@ -107,8 +107,12 @@
       if (!enabled || !isShortsPage() || advancing || advanceTimer ||
           !video || advancedMediaKey === getMediaKey()) return;
       const wait = Math.max(0, Math.min(1000, Number(delay) || 0));
+      const scheduledVideo = video;
+      const scheduledMediaKey = getMediaKey();
       advanceTimer = setTimeout(() => {
         advanceTimer = null;
+        if (!scheduledVideo.isConnected || scheduledVideo !== findVideo() ||
+            scheduledMediaKey !== getMediaKey()) return;
         advance();
       }, wait);
     }
@@ -257,6 +261,10 @@
     }
 
     function findVideo() {
+      const activeVideo = document.querySelector(
+        "ytd-reel-video-renderer[is-active] video, ytd-reel-video-renderer[active] video"
+      );
+      if (activeVideo) return activeVideo;
       return document.querySelector("#shorts-player video, ytd-shorts video, ytd-reel-video-renderer video");
     }
 

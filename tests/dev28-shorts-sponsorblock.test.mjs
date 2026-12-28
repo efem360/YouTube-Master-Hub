@@ -378,3 +378,58 @@ test("SponsorBlock segment IDs do not depend exclusively on shared identity star
   assert.match(source, /submissionSegmentUUID = ""/);
   new vm.Script(source);
 });
+
+test("Shorts auto-skip ignores a preloaded reel and cancels expiry after a manual transition", async () => {
+  const source = await read("src/modules/shorts-auto-skip.js");
+  const previous = Object.assign(new EventTarget(), {
+    isConnected: true, duration: 10, currentTime: 10, currentSrc: "previous"
+  });
+  const current = Object.assign(new EventTarget(), {
+    isConnected: true, duration: 10, currentTime: 0, currentSrc: "current"
+  });
+  const location = { pathname: "/shorts/current" };
+  const document = Object.assign(new EventTarget(), {
+    querySelector(selector) {
+      if (selector.includes("[is-active]")) return current;
+      if (selector.startsWith("#shorts-player video")) return previous;
+      if (selector.startsWith("#navigation-button-down")) return next;
+      return null;
+    },
+    querySelectorAll: () => []
+  });
+  let clicks = 0;
+  const next = { getAttribute: () => null, click: () => clicks++ };
+  const pending = new Map();
+  let timerId = 0;
+  const context = vm.createContext({
+    YTMH: {}, document, location,
+    setTimeout(callback) {
+      pending.set(++timerId, callback);
+      return timerId;
+    },
+    clearTimeout: id => pending.delete(id)
+  });
+  vm.runInContext(source, context);
+  const module = context.YTMH.createShortsAutoSkipModule({});
+  const expireTimer = () => {
+    const [id, callback] = pending.entries().next().value;
+    pending.delete(id);
+    callback();
+  };
+
+  module.start();
+  assert.equal(pending.size, 0, "the finished background reel must be ignored");
+
+  current.currentTime = 10;
+  current.dispatchEvent(new Event("timeupdate"));
+  assert.equal(pending.size, 1);
+  location.pathname = "/shorts/manual-next";
+  expireTimer();
+  assert.equal(clicks, 0, "a stale timer must not skip the newly selected reel");
+
+  current.dispatchEvent(new Event("timeupdate"));
+  expireTimer();
+  assert.equal(clicks, 1, "the active reel can still advance");
+  module.stop();
+  assert.equal(pending.size, 0);
+});
