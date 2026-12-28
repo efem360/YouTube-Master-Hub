@@ -4,6 +4,20 @@
 
 **Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.57 · **Base:** `main` · **PR:** #14 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
 
+## dev.57 regression checks in PR #30
+
+[PR #30](https://github.com/efem360/YouTube-Master-Hub/pull/30) contains fixes for issues #22–#28 and three additional regressions reproduced in local Chromium with simulated YouTube markup.
+
+| Module | Verified behavior |
+|---|---|
+| Disable picture-in-picture | When a detached video is reused after the module is stopped, its original PiP setting is restored. |
+| Tabbed watch layout | After SPA navigation replaces comments, the tab shows only the new thread. Disabling the module restores the new thread to its original location. |
+| Comments on the side | A new thread replaces the old one when YouTube reuses the columns. Responsive layout changes and stopping while an update is queued were also checked. |
+
+The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
+
+Live acceptance is pending. The Cloud connection to desktop and mobile YouTube returned HTTP 403. The consolidated matrix tracks account, media playback, and third-party integration scenarios that still require a live session. [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+
 ## dev.54–dev.56 extracted modules
 
 The current `main` baseline retains the 76 legacy Redux settings and extracts the first independent controls into dedicated modules:

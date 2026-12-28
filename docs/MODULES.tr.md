@@ -2,6 +2,20 @@
 
 > **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
 
+## PR #30 kapsamındaki dev.57 regresyon kontrolleri
+
+[PR #30](https://github.com/efem360/YouTube-Master-Hub/pull/30), #22–#28 numaralı sorunların düzeltmelerini ve yerel Chromium’da temsili YouTube sayfa yapısıyla yeniden üretilen üç ek hatanın düzeltmesini içeriyor.
+
+| Modül | Doğrulanan davranış |
+|---|---|
+| Resim içinde resmi engelle | Modül durdurulduktan sonra yeniden kullanılan video öğesinde özgün PiP ayarı geri yükleniyor. |
+| Sekmeli izleme düzeni | Sayfa yenilenmeden başka videoya geçildiğinde sekmede yalnızca yeni yorum dizisi kalıyor. Modül kapatılınca yeni yorum dizisi özgün konumuna dönüyor. |
+| Yan yorum sütunu | YouTube aynı sütunları yeniden kullandığında yeni yorum dizisi eskisinin yerini alıyor. Pencere genişliği değişimleri ve güncelleme sıradayken modülü durdurma da kontrol edildi. |
+
+Yerelde ayrıca Katıl, sesli arama, beğenmeme, indirme ve topluluk gönderisi görünürlüğü, dört avatar biçimi, kompakt izleme düzeni, üst çubuğun klavye odağı, yorum gizleme, eski yorum ve yükleme görünümleri, izleyici modu, gökkuşağı ilerleme çubuğu ve temsili dil ile bölge tercihleri kontrol edildi.
+
+Canlı doğrulama bekliyor. Cloud’dan masaüstü ve mobil YouTube’a bağlantı HTTP 403 döndürdü. Canlı oturum gerektiren hesap, video oynatma ve üçüncü taraf entegrasyon senaryoları tek listede izleniyor. [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+
 ## Eski YouTube Arayüzü — güncel temel (dev.57)
 
 - Modül varsayılan olarak kapalı kalır. Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması da kapalıdır; daha önce kaydedilmiş tercihler korunur.
