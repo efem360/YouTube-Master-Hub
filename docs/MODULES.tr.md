@@ -14,6 +14,8 @@
 | Shorts otomatik geçiş | Etkin bir oynatıcı varken arka planda biten Shorts geçişi tetiklemiyor. Elle video değiştirildiğinde önceki videonun bekleyen geçişi uygulanmıyor. İki kontrol de temsili oynatıcıyla otomatik testte geçti. |
 | Otomatik beğeni | Beğeni düğmesi devre dışıyken sayaç artmıyor ve düğme etkinleşince işlem tekrar denenebiliyor. Temsili oynatıcı testinde eşik, video başına tek tıklama ve sayacı sıfırlama da doğrulandı. |
 | Duvarkağıdı | Modül etkinken görsel silinince arka plan stili hemen kaldırılıyor. Sıradaki sayfa geçişi güncellemesi duvarkağıdını geri getirmiyor. Temsili sayfada doğrulandı. |
+| Abonelik taraması ve TXT dışa aktarma | Kaydırma beklemesi sırasında tarama durdurulursa o ana kadar toplanan kanallar kaydediliyor ve ilk kaydırma konumuna dönülüyor. Tarama dışında dışa aktarma son kayıtlı listeyi okuyor. Otomatik testte dosya adı ve UTF-8 BOM doğrulandı. |
+| Abone olunan kanalları belirginleştirme | Kanal kimliği veya kullanıcı adı varsa eşleşme buna göre yapılıyor. Yeniden kullanılan bağlantılardaki eski vurgu siliniyor ve aynı görünen ada sahip farklı kanallar vurgulanmıyor. Temsili kartlarla doğrulandı. |
 
 Yerelde ayrıca Katıl, sesli arama, beğenmeme, indirme ve topluluk gönderisi görünürlüğü, dört avatar biçimi, kompakt izleme düzeni, üst çubuğun klavye odağı, yorum gizleme, eski yorum ve yükleme görünümleri, izleyici modu, gökkuşağı ilerleme çubuğu ve temsili dil ile bölge tercihleri kontrol edildi.
 

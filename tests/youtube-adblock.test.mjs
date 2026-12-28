@@ -169,7 +169,7 @@ test("ad protection settings render in the inline module control center", async 
 
 test("subscription export loads saved records even when its module is disabled", async () => {
   const source = await read("src/modules/subscriptions-settings.js");
-  assert.match(source, /async function exportTxt\(\)\s*\{\s*if \(!records\.size\) await loadRecords\(\)/);
+  assert.match(source, /async function exportTxt\(\)\s*\{\s*if \(!running\) await loadRecords\(\)/);
   assert.match(source, /if \(key === "exportTxt"\) \{ await exportTxt\(\); return; \}/);
 });
 

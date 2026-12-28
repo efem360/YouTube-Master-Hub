@@ -16,6 +16,8 @@
 | Shorts auto-skip | A finished background reel does not trigger a skip when an active reel is present. A pending skip from a previous video is ignored after manual navigation. Both checks passed in an automated simulated player. |
 | Automatic like | A disabled like button leaves the counter untouched and can be retried when enabled. The simulated player test also verified the threshold, one click per video, and counter reset. |
 | Custom wallpaper | Clearing the image while the module is active removes its stylesheet immediately. A queued navigation update leaves the wallpaper removed. Verified with a simulated page. |
+| Subscription scan and TXT export | Cancelling during a scroll wait saves channels collected up to cancellation and restores the initial scroll position. Export outside an active scan reads the latest saved list. The automated test checked the filename and UTF-8 BOM. |
+| Subscribed channel highlighting | Matching uses channel IDs and handles when available. Recycled links lose their highlight, and unrelated channels with the same displayed name stay unmarked. Verified with simulated cards. |
 
 The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
 
