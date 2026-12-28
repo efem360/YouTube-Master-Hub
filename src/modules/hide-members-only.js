@@ -30,7 +30,8 @@
     '[aria-description*="member" i]', '[aria-description*="üye" i]', '[aria-description*="katıl" i]',
     '[data-tooltip-text*="member" i]', '[data-tooltip-text*="üye" i]', '[data-tooltip-text*="katıl" i]',
     '[title*="member" i]', '[title*="üye" i]', '[title*="katıl" i]',
-    '[ytBadgeShapeText="Members only" i]', '[ytBadgeShapeText="Üyelere özel" i]'
+    '[ytBadgeShapeText="Members only" i]', '[ytBadgeShapeText="Üyelere özel" i]',
+    MEMBERSHIP_BADGE_MARKERS
   ].join(",");
   const isMembersOnlyLabel = globalThis.YTMH.isMembersOnlyLabel;
 
@@ -41,7 +42,7 @@
     let enabled = false;
     const style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = ":is(" + CONTENT_SELECTOR + ") :is(ytd-rich-item-renderer,ytd-video-renderer,ytd-grid-video-renderer,ytd-compact-video-renderer,yt-lockup-view-model,.yt-lockup-view-model--wrapper):has(" + MEMBERSHIP_BADGE_MARKERS + "){display:none!important}\n" + ":is(" + CONTENT_SELECTOR + ") ." + HIDDEN_CLASS + "{display:none!important}";
+    style.textContent = ":is(" + CONTENT_SELECTOR + ") ." + HIDDEN_CLASS + "{display:none!important}";
 
     function cardFor(element) {
       const lockup = element.closest("yt-lockup-view-model");
@@ -106,7 +107,7 @@
           if (!target) continue;
           if (record.type === "attributes") {
             const card = cardFor(target);
-            if (target.matches(BADGE_SELECTOR) || target.closest(BADGE_SELECTOR) ||
+            if (record.attributeName === "hidden" || target.matches(BADGE_SELECTOR) || target.closest(BADGE_SELECTOR) ||
                 card?.classList.contains(HIDDEN_CLASS)) {
               if (card) cards.add(card);
               collectCards(target, cards);
@@ -127,7 +128,7 @@
       });
       observer.observe(content, {
         childList: true, subtree: true, characterData: true,
-        attributes: true, attributeFilter: ["class", "aria-label", "aria-description", "data-tooltip-text", "title", "hidden"]
+        attributes: true, attributeFilter: ["class", "aria-label", "aria-description", "data-tooltip-text", "title", "hidden", "ytbadgeshapetext", "d"]
       });
       scanAll();
     }

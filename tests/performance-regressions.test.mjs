@@ -10,13 +10,13 @@ test("blacklist handles newly inserted renderers incrementally", async () => {
   assert.ok(source.includes("function scanAdded(root)"));
   assert.ok(source.includes('style.textContent="["+BLOCKED+"]{display:none!important;}"'));
   assert.ok(!source.includes('style.textContent="["+BLOCKED+"=true]'));
-  assert.ok(source.includes("for(const node of record.addedNodes)"));
+  assert.ok(source.includes("for (const node of record.addedNodes)"));
   assert.ok(source.includes("scanNode(item)"));
-  assert.ok(source.includes("if(!name&&!handle&&!channelId)return"));
+  assert.match(source, /if\s*\(!name\s*&&\s*!handle\s*&&\s*!channelId\)\s*\{\s*node\.removeAttribute\(BLOCKED\)/);
   assert.ok(source.includes("function getChannelId(node,userEl)"));
-  assert.ok(source.includes('attributeFilter:["href","channel-id","data-channel-id"]'));
-  assert.ok(source.includes('attributes:true,attributeFilter:["href","channel-id","data-channel-id"]'));
-  assert.ok(source.includes("matches(name,handle,channelId)"));
+  assert.ok(source.includes('attributeFilter: ["href", "channel-id", "data-channel-id"]'));
+  assert.match(source, /attributes: true,\s+attributeFilter:/);
+  assert.ok(source.includes("matches(name, handle, channelId)"));
   new vm.Script(source);
 });
 

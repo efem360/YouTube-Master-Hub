@@ -142,7 +142,7 @@ test("content-control and view categories are ordered in the panel", async () =>
 test("blacklist matches channel handles and does not globally hide Shorts", async () => {
   const source = await read("src/modules/blacklist-manager.js");
   assert.ok(source.includes('matches(name,handle="",channelId="")'));
-  assert.ok(source.includes('matches(name,handle,channelId)&&(!isShort||config.hideShorts)'));
+  assert.ok(source.replace(/\s+/g, "").includes('matches(name,handle,channelId)&&(!isShort||config.hideShorts)'));
   assert.ok(!source.includes("ytd-reel-shelf-renderer,ytd-rich-section-renderer"));
   assert.ok(panel.includes("Karalistedeki kanalların Shorts'larını gizle"));
 });

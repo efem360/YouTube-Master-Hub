@@ -3,6 +3,24 @@
   globalThis.YTMH = globalThis.YTMH || {};
   globalThis.YTMH.version = "0.1.0-dev.56";
 
+  function compareVersions(left, right) {
+    const parse = version => {
+      if (typeof version !== "string") return null;
+      const match = /^(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+))?$/.exec(version);
+      if (!match) return null;
+      const parts = [Number(match[1]), Number(match[2]), Number(match[3]), Number(match[4] ?? Number.MAX_SAFE_INTEGER)];
+      return parts.every(Number.isSafeInteger) ? parts : null;
+    };
+    const a = parse(left), b = parse(right);
+    if (!a || !b) return null;
+    for (let i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return Math.sign(a[i] - b[i]);
+    }
+    return 0;
+  }
+
+  globalThis.YTMH.compareVersions = compareVersions;
+
   // Counts observers created in this extension content-script world only.
   const NativeMutationObserver = globalThis.MutationObserver;
   const observerStates = new WeakMap();

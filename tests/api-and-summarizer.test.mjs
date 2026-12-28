@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
 const storage = await readFile(new URL("../src/shared/storage.js", import.meta.url), "utf8");
-const summarizer = await readFile(new URL("../sources/efem360 YouTube Otomatik Özetleyici.js", import.meta.url), "utf8");
+const sourceGuide = await readFile(new URL("../docs/SOURCES.md", import.meta.url), "utf8");
 const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
 const chrome = JSON.parse(await readFile(new URL("../manifest.chrome.json", import.meta.url), "utf8"));
 const firefox = JSON.parse(await readFile(new URL("../manifest.firefox.json", import.meta.url), "utf8"));
@@ -25,13 +25,8 @@ test("API key access is centralized in extension storage", () => {
   assert.match(storage, /area\.remove\("settings\.apiKey"\)/);
 });
 
-test("Auto Summarizer source recognizes Turkish Ask and summary controls", () => {
-  assert.match(summarizer, /Yapay zekaya sor/);
-  assert.match(summarizer, /Soru sor/);
-  assert.match(summarizer, /Videoyu özetle/);
-  assert.match(summarizer, /lang\.startsWith\('tr'\)/);
-  assert.match(summarizer, /labelTexts\(el\)\.some/);
-  assert.doesNotMatch(summarizer, /isChipLike\(el\) && SUM_NORMS/);
+test("standalone source verification belongs to the external userscript project", () => {
+  assert.match(sourceGuide, /github\.com\/efem360\/Tampermonkey-Scripts\/tree\/main\/YouTube/);
 });
 
 test("Auto Summarizer remains unregistered until browser acceptance", () => {
@@ -39,9 +34,4 @@ test("Auto Summarizer remains unregistered until browser acceptance", () => {
   for (const manifest of [chrome, firefox]) {
     assert.doesNotMatch(manifest.content_scripts.flatMap(item => item.js).join("\n"), /auto-summarizer|auto-summary/);
   }
-});
-
-test("Auto Summarizer source parses without executing it", () => {
-  const source = summarizer.replace(/^\/\/ ==UserScript==[\s\S]*?^\/\/ ==\/UserScript==\s*/m, "");
-  assert.doesNotThrow(() => new Function(source));
 });
