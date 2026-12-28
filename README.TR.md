@@ -109,6 +109,30 @@ Tam özellik listesi ve her modülün doğrulama durumu: [MODULES.tr.md](./docs/
 
 [Firefox mağazasındaki panel görünümü](https://addons.mozilla.org/addon/youtube-master-hub/) · **Özellikler** sekmesinde bir bölüm başlığına tıklayarak ayarlarını açın. Sık kullandığınız özellikleri yıldız simgesiyle sabitleyin.
 
+### Güncel panelden ekran görüntüleri
+
+0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekildi. Görüntüye tıklayarak tam boy açabilirsin.
+
+<table>
+<tbody>
+<tr>
+<td width="33%" valign="top">
+<a href="./docs/screenshots/panel-overview.png"><img src="./docs/screenshots/panel-overview.png" width="290" alt="Özellikler paneli ve açık oynatıcı kategorisi"></a>
+<p><strong>Özellikler paneli ve açık oynatıcı kategorisi</strong></p>
+</td>
+<td width="33%" valign="top">
+<a href="./docs/screenshots/playback-module.png"><img src="./docs/screenshots/playback-module.png" width="290" alt="Sabitlenmiş ve etkin hız kontrol modülü"></a>
+<p><strong>Sabitlenmiş ve etkin hız kontrol modülü</strong></p>
+</td>
+<td width="33%" valign="top">
+<a href="./docs/screenshots/settings-and-backup.png"><img src="./docs/screenshots/settings-and-backup.png" width="290" alt="Diğer sekmesi ve ayar yedekleme seçenekleri"></a>
+<p><strong>Diğer sekmesi ve ayar yedekleme seçenekleri</strong></p>
+</td>
+</tr>
+</tbody>
+</table>
+
+
 <a id="installation"></a>
 
 ## Kurulum
