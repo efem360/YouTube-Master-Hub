@@ -109,6 +109,30 @@ Full feature inventory and individual acceptance status: [MODULES.md](./docs/MOD
 
 [Panel preview on Firefox Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · In the **Features** tab, select a category to expand its settings. Use the star to pin frequently used controls.
 
+### Current panel screenshots
+
+Captured from the 0.1.0-dev.57 source on a local Chromium test page. Select an image to open it at full size.
+
+<table>
+<tbody>
+<tr>
+<td width="33%" valign="top">
+<a href="./docs/screenshots/panel-overview.png"><img src="./docs/screenshots/panel-overview.png" width="290" alt="Features panel with the Playback category expanded"></a>
+<p><strong>Features panel with the Playback category expanded</strong></p>
+</td>
+<td width="33%" valign="top">
+<a href="./docs/screenshots/playback-module.png"><img src="./docs/screenshots/playback-module.png" width="290" alt="Pinned and enabled playback speed module"></a>
+<p><strong>Pinned and enabled playback speed module</strong></p>
+</td>
+<td width="33%" valign="top">
+<a href="./docs/screenshots/settings-and-backup.png"><img src="./docs/screenshots/settings-and-backup.png" width="290" alt="Other tab with the settings backup section expanded"></a>
+<p><strong>Other tab with the settings backup section expanded</strong></p>
+</td>
+</tr>
+</tbody>
+</table>
+
+
 <a id="installation"></a>
 
 ## Installation
