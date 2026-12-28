@@ -185,3 +185,34 @@ test("Blacklist module is grouped under content control and the empty privacy ca
   assert.match(blacklist, /category:"İçerik kontrolü"/);
   assert.doesNotMatch(panel, /"Güvenlik ve Gizlilik"/);
 });
+
+test("clearing an active wallpaper removes its stylesheet and SPA navigation keeps it removed", async () => {
+  const classes = new Set();
+  const style = { isConnected: false, remove() { this.isConnected = false; } };
+  const document = Object.assign(new EventTarget(), {
+    documentElement: { classList: { add: value => classes.add(value), remove: value => classes.delete(value) } },
+    head: { append(element) { element.isConnected = true; } },
+    createElement: () => style
+  });
+  const window = new EventTarget();
+  let scheduledApply;
+  const context = vm.createContext({
+    YTMH: {}, document, window,
+    requestAnimationFrame(callback) { scheduledApply = callback; return 1; }
+  });
+  vm.runInContext(await read("src/modules/custom-wallpaper.js"), context);
+  const image = "data:image/png;base64,AA==";
+  const module = context.YTMH.createCustomWallpaperModule({
+    get: async () => image, set: async () => {}
+  });
+
+  await module.loadSettings();
+  module.start();
+  assert.equal(style.isConnected, true);
+  document.dispatchEvent(new Event("yt-navigate-finish"));
+  await module.setSetting("imageDataUrl", "");
+  scheduledApply();
+  assert.equal(style.isConnected, false);
+  assert.equal(classes.size, 0);
+  assert.equal(module.canEnable(), false);
+});

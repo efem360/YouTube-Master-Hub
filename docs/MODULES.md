@@ -14,6 +14,8 @@
 | Tabbed watch layout | After SPA navigation replaces comments, the tab shows only the new thread. Disabling the module restores the new thread to its original location. |
 | Comments on the side | A new thread replaces the old one when YouTube reuses the columns. Responsive layout changes and stopping while an update is queued were also checked. |
 | Shorts auto-skip | A finished background reel does not trigger a skip when an active reel is present. A pending skip from a previous video is ignored after manual navigation. Both checks passed in an automated simulated player. |
+| Automatic like | A disabled like button leaves the counter untouched and can be retried when enabled. The simulated player test also verified the threshold, one click per video, and counter reset. |
+| Custom wallpaper | Clearing the image while the module is active removes its stylesheet immediately. A queued navigation update leaves the wallpaper removed. Verified with a simulated page. |
 
 The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
 

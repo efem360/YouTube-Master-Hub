@@ -137,3 +137,46 @@ test("panel collapses category content, leaves pinned section open and keeps onl
   assert.doesNotMatch(panel, /Kullanıcı Kimliğini Kopyala/);
   assert.doesNotMatch(panel, /addShortcut\("Abonelikler"/);
 });
+
+test("automatic like waits for an enabled button and never counts a stale video event", async () => {
+  const video = Object.assign(new EventTarget(), {
+    isConnected: true, currentTime: 40, duration: 100
+  });
+  const location = { href: "https://www.youtube.com/watch?v=first" };
+  let clicks = 0;
+  const button = {
+    disabled: true,
+    getAttribute: () => null,
+    closest: () => null,
+    click: () => clicks++
+  };
+  const document = Object.assign(new EventTarget(), {
+    querySelector: selector => selector.startsWith("#movie_player") ? video : null,
+    querySelectorAll: () => [button]
+  });
+  const saved = new Map();
+  const context = vm.createContext({ YTMH: {}, document, location, URL });
+  vm.runInContext(await read("src/modules/auto-like-at-progress.js"), context);
+  const module = context.YTMH.createAutoLikeAtProgressModule({
+    set: async (key, value) => saved.set(key, value)
+  });
+
+  module.start();
+  video.dispatchEvent(new Event("timeupdate"));
+  assert.equal(clicks, 0);
+  video.currentTime = 50;
+  video.dispatchEvent(new Event("timeupdate"));
+  assert.equal(clicks, 0);
+  assert.equal(saved.size, 0);
+  button.disabled = false;
+  video.dispatchEvent(new Event("timeupdate"));
+  video.dispatchEvent(new Event("timeupdate"));
+  assert.equal(clicks, 1);
+  assert.equal(saved.get("autoLikeAtProgress.total"), 1);
+  await module.setSetting("resetTotal");
+  assert.equal(saved.get("autoLikeAtProgress.total"), 0);
+  location.href = "https://www.youtube.com/watch?v=second";
+  video.dispatchEvent(new Event("timeupdate"));
+  assert.equal(clicks, 1);
+  module.stop();
+});
