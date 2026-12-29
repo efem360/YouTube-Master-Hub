@@ -436,27 +436,77 @@ test("Redux search Shorts filter follows current card identity without hiding or
   assert.doesNotMatch(source,/function hideShortsInSearch\(|waitForElement\([^\n]*hideShortsInSearch/);
 });
 
-test("Redux ambient observer restores owned background and disconnects across light theme and watch route replacement", async()=>{
+async function createReduxAmbientFixture() {
   const vm = await import("node:vm");
   const source=await read("src/modules/youtube-redux.js");
   const start=source.indexOf("function adjustAmbient() {"),end=source.indexOf("\nfunction main()",start);
-  let value="rgb(24, 24, 24)",priority="important",dark=true;
-  const root={hasAttribute:()=>dark,style:{getPropertyValue:()=>value,getPropertyPriority:()=>priority,setProperty(_key,v,p=""){value=v;priority=p},removeProperty(){value="";priority=""}}};
-  let node={isConnected:true,children:false,hasChildNodes(){return this.children}};
+  let value="rgb(24, 24, 24)",priority="important",dark=true,queries=0;
+  const root={hasAttribute:()=>dark,isConnected:true,style:{getPropertyValue:()=>value,getPropertyPriority:()=>priority,setProperty(_key,v,p=""){value=v;priority=p},removeProperty(){value="";priority=""}}};
+  const makeNode=(children=false)=>({isConnected:true,children,nodeType:1,hasChildNodes(){return this.children},closest(){return null},matches:()=>true,querySelector:()=>null,contains:()=>false});
+  let node=makeNode();
+  const makeWatch=()=>({isConnected:true,parentElement:root,querySelector:()=>node,nodeType:1,matches:()=>true,contains:()=>false});
+  let watch=makeWatch();
   const observers=[];
   class MutationObserver {
-    constructor(callback){this.callback=callback;this.disconnected=false;observers.push(this)}
-    observe(){}
-    disconnect(){this.disconnected=true}
+    constructor(callback){this.callback=callback;this.disconnected=false;this.targets=new Map();observers.push(this)}
+    observe(target,options){this.disconnected=false;this.targets.set(target,options)}
+    disconnect(){this.disconnected=true;this.targets.clear()}
   }
-  const context=vm.createContext({document:{documentElement:root,querySelector:()=>node},MutationObserver});
+  const context=vm.createContext({document:{documentElement:root,querySelector:()=>{queries++;return watch}},MutationObserver});
   vm.runInContext("let cinematicsObserver=null;let intervalsArray=[];"+source.slice(start,end)+"\nglobalThis.adjust=adjustAmbient;globalThis.cleanup=()=>{while(intervalsArray.length) intervalsArray.pop()()};",context);
-  context.adjust();node.children=true;observers[0].callback();assert.equal(value,"transparent");
-  dark=false;observers[0].callback();assert.equal(value,"rgb(24, 24, 24)");assert.equal(priority,"important");
-  dark=true;observers[0].callback();assert.equal(value,"transparent");
-  context.cleanup();assert.equal(observers[0].disconnected,true);assert.equal(value,"rgb(24, 24, 24)");
-  node={isConnected:true,children:true,hasChildNodes(){return this.children}};
-  context.adjust();assert.equal(observers.length,2);assert.equal(value,"transparent");
-  node.children=false;observers[1].callback();assert.equal(value,"rgb(24, 24, 24)");
-  context.cleanup();
+  const fire=(record)=>observers.at(-1).callback([record]);
+  return {source,root,context,observers,fire,makeNode,makeWatch,
+    get node(){return node},set node(next){node=next},get watch(){return watch},set watch(next){watch=next},
+    set dark(next){dark=next},get value(){return value},get priority(){return priority},get queries(){return queries}};
+}
+
+test("Redux ambient observer restores owned background and disconnects across light theme and watch route replacement", async()=>{
+  const f=await createReduxAmbientFixture();
+  const childChange=()=>f.fire({type:"childList",target:f.node,addedNodes:[],removedNodes:[]});
+  const themeChange=()=>f.fire({type:"attributes",target:f.root});
+  f.context.adjust();f.node.children=true;childChange();assert.equal(f.value,"transparent");
+  f.dark=false;themeChange();assert.equal(f.value,"rgb(24, 24, 24)");assert.equal(f.priority,"important");
+  f.dark=true;themeChange();assert.equal(f.value,"transparent");
+  f.context.cleanup();assert.equal(f.observers[0].disconnected,true);assert.equal(f.value,"rgb(24, 24, 24)");
+  f.node=f.makeNode(true);
+  f.context.adjust();assert.equal(f.observers.length,2);assert.equal(f.value,"transparent");
+  f.node.children=false;childChange();assert.equal(f.value,"rgb(24, 24, 24)");
+  f.context.cleanup();
+});
+
+test("Redux ambient rebinds on same-URL cinematics and watch root replacement without losing native priority", async()=>{
+  const f=await createReduxAmbientFixture();
+  f.node.children=true;
+  f.context.adjust();
+  assert.equal(f.value,"transparent");
+  const old=f.node;old.isConnected=false;f.node=f.makeNode(false);
+  f.fire({type:"childList",target:f.watch,addedNodes:[f.node],removedNodes:[old]});
+  assert.equal(f.value,"rgb(24, 24, 24)");assert.equal(f.priority,"important");
+  f.node.children=true;
+  f.fire({type:"childList",target:f.node,addedNodes:[],removedNodes:[]});
+  assert.equal(f.value,"transparent");
+  const retired=f.watch;retired.isConnected=false;f.node.isConnected=false;
+  f.watch=f.makeWatch();f.node=f.makeNode(true);
+  f.fire({type:"childList",target:f.root,addedNodes:[f.watch],removedNodes:[retired]});
+  assert.ok(f.observers[0].targets.has(f.watch));assert.ok(!f.observers[0].targets.has(retired));
+  f.node.children=false;f.fire({type:"childList",target:f.node,addedNodes:[],removedNodes:[]});
+  assert.equal(f.value,"rgb(24, 24, 24)");
+  f.context.cleanup();
+});
+
+test("Redux ambient ignores unrelated scoped mutations and has no deferred watch discovery callback", async()=>{
+  const f=await createReduxAmbientFixture();
+  f.context.adjust();
+  const queries=f.queries;
+  const added={nodeType:1,contains:()=>false,matches:()=>false,querySelector:()=>null};
+  f.fire({type:"childList",target:f.watch,addedNodes:[added],removedNodes:[]});
+  assert.equal(f.queries,queries);
+  f.node.children=true;
+  f.fire({type:"childList",target:f.node,addedNodes:[added],removedNodes:[]});
+  assert.equal(f.value,"transparent");assert.equal(f.queries,queries);
+  f.dark=false;f.fire({type:"attributes",target:f.root});
+  assert.equal(f.value,"rgb(24, 24, 24)");assert.equal(f.queries,queries);
+  assert.doesNotMatch(f.source,/waitForElement\(['"]#cinematics['"]/);
+  assert.match(f.source,/!reduxSettings\.ignoreAmbientAdjustment && pageLocation === PAGE_LOCATION\.Video\) \{\s*adjustAmbient\(\)/);
+  f.context.cleanup();
 });

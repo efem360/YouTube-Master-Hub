@@ -3964,11 +3964,14 @@ function redirectShorts() {
 
 function adjustAmbient() {
 	if (cinematicsObserver) return;
-	const cinematics = document.querySelector('#cinematics');
 	const root = document.documentElement;
-	if (!cinematics || !root) return;
+	if (!root) return;
 	const property = '--redux-spec-general-background-a';
+	const discoverySelector = '#cinematics, ytd-watch-flexy';
 	let previous = null;
+	let cinematics = null;
+	let scope = null;
+	let ancestors = [];
 	const restore = () => {
 		if (!previous) return;
 		if (root.style.getPropertyValue(property) === 'transparent' && !root.style.getPropertyPriority(property)) {
@@ -3978,7 +3981,7 @@ function adjustAmbient() {
 		previous = null;
 	};
 	const update = () => {
-		if (!root.hasAttribute('dark') || !cinematics.isConnected || !cinematics.hasChildNodes()) {
+		if (!root.hasAttribute('dark') || !cinematics?.isConnected || !cinematics.hasChildNodes()) {
 			restore();
 			return;
 		}
@@ -3987,16 +3990,50 @@ function adjustAmbient() {
 			root.style.setProperty(property, 'transparent');
 		}
 	};
-	const observer = new MutationObserver(update);
+
+	// Watch the current video subtree and direct ancestor children, rather
+	// than all document mutations. A removed watch root falls back to its
+	// page manager until the next renderer arrives, even at the same URL.
+	const sync = () => {
+		const watch = document.querySelector('ytd-watch-flexy:not([hidden])');
+		const nextScope = watch || document.querySelector('#page-manager') ||
+			document.querySelector('ytd-app') || document.body || root;
+		const nextAncestors = [];
+		for (let node = nextScope.parentElement; node && node !== root; node = node.parentElement) nextAncestors.push(node);
+		if (nextScope !== scope || nextAncestors.length !== ancestors.length ||
+			nextAncestors.some((node, index) => node !== ancestors[index])) {
+			observer.disconnect();
+			scope = nextScope;
+			ancestors = nextAncestors;
+			observer.observe(root, { childList: true, subtree: scope === root, attributes: true, attributeFilter: scope === root ? ['dark', 'hidden'] : ['dark'] });
+			if (scope !== root) observer.observe(scope, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+			for (const node of ancestors) observer.observe(node, { childList: true });
+		}
+		const next = scope.querySelector('#cinematics');
+		cinematics = next && !next.closest('ytd-watch-flexy[hidden]') ? next : null;
+		update();
+	};
+	const observer = new MutationObserver(records => {
+		// Unrelated render mutations do not trigger a fresh document lookup.
+		if (!scope?.isConnected || (cinematics && !cinematics.isConnected) ||
+			records.some(record => record.type === 'attributes'
+				? record.target !== root && record.target.matches('ytd-watch-flexy')
+				: [...record.addedNodes, ...record.removedNodes].some(node =>
+					node.nodeType === 1 && (node === scope || node.contains(scope) ||
+						node.matches(discoverySelector) || node.querySelector(discoverySelector))))) {
+			sync();
+		} else if (records.some(record => record.target === cinematics ||
+			(record.type === 'attributes' && record.target === root))) {
+			update();
+		}
+	});
 	cinematicsObserver = observer;
-	observer.observe(cinematics, { childList: true });
-	observer.observe(root, { attributes: true, attributeFilter: ['dark'] });
 	intervalsArray.push(() => {
 		observer.disconnect();
 		if (cinematicsObserver === observer) cinematicsObserver = null;
 		restore();
 	});
-	update();
+	sync();
 }
 
 function main() {
@@ -4082,7 +4119,7 @@ function main() {
 		redirectShorts();
 	}
 	if (!reduxSettings.ignoreAmbientAdjustment && pageLocation === PAGE_LOCATION.Video) {
-		waitForElement('#cinematics', 10, adjustAmbient);
+		adjustAmbient();
 	}
 }
 
