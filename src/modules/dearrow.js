@@ -71,7 +71,7 @@
     const cache = new Map();
     const pending = new Map();
     const tracked = new Set();
-    let trackedByCard = new WeakMap();
+    const trackedByCard = new WeakMap();
     const requestQueue = [];
     let activeRequests = 0;
     const MAX_CONCURRENT_REQUESTS = 3;
@@ -497,10 +497,13 @@
     }
 
     let cardRequests = new WeakMap();
+    const pendingRoots = new Set();
 
     async function applyToCard(card, forcedId = "") {
       if (!enabled || !card?.isConnected) return;
       const id = forcedId || getCardVideoId(card);
+      const trackedItem = trackedByCard.get(card);
+      if (trackedItem && trackedItem.record.videoId !== id) restoreCard(trackedItem, true);
       if (!id || cardRequests.get(card)?.id === id) return;
       const request = { id };
       cardRequests.set(card, request);
@@ -598,12 +601,16 @@
     }
 
     function scheduleNodes(nodes) {
-      if (!enabled || frame !== null) return;
-      const roots = [...nodes].filter(node => node?.nodeType === Node.ELEMENT_NODE);
+      if (!enabled) return;
+      for (const node of nodes) if (node?.nodeType === Node.ELEMENT_NODE) pendingRoots.add(node);
+      if (frame !== null || !pendingRoots.size) return;
       frame = requestAnimationFrame(() => {
         frame = null;
+        const roots = [...pendingRoots];
+        pendingRoots.clear();
         const cards = new Set();
         for (const root of roots) {
+          if (!root.isConnected) continue;
           for (const card of collectCards(root)) cards.add(card);
           const card = root.closest?.(CARD_SELECTOR);
           if (card) cards.add(card);
@@ -825,13 +832,14 @@
     }
 
     function attachObserver() {
-      const root = document.querySelector("#contents, ytd-watch-flexy #columns, ytd-app") || document.body;
+      const root = document.querySelector("ytd-app") || document.body;
       if (!root || root === observedRoot) return;
       observer?.disconnect();
       observedRoot = root;
       observer = new MutationObserver(records => {
         const added = [];
         for (const record of records) {
+          if (record.type === "attributes" && record.target.closest(CARD_SELECTOR)) added.push(record.target);
           for (const node of record.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) added.push(node);
         }
         if (added.length) scheduleNodes(added);
@@ -840,28 +848,35 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["src", "srcset"]
+        attributeFilter: ["src", "srcset", "href"]
       });
     }
 
-    function restoreAll() {
-      trackedByCard = new WeakMap();
-      cardRequests = new WeakMap();
-      for (const item of tracked) {
-        const { card, titleElement, imageElement, record } = item;
-        if (titleElement?.isConnected && record.originalTitle !== null) { titleElement.textContent = record.originalTitle; delete titleElement.dataset.ytmhDeArrowApplied; delete titleElement.dataset.ytmhDeArrowOriginal; }
-        restoreOriginalThumbnail(imageElement?.isConnected ? imageElement : null, record);
-        if (imageElement?.isConnected) {
-          delete imageElement.dataset.ytmhDeArrowApplied;
-          delete imageElement.dataset.ytmhDeArrowOriginal;
-          delete imageElement.dataset.ytmhDeArrowRequest;
+    function restoreCard(item, recycled = false) {
+      const { card, titleElement, imageElement, record } = item;
+      if (titleElement?.isConnected && record.originalTitle !== null) {
+        if (!recycled || titleElement.textContent === record.customTitle) {
+          titleElement.textContent = record.originalTitle;
         }
-        record.button?.remove();
-        if (card?.isConnected) {
-          delete card.dataset.ytmhDeArrowId;
-        }
+        delete titleElement.dataset.ytmhDeArrowApplied;
+        delete titleElement.dataset.ytmhDeArrowOriginal;
       }
-      tracked.clear();
+      const currentImage = imageElement?.getAttribute("src");
+      const ownsImage = currentImage && (currentImage === record.customObjectUrl || currentImage === record.fallbackImageUrl);
+      restoreOriginalThumbnail(imageElement?.isConnected && (!recycled || ownsImage) ? imageElement : null, record);
+      if (imageElement?.isConnected) {
+        delete imageElement.dataset.ytmhDeArrowApplied;
+        delete imageElement.dataset.ytmhDeArrowOriginal;
+        delete imageElement.dataset.ytmhDeArrowRequest;
+      }
+      record.button?.remove();
+      trackedByCard.delete(card);
+      tracked.delete(item);
+    }
+
+    function restoreAll() {
+      cardRequests = new WeakMap();
+      for (const item of tracked) restoreCard(item);
     }
 
     async function loadSettings() {
@@ -930,6 +945,7 @@
       clearQueuedRequests();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
+      pendingRoots.clear();
       restoreAll();
       removeSubmissionControls();
     }
