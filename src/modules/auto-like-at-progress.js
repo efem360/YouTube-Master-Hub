@@ -8,6 +8,8 @@
     let totalLikes = 0;
     let video = null;
     let videoId = "";
+    let awaitingMedia = false;
+    let mediaSource = "";
     const handledVideoIds = new Set();
     let timeUpdateHandler = null;
     let endedHandler = null;
@@ -84,6 +86,12 @@
 
     function checkProgress() {
       if (!enabled || !video || !video.isConnected || !video.duration || !Number.isFinite(video.duration)) return;
+      if (awaitingMedia) {
+        const source = video.currentSrc || video.src || "";
+        if (source === mediaSource) return;
+        awaitingMedia = false;
+      }
+      mediaSource = video.currentSrc || video.src || "";
       addProgressMarker();
       const current = (video.currentTime / video.duration) * 100;
       if (current >= Number(percent) || video.ended) void performLike();
@@ -94,6 +102,8 @@
       video.removeEventListener("timeupdate", timeUpdateHandler);
       video.removeEventListener("ended", endedHandler);
       video = null;
+      awaitingMedia = false;
+      mediaSource = "";
       removeProgressMarker();
     }
 
@@ -102,12 +112,20 @@
       const nextId = getVideoId();
       const nextVideo = document.querySelector("#movie_player video, #shorts-player video, video.html5-main-video");
       if (event?.type === "loadedmetadata" && event.target !== nextVideo) return;
+      const changedId = videoId && videoId !== nextId;
       videoId = nextId;
       if (!nextVideo) {
         unbindVideo();
         return;
       }
       if (nextVideo === video) {
+        // SPA URL can change while the previous video is still at its end.
+        // New ID alone never proves that its media is currently playing.
+        if (changedId) awaitingMedia = true;
+        // MSE may reuse a blob source and the same element. Only accept
+        // same-source metadata once playback actually reset below the threshold.
+        if (event?.type === "loadedmetadata" && Number.isFinite(video.duration) &&
+            video.duration > 0 && video.currentTime / video.duration * 100 < Number(percent)) awaitingMedia = false;
         checkProgress();
         return;
       }
