@@ -27,6 +27,6 @@ jobs:
           npm run build:chrome
           python3 -m venv /tmp/ytmh-venv
           /tmp/ytmh-venv/bin/pip install playwright
-          /tmp/ytmh-venv/bin/playwright install --with-deps chromium
+          /tmp/ytmh-venv/bin/playwright install chromium
       - name: Exercise dev.57 against real YouTube pages
         run: /tmp/ytmh-venv/bin/python .github/ytmh-live-browser.py

@@ -1,6 +1,7 @@
 from pathlib import Path
+import re
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, TimeoutError
+from playwright.sync_api import sync_playwright, TimeoutError, expect
 
 extension = str(Path("dist/chrome").resolve())
 with TemporaryDirectory() as profile, sync_playwright() as pw:
@@ -65,12 +66,12 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         for tab in (first, second):
             tab.locator("#ytmh-hide-masthead-style").wait_for(state="attached")
             tab.mouse.move(50, 300)
-            tab.wait_for_function("getComputedStyle(document.querySelector('#masthead-container')).opacity === '0'")
+            expect(tab.locator("#masthead-container")).to_have_css("opacity", "0", timeout=5000)
         first.locator("#masthead-container").hover(position={"x": 20, "y": 20})
-        first.wait_for_function("getComputedStyle(document.querySelector('#masthead-container')).opacity === '1'")
+        expect(first.locator("#masthead-container")).to_have_css("opacity", "1", timeout=5000)
         first.mouse.move(50, 300)
         first.evaluate("document.querySelector('#masthead-container a[href]').focus()")
-        first.wait_for_function("getComputedStyle(document.querySelector('#masthead-container')).opacity === '1'")
+        expect(first.locator("#masthead-container")).to_have_css("opacity", "1", timeout=5000)
         set_preferences({"module.hide-masthead.enabled": False})
         for tab in (first, second):
             tab.locator("#ytmh-hide-masthead-style").wait_for(state="detached")
@@ -80,9 +81,9 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         original = first.locator('link[rel~="icon"]').first.get_attribute("href")
         set_preferences({"module.youtube-logo-style.enabled": True, "module.youtube-logo-style.favicon": "1"})
         first.reload(wait_until="domcontentloaded")
-        first.wait_for_function("Array.from(document.querySelectorAll('link[rel~=icon]')).some(l => l.href.endsWith('favicon1.ico'))")
+        expect(first.locator('link[rel~="icon"]').first).to_have_attribute("href", re.compile(r"favicon1\.ico$"), timeout=5000)
         set_preferences({"module.youtube-logo-style.enabled": False})
-        first.wait_for_function("Array.from(document.querySelectorAll('link[rel~=icon]')).every(l => !l.href.endsWith('favicon1.ico'))")
+        expect(first.locator('link[rel~="icon"]').first).to_have_attribute("href", original, timeout=5000)
         assert first.locator('link[rel~="icon"]').first.get_attribute("href") == original, "original favicon did not return"
 
     check("Masthead mouse, keyboard focus, narrow and wide pages, cross-tab synchronization and teardown", masthead_sync)
