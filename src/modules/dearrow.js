@@ -71,7 +71,7 @@
     const cache = new Map();
     const pending = new Map();
     const tracked = new Set();
-    const trackedByCard = new WeakMap();
+    let trackedByCard = new WeakMap();
     const requestQueue = [];
     let activeRequests = 0;
     const MAX_CONCURRENT_REQUESTS = 3;
@@ -445,7 +445,8 @@
       }
     }
 
-    function addOriginalToggle(parent, titleElement, imageElement, record, titleLink = null) {
+    function addOriginalToggle(parent, item, titleLink = null) {
+      const { record } = item;
       if (!parent || record.button?.isConnected) return;
       const button = document.createElement("button");
       button.type = "button";
@@ -457,6 +458,7 @@
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
+        const { titleElement, imageElement } = item;
         record.originalShown = !record.originalShown;
         if (!record.originalShown) { record.customUnavailable = false; record.thumbnailRetryCount = 0; }
         if (titleElement && record.originalTitle !== null) {
@@ -513,7 +515,10 @@
       } finally {
         if (cardRequests.get(card) === request) cardRequests.delete(card);
       }
-      const titleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
+      const titleElement = forcedId
+        ? card.querySelector("#title h1 yt-formatted-string, h1.ytd-watch-metadata yt-formatted-string") ||
+          card.querySelector("#title h1, h1.ytd-watch-metadata")
+        : (card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR));
       // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
       const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
       const previousItem = trackedByCard.get(card);
@@ -545,29 +550,32 @@
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
           imageElement.dataset.ytmhDeArrowApplied = id;
-          setCommunityThumbnail(imageElement, record);
           imageElement.dataset.ytmhDeArrowFallback = "";
           changed = true;
         }
       }
 
       if (changed) {
-        const previous = [...tracked].find(item => item.card === card && item.titleElement === titleElement);
+        const updateThumbnail = Boolean(record.originalImage);
+        const previous = previousItem?.record.videoId === id ? previousItem : null;
         if (previous) {
           if (record.originalImage) {
+            if (previous.imageElement !== imageElement) restoreOriginalThumbnail(previous.imageElement, previous.record);
             previous.record.originalImage = record.originalImage;
             previous.record.originalImageAttribute = record.originalImageAttribute;
             previous.record.originalSrcset = record.originalSrcset;
             previous.record.customImage = record.customImage;
             previous.imageElement = imageElement;
           }
-          if (record.originalTitle !== null && previous.record.originalTitle === null) {
+          if (record.originalTitle !== null) {
+            previous.titleElement = titleElement;
             previous.record.originalTitle = record.originalTitle;
             previous.record.customTitle = record.customTitle;
           }
           record = previous.record;
-        } else {
-          const item = { card, titleElement, imageElement, record };
+        }
+        const item = previous || { card, titleElement, imageElement, record };
+        if (!previous) {
           tracked.add(item);
           trackedByCard.set(card, item);
         }
@@ -576,7 +584,8 @@
           [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id && (anchor.matches("a#video-title,a#video-title-link,.yt-lockup-metadata-view-model__title a,.ytLockupMetadataViewModelTitle a") || anchor.closest("h3"))) ||
           [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id) || null;
         const parent = titleLink?.parentElement || titleElement?.parentElement || imageElement?.closest?.("a[href]")?.parentElement || card;
-        addOriginalToggle(parent, titleElement, imageElement, record, titleLink);
+        addOriginalToggle(parent, item, titleLink);
+        if (updateThumbnail) void setCommunityThumbnail(imageElement, record);
       }
     }
 
@@ -836,6 +845,7 @@
     }
 
     function restoreAll() {
+      trackedByCard = new WeakMap();
       cardRequests = new WeakMap();
       for (const item of tracked) {
         const { card, titleElement, imageElement, record } = item;
