@@ -6,7 +6,7 @@ This file records third-party software and service/data dependencies identified 
 
 ### YouTube-Enhancer — MIT
 
-The audio-track parsing/default-flag strategy in `src/modules/anti-translate.js` is identified in the source as adapted from YouTube-Enhancer.
+The audio-track parsing/default-flag strategy in `src/modules/anti-translate.js`, `src/page/anti-translate-bridge.js` is identified in the source as adapted from YouTube-Enhancer.
 
 Copyright (c) 2023 Nathaniel Farley
 

@@ -98,7 +98,8 @@
         "https://m.youtube.com/*"
       ],
       "js": [
-        "src/page/youtube-ad-response-filter.js"
+        "src/page/youtube-ad-response-filter.js",
+        "src/page/anti-translate-bridge.js"
       ],
       "run_at": "document_start",
       "all_frames": false,

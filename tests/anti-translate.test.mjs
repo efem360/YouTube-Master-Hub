@@ -31,7 +31,7 @@ test("Disabling one option restores only that option immediately", async () => {
 test("Anti-Translate scopes its active observer to the watch player", async () => {
   const source = await read("src/modules/anti-translate.js");
   assert.match(source, /document\.querySelector\("ytd-watch-flexy,[^"]*#shorts-player"\)/);
-  assert.match(source, /observer\.observe\(root, \{ childList: true, subtree: true \}\)/);
+  assert.match(source, /observer\.observe\(root, \{ childList: true, subtree: true, characterData: true/);
   assert.match(source, /rootObserver\.observe\(document\.documentElement, \{ childList: true, subtree: true \}\)/);
   assert.match(source, /if \(!hasActiveOption\(\) \|\| !videoId\(\)\)/);
 });

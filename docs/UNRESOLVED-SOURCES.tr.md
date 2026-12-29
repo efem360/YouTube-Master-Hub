@@ -13,7 +13,7 @@
 | Arka plan görseli | `Tampermonkey-Scripts/YouTube/efem360-YouTube-ControlPanel/incoming/efem360 Youtube Arka Planı Değiştir.js` | `i.hizliresim.com/qp4gsji.png` görseline başvuruyor; üretici ve yeniden kullanım hakları bilinmiyor. | Üreticiyi, kaynağı, lisansı/izni belirle; aksi halde görseli çıkar/dışla. |
 | Eklenti ikonları | `icons/` (21 dosya) | Commit yazarı metadata'sı özgün üretimi veya hakları tek başına kanıtlamaz. | Özgün yazarlığı doğrula veya lisans/izin edin; üçüncü taraf ikon seti varsa bildirimini kaydet. |
 | YouTube / Premium logo çizimleri | `src/modules/premium-style-logo.js` ve ilişkili varlıklar | Marka ve görsel hakları yazılım lisansından ayrıdır. | Resmi marka, değiştirilmiş çizim veya bağımsız tasarım olup olmadığını incele; kullanım ve ilişki/bağlılık izlenimi riskini belgele. |
-| Anti-Translate upstream eşlemesi | `src/modules/anti-translate.js` | Kaynakta YouTube-Enhancer MIT türevi ses parçası ayrıştırma/varsayılan işaret stratejisi belirtiliyor; kesin upstream dosya/sürüm kanıtı kaydedilmeli. | Upstream URL, sürüm ve uyarlanan kapsamı kaydet; paketteki MIT bildirimini koru. |
+| Anti-Translate upstream eşlemesi | `src/modules/anti-translate.js`, `src/page/anti-translate-bridge.js` | Kaynakta YouTube-Enhancer MIT türevi ses parçası ayrıştırma/varsayılan işaret stratejisi belirtiliyor; kesin upstream dosya/sürüm kanıtı kaydedilmeli. | Upstream URL, sürüm ve uyarlanan kapsamı kaydet; paketteki MIT bildirimini koru. |
 | DeArrow veri koşulları | DeArrow entegrasyonu/API kullanımı | SponsorBlock CC BY-NC-SA koşullarının DeArrow için de geçerli olduğu varsayılmamalı. | DeArrow güncel koşullarını ve atıf gerekliliklerini ayrıca doğrula. |
 
 ## İşleme kuralı

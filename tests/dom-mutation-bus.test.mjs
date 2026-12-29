@@ -197,3 +197,22 @@ test("opt-in removal subscribers reevaluate only the surviving renderer", () => 
   assert.equal(removals[0].type, "removed");
   assert.equal(removals[0].node, card);
 });
+
+test("DOM mutation bus reconfigures native observation only when the attribute union changes", () => {
+  const { root, bus } = loadBus();
+  const noop = () => {};
+  const stopFirst = bus.subscribe({ root, selector: ".card", attributes: ["href"], callback: noop });
+  const observer = FakeMutationObserver.instances[0];
+  assert.equal(observer.observeCalls.length, 1);
+  const stopSame = bus.subscribe({ root, selector: ".item", attributes: ["href"], callback: noop });
+  assert.equal(observer.observeCalls.length, 1, "same attribute union needs no re-observe");
+  stopSame();
+  assert.equal(observer.observeCalls.length, 1, "removing same-filter subscriber needs no re-observe");
+  const stopChanged = bus.subscribe({ root, selector: ".item", attributes: ["title"], callback: noop });
+  assert.equal(observer.observeCalls.length, 2, "expanded filter requires a re-observe");
+  assert.equal(JSON.stringify(observer.options.attributeFilter), JSON.stringify(["href","title"]));
+  stopChanged();
+  assert.equal(observer.observeCalls.length, 3, "shrinking filter requires a re-observe");
+  stopFirst();
+  assert.equal(observer.disconnected, true);
+});

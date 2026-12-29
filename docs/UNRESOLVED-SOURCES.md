@@ -13,7 +13,7 @@
 | Background image | `sources/incoming/efem360 Youtube Arka Planı Değiştir.js` | References `i.hizliresim.com/qp4gsji.png`; creator and reuse rights are unknown. | Establish creator, source and license/permission; otherwise remove/exclude the image. |
 | Extension icons | `icons/` (21 files) | Commit author metadata alone does not prove original creation or rights. | Confirm authorship or obtain asset licenses/permission; record any third-party icon set and notice. |
 | YouTube / Premium logo artwork | `src/modules/premium-style-logo.js` and related assets | Trademark and artwork rights are separate from software licensing. | Review whether assets are official marks, modified artwork or independently drawn; document permitted use and avoid implying affiliation. |
-| Anti-Translate upstream mapping | `src/modules/anti-translate.js` | Source identifies a YouTube-Enhancer MIT-derived audio-track parsing/default-flag strategy, but exact upstream file/revision evidence should be recorded. | Record upstream URL, revision and adapted scope; retain the MIT notice already included in the package. |
+| Anti-Translate upstream mapping | `src/modules/anti-translate.js`, `src/page/anti-translate-bridge.js` | Source identifies a YouTube-Enhancer MIT-derived audio-track parsing/default-flag strategy, but exact upstream file/revision evidence should be recorded. | Record upstream URL, revision and adapted scope; retain the MIT notice already included in the package. |
 | DeArrow data terms | DeArrow integration/API use | SponsorBlock CC BY-NC-SA data terms must not be assumed to govern DeArrow automatically. | Verify DeArrow's current terms and attribution requirements independently. |
 
 ## Handling rule
