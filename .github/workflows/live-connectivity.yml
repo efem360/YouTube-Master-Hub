@@ -21,3 +21,12 @@ jobs:
               title = re.search(r'<title>(.*?)</title>', body, re.I | re.S)
               print(f'{route}: player={"ytInitialPlayerResponse" in body}, page={"ytInitialData" in body}, title={title[1][:100] if title else ""}')
           PY
+      - uses: actions/checkout@v7
+      - name: Build Chrome and install browser tooling
+        run: |
+          npm run build:chrome
+          python3 -m venv /tmp/ytmh-venv
+          /tmp/ytmh-venv/bin/pip install playwright
+          /tmp/ytmh-venv/bin/playwright install --with-deps chromium
+      - name: Exercise dev.57 against real YouTube pages
+        run: /tmp/ytmh-venv/bin/python .github/ytmh-live-browser.py
