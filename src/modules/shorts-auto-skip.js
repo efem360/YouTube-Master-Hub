@@ -104,6 +104,11 @@
       }, 1200);
     }
 
+    function isNearEnd(candidate) {
+      return candidate.ended || (Number.isFinite(candidate.duration) && candidate.duration > 0 &&
+        candidate.currentTime / candidate.duration >= 0.98);
+    }
+
     function scheduleAdvance() {
       if (!enabled || !isShortsPage() || advancing || advanceTimer ||
           !video || advancedMediaKey === getMediaKey()) return;
@@ -113,7 +118,7 @@
       advanceTimer = setTimeout(() => {
         advanceTimer = null;
         if (!scheduledVideo.isConnected || scheduledVideo !== findVideo() ||
-            scheduledMediaKey !== getMediaKey()) return;
+            scheduledMediaKey !== getMediaKey() || !isNearEnd(scheduledVideo)) return;
         advance();
       }, wait);
     }
@@ -245,11 +250,13 @@
       const progress = Math.min(100, Math.max(0, video.currentTime / video.duration * 100));
       updateHud(progress);
       if (video.ended || progress >= 98) scheduleAdvance();
+      else if (!advancing && advanceTimer !== null) resetAdvance();
     }
 
     function unbindVideo() {
       if (video) {
         video.removeEventListener("timeupdate", timeUpdateHandler);
+        video.removeEventListener("seeking", timeUpdateHandler);
         video.removeEventListener("ended", endedHandler);
         video.removeEventListener("loadedmetadata", metadataHandler);
         video.removeEventListener("durationchange", metadataHandler);
@@ -302,6 +309,7 @@
         resetMediaState();
       };
       video.addEventListener("timeupdate", timeUpdateHandler);
+      video.addEventListener("seeking", timeUpdateHandler);
       video.addEventListener("ended", endedHandler);
       video.addEventListener("loadedmetadata", metadataHandler);
       video.addEventListener("durationchange", metadataHandler);

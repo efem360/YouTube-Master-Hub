@@ -542,22 +542,28 @@
       record.button = button;
     }
 
+    function queryOwned(card, selector) {
+      const first = card.querySelector(selector);
+      if (!first || first.closest(CARD_SELECTOR) === card) return first;
+      return [...card.querySelectorAll(selector)].find(node => node.closest(CARD_SELECTOR) === card) || null;
+    }
+
     function findCardTitle(card) {
       // A selector list returns the first matching DOM node, not the most
       // specific selector. Preserve clickable links nested in h3/wrappers.
-      return card.querySelector("a#video-title, a#video-title-link, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-metadata-view-model-wiz__title, .yt-lockup-metadata-view-model__title a, .ytLockupMetadataViewModelTitle a, .yt-lockup-metadata-view-model__title-text a, h3 a") ||
-        (card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR));
+      return queryOwned(card, "a#video-title, a#video-title-link, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-metadata-view-model-wiz__title, .yt-lockup-metadata-view-model__title a, .ytLockupMetadataViewModelTitle a, .yt-lockup-metadata-view-model__title-text a, h3 a") ||
+        (card.matches?.(TITLE_SELECTOR) ? card : queryOwned(card, TITLE_SELECTOR));
     }
 
     function getCardVideoId(card) {
-      const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model");
-      const thumbnailImage = card.querySelector(IMAGE_SELECTOR);
+      const thumbnail = queryOwned(card, "yt-thumbnail-view-model, ytd-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model");
+      const thumbnailImage = queryOwned(card, IMAGE_SELECTOR);
       const link = card.matches?.("a[href]") ? card :
-        card.querySelector("a#thumbnail, a.reel-item-endpoint, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-view-model__content-image, a.ytLockupViewModelContentImage, a.yt-lockup-metadata-view-model-wiz__title") ||
-        card.querySelector("a[href*='watch?v='],a[href*='/shorts/'],a[href*='/live/']") ||
+        queryOwned(card, "a#thumbnail, a.reel-item-endpoint, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-view-model__content-image, a.ytLockupViewModelContentImage, a.yt-lockup-metadata-view-model-wiz__title") ||
+        queryOwned(card, "a[href*='watch?v='],a[href*='/shorts/'],a[href*='/live/']") ||
         thumbnailImage?.closest?.("a[href]") ||
         thumbnail?.parentElement?.closest?.("a[href]") ||
-        card.querySelector(TITLE_SELECTOR)?.closest?.("a[href]");
+        queryOwned(card, TITLE_SELECTOR)?.closest?.("a[href]");
       return getVideoIdFromHref(link?.href || "");
     }
 
@@ -568,7 +574,7 @@
       if (!enabled || !card?.isConnected) return;
       const id = forcedId || getCardVideoId(card);
       const trackedItem = trackedByCard.get(card);
-      if (trackedItem && trackedItem.record.videoId !== id) restoreCard(trackedItem, true);
+      if (trackedItem && trackedItem.record.videoId !== id) restoreCard(trackedItem);
       if (!id || cardRequests.get(card)?.id === id) return;
       const request = { id };
       cardRequests.set(card, request);
@@ -590,7 +596,7 @@
           card.querySelector("#title h1, h1.ytd-watch-metadata")
         : findCardTitle(card);
       // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
-      const imageElement = forcedId ? null : (card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR));
+      const imageElement = forcedId ? null : (card.matches?.(IMAGE_SELECTOR) ? card : queryOwned(card, IMAGE_SELECTOR));
       const previousItem = trackedByCard.get(card);
       if (previousItem && imageElement && previousItem.imageElement === imageElement &&
           previousItem.record.customObjectUrl &&
@@ -656,10 +662,11 @@
           tracked.add(item);
           trackedByCard.set(card, item);
         }
+        const ownLinks = forcedId ? [] : [...card.querySelectorAll("a[href]")].filter(anchor => anchor.closest(CARD_SELECTOR) === card);
         const titleLink = titleElement?.matches?.("a[href]") ? titleElement :
           titleElement?.querySelector?.("a[href]") ||
-          [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id && (anchor.matches("a#video-title,a#video-title-link,.yt-lockup-metadata-view-model__title a,.ytLockupMetadataViewModelTitle a") || anchor.closest("h3"))) ||
-          [...card.querySelectorAll("a[href]")].find(anchor => getVideoIdFromHref(anchor.href) === id) || null;
+          ownLinks.find(anchor => getVideoIdFromHref(anchor.href) === id && (anchor.matches("a#video-title,a#video-title-link,.yt-lockup-metadata-view-model__title a,.ytLockupMetadataViewModelTitle a") || anchor.closest("h3"))) ||
+          ownLinks.find(anchor => getVideoIdFromHref(anchor.href) === id) || null;
         const parent = titleLink?.parentElement || titleElement?.parentElement || imageElement?.closest?.("a[href]")?.parentElement || card;
         addOriginalToggle(parent, item, titleLink);
         if (updateThumbnail) void setCommunityThumbnail(imageElement, record);
@@ -912,6 +919,20 @@
       attachObserver();
     }
 
+    function cleanupRemovedCards(node) {
+      if (node?.nodeType !== Node.ELEMENT_NODE) return;
+      const removed = collectCards(node);
+      const watchSelector = "ytd-watch-metadata, ytd-watch-flexy #columns";
+      if (trackedByCard.has(node) || node.matches?.(watchSelector)) removed.push(node);
+      removed.push(...node.querySelectorAll(watchSelector));
+      for (const card of removed) {
+        if (card.isConnected) continue; // A same-batch move keeps its ownership.
+        cardRequests.delete(card);
+        const item = trackedByCard.get(card);
+        if (item) restoreCard(item);
+      }
+    }
+
     function attachObserver() {
       const root = document.querySelector("ytd-app") || document.body;
       if (!root || root === observedRoot) return;
@@ -951,6 +972,7 @@
               break;
             }
           }
+          for (const node of record.removedNodes || []) cleanupRemovedCards(node);
           for (const node of record.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) added.push(node);
         }
         if (added.length) scheduleNodes(added);
@@ -964,9 +986,9 @@
       });
     }
 
-    function restoreCard(item, recycled = false) {
+    function restoreCard(item) {
       const { card, titleElement, imageElement, record } = item;
-      if (titleElement?.isConnected && record.originalTitle !== null) {
+      if (titleElement && record.originalTitle !== null) {
         if (titleElement.textContent === record.customTitle ||
             (record.originalShown && titleElement.textContent === record.originalTitle)) {
           titleElement.textContent = record.originalTitle;
@@ -976,8 +998,8 @@
       }
       const currentImage = imageElement?.getAttribute("src");
       const ownsImage = currentImage && (currentImage === record.customObjectUrl || currentImage === record.pendingObjectUrl || currentImage === record.fallbackImageUrl);
-      restoreOriginalThumbnail(imageElement?.isConnected && (!recycled || ownsImage) ? imageElement : null, record);
-      if (imageElement?.isConnected) {
+      restoreOriginalThumbnail(ownsImage ? imageElement : null, record);
+      if (imageElement) {
         delete imageElement.dataset.ytmhDeArrowApplied;
         delete imageElement.dataset.ytmhDeArrowOriginal;
         delete imageElement.dataset.ytmhDeArrowRequest;

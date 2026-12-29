@@ -38,7 +38,7 @@ test("Shorts stylesheet does not hide a whole mixed section because of one Short
 test("DeArrow prefers a nested clickable title, covers direct desktop Shorts and watches native title updates", async () => {
   const source = await read("dearrow.js");
   const helper = source.slice(source.indexOf("    function findCardTitle("), source.indexOf("    function getCardVideoId("));
-  const scope = { TITLE_SELECTOR: "h3,a" };
+  const scope = { TITLE_SELECTOR: "h3,a", queryOwned: (card, selector) => card.querySelector(selector) };
   vm.runInNewContext(helper + "\nthis.findCardTitle=findCardTitle;", scope);
   const ancestor = {}, anchor = {};
   const card = { matches: () => false, querySelector: selector => selector === scope.TITLE_SELECTOR ? ancestor : anchor };

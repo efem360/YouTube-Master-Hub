@@ -1,3 +1,9 @@
+## Unreleased — post-0.1.2 regressions
+
+- DeArrow now assigns title, thumbnail and original-view controls to the nearest recognized video card; detached cards immediately release owned images and recover their native state without altering a later native image.
+- Shorts auto-skip cancels delayed navigation when the viewer rewinds and verifies the current media position immediately before advancing.
+- Added a native Chromium unpacked install and same-profile upgrade gate using a controlled local fixture and a pinned, reconstructed 0.1.1 package. This is not a Chrome Web Store or live YouTube acceptance test.
+
 ## 0.1.2 — Maintenance update
 
 - Playback controls, SPA navigation and module teardown: restored native state when players, cards and document roots are replaced.

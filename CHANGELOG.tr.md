@@ -1,3 +1,9 @@
+## Yayınlanmadı — 0.1.2 sonrası regresyonlar
+
+- DeArrow başlık, küçük resim ve özgün görünüm düğmesini en yakın video kartına bağlar; ayrılan kartlar yerel durumuna döner ve yeni yerel görseli değiştirmez.
+- Shorts otomatik geçiş, kullanıcı geri sardığında bekleyen geçişi iptal eder ve ilerlemeden önce güncel konumu doğrular.
+- Kontrollü yerel düzenek ve birebir yeniden oluşturulan 0.1.1 paketini kullanan gerçek Chromium kurulumu ve aynı profil yükseltme denetimi eklendi. Chrome Web Store veya canlı YouTube kabulü değildir.
+
 ## 0.1.2 — Bakım güncellemesi
 
 - Oynatıcı, SPA gezinmesi ve modül temizliği: oynatıcı, kart ve belge kökü değiştiğinde yerel durumun geri yüklenmesi düzeltildi.
