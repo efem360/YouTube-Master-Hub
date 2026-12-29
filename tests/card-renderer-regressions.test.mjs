@@ -44,7 +44,63 @@ test("DeArrow prefers a nested clickable title, covers direct desktop Shorts and
   const card = { matches: () => false, querySelector: selector => selector === scope.TITLE_SELECTOR ? ancestor : anchor };
   assert.equal(scope.findCardTitle(card), anchor);
   assert.match(source, /"yt-shorts-lockup-view-model",/);
-  assert.match(source, /title\.textContent !== item\.record\.customTitle/);
+  assert.match(source, /text !== record\.customTitle/);
   assert.match(source, /characterData: true/);
   assert.match(source, /currentTitle !== previousTitle\.customTitle/);
+});
+
+test("DeArrow observes native watch-title updates and retains the latest original-view text", async () => {
+  const source = await read("dearrow.js");
+  const helper = source.slice(source.indexOf("    function attachObserver("), source.indexOf("    function restoreCard("));
+  const watchRoot = {};
+  const title = { isConnected:true, textContent:"new native", dataset:{}, contains:node=>node===title };
+  title.nodeType=1;
+  title.closest=selector=>selector.includes("ytd-watch-metadata")?watchRoot:null;
+  const record = { originalShown:false, originalTitle:"old native", customTitle:"community" };
+  const item = { titleElement:title, record };
+  const scheduled = [];
+  let callback;
+  const scope = {
+    Node:{ELEMENT_NODE:1}, CARD_SELECTOR:"ytd-video-renderer", observedRoot:null, observer:null,
+    document:{querySelector:()=>({})}, trackedByCard:new Map([[watchRoot,item]]),
+    MutationObserver:class { constructor(fn){callback=fn;} observe(){} },
+    scheduleNodes:nodes=>scheduled.push(...nodes)
+  };
+  vm.runInNewContext(helper + "\nthis.attachObserver=attachObserver;", scope);
+  scope.attachObserver();
+  callback([{type:"characterData",target:{nodeType:3,parentElement:title},addedNodes:[]}]);
+  assert.equal(scheduled.pop(),watchRoot,"native edit of nested watch title is reprocessed");
+  title.textContent="community";
+  callback([{type:"characterData",target:{nodeType:3,parentElement:title},addedNodes:[]}]);
+  assert.equal(scheduled.length,0,"own community title update must not cause reprocessing");
+  record.originalShown=true;
+  title.textContent="latest native";
+  callback([{type:"characterData",target:{nodeType:3,parentElement:title},addedNodes:[]}]);
+  assert.equal(record.originalTitle,"latest native");
+  assert.equal(title.dataset.ytmhDeArrowOriginal,"latest native");
+  assert.equal(scheduled.length,0,"original-view preference must not be reset");
+  title.isConnected=false;
+  callback([{type:"childList",target:title,addedNodes:[]}]);
+  assert.equal(scheduled.pop(),watchRoot,"replaced renderer is rediscovered");
+});
+
+test("DeArrow scheduled watch root passes the current video id to targeted application", async () => {
+  const source = await read("dearrow.js");
+  const helper = source.slice(source.indexOf("    function scheduleNodes("),source.indexOf("    function removeSubmissionControls("));
+  const watchRoot = { nodeType:1,isConnected:true,closest:()=>null };
+  const requests=[];
+  let frameCallback;
+  const scope = {
+    enabled:true, frame:null, pendingRoots:new Set(), Node:{ELEMENT_NODE:1},
+    document:{querySelector:()=>watchRoot}, location:{href:"https://www.youtube.com/watch?v=aaaaaaaaaaa"},
+    getVideoIdFromHref:()=>"aaaaaaaaaaa", CARD_SELECTOR:"ytd-video-renderer",
+    requestAnimationFrame:fn=>{frameCallback=fn;return 1;}, collectCards:()=>[],
+    applyToCard:async(card,id)=>requests.push([card,id])
+  };
+  vm.runInNewContext(helper+"\nthis.scheduleNodes=scheduleNodes;",scope);
+  scope.scheduleNodes([watchRoot]);
+  frameCallback();
+  assert.equal(requests.length,1);
+  assert.equal(requests[0][0],watchRoot);
+  assert.equal(requests[0][1],"aaaaaaaaaaa");
 });
