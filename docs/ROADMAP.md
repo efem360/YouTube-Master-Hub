@@ -1,8 +1,8 @@
 # Project Roadmap
 
-**Last reconciled:** 2026-12-12. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
+**Last reconciled:** 2026-12-29. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-PR #30 has 271 passing automated tests and successful Chrome and Firefox builds at `b67c532`. The live checklist remains open because Cloud access to YouTube returned HTTP 403. [Module verification](MODULES.md#dev57-regression-checks-in-pr-30) · [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+At main `fc3ee7f` after [PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57), 383 automated tests and both Chrome and Firefox builds passed ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). The earlier PR #30 results and the Cloud HTTP 403 are historical. Later signed-out live and controlled browser runs are recorded in issue #29; 34 acceptance boxes remain open, including account-dependent and playback checks. [Module verification](MODULES.md#dev57-regression-checks-in-pr-30) · [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
 ## Current baseline — dev.57 on main
 
@@ -38,8 +38,8 @@ Live acceptance and remaining work:
 5. Measure real tab CPU/long-task behavior with the extension disabled, enabled, and Redux enabled.
 
 
-- Anti-Translate has five default-off options. Its tests are static source checks; live Chrome/Firefox acceptance remains outstanding.
-- The dev.21 toolbar/import-marker owner-test failures are not evidenced as retested after later fixes.
+- Anti-Translate has five default-off options. At the time of this historical record, checks were static. [PR #37](https://github.com/efem360/YouTube-Master-Hub/pull/37) later verified the page-data bridge in controlled native Chromium and Firefox and title restoration on signed-out Firefox. Full live dubbed-audio playback acceptance remains open.
+- The dev.21 toolbar/import-marker owner-test failures remain historical owner reports; later browser regressions and signed-out tests are documented in #29, but renewed owner acceptance is not recorded.
 - Current open work is tracked in this roadmap. Historical version movement is recorded in [CHANGELOG.md](../CHANGELOG.md).
 Older dev.21–dev.24 priority records below are retained as historical acceptance context.
 

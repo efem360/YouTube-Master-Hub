@@ -26,6 +26,7 @@
   function createHideCommentsModule(storage) {
     let style = null;
     let visibility = { ...DEFAULT_VISIBILITY };
+    let settingsRevision = 0;
 
     function applyVisibility() {
       const root = document.documentElement;
@@ -41,12 +42,15 @@
     }
 
     async function loadSettings() {
+      const revision = ++settingsRevision;
       const saved = await storage?.get("watchLayout.visibility", null);
+      if (revision !== settingsRevision) return;
       if (saved && typeof saved === "object" && !Array.isArray(saved)) {
         visibility = normalizeVisibility(saved);
       } else {
         // Preserve the old Yorumları Gizle toggle as a remove-mode migration.
         const legacyEnabled = await storage?.get("module.hide-comments.enabled", false);
+        if (revision !== settingsRevision) return;
         visibility = { ...DEFAULT_VISIBILITY, comments: legacyEnabled === true ? "remove" : "normal" };
       }
       module.settings[0].value = { ...visibility };
@@ -103,9 +107,12 @@
       if (key !== "visibility" || !value || typeof value !== "object" || Array.isArray(value)) {
         throw new Error("Geçersiz izleme alanı görünürlük ayarı.");
       }
-      visibility = normalizeVisibility(value);
+      const next = normalizeVisibility(value);
+      const revision = ++settingsRevision;
+      await storage?.set("watchLayout.visibility", next);
+      if (revision !== settingsRevision) return;
+      visibility = next;
       module.settings[0].value = { ...visibility };
-      await storage?.set("watchLayout.visibility", visibility);
       if (style?.isConnected) applyVisibility();
     }
 

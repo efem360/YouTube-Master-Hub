@@ -438,6 +438,13 @@
   const deArrowPending = new Map();
   const deArrowHashCache = new Map();
 
+  function invalidateDeArrowBranding(videoId) {
+    deArrowCache.delete(videoId);
+    const pending = deArrowPending.get(videoId);
+    deArrowPending.delete(videoId);
+    pending?.controller.abort();
+  }
+
   async function getDeArrowVideoHash(videoId) {
     const cached = deArrowHashCache.get(videoId);
     if (cached) return cached;
@@ -484,7 +491,7 @@
       });
       const responseText = await response.text();
       if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
-      deArrowCache.delete(videoId);
+      invalidateDeArrowBranding(videoId);
       return { ok: true, status: response.status };
     } catch (error) {
       return { ok: false, error: error?.name === "AbortError" ? "DeArrow submission timed out." : (error?.message || "DeArrow submission failed.") };
@@ -525,7 +532,7 @@
       });
       const responseText = await response.text();
       if (!response.ok) return { ok: false, status: response.status, error: responseText.slice(0, 500) };
-      deArrowCache.delete(videoId);
+      invalidateDeArrowBranding(videoId);
       return { ok: true, status: response.status };
     } catch (error) {
       return { ok: false, error: error?.name === "AbortError" ? "DeArrow casual vote timed out." : (error?.message || "DeArrow casual vote failed.") };
@@ -615,14 +622,19 @@
     if (cached && Date.now() - cached.time < 1800000) {
       return { ok: true, videoId, branding: cached.branding };
     }
-    if (deArrowPending.has(videoId)) return await deArrowPending.get(videoId);
+    if (deArrowPending.has(videoId)) return await deArrowPending.get(videoId).promise;
 
-    const request = (async () => {
-      const controller = new AbortController();
+    const controller = new AbortController();
+    const entry = { controller, promise: null };
+    deArrowPending.set(videoId, entry);
+    const isCurrent = () => deArrowPending.get(videoId) === entry;
+    const invalidated = () => ({ ok: false, error: "DeArrow branding lookup invalidated." });
+    entry.promise = (async () => {
       const timeout = setTimeout(() => controller.abort(), 6500);
       try {
         // Match DeArrow/maze-utils fetchBranding(): getHash(videoId, 1).
         const hash = await getDeArrowVideoHash(videoId);
+        if (!isCurrent()) return invalidated();
         const url = "https://sponsor.ajay.app/api/branding/" + hash.slice(0, 4) + "?fetchAll=true";
         const response = await fetch(url, {
           method: "GET",
@@ -630,6 +642,7 @@
           headers: { Accept: "application/json" },
           signal: controller.signal
         });
+        if (!isCurrent()) return invalidated();
         if (response.status === 404) {
           const empty = { titles: [], thumbnails: [], randomTime: null, videoDuration: null, casualVotes: [] };
           deArrowCache.set(videoId, { time: Date.now(), branding: empty });
@@ -637,6 +650,7 @@
         }
         if (!response.ok) return { ok: false, error: "DeArrow API HTTP " + response.status };
         const data = await response.json();
+        if (!isCurrent()) return invalidated();
         const branding = data && typeof data === "object" ? data[videoId] : null;
         const normalized = branding && typeof branding === "object" ? {
           titles: Array.isArray(branding.titles) ? branding.titles : [],
@@ -649,17 +663,17 @@
         if (deArrowCache.size > 600) deArrowCache.delete(deArrowCache.keys().next().value);
         return { ok: true, videoId, branding: normalized };
       } catch (error) {
+        if (!isCurrent()) return invalidated();
         return {
           ok: false,
           error: error?.name === "AbortError" ? "DeArrow request timed out." : (error?.message || "DeArrow request failed.")
         };
       } finally {
         clearTimeout(timeout);
-        deArrowPending.delete(videoId);
+        if (isCurrent()) deArrowPending.delete(videoId);
       }
     })();
-    deArrowPending.set(videoId, request);
-    return await request;
+    return await entry.promise;
   }
 
   async function refreshActiveState() {

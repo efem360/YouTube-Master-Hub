@@ -153,3 +153,11 @@ Redux, `src/modules/youtube-redux.js` içinde bağımsız modül fabrikası olar
 Panelde sabitleme ve sıralama işlemleri arayüzü hemen günceller; `panel.pinnedModules` kayıtları tıklama sırasıyla yazılır. Son bekleyen işlem kayıtlı güncel değeri yeniden okur, hata durumunda arayüzü geri alır ve sonucu gösterir. Bu bir panel içi sıralamadır; sekmeler arasında atomik işlem garantisi değildir. DeArrow, asenkron servis yanıtından sonra ve görseli yazmadan önce isteğin, kartın, görselin, video kimliğinin ve görünüm tercihinin geçerliliğini tekrar kontrol eder. Modül durduğunda veya kayıt değiştiğinde bekleyen görsel dinleyicileri ve geçici nesne adresi temizlenir.
 
 Sekmeli izleme düzeni, panel içindeki yeni doğal öğeyi mevcut yer tutucu üzerinden geri taşır; ayrılmış eski DOM öğesini yeniden eklemez. Ertelenen canlı sohbet kaynağı, kök izleme ve daraltma sahipliğini takip eder, kullanıcının doğal açma işlemini korur; etkin modül olarak kayıtlı değildir.
+
+## Servis önbelleği ve izleme düzeni ayarları
+
+Başarılı DeArrow önerisi veya oyu, ilgili videonun önbelleğiyle birlikte bekleyen marka bilgisi sorgusunu da geçersiz kılar. Arka plandaki isteğin kimliği yanıtı, önbelleğe yazmayı ve temizlemeyi korur; içerik modülü de geçersiz kalan çağrıları yok sayar, durdurmada bekleyen sorguları temizler. Başka video kimlikleri bağımsız kalır. Bir sorgunun geçersiz kılınması, topluluk yazımının otomatik tekrarlanmasına neden olmaz.
+
+Yan yorum sütunu ve izleme alanı görünürlüğü, ayarı yalnız depolama yazımı başarılı olduğunda uygular; daha yeni ayar okuması gecikmiş işlemin sonucuna önceliklidir. Başlangıç sırasında durdurma eski işlemi geçersiz kılar; taşınmış yorumlar geri alınırken kopmuş eski öğe değil güncel doğal yorum öğesi kullanılır. Bu yerel yaşam döngüsü korumasıdır; eşzamanlı sekmeler arasında atomik işlem garantisi değildir.
+
+Tanılama sekmeler arası yoklaması başka bir yoklamayla değiştirilir veya temizlenirse sekme sayısını ve gecikmeyi bilinmiyor olarak raporlar. Ölçüm depolamaya yazılmadan hemen önce başlar ve sekmedeki ayar eşitlemesi tamamlandığında biter; yalnız olay alım gecikmesi ya da CPU yüzdesi değildir.
