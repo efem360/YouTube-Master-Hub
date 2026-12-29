@@ -28,6 +28,7 @@
     "yt-lockup-view-model--wrapper",
     ".yt-lockup-video",
     ".related-video",
+    "yt-shorts-lockup-view-model",
     "ytm-shorts-lockup-view-model",
     "ytm-shorts-lockup-view-model-v2",
     "ytd-reel-item-renderer"
@@ -54,6 +55,7 @@
     "ytd-thumbnail:not([hidden]) img",
     "ytd-playlist-thumbnail yt-image:not(.blurred-image) img",
     "yt-img-shadow.ytd-hero-playlist-thumbnail-renderer img",
+    "yt-shorts-lockup-view-model img",
     "ytm-shorts-lockup-view-model img",
     "yt-content-preview-image-view-model img",
     "yt-thumbnail-view-model *:not(.ytThumbnailViewModelBlurredImage) img"
@@ -484,6 +486,13 @@
       record.button = button;
     }
 
+    function findCardTitle(card) {
+      // A selector list returns the first matching DOM node, not the most
+      // specific selector. Preserve clickable links nested in h3/wrappers.
+      return card.querySelector("a#video-title, a#video-title-link, a.yt-lockup-metadata-view-model__title, a.yt-lockup-metadata-view-model__title-link, a.yt-lockup-metadata-view-model-wiz__title, .yt-lockup-metadata-view-model__title a, .ytLockupMetadataViewModelTitle a, .yt-lockup-metadata-view-model__title-text a, h3 a") ||
+        (card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR));
+    }
+
     function getCardVideoId(card) {
       const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model");
       const thumbnailImage = card.querySelector(IMAGE_SELECTOR);
@@ -521,7 +530,7 @@
       const titleElement = forcedId
         ? card.querySelector("#title h1 yt-formatted-string, h1.ytd-watch-metadata yt-formatted-string") ||
           card.querySelector("#title h1, h1.ytd-watch-metadata")
-        : (card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR));
+        : findCardTitle(card);
       // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
       const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
       const previousItem = trackedByCard.get(card);
@@ -536,7 +545,12 @@
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
-      if (title && !title.original && typeof title.title === "string" && title.title.trim() && titleElement && titleElement.dataset.ytmhDeArrowApplied !== id) {
+      const previousTitle = previousItem?.titleElement === titleElement ? previousItem.record : null;
+      const currentTitle = titleElement?.textContent || "";
+      const refreshedTitle = previousTitle && !previousTitle.originalShown &&
+        previousTitle.customTitle !== null && currentTitle !== previousTitle.customTitle;
+      if (title && !title.original && typeof title.title === "string" && title.title.trim() && titleElement &&
+          (titleElement.dataset.ytmhDeArrowApplied !== id || refreshedTitle)) {
         record.originalTitle = titleElement.textContent || "";
         record.customTitle = title.title.replace(/‹/gu, "<");
         titleElement.textContent = record.customTitle;
@@ -840,6 +854,17 @@
         const added = [];
         for (const record of records) {
           if (record.type === "attributes" && record.target.closest(CARD_SELECTOR)) added.push(record.target);
+          if (record.type === "characterData" || record.type === "childList") {
+            const parent = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+            const title = parent?.closest(TITLE_SELECTOR);
+            // Only reprocess a card whose managed title has actually changed.
+            for (let card = title?.closest(CARD_SELECTOR); card; card = card.parentElement?.closest(CARD_SELECTOR)) {
+              const item = trackedByCard.get(card);
+              if (item?.titleElement !== title) continue;
+              if (!item.record.originalShown && title.textContent !== item.record.customTitle) added.push(card);
+              break;
+            }
+          }
           for (const node of record.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) added.push(node);
         }
         if (added.length) scheduleNodes(added);
@@ -847,6 +872,7 @@
       observer.observe(root, {
         childList: true,
         subtree: true,
+        characterData: true,
         attributes: true,
         attributeFilter: ["src", "srcset", "href"]
       });
@@ -855,7 +881,8 @@
     function restoreCard(item, recycled = false) {
       const { card, titleElement, imageElement, record } = item;
       if (titleElement?.isConnected && record.originalTitle !== null) {
-        if (!recycled || titleElement.textContent === record.customTitle) {
+        if (titleElement.textContent === record.customTitle ||
+            (record.originalShown && titleElement.textContent === record.originalTitle)) {
           titleElement.textContent = record.originalTitle;
         }
         delete titleElement.dataset.ytmhDeArrowApplied;
