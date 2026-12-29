@@ -8,6 +8,7 @@
   function createModule(storage) {
     let enabled = false;
     const styleNodes = new Set();
+    const observers = new Map();
     function getRuntimeURL(path) {
       const api = globalThis.browser || globalThis.chrome;
       if (typeof api?.runtime?.getURL !== "function") throw new Error("Uzantı görsel yolu alınamadı.");
@@ -17,23 +18,66 @@
       .replace("__OLD_UPLOAD__", getRuntimeURL("old-upload.svg"))
       .replace("__OLD_UPLOAD_DARK__", getRuntimeURL("old-upload-dark.svg"));
     }
+    function pruneDetachedRoots() {
+      for (const [root, { observer, style }] of observers) {
+        if (root === document || root.host?.isConnected) continue;
+        observer.disconnect();
+        observers.delete(root);
+        style.remove();
+        styleNodes.delete(style);
+      }
+    }
+    function discoverHosts(node) {
+      if (!enabled || !node) return;
+      if (node.matches?.(HOST_SELECTOR) && node.shadowRoot) installRoot(node.shadowRoot);
+      for (const host of node.querySelectorAll?.(HOST_SELECTOR) || []) {
+        if (host.shadowRoot) installRoot(host.shadowRoot);
+      }
+    }
+    function ensureRootStyle(root, style) {
+      // The page may clear its own root. Restore at normal discovery/navigation
+      // boundaries, not in a removal-driven reinsert loop.
+      if (!root.querySelector?.("#" + STYLE_ID)) {
+        (root === document ? (root.head || root.documentElement) : root).append(style);
+      }
+    }
+    function installRoot(root) {
+      if (!enabled || !root) return;
+      const previous = observers.get(root);
+      if (previous) {
+        ensureRootStyle(root, previous.style);
+        return;
+      }
+      const existing = root.querySelector?.("#" + STYLE_ID);
+      const style = existing || document.createElement("style");
+      if (!existing) {
+        style.id = STYLE_ID;
+        style.textContent = cssText();
+        ensureRootStyle(root, style);
+      }
+      styleNodes.add(style);
+      const observer = new MutationObserver(records => {
+        // Only inspect changed subtrees, never rescan the whole page on a
+        // comment or masthead mutation. Open roots need their own observer.
+        let removed = false;
+        for (const record of records) {
+          for (const node of record.addedNodes) if (node.nodeType === 1) discoverHosts(node);
+          if (record.removedNodes.length) removed = true;
+        }
+        if (removed) pruneDetachedRoots();
+      });
+      observers.set(root, { observer, style });
+      observer.observe(root === document ? root.documentElement : root, { childList: true, subtree: true });
+      discoverHosts(root);
+    }
     function refresh() {
       if (!enabled) return;
-      const queue = [document];
-      const visited = new Set();
-      while (queue.length) {
-        const root = queue.shift();
-        if (!root || visited.has(root)) continue;
-        visited.add(root);
-        const existing = root.querySelector?.("#" + STYLE_ID);
-        if (!existing) {
-          const style = document.createElement("style");
-          style.id = STYLE_ID;
-          style.textContent = cssText();
-          (root.nodeType === Node.DOCUMENT_NODE ? (root.head || root.documentElement) : root).append(style);
-          styleNodes.add(style);
-        } else styleNodes.add(existing);
-        for (const host of root.querySelectorAll?.(HOST_SELECTOR) || []) if (host.shadowRoot) queue.push(host.shadowRoot);
+      pruneDetachedRoots();
+      installRoot(document);
+      // Navigation can expose a previously unavailable open shadow root.
+      for (const [root, { style }] of observers) {
+        ensureRootStyle(root, style);
+        discoverHosts(root);
       }
     }
     async function loadSettings() {
@@ -55,6 +99,8 @@
       enabled = false;
       document.removeEventListener("yt-navigate-finish", refresh);
       document.removeEventListener("yt-page-data-updated", refresh);
+      for (const { observer } of observers.values()) observer.disconnect();
+      observers.clear();
       for (const style of styleNodes) style.remove();
       styleNodes.clear();
     }
