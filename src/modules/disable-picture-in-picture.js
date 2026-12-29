@@ -38,6 +38,13 @@
       visitVideos(document, apply);
       observer = new MutationObserver(records => {
         for (const record of records) {
+          if (record.type === "attributes") {
+            const video = record.target;
+            if (video.isConnected && previous.has(video) && !video.hasAttribute("disablepictureinpicture")) {
+              video.setAttribute("disablepictureinpicture", "");
+            }
+            continue;
+          }
           for (const node of record.removedNodes) {
             visitVideos(node, video => { if (!video.isConnected) restore(video); });
           }
@@ -46,7 +53,12 @@
           }
         }
       });
-      observer.observe(document.documentElement, { childList: true, subtree: true });
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["disablepictureinpicture"]
+      });
       if (document.pictureInPictureElement) document.exitPictureInPicture?.().catch(() => {});
     }
 

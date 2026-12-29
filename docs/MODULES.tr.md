@@ -8,7 +8,7 @@
 
 | Modül | Doğrulanan davranış |
 |---|---|
-| Resim içinde resmi engelle | Modül durdurulduktan sonra yeniden kullanılan video öğesinde özgün PiP ayarı geri yükleniyor. |
+| Resim içinde resmi engelle | Modül durdurulduktan sonra yeniden kullanılan video öğesinde özgün PiP ayarı geri yükleniyor. Chromium 156’da oynatılan gerçek video, tarayıcının PiP API’siyle modül açılmadan önce ayrı pencerede açıldı ve modül açılınca kapandı. Video öğesi değiştiğinde ve PiP özniteliği sıfırlandığında engel sürdü. Modül kapanınca PiP yeniden açıldı. Test yerel video sayfasında yapıldı. Cloud bağlantısı HTTP 403 döndürdüğü için YouTube menüsü kontrolü açık. |
 | Sekmeli izleme düzeni | Sayfa yenilenmeden başka videoya geçildiğinde sekmede yalnızca yeni yorum dizisi kalıyor. Modül kapatılınca yeni yorum dizisi özgün konumuna dönüyor. |
 | Yan yorum sütunu | YouTube aynı sütunları yeniden kullandığında yeni yorum dizisi eskisinin yerini alıyor. Pencere genişliği değişimleri ve güncelleme sıradayken modülü durdurma da kontrol edildi. |
 | Shorts otomatik geçiş | Etkin bir oynatıcı varken arka planda biten Shorts geçişi tetiklemiyor. Elle video değiştirildiğinde önceki videonun bekleyen geçişi uygulanmıyor. İki kontrol de temsili oynatıcıyla otomatik testte geçti. |

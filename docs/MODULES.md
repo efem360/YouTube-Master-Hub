@@ -10,7 +10,7 @@
 
 | Module | Verified behavior |
 |---|---|
-| Disable picture-in-picture | When a detached video is reused after the module is stopped, its original PiP setting is restored. |
+| Disable picture-in-picture | When a detached video is reused after the module is stopped, its original PiP setting is restored. In Chromium 156, a real playing video using the native PiP API opened before activation, closed on activation, and stayed blocked after the video element was replaced and its PiP attribute was reset. PiP reopened after disabling the module. The test used a local video fixture. The YouTube menu check remains open because the Cloud connection returned HTTP 403. |
 | Tabbed watch layout | After SPA navigation replaces comments, the tab shows only the new thread. Disabling the module restores the new thread to its original location. |
 | Comments on the side | A new thread replaces the old one when YouTube reuses the columns. Responsive layout changes and stopping while an update is queued were also checked. |
 | Shorts auto-skip | A finished background reel does not trigger a skip when an active reel is present. A pending skip from a previous video is ignored after manual navigation. Both checks passed in an automated simulated player. |
