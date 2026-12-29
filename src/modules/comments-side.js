@@ -61,14 +61,20 @@
       }
       const replacement = columns.querySelector("#primary ytd-comments");
       const sameColumns = current?.columns === columns;
-      if (sameColumns && !replacement && current.comments?.isConnected && current.wrapper?.isConnected) {
+      if (sameColumns && !replacement && (!current.comments || (current.comments.isConnected && current.wrapper?.isConnected))) {
         applyOrder();
         return;
       }
       restoreComments({ discard: sameColumns && Boolean(replacement) });
       const comments = columns.querySelector("#primary ytd-comments");
       const primary = columns.querySelector("#primary");
-      if (!comments || !primary || !comments.parentNode) return;
+      if (!comments || !primary || !comments.parentNode) {
+        // Apply visibility-driven tracks before comments load (or when comments
+        // are disabled on a video). The late renderer can still be moved later.
+        current = { columns, comments: null, placeholder: null, wrapper: null };
+        applyOrder();
+        return;
+      }
 
       const placeholder = document.createComment("YTMH comments position");
       comments.parentNode.insertBefore(placeholder, comments);

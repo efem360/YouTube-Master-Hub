@@ -58,20 +58,37 @@
       if (!style?.isConnected) {
         style = document.createElement("style");
         style.id = STYLE_ID;
+        // Native comments and the narrow-screen related renderer can be
+        // descendants of the primary column. Preserve the known YouTube
+        // wrapper path and hide only its video-area sibling branches.
+        const primary = "ytd-watch-flexy #columns #primary";
+        const independentAreas = "ytd-comments, #related, #secondary, ytd-watch-next-secondary-results-renderer";
+        const videoTargets = rootClass => [
+          primary + ":not(:has(" + independentAreas + "))",
+          primary + ":has(" + independentAreas + ") > :not(" + independentAreas + "):not(:has(" + independentAreas + "))",
+          primary + " :is(#primary-inner, #below):has(" + independentAreas + ") > :not(" + independentAreas + "):not(:has(" + independentAreas + "))"
+        ].map(selector => ":root." + rootClass + " " + selector).join(",\n");
         style.textContent = `
-          :root.ytmh-video-remove ytd-watch-flexy #columns #primary,
+          ${videoTargets("ytmh-video-remove")},
+          :root.ytmh-video-remove.ytmh-comments-remove ytd-watch-flexy #columns #primary:not(:has(#related, #secondary, ytd-watch-next-secondary-results-renderer)),
+          :root.ytmh-video-remove.ytmh-recommendations-remove ytd-watch-flexy #columns #primary:not(:has(ytd-comments)),
+          :root.ytmh-video-remove.ytmh-comments-remove.ytmh-recommendations-remove ytd-watch-flexy #columns #primary,
           :root.ytmh-comments-remove ytd-watch-flexy #columns #ytmh-comments-column,
           :root.ytmh-comments-remove ytd-watch-flexy #columns #primary ytd-comments,
           :root.ytmh-comments-remove #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="comments"],
           :root.ytmh-recommendations-remove #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="related"],
+          :root.ytmh-recommendations-remove ytd-watch-flexy #columns #primary #related,
+          :root.ytmh-recommendations-remove ytd-watch-flexy #columns #primary ytd-watch-next-secondary-results-renderer,
           :root.ytmh-recommendations-remove:not(.ytmh-tabbed-watch-layout-active) ytd-watch-flexy #columns #secondary {
             display: none !important;
           }
-          :root.ytmh-video-hide ytd-watch-flexy #columns #primary,
+          ${videoTargets("ytmh-video-hide")},
           :root.ytmh-comments-hide ytd-watch-flexy #columns #ytmh-comments-column,
           :root.ytmh-comments-hide ytd-watch-flexy #columns #primary ytd-comments,
           :root.ytmh-comments-hide #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="comments"],
           :root.ytmh-recommendations-hide #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="related"],
+          :root.ytmh-recommendations-hide ytd-watch-flexy #columns #primary #related,
+          :root.ytmh-recommendations-hide ytd-watch-flexy #columns #primary ytd-watch-next-secondary-results-renderer,
           :root.ytmh-recommendations-hide:not(.ytmh-tabbed-watch-layout-active) ytd-watch-flexy #columns #secondary {
             visibility: hidden !important;
             pointer-events: none !important;
@@ -105,6 +122,7 @@
 
     const module = {
       id: "hide-comments",
+      storageKeys: ["watchLayout.visibility"],
       label: "İzleme Alanı Gizle-Kaldır",
       category: "Görünüm ve kişiselleştirme",
       introducedInVersion: "0.1.0-dev.20",
