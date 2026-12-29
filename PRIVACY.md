@@ -13,7 +13,7 @@ The extension uses the browser's local extension storage for preferences and fea
 - Locally generated random identifiers used by SponsorBlock and DeArrow contribution features.
 - Cached feature results and other operational state.
 
-The SponsorBlock and DeArrow identifiers are generated locally. Before a contribution is sent, the extension derives a stable pseudonymous identifier by repeatedly hashing the local identifier with SHA-256. The derived identifier is not the user's name or email address, but it is persistent and can distinguish contributions associated with the same extension installation.
+SponsorBlock and DeArrow each use a random service-specific identifier generated on the device. When a contribution or vote is submitted, the respective service receives that local pseudonymous identifier. The Public User ID shown in the panel is derived from the local identifier using SHA-256. These identifiers are not the user's name or email address, but can link contributions from the same installation.
 
 ## 2. Data sent to third-party services
 
@@ -27,14 +27,15 @@ The extension does not operate its own analytics or data-collection server. Some
 ### SponsorBlock
 - Service: `sponsor.ajay.app`
 - For segment lookup, the extension sends a shortened prefix of a SHA-256 hash of the video ID and the selected segment categories/action types. The full video ID is not included in that lookup request.
-- When the user votes on a segment, the request can include the video ID, segment UUID, vote or category correction, and the derived pseudonymous user ID.
-- When the user submits segment data, the submission can include the video ID, segment timestamps, category/action type, video duration and derived pseudonymous user ID.
+- When the user votes on a segment, the request can include the video ID, segment UUID, vote or category correction, and the local pseudonymous user ID.
+- When the user submits segment data, the submission can include the video ID, segment timestamps, category/action type, video duration and local pseudonymous user ID.
 
 ### DeArrow
 - Service: `sponsor.ajay.app`
 - For branding lookup, the extension sends a shortened prefix of a SHA-256 hash of the video ID. The response is matched locally to the video ID.
-- When the user submits a title/thumbnail suggestion or a casual vote, the request can include the video ID, suggested title, thumbnail timestamp/original-thumbnail choice, video duration, vote/category information and derived pseudonymous user ID.
-- Thumbnail assets may be requested from `dearrow-thumb.ajay.app`.
+- When the user submits a title/thumbnail suggestion or a casual vote, the request can include the video ID, suggested title, thumbnail timestamp/original-thumbnail choice, video duration, vote/category information and local pseudonymous user ID.
+- Thumbnail assets may be requested from `dearrow-thumb.ajay.app` using the video ID, timestamp, and, when supplied, title and thumbnail generation options.
+- SponsorBlock segment submissions and DeArrow contribution requests may include the extension identifier and version.
 
 The extension sends these requests without attaching browser cookies or YouTube account credentials (`credentials: omit`). The third-party services receive the network request and may independently process technical connection data such as the request IP address under their own policies.
 

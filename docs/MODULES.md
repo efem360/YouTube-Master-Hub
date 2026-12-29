@@ -112,7 +112,7 @@ Do not describe dev.21 as live-accepted. PR #5 is closed; the owner-reported too
 
 ## Panel feature inventory
 
-The panel currently registers 20 features. The table below describes implementation state conservatively; "implemented" is not a claim that every source variant and YouTube page type has passed live acceptance.
+The current content entry registers 38 modules. The table below retains the historical feature inventory and is not the full current live-acceptance matrix; see [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) and #22–#28 for the current verification scope. The table below describes implementation state conservatively; "implemented" is not a claim that every source variant and YouTube page type has passed live acceptance.
 
 | Feature | Current implementation / dependency | Status |
 |---|---|---|

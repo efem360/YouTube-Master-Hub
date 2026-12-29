@@ -1,7 +1,6 @@
 (() => {
   "use strict";
   globalThis.YTMH = globalThis.YTMH || {};
-  globalThis.YTMH.version = "0.1.0-dev.56";
 
   function compareVersions(left, right) {
     const parse = version => {

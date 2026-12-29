@@ -74,8 +74,15 @@
           #top-level-buttons-computed dislike-button-view-model:hover {
             animation:none !important;
           }
+          .ytp-play-button,.ytp-settings-button,.ytp-fullscreen-button,
+          #top-level-buttons-computed ytd-toggle-button-renderer,
+          #top-level-buttons-computed like-button-view-model,
+          #top-level-buttons-computed dislike-button-view-model,
           ytd-thumbnail,yt-thumbnail-view-model,.ytp-videowall-still {
             transition:none !important;
+          }
+          ytd-thumbnail:hover,yt-thumbnail-view-model:hover,.ytp-videowall-still:hover {
+            transform:none !important;
           }
         }
       `;

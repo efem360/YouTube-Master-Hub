@@ -13,7 +13,7 @@ Eklenti; tercihleri ve özellik verilerini tarayıcının yerel eklenti depolama
 - SponsorBlock ve DeArrow katkı özellikleri için yerel olarak oluşturulan rastgele kimlikler.
 - Önbelleğe alınan özellik sonuçları ve diğer çalışma verileri.
 
-SponsorBlock ve DeArrow kimlikleri cihazda/eklenti kurulumunda oluşturulur. Bir katkı gönderilmeden önce yerel kimlik, SHA-256 ile art arda hash'lenerek kalıcı bir takma kimliğe dönüştürülür. Bu değer kullanıcının adı veya e-posta adresi değildir; ancak kalıcıdır ve aynı eklenti kurulumundan gelen katkıların ilişkilendirilmesini sağlar.
+SponsorBlock ve DeArrow için ayrı rastgele servis kimlikleri cihazda oluşturulur. Bir katkı veya oy gönderildiğinde ilgili servis yerel takma kullanıcı kimliğini alır. Panelde görünen Public User ID, yerel kimlikten SHA-256 kullanılarak türetilir. Bu kimlikler kullanıcının adı veya e-posta adresi değildir; aynı kurulumdan gelen katkıları ilişkilendirebilir.
 
 ## 2. Üçüncü taraf servislere gönderilen veriler
 
@@ -27,14 +27,15 @@ Eklentinin kendi analiz veya veri toplama sunucusu yoktur. Bazı isteğe bağlı
 ### SponsorBlock
 - Servis: `sponsor.ajay.app`
 - Segment araması sırasında video kimliğinin SHA-256 hash'inin kısaltılmış bir öneki ile seçili segment kategorileri/işlem türleri gönderilir. Bu arama isteğinde tam video kimliği gönderilmez.
-- Kullanıcı bir segmente oy verdiğinde istek; video kimliğini, segment UUID değerini, oyu veya kategori düzeltmesini ve türetilmiş takma kullanıcı kimliğini içerebilir.
-- Kullanıcı segment katkısı gönderdiğinde video kimliği, segment zaman damgaları, kategori/işlem türü, video süresi ve türetilmiş takma kullanıcı kimliği gönderilebilir.
+- Kullanıcı bir segmente oy verdiğinde istek; video kimliğini, segment UUID değerini, oyu veya kategori düzeltmesini ve yerel takma kullanıcı kimliğini içerebilir.
+- Kullanıcı segment katkısı gönderdiğinde video kimliği, segment zaman damgaları, kategori/işlem türü, video süresi ve yerel takma kullanıcı kimliği gönderilebilir.
 
 ### DeArrow
 - Servis: `sponsor.ajay.app`
 - Marka/veri araması sırasında video kimliğinin SHA-256 hash'inin kısaltılmış bir öneki gönderilir. Dönen sonuç video kimliğiyle yerel olarak eşleştirilir.
-- Kullanıcı başlık/küçük resim önerisi veya hızlı oylama gönderdiğinde istek; video kimliğini, önerilen başlığı, küçük resim zaman damgasını/orijinal küçük resim tercihini, video süresini, oy/kategori bilgilerini ve türetilmiş takma kullanıcı kimliğini içerebilir.
-- Küçük resim dosyaları `dearrow-thumb.ajay.app` adresinden istenebilir.
+- Kullanıcı başlık/küçük resim önerisi veya hızlı oylama gönderdiğinde istek; video kimliğini, önerilen başlığı, küçük resim zaman damgasını/orijinal küçük resim tercihini, video süresini, oy/kategori bilgilerini ve yerel takma kullanıcı kimliğini içerebilir.
+- Küçük resim dosyaları `dearrow-thumb.ajay.app` adresinden video kimliği, zaman damgası ve varsa başlık ile küçük resim oluşturma seçenekleri kullanılarak istenebilir.
+- SponsorBlock segment gönderimleri ve DeArrow katkı istekleri eklenti kimliğini ve sürümünü içerebilir.
 
 Bu isteklerde tarayıcı çerezleri veya YouTube hesap kimlik bilgileri eklenmez (`credentials: omit`). Üçüncü taraf servisler ağ isteğini alır ve istek IP adresi gibi teknik bağlantı verilerini kendi politikalarına göre işleyebilir.
 

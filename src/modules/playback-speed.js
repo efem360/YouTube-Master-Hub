@@ -75,9 +75,10 @@
     }
 
     function applySpeed(nextIndex) {
-      index = Math.max(0, Math.min(SPEEDS.length - 1, nextIndex));
       const video = currentVideo();
+      // Release the previous video using the speed index that was applied to it.
       if (video && video !== watchedVideo) watchVideo(video);
+      index = Math.max(0, Math.min(SPEEDS.length - 1, nextIndex));
       if (video) video.playbackRate = SPEEDS[index];
       persistIndex();
       updateDisplay();
@@ -136,15 +137,20 @@
         mutationFrame = requestAnimationFrame(() => {
           mutationFrame = 0;
           if (!enabled) return;
-          if (!player) {
-            if (!document.querySelector("#movie_player, .html5-video-player, ytd-watch-flexy")) return;
-            observePlayer();
-          }
+          const nextPlayer = document.querySelector("#movie_player, .html5-video-player, ytd-watch-flexy");
+          if (nextPlayer !== player) observePlayer();
+          if (!nextPlayer) return;
           inject();
           watchVideo(currentVideo());
         });
       });
       observer.observe(player || document.documentElement, { childList: true, subtree: true });
+      // Whole-player/ancestor replacement can happen after the navigation timer.
+      // Watch only direct child lists along the existing ancestor chain, avoiding a
+      // second full-page subtree observer while a player is already available.
+      for (let parent = player?.parentElement; parent; parent = parent.parentElement) {
+        observer.observe(parent, { childList: true });
+      }
     }
 
     async function start() {
@@ -196,13 +202,13 @@
         const changed = changes?.["playbackSpeed.index"];
         if (!changed) return;
         const saved = changed.newValue;
+        const video = currentVideo();
+        // A cross-tab update can coincide with selecting a different video.
+        // Restore the old video's rate before changing the effective index.
+        if (enabled && video && video !== watchedVideo) watchVideo(video);
         index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
         updateDisplay();
-        const video = currentVideo();
-        if (enabled && video) {
-          if (video !== watchedVideo) watchVideo(video);
-          video.playbackRate = SPEEDS[index];
-        }
+        if (enabled && video) video.playbackRate = SPEEDS[index];
       },
       description: "Video hızını 0.5x–5.0x arasında ayarlar.",
       details: "Videonun hızını 0,5x ile 5x arasında ayarlayabilirsin. Eksi ve artı düğmeleriyle hızı değiştir; ortadaki hıza dokunarak 1x'e dön. Seçtiğin hız sonraki videolarda da korunur.",
