@@ -371,6 +371,14 @@
       }
       clearTimeout(bindRetryTimer);
       bindRetryTimer = null;
+      // YouTube emits repeated lifecycle events for a single reel. Do not
+      // clear the once-per-media advance state just because data refreshed.
+      if (video && findVideo() === video && mediaKey === getMediaKey()) {
+        bindRetryCount = 0;
+        attachPlayerObserver();
+        checkProgress();
+        return;
+      }
       unbindVideo();
       playerObserver?.disconnect();
       playerObserver = null;
