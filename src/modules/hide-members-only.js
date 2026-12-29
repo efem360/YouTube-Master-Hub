@@ -62,13 +62,36 @@
       }
     }
 
-    function badgeLabels(badge) {
+    // The card itself is hidden by our stylesheet; inspect the descendant
+    // badge/containers without treating our own card display:none as invisibility.
+    function badgeVisible(badge, card, visibilityCache) {
+      for (let node = badge; node && node !== card; node = node.parentElement) {
+        if (!visibilityCache.has(node)) {
+          const style = getComputedStyle(node);
+          visibilityCache.set(node, !node.hidden && style.display !== "none" &&
+            style.visibility !== "hidden" && style.visibility !== "collapse");
+        }
+        if (!visibilityCache.get(node)) return false;
+      }
+      return true;
+    }
+
+    function visibleBadgeText(badge, card, visibilityCache) {
+      const walker = document.createTreeWalker(badge, NodeFilter.SHOW_TEXT);
+      const fragments = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (badgeVisible(node.parentElement, card, visibilityCache)) fragments.push(node.nodeValue);
+      }
+      return fragments.join("");
+    }
+
+    function badgeLabels(badge, card, visibilityCache) {
       return [
         badge.getAttribute("aria-label"),
         badge.getAttribute("title"),
         badge.getAttribute("aria-description"),
         badge.getAttribute("data-tooltip-text"),
-        badge.textContent
+        visibleBadgeText(badge, card, visibilityCache)
       ].filter(Boolean);
     }
 
@@ -77,9 +100,10 @@
         if (!card || !content?.contains(card)) continue;
         const badges = [...card.querySelectorAll(BADGE_SELECTOR)];
         if (card.matches?.(BADGE_SELECTOR)) badges.unshift(card);
+        const visibilityCache = new Map();
         const hide = badges.some(badge => {
-          if (cardFor(badge) !== card || badge.closest("[hidden]")) return false;
-          return badge.matches(MEMBERSHIP_BADGE_MARKERS) || badgeLabels(badge).some(isMembersOnlyLabel);
+          if (cardFor(badge) !== card || badge.closest("[hidden]") || !badgeVisible(badge, card, visibilityCache)) return false;
+          return badge.matches(MEMBERSHIP_BADGE_MARKERS) || badgeLabels(badge, card, visibilityCache).some(isMembersOnlyLabel);
         });
         card.classList.toggle(HIDDEN_CLASS, hide);
       }
@@ -107,8 +131,8 @@
           if (!target) continue;
           if (record.type === "attributes") {
             const card = cardFor(target);
-            if (record.attributeName === "hidden" || target.matches(BADGE_SELECTOR) || target.closest(BADGE_SELECTOR) ||
-                card?.classList.contains(HIDDEN_CLASS)) {
+            if (record.attributeName === "hidden" || (record.attributeName === "style" && card) || target.matches(BADGE_SELECTOR) || target.closest(BADGE_SELECTOR) ||
+                card?.classList.contains(HIDDEN_CLASS) || (card && target.querySelector(BADGE_SELECTOR))) {
               if (card) cards.add(card);
               collectCards(target, cards);
             }
@@ -128,7 +152,7 @@
       });
       observer.observe(content, {
         childList: true, subtree: true, characterData: true,
-        attributes: true, attributeFilter: ["class", "aria-label", "aria-description", "data-tooltip-text", "title", "hidden", "ytbadgeshapetext", "d"]
+        attributes: true, attributeFilter: ["class", "aria-label", "aria-description", "data-tooltip-text", "title", "hidden", "ytbadgeshapetext", "d", "style"]
       });
       scanAll();
     }
