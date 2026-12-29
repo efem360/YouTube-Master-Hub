@@ -10,9 +10,9 @@
 
 **YouTube deneyiminizi tek bir modüler kontrol panelinden kişiselleştirin.**
 
-[![Version](https://img.shields.io/badge/Version-0.1.2--dev.31-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
+[![Development](https://img.shields.io/badge/Development-0.1.2--dev.31-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
-[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-0.1.2-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
 [![İndir](https://img.shields.io/badge/%C4%B0ndir-0F766E?style=for-the-badge)](https://addons.mozilla.org/addon/youtube-master-hub/)
 [![Kurulum](https://img.shields.io/badge/Kurulum-0F766E?style=for-the-badge)](#installation)
@@ -38,11 +38,11 @@
 ---
 
 > [!IMPORTANT]
-> Geliştirme kaynağı: `0.1.2-dev.31` (yayımlanmamış yerel aday). Son yayımlanan GitHub geliştirme kaynağı: `0.1.2-dev.30`. [GitHub kümülatif ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; önceki `v0.1.2` değerlendirme yayını ve paketleri değişmedi. Mozilla sayısal Firefox 0.1.2 (sürüm kaydı 6950611) için açık onay e-postası gönderdi. Herkese açık mağaza son kontrolde hâlâ 0.1.1 gösterdi; yayılım ve onaylanan paketin herkese açık indirilmesi henüz bağımsız doğrulanmadı. [Herkese açık mağaza](https://addons.mozilla.org/addon/youtube-master-hub/). GitHub ön sürümü kararlı sürüm değildir. Canlı kabul listesi [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+> **Firefox 0.1.2 yayımlandı.** [Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî imzalı XPI 0.1.2](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi). [Mozilla'nın herkese açık API kaydı](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) sürüm 0.1.2 ve herkese açık 5494609 numaralı dosyayı doğruluyor; doğrudan indirme de kontrol edildi. GitHub'daki [0.1.2-dev.30 geliştirme ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; önceki v0.1.2 değerlendirme paketi değişmedi. [Dev.31 geliştirme PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) açık ve henüz yayımlanmadı. Bu, tüm canlı YouTube kabulünün tamamlandığı veya Chrome mağazasında kararlı sürüm yayımlandığı anlamına gelmez.
 
 [Güncel kabul ve regresyon durumu](docs/ACCEPTANCE.tr.md): 518/518 otomatik test, iki derleme, [gerçek Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) ve gerçek Firefox162 geçici değiştirme/temiz kurulum başarılı. #22–28 ile #62–92 tamamlandı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek DeArrow kapak sorunu ve #29 kapsamındaki 35 canlı kabul maddesi açıktır.
 
-Yerel `0.1.2-dev.31` geliştirme adayı: [#95](https://github.com/efem360/YouTube-Master-Hub/issues/95) aynı videonun yeniden oluşturulan görünür kapağı kontrollü testlerde düzeltildi; yerel birleşik 521/521 test ve iki derleme geçti; bağımsız native paket kabulü ve PR/hosted CI bekliyor. #61 gerçek kapak sorunu çözülmüş sayılmaz.
+Yerel `0.1.2-dev.31` geliştirme adayı: [#95](https://github.com/efem360/YouTube-Master-Hub/issues/95) aynı videonun yeniden oluşturulan görünür kapağı kontrollü testlerde düzeltildi; yerel birleşik 521/521 test ve iki derleme geçti; gerçek Firefox 162 geçici değiştirme/temiz kurulum geçti; birleştirilmiş kaynak için PR #96 hosted doğrulaması bekliyor. #61 gerçek kapak sorunu çözülmüş sayılmaz.
 
 ## Genel bakış
 
@@ -56,7 +56,7 @@ YouTube Master Hub, Chrome ve Firefox için Manifest V3 tabanlı modüler bir ta
 
 ## İçindekiler
 
-[Projenin amacı](#purpose) · [Kurulum](#installation) · [Modüller](#modules) · [Ayrıntılı modül kataloğu](#catalog) · [Kitaplık rehberi](#library) · [Sorun giderme](#troubleshooting) · [Lisans](./LICENSE)
+[Projenin amacı](#purpose) · [Kurulum](#installation) · [Modüller](#modules) · [Ayrıntılı modül kataloğu](#catalog) · [Kitaplık rehberi](#library) · [Sorun giderme](#troubleshooting) · [Testler](#testing) · [Lisans](./LICENSE)
 
 <a id="purpose"></a>
 
@@ -76,11 +76,11 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 
 | Kanal | Bilgi |
 |---|---|
-| Firefox Add-ons | [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) |
+| Firefox Add-ons | **0.1.2 — herkese açık** · [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) |
 | GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
 | Kaynak manifest sürümü | 0.1.2 (yerel yapı) |
-| Yerel geliştirme adayı | 0.1.2-dev.31 (yayımlanmadı) |
-| Yayımlanan kaynak paket | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Yayımlanan geliştirme paketi | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Sonraki geliştirme | [0.1.2-dev.31 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — açık; yayın değil |
 | Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
 | Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
 
@@ -114,9 +114,9 @@ Tam özellik listesi ve her modülün doğrulama durumu: [MODULES.tr.md](./docs/
 
 [Firefox mağazasındaki panel görünümü](https://addons.mozilla.org/addon/youtube-master-hub/) · **Özellikler** sekmesinde bir bölüm başlığına tıklayarak ayarlarını açın. Sık kullandığınız özellikleri yıldız simgesiyle sabitleyin.
 
-### Güncel panelden ekran görüntüleri
+### Panel ekran görüntüleri — dev.57 referansı
 
-0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekildi. Görüntüye tıklayarak tam boy açabilirsin.
+0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekilmiş tarihsel referans görselleridir; güncel sürümle birebir aynı olduğu iddia edilmez. Görüntüye tıklayarak tam boy açabilirsin.
 
 <table>
 <tbody>
@@ -197,18 +197,50 @@ Ayarlar tarayıcının yerel eklenti deposunda tutulur. Projenin kendi analitik 
 
 [Gizlilik politikası](./PRIVACY.tr.md)
 
+<a id="testing"></a>
+
 ## Testler ve yol haritası
 
-Otomatik testler ve iki tarayıcı derlemesi kayıtlı dev.57 CI çalışmasında başarılıdır. Canlı oynatma, performans, logo, harici servisler, abonelik kaynak uyumu ve modül temizliği için kabul çalışmaları sürmektedir.
+<div align="center">
+  <img src="./docs/assets/browser-test-matrix.tr.svg" alt="Tarayıcı doğrulama matrisi — paket, doğal tarayıcı davranışı ve canlı kabul" width="900">
+</div>
+
+Her yayınlanan paketi kesin kaynak koduna ve test kanıtına bağlarız. Otomatik kontrolleri, gerçek tarayıcı kurulumunu ve canlı YouTube sayfasındaki işlevsel davranışı ayrı değerlendiririz; derleme ya da kurulum tek başına tam uyumluluk testi değildir.
+
+| Doğrulama katmanı | Kapsam | Kanıt |
+|---|---|---|
+| **Otomatik regresyon** | Manifest, modül davranışı, ayar yönetimi, temizleme, Chrome ve Firefox derlemeleri | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) |
+| **Gerçek Chrome yaşam döngüsü** | Önceki paketler, temiz kurulum, elle geliştirme sürümü değiştirme, araç çubuğu, tercihler ve klavye | [Gerçek Chrome kabulü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) |
+| **Gerçek Firefox yaşam döngüsü** | Geçici değiştirme, temiz profil, ayarlar ve özgün görünümü geri yükleme | [Kabul kayıtları](./docs/ACCEPTANCE.tr.md) |
+| **BrowserStack bulut uyumluluğu** | Belirli işletim sistemi, tarayıcı, eklenti sürümü ve gerçek işlevsel kontroller | **İşlevsel doğrulama bekliyor** |
+| **Canlı YouTube kabulü** | Oynatma, oturum gerektiren özellikler, gerçek servis ve eş koşullu performans | [35 açık senaryo](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
+
+### BrowserStack ile planlanan testler
+
+[BrowserStack](https://www.browserstack.com/), farklı tarayıcılarda uyumluluk kontrolü için gerçek tarayıcı ortamları sağlar. Bu sonuçları GitHub CI ve yerel gerçek tarayıcı testlerinden ayrı tutarız.
+
+[BrowserStack](https://www.browserstack.com/) ile YouTube Master Hub'ın tarayıcı uyumluluğunu daha geniş bir ortamda sınamak için sabırsızlanıyoruz. Açık kaynak projemizin test altyapısına yönelik erişim süreci devam ediyor. İşlevsel BrowserStack testleri tamamlandığında sonuçları aşağıdaki kapsamda, sürüm ve test kanıtıyla paylaşacağız.
+
+| Planlanan kontrol | Doğrulamak istediğimiz davranış |
+|---|---|
+| **Tarayıcı ve kurulum** | İlgili Chrome/Firefox sürümünde doğru Manifest V3 paketinin çalışması |
+| **Panel ve klavye** | Araç çubuğu, Ctrl+Alt+Y, görünür panel ve doğal odak |
+| **Modül geçişleri** | Güvenli görünür bir özelliğin açılması, gerçek değişim ve kapatınca geri alma |
+| **Ayar yaşam döngüsü** | Yenileme, tercihler ve uygun test ortamında SPA geçişi |
+
+BrowserStack sonuçları henüz işlevsel olarak doğrulanmadı. Açık kaynak programı veya sponsorluk onaylanmış sayılmaz; BrowserStack kapsamı GitHub CI ve yerel gerçek tarayıcı testlerinden ayrı raporlanacak.
+
+### Teknik kaynaklar
 
 | Belge | İçerik |
 |---|---|
-| [Development](./docs/DEVELOPMENT.tr.md) | Testler ve geliştirme |
-| [Roadmap](./docs/ROADMAP.tr.md) | Açık işler ve öncelikler |
-| [Release](./docs/RELEASE.tr.md) | Yayın kriterleri |
-| [Changelog](./CHANGELOG.tr.md) | Sürüm geçmişi |
+| [Kabul matrisi](./docs/ACCEPTANCE.tr.md) | Tarayıcı bazında kanıt ve kalan canlı kontroller |
+| [Geliştirme](./docs/DEVELOPMENT.tr.md) | Testler ve geliştirme |
+| [Yol haritası](./docs/ROADMAP.tr.md) | Açık işler ve öncelikler |
+| [Yayın](./docs/RELEASE.tr.md) | Yayın kriterleri |
+| [Değişiklik kaydı](./CHANGELOG.tr.md) | Sürüm geçmişi |
 | [Kaynakların konumu](./docs/SOURCES.tr.md) | Bağımsız betiklerin bulunduğu depo |
-| [Feature workflow](./docs/FEATURE-WORKFLOW.tr.md) | Özellik taşıma süreci |
+| [Özellik taşıma süreci](./docs/FEATURE-WORKFLOW.tr.md) | Özellik geliştirme ve geçiş |
 
 
 <a id="catalog"></a>
@@ -369,6 +401,14 @@ Bu bağlantılar rehberin dilini değiştirir. Türkçe belgeleri kitaplıkta `.
 Hata bildirirken tarayıcı sürümünü, eklenti sürümünü, ilgili modülü, yeniden üretme adımlarını ve varsa kişisel bilgilerden arındırılmış konsol hatasını paylaşın.
 
 [Hata bildir / öneri gönder](https://github.com/efem360/YouTube-Master-Hub/issues)
+
+### Teşekkürler ve test ekosistemi
+
+YouTube Master Hub'ın gelişimine katkı sunan, sorun bildiren ve daha iyi bir deneyim için geri bildirim veren herkese teşekkür ediyoruz.
+
+| Destek ve katkı | Durum |
+|---|---|
+| **[BrowserStack](https://www.browserstack.com/)** | Planlanan gerçek tarayıcı test altyapısı. Açık kaynak programı sürecindeki yönlendirmeleri için teşekkür ediyoruz; testlere başlamak için sabırsızlanıyoruz. Erişim ve işlevsel doğrulama henüz tamamlanmadı. |
 
 ## Lisans ve geliştirici
 
