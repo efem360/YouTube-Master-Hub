@@ -12,7 +12,7 @@
 
 [![Version](https://img.shields.io/badge/Version-0.1.2--dev.30-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
-[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-0.1.2-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
 [![İndir](https://img.shields.io/badge/%C4%B0ndir-0F766E?style=for-the-badge)](https://addons.mozilla.org/addon/youtube-master-hub/)
 [![Kurulum](https://img.shields.io/badge/Kurulum-0F766E?style=for-the-badge)](#installation)
@@ -38,7 +38,7 @@
 ---
 
 > [!IMPORTANT]
-> Geliştirme kaynağı: `0.1.2-dev.30`. [GitHub kümülatif ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; önceki `v0.1.2` değerlendirme yayını ve paketleri değişmedi. Firefox sayısal 0.1.2 Mozilla'ya gönderildi (6950611, inceleme bekliyor); [herkese açık mağaza](https://addons.mozilla.org/addon/youtube-master-hub/) hâlâ 0.1.1. Bu bir kararlı sürüm veya onaylanmış mağaza güncellemesi değildir. Canlı kabul listesi [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+> **Firefox 0.1.2 yayımlandı.** [Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî imzalı XPI 0.1.2](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi). [Mozilla'nın herkese açık API kaydı](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) sürüm 0.1.2 ve herkese açık 5494609 numaralı dosyayı doğruluyor; doğrudan indirme de kontrol edildi. GitHub'daki [0.1.2-dev.30 geliştirme ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; önceki v0.1.2 değerlendirme paketi değişmedi. [Dev.31 geliştirme PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) açık ve henüz yayımlanmadı. Bu, tüm canlı YouTube kabulünün tamamlandığı veya Chrome mağazasında kararlı sürüm yayımlandığı anlamına gelmez.
 
 [Güncel kabul ve regresyon durumu](docs/ACCEPTANCE.tr.md): 518/518 otomatik test, iki derleme, [gerçek Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) ve gerçek Firefox162 geçici değiştirme/temiz kurulum başarılı. #22–28 ile #62–92 tamamlandı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek DeArrow kapak sorunu ve #29 kapsamındaki 35 canlı kabul maddesi açıktır.
 
@@ -74,10 +74,11 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 
 | Kanal | Bilgi |
 |---|---|
-| Firefox Add-ons | [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) |
+| Firefox Add-ons | **0.1.2 — herkese açık** · [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) |
 | GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
 | Kaynak manifest sürümü | 0.1.2 (yerel yapı) |
-| Kaynak paket | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Yayımlanan geliştirme paketi | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Sonraki geliştirme | [0.1.2-dev.31 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — açık; yayın değil |
 | Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
 | Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
 
@@ -111,9 +112,9 @@ Tam özellik listesi ve her modülün doğrulama durumu: [MODULES.tr.md](./docs/
 
 [Firefox mağazasındaki panel görünümü](https://addons.mozilla.org/addon/youtube-master-hub/) · **Özellikler** sekmesinde bir bölüm başlığına tıklayarak ayarlarını açın. Sık kullandığınız özellikleri yıldız simgesiyle sabitleyin.
 
-### Güncel panelden ekran görüntüleri
+### Panel ekran görüntüleri — dev.57 referansı
 
-0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekildi. Görüntüye tıklayarak tam boy açabilirsin.
+0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekilmiş tarihsel referans görselleridir; güncel sürümle birebir aynı olduğu iddia edilmez. Görüntüye tıklayarak tam boy açabilirsin.
 
 <table>
 <tbody>

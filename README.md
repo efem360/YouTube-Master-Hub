@@ -12,7 +12,7 @@
 
 [![Version](https://img.shields.io/badge/Version-0.1.2--dev.30-E11D48?style=for-the-badge)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
-[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-0.1.2-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
 [![Download](https://img.shields.io/badge/Download-0F766E?style=for-the-badge)](https://addons.mozilla.org/addon/youtube-master-hub/)
 [![Installation](https://img.shields.io/badge/Installation-0F766E?style=for-the-badge)](#installation)
@@ -38,7 +38,7 @@
 ---
 
 > [!IMPORTANT]
-> Development source: `0.1.2-dev.30`. The [cumulative GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) is published; the previous `v0.1.2` evaluation release and its assets remain unchanged. Firefox numeric 0.1.2 was submitted to Mozilla (6950611, Awaiting Review); the [public store listing](https://addons.mozilla.org/addon/youtube-master-hub/) still shows 0.1.1. This is not a stable release or an approved store update. Live acceptance remains in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+> **Firefox 0.1.2 is public.** [Mozilla store](https://addons.mozilla.org/addon/youtube-master-hub/) · [Official signed XPI 0.1.2](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi). [Mozilla's public API](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) confirms version 0.1.2 and public file 5494609; the direct download was also verified. The [GitHub 0.1.2-dev.30 development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) is published; the earlier v0.1.2 evaluation package is unchanged. [Dev.31 development PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) remains open and unpublished. This is not full live YouTube acceptance or a stable Chrome-store release.
 
 [Current acceptance and regression status](docs/ACCEPTANCE.md): 518/518 automated tests, both builds, [actual Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) and actual Firefox 162 temporary replacement/fresh installation passed. #22–28 and #62–92 completed; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) actual DeArrow cover issue and all 35 live #29 acceptance items remain open.
 
@@ -74,10 +74,11 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 
 | Channel | Information |
 |---|---|
-| Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) |
+| Firefox Add-ons | **0.1.2 — public** · [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) · [Official XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) |
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
 | Source manifest version | 0.1.2 (local build) |
-| Source package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Published development package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Next development | [0.1.2-dev.31 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
 
@@ -111,9 +112,9 @@ Full feature inventory and individual acceptance status: [MODULES.md](./docs/MOD
 
 [Panel preview on Firefox Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · In the **Features** tab, select a category to expand its settings. Use the star to pin frequently used controls.
 
-### Current panel screenshots
+### Panel screenshots — dev.57 reference
 
-Captured from the 0.1.0-dev.57 source on a local Chromium test page. Select an image to open it at full size.
+Historical reference images captured from the 0.1.0-dev.57 source on a local Chromium test page; they are not claimed to match the current build exactly. Select an image to open it at full size.
 
 <table>
 <tbody>
