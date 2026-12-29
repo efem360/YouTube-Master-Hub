@@ -140,31 +140,34 @@
       globalThis.YTMH.createHideCommunityPostsModule(),
       globalThis.YTMH.createHideFeedAdsModule(storage)
     ];
-    const [importedVersion, importBadgeRelease] = await Promise.all([
-      storage.get("panel.settingsSourceVersion", null),
-      storage.get("panel.importBadgeRelease", null)
-    ]);
-    const compareVersions = globalThis.YTMH.compareVersions;
-    const hasImportDifference = importBadgeRelease === BUILD_VERSION &&
-      compareVersions(importedVersion, BUILD_VERSION) === -1;
-    const isCurrentRelease = value => typeof value === "string" && value === BUILD_VERSION;
-    const wasAddedAfterBackup = value => {
-      const fromCurrent = compareVersions(value, BUILD_VERSION);
-      return compareVersions(value, importedVersion) === 1 && (fromCurrent === -1 || fromCurrent === 0);
-    };
-    for (const module of modules) {
-      module.isNew = isCurrentRelease(module.introducedInVersion) ||
-        isCurrentRelease(module.highlightedInVersion);
-      if (hasImportDifference) module.isNew = wasAddedAfterBackup(module.introducedInVersion);
-      for (const setting of module.settings || []) {
-        setting.isNew = module.isNew ||
-          isCurrentRelease(setting.introducedInVersion) ||
-          isCurrentRelease(setting.highlightedInVersion);
-        if (hasImportDifference) {
-          setting.isNew = module.isNew || wasAddedAfterBackup(setting.introducedInVersion);
+    async function refreshImportBadges() {
+      const [importedVersion, importBadgeRelease] = await Promise.all([
+        storage.get("panel.settingsSourceVersion", null),
+        storage.get("panel.importBadgeRelease", null)
+      ]);
+      const compareVersions = globalThis.YTMH.compareVersions;
+      const hasImportDifference = importBadgeRelease === BUILD_VERSION &&
+        compareVersions(importedVersion, BUILD_VERSION) === -1;
+      const isCurrentRelease = value => typeof value === "string" && value === BUILD_VERSION;
+      const wasAddedAfterBackup = value => {
+        const fromCurrent = compareVersions(value, BUILD_VERSION);
+        return compareVersions(value, importedVersion) === 1 && (fromCurrent === -1 || fromCurrent === 0);
+      };
+      for (const module of modules) {
+        module.isNew = isCurrentRelease(module.introducedInVersion) ||
+          isCurrentRelease(module.highlightedInVersion);
+        if (hasImportDifference) module.isNew = wasAddedAfterBackup(module.introducedInVersion);
+        for (const setting of module.settings || []) {
+          setting.isNew = module.isNew ||
+            isCurrentRelease(setting.introducedInVersion) ||
+            isCurrentRelease(setting.highlightedInVersion);
+          if (hasImportDifference) {
+            setting.isNew = module.isNew || wasAddedAfterBackup(setting.introducedInVersion);
+          }
         }
       }
     }
+    await refreshImportBadges();
     const handlePanelVisibility = visible => notifyToolbarState(visible);
     manager = new globalThis.YTMH.ModuleManager(modules, storage);
     await manager.restore({ start: hubActive });
@@ -216,6 +219,9 @@
 
       if (manager && typeof manager.syncExternalChanges === "function") {
         manager.syncExternalChanges(changes).then(async () => {
+          if (changes["panel.settingsSourceVersion"] || changes["panel.importBadgeRelease"]) {
+            await refreshImportBadges();
+          }
           panel?.updateModules?.(manager.list());
           if (probe && typeof probe.id === "string" && Number.isFinite(probe.startedAt)) {
             await storage.set("diagnostics.syncAck." + diagnosticsTabToken, {
