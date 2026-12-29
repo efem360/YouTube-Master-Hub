@@ -54,7 +54,7 @@
         outline:none; background:#101626; color:white; font-size:10px; }
       .search:focus { border-color:#8c9cff; box-shadow:0 0 0 2px #657bff22; }
       .detail { margin-top:8px; padding-top:7px; border-top:1px solid #65502b; }
-      .detail-title { display:block; color:#fff0c9; font-size:11px; font-weight:800; margin-bottom:4px; }
+      .detail-title { display:block; color:#fff0c9; font-size:11px; font-weight:800; margin:0 0 4px; }
       .detail-text { margin:0; color:#e4e8f5; font-size:11.5px; line-height:1.6; white-space:pre-line; }
       .detail-text:empty { display:none; }
       .settings-box { display:grid; gap:6px; margin-top:8px; }
@@ -141,7 +141,10 @@
       .module-card:hover { border-color:#718bd0; background:#1b2945; }
       .module-card.selected { border-color:#8298e8; background:#202e4d; box-shadow:inset 0 0 0 1px #8298e833; }
       .module-card[hidden] { display:none !important; }
-      .module-name { flex:1; min-width:0; color:#e8efff; font-size:10px; font-weight:750; line-height:1.3; }
+      .module-name { flex:1; min-width:0; color:#e8efff; font-size:10px; font-weight:750; line-height:1.3;
+        background:transparent; border:0; padding:0; text-align:left; cursor:pointer; }
+      .module-name:focus-visible,.pin:focus-visible,.order:focus-visible,.tab:focus-visible {
+        outline:2px solid #8c9cff; outline-offset:2px; }
       .new-dot { display:inline-block; width:6px; height:6px; margin-left:4px; border-radius:50%; background:#f04444;
         vertical-align:middle; box-shadow:0 0 0 2px #f0444422; }
       .pin { flex:0 0 21px; width:21px; height:23px; padding:0; border:0; border-radius:6px;
@@ -309,7 +312,9 @@
       activeToggleButton.setAttribute("aria-label", state.active ? "Master Hub'ı pasif yap" : "Master Hub'ı etkinleştir");
       activeToggleButton.setAttribute("aria-pressed", String(state.active));
       panel.classList.toggle("passive", !state.active);
+      const focusWasInBody = body.contains(shadow.activeElement);
       body.inert = !state.active;
+      if (!state.active && focusWasInBody) activeToggleButton.focus({ preventScroll: true });
       body.setAttribute("aria-disabled", String(!state.active));
       refreshModuleControls();
     };
@@ -335,8 +340,12 @@
     headActions.append(activeToggleButton, minimize, close);
     head.append(brand, headActions);
 
-    const body = document.createElement("main");
+    // This panel is embedded in the site's existing main landmark.
+    const body = document.createElement("div");
     body.className = "body";
+    body.id = "ytmh-panel-body";
+    minimize.setAttribute("aria-expanded", "true");
+    minimize.setAttribute("aria-controls", body.id);
 
     const creator = document.createElement("section");
     creator.className = "creator";
@@ -357,8 +366,10 @@
     creatorTop.append(creatorAvatar, creatorName, search);
     const detail = document.createElement("div");
     detail.className = "detail";
-    const detailTitle = document.createElement("strong");
+    detail.id = "ytmh-panel-detail";
+    const detailTitle = document.createElement("h2");
     detailTitle.className = "detail-title";
+    detailTitle.tabIndex = -1;
     detailTitle.textContent = "YouTube deneyimin, senin kontrolünde";
     const detailText = document.createElement("p");
     detailText.className = "detail-text";
@@ -370,14 +381,19 @@
 
     const tabs = document.createElement("nav");
     tabs.className = "tabs";
+    tabs.setAttribute("aria-label", "Panel bölümleri");
     const modulesTab = document.createElement("button");
     modulesTab.className = "tab active"; modulesTab.type = "button"; modulesTab.dataset.tab = "modules"; modulesTab.textContent = "Özellikler";
     const aboutTab = document.createElement("button");
     aboutTab.className = "tab"; aboutTab.type = "button"; aboutTab.dataset.tab = "about"; aboutTab.textContent = "Diğer";
+    modulesTab.setAttribute("aria-pressed", "true");
+    aboutTab.setAttribute("aria-pressed", "false");
     tabs.append(modulesTab, aboutTab);
 
     const moduleView = document.createElement("div");
     moduleView.className = "section";
+    moduleView.id = "ytmh-panel-modules";
+    modulesTab.setAttribute("aria-controls", moduleView.id);
     const pinnedSection = document.createElement("section");
     pinnedSection.className = "section";
     const pinnedTitle = document.createElement("h3");
@@ -394,6 +410,8 @@
     const about = document.createElement("section");
     about.hidden = true;
     about.className = "about-sections";
+    about.id = "ytmh-panel-other";
+    aboutTab.setAttribute("aria-controls", about.id);
     const apiTitleRow = document.createElement("div");
     apiTitleRow.className = "api-title-row";
     const apiTitle = document.createElement("strong");
@@ -802,7 +820,10 @@
       detailText.textContent = module
         ? (module.details || module.description || "Bu özellik için henüz ayrıntılı açıklama eklenmedi.")
         : "Bir özelliğin kartına tıklayarak ayrıntılı açıklamasını görüntüleyebilirsin. Ayar açıklamaları burada gösterilir; sabitlemek istediklerini yıldızla işaretle.";
-      for (const [id, item] of cards) item.card.classList.toggle("selected", id === state.selected);
+      for (const [id, item] of cards) {
+        item.card.classList.toggle("selected", id === state.selected);
+        item.card.querySelector(".module-name")?.setAttribute("aria-pressed", String(id === state.selected));
+      }
       renderSettings(module);
     }
     const settingDescriptions = {
@@ -899,7 +920,11 @@
         detailText.textContent = flattened
           ? (module.details || module.description || "Eski YouTube Arayüzü ayarları.")
           : (groupDescriptions[group] || (group + " ayarlarını yönetir."));
-        tabs.querySelectorAll("button").forEach(button => button.classList.toggle("active", button.dataset.group === group));
+        tabs.querySelectorAll("button").forEach(button => {
+          const selected = button.dataset.group === group;
+          button.classList.toggle("active", selected);
+          button.setAttribute("aria-pressed", String(selected));
+        });
         const cachedGrid = groupViews.get(group);
         if (cachedGrid) { content.replaceChildren(cachedGrid); return; }
         const grid = document.createElement("div");
@@ -909,7 +934,16 @@
           const card = document.createElement("section");
           card.className = "module-control-card" + (setting.type === "submission-toggle" ? " full" : "");
           card.tabIndex = 0;
+          card.setAttribute("role", "group");
+          card.setAttribute("aria-label", setting.label);
           card.dataset.settingKey = setting.key;
+          card.addEventListener("focusin", () => showSettingInfo(setting, module));
+          card.addEventListener("keydown", event => {
+            if (event.target === card && (event.key === "Enter" || event.key === " ")) {
+              event.preventDefault();
+              showSettingInfo(setting, module);
+            }
+          });
           card.addEventListener("click", event => {
             showSettingInfo(setting, module);
             const path = typeof event.composedPath === "function" ? event.composedPath() : [];
@@ -959,6 +993,7 @@
             const mount = () => { slot.replaceChildren(); if (input.checked && setting.mountSubmission) setting.mountSubmission(slot); };
             mount();
             input.addEventListener("change", async () => {
+              const focus = captureSettingFocus(module);
               input.disabled = true;
               try {
                 await onConfigure(module.configureId || module.id, setting.key, input.checked ? "on" : "off");
@@ -968,7 +1003,7 @@
               } catch (error) {
                 input.checked = !input.checked; mount();
                 setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
-              } finally { input.disabled = false; }
+              } finally { input.disabled = false; restoreSettingFocus(focus); }
             });
           } else if (setting.type === "number" || setting.type === "text") {
             const wrap = document.createElement("div");
@@ -999,6 +1034,7 @@
               if (setting.type === "text" && raw.length > control.maxLength) {
                 setStatus(setting.label + ": metin çok uzun."); return;
               }
+              const focus = captureSettingFocus(module);
               control.disabled = apply.disabled = true;
               try {
                 const result = await onConfigure(module.configureId || module.id, setting.key, raw);
@@ -1007,7 +1043,7 @@
               } catch (error) {
                 control.value = String(setting.value ?? "");
                 setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
-              } finally { control.disabled = apply.disabled = false; }
+              } finally { control.disabled = apply.disabled = false; restoreSettingFocus(focus); }
             };
             apply.addEventListener("click", save);
             control.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); save(); } });
@@ -1039,10 +1075,12 @@
                 for (const option of setting.options || []) { const item = document.createElement("option"); item.value = option.value; item.textContent = option.label; control.append(item); }
                 control.value = String(setting.value ?? "");
               }
+              control.setAttribute("aria-label", setting.label);
               card.append(control);
             }
             control.addEventListener("change", async () => {
               const nextValue = isBoolean ? (control.checked ? "on" : "off") : control.value;
+              const focus = captureSettingFocus(module);
               control.disabled = true;
               try {
                 const result = await onConfigure(module.configureId || module.id, setting.key, nextValue);
@@ -1053,7 +1091,7 @@
               } catch (error) {
                 if (isBoolean) control.checked = setting.value === "on"; else control.value = String(setting.value ?? "");
                 setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata"));
-              } finally { control.disabled = false; }
+              } finally { control.disabled = false; restoreSettingFocus(focus); }
             });
           }
           grid.append(card);
@@ -1103,14 +1141,39 @@
       renderGroup(groups.has(rememberedGroup) ? rememberedGroup : groups.keys().next().value);
     }
 
+    // Settings can be replaced during an asynchronous save or storage update.
+    function captureSettingFocus(module) {
+      const active = shadow.activeElement;
+      if (!module || !active || !settingsBox.contains(active)) return null;
+      const row = active.closest("[data-setting-key]");
+      if (row) return { moduleId: module.id, key: row.dataset.settingKey,
+        index: [...row.querySelectorAll("input,select,textarea,button,[tabindex]")].indexOf(active),
+        rowFocused: active === row };
+      if (active.dataset.group) return { moduleId: module.id, group: active.dataset.group };
+      return null;
+    }
+
+    function restoreSettingFocus(snapshot) {
+      if (!snapshot || panel.hidden || state.selected !== snapshot.moduleId ||
+          shadow.activeElement || (document.activeElement !== document.body && document.activeElement !== host)) return;
+      const row = [...settingsBox.querySelectorAll("[data-setting-key]")]
+        .find(item => item.dataset.settingKey === snapshot.key);
+      const target = snapshot.group
+        ? [...settingsBox.querySelectorAll("button[data-group]")].find(item => item.dataset.group === snapshot.group)
+        : snapshot.rowFocused ? row : row?.querySelectorAll("input,select,textarea,button,[tabindex]")[snapshot.index];
+      if (target && !target.disabled && !target.closest("[hidden]")) target.focus({ preventScroll: true });
+    }
+
     function renderSettings(module) {
+      const focus = captureSettingFocus(module);
       settingsBox.replaceChildren();
       settingsBox.classList.toggle("auto-like-settings", module?.id === "auto-like-at-progress");
-      if(["sponsorblock","dearrow","hide-feed-ads","youtube-redux"].includes(module?.id)&&module.settings?.length){renderModuleControlCenter(module);return;}
+      if(["sponsorblock","dearrow","hide-feed-ads","youtube-redux"].includes(module?.id)&&module.settings?.length){renderModuleControlCenter(module);restoreSettingFocus(focus);return;}
       settingsBox.classList.toggle("subscription-settings", module?.id === "subscriptions-settings");
       if (!module?.settings?.length) return;
       for (const setting of module.settings) {
         const row = document.createElement(setting.type === "action" ? "div" : "label"); row.className = "setting-row";
+        row.dataset.settingKey = setting.key;
         row.addEventListener("click", event => { if (!event.target.closest("input,select,button,textarea")) showSettingInfo(setting, module); });
         const caption = document.createElement("span"); caption.textContent = setting.label;
         if (setting.isNew === true) {
@@ -1293,6 +1356,7 @@
           input.addEventListener("change", async () => {
             const file = input.files?.[0]; if (!file) return;
             if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { setStatus("Yalnızca JPG, PNG veya WebP görseli seçin."); input.value = ""; return; }
+            const focus = captureSettingFocus(module);
             input.disabled = true;
             try {
               const bitmap = await createImageBitmap(file);
@@ -1307,7 +1371,7 @@
               await onConfigure(module.id, setting.key, dataUrl);
               setting.value = {hasImage:true,imageDataUrl:dataUrl}; setStatus("Duvarkağıdı yerel depolamaya kaydedildi."); renderSettings(module);
             } catch (error) { setStatus("Duvarkağıdı kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
-            finally { input.disabled = false; input.value = ""; }
+            finally { input.disabled = false; input.value = ""; restoreSettingFocus(focus); }
           });
           actions.append(clear); box.append(hint,input,preview,actions); row.append(caption,box); settingsBox.append(row); continue;
         }
@@ -1366,10 +1430,11 @@
           const save = async () => {
             const value = input.value.trim();
             if (!value || value.length > input.maxLength) { setStatus(setting.label + ": geçerli bir metin girin."); return; }
+            const focus = captureSettingFocus(module);
             input.disabled = apply.disabled = true;
             try { await onConfigure(module.id, setting.key, value); setting.value = value; setStatus(setting.label + " kaydedildi."); }
             catch (error) { input.value = String(setting.value ?? ""); setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
-            finally { input.disabled = apply.disabled = false; }
+            finally { input.disabled = apply.disabled = false; restoreSettingFocus(focus); }
           };
           apply.addEventListener("click", save);
           input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); save(); } });
@@ -1389,10 +1454,11 @@
             if (!/^\d+$/.test(value) || Number(value) < Number(input.min) || Number(value) > Number(input.max)) {
               setStatus(setting.label + ": " + input.min + "-" + input.max + " arasında tam sayı girin."); return;
             }
+            const focus = captureSettingFocus(module);
             input.disabled = apply.disabled = true;
             try { await onConfigure(module.id, setting.key, value); setting.value = value; setStatus(setting.label + " kaydedildi."); }
             catch (error) { input.value = String(setting.value); setStatus("Ayar kaydedilemedi: " + errorText(error, "Bilinmeyen hata")); }
-            finally { input.disabled = apply.disabled = false; }
+            finally { input.disabled = apply.disabled = false; restoreSettingFocus(focus); }
           };
           apply.addEventListener("click", save);
           input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); save(); } });
@@ -1405,13 +1471,15 @@
         }
         select.value = setting.value;
         select.addEventListener("change", async () => {
+          const focus = captureSettingFocus(module);
           select.disabled = true;
           try { await onConfigure(module.id, setting.key, select.value); setting.value = select.value; setStatus(setting.label + " ayarı kaydedildi."); }
           catch (error) { select.value = setting.value; setStatus("Ayar uygulanamadı: " + errorText(error, "Bilinmeyen hata")); }
-          finally { select.disabled = false; }
+          finally { select.disabled = false; restoreSettingFocus(focus); }
         });
         row.append(caption, select); settingsBox.append(row);
       }
+      restoreSettingFocus(focus);
     }
 
     function isInvalidExtensionContext(error) {
@@ -1463,22 +1531,35 @@
     function makeCard(module, pinned = false) {
       const card = document.createElement("article");
       card.className = "module-card";
-      card.tabIndex = 0;
-      card.setAttribute("role", "button");
-      card.setAttribute("aria-label", module.label + " ayrıntılarını göster");
-      const name = document.createElement("span");
+      card.dataset.cardModuleId = module.id;
+      // Keep detail, pin and toggle as independent native controls. A button
+      // role on their common article suppresses keyboard activation and
+      // hides nested controls from accessibility tools.
+      const name = document.createElement("button");
+      name.type = "button";
       name.className = "module-name";
+      name.setAttribute("aria-label", module.label + " ayrıntılarını göster");
+      name.setAttribute("aria-controls", detail.id);
+      name.setAttribute("aria-pressed", String(state.selected === module.id));
       name.append(document.createTextNode(module.label));
       const dot = document.createElement("i");
       dot.className = "new-dot"; dot.title = "Yeni özellik";
       dot.hidden = module.isNew !== true;
       name.append(dot);
+      name.addEventListener("click", event => {
+        event.stopPropagation();
+        updateDetail(module);
+        // Keyboard/native assistive activation has no pointer click count.
+        // Move to the newly revealed details, which precede the card list.
+        if (event.detail === 0) detailTitle.focus({ preventScroll: true });
+      });
 
       const pin = document.createElement("button");
       pin.type = "button"; pin.className = "pin" + (pinned ? " active" : "");
       pin.textContent = pinned ? "★" : "☆";
       pin.title = pinned ? "Sabitlemeyi kaldır" : "Sabitle";
-      pin.setAttribute("aria-label", pin.title);
+      pin.setAttribute("aria-label", module.label + " sabitle");
+      pin.setAttribute("aria-pressed", String(pinned));
       pin.addEventListener("click", event => { event.stopPropagation(); togglePin(module.id); });
 
       const switchLabel = document.createElement("label");
@@ -1492,7 +1573,7 @@
       if (!canEnableNow) checkbox.title = module.disabledReason || "Önce Abonelik Ayarları bölümünü etkinleştirip abonelik listesini tamamlayın.";
       checkbox.dataset.moduleId = module.id;
       checkbox.checked = Boolean(module.enabled);
-      checkbox.setAttribute("aria-label", module.label + " özelliğini etkinleştir");
+      checkbox.setAttribute("aria-label", module.label + " özelliği");
       const track = document.createElement("span"); track.className = "track";
       switchLabel.append(checkbox, track);
       switchLabel.addEventListener("click", event => event.stopPropagation());
@@ -1501,21 +1582,21 @@
       if (pinned) {
         const order = document.createElement("span"); order.className = "pin-order";
         const up = document.createElement("button"); up.type = "button"; up.className = "order"; up.textContent = "↑";
-        up.title = "Sabitte yukarı taşı"; up.disabled = state.pinned.indexOf(module.id) === 0;
+        up.title = "Sabitte yukarı taşı"; up.dataset.orderDirection = "up";
+        up.setAttribute("aria-label", module.label + " sabitte yukarı taşı"); up.disabled = state.pinned.indexOf(module.id) === 0;
         up.addEventListener("click", event => { event.stopPropagation(); movePinned(module.id, -1); });
         const down = document.createElement("button"); down.type = "button"; down.className = "order"; down.textContent = "↓";
-        down.title = "Sabitte aşağı taşı"; down.disabled = state.pinned.indexOf(module.id) === state.pinned.length - 1;
+        down.title = "Sabitte aşağı taşı"; down.dataset.orderDirection = "down";
+        down.setAttribute("aria-label", module.label + " sabitte aşağı taşı"); down.disabled = state.pinned.indexOf(module.id) === state.pinned.length - 1;
         down.addEventListener("click", event => { event.stopPropagation(); movePinned(module.id, 1); });
         order.append(up, down); card.append(order);
       }
 
       card.addEventListener("click", () => { updateDetail(module); });
-      card.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); updateDetail(module); }
-      });
 
       if (checkbox) {
         checkbox.addEventListener("change", async () => {
+          const hadFocus = shadow.activeElement === checkbox;
           checkbox.disabled = true;
           setStatus(checkbox.checked ? module.label + " etkinleştiriliyor…" : module.label + " kapatılıyor…");
           try {
@@ -1527,6 +1608,11 @@
           } finally {
             checkbox.disabled = false;
             applySearch();
+            // Disabling a focused native checkbox during async setup can move
+            // focus out of the panel. Restore only if the user hasn't moved on.
+            if (hadFocus && checkbox.isConnected && !checkbox.disabled &&
+                (!shadow.activeElement && (document.activeElement === document.body || document.activeElement === host)))
+              checkbox.focus({ preventScroll: true });
           }
         });
         controls.set(module.id, { checkbox, card });
@@ -1536,6 +1622,15 @@
     }
 
     function renderCards() {
+      const focused = shadow.activeElement;
+      const focusedCard = focused?.closest(".module-card");
+      const focusedId = focusedCard?.dataset.cardModuleId;
+      const focusedControl = focused?.classList.contains("pin") ? ".pin" :
+        focused?.dataset.orderDirection ? '[data-order-direction="' + focused.dataset.orderDirection + '"]' :
+        focused?.matches("input[data-module-id]") ? "input[data-module-id]" : ".module-name";
+      const focusedModule = focusedId ? modules.find(module => module.id === focusedId) : null;
+      if (focusedModule && !state.pinned.includes(focusedId))
+        state.expandedCategories.add(focusedModule.category || "Diğer");
       pinnedList.replaceChildren();
       const pinnedModules = state.pinned.map(id => modules.find(m => m.id === id)).filter(Boolean);
       pinnedSection.hidden = pinnedModules.length === 0;
@@ -1581,6 +1676,12 @@
       }
       applySearch();
       refreshModuleControls();
+      if (focusedId) {
+        const replacement = cards.get(focusedId)?.card;
+        const nextFocus = replacement?.querySelector(focusedControl);
+        const target = nextFocus && !nextFocus.disabled ? nextFocus : replacement?.querySelector(".module-name");
+        if (target && !target.closest("[hidden]")) target.focus({ preventScroll: true });
+      }
       if (state.selected) {
         const selected = modules.find(m => m.id === state.selected);
         if (selected) {
@@ -1630,6 +1731,9 @@
 
     const footer = document.createElement("footer"); footer.className = "footer";
     const status = document.createElement("div"); status.className = "status"; status.textContent = "Hazır";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("aria-atomic", "true");
     footer.append(status);
 
     // The early entry listener forwards a synthetic keydown into the closed
@@ -1644,10 +1748,12 @@
     search.addEventListener("input", applySearch);
     modulesTab.addEventListener("click", () => {
       state.activeTab = "modules"; modulesTab.classList.add("active"); aboutTab.classList.remove("active");
+      modulesTab.setAttribute("aria-pressed", "true"); aboutTab.setAttribute("aria-pressed", "false");
       moduleView.hidden = false; about.hidden = true; search.disabled = false;
     });
     aboutTab.addEventListener("click", () => {
       state.activeTab = "about"; aboutTab.classList.add("active"); modulesTab.classList.remove("active");
+      aboutTab.setAttribute("aria-pressed", "true"); modulesTab.setAttribute("aria-pressed", "false");
       moduleView.hidden = true; about.hidden = false; search.disabled = true;
       if (!identityContent.hidden) refreshIdentityUI().catch(error => setStatus("Kullanıcı kimliği yüklenemedi: " + errorText(error, "Bilinmeyen hata")));
     });
@@ -1704,13 +1810,43 @@
       value.textContent = pageFilter + " · " + networkFilter + " · Oynatıcı: " + player + " · Shorts: " + shorts;
     });
 
+    let returnFocus = null;
+    const focusPanel = () => {
+      const target = !state.active ? activeToggleButton : state.activeTab === "modules" ? search : aboutTab;
+      target.focus({ preventScroll: true });
+    };
+    const setMinimized = value => {
+      panel.classList.toggle("minimized", value);
+      minimize.title = value ? "Paneli genişlet" : "Paneli küçült";
+      minimize.setAttribute("aria-label", minimize.title);
+      minimize.setAttribute("aria-expanded", String(!value));
+      minimize.textContent = value ? "+" : "−";
+      if (value && body.contains(shadow.activeElement)) minimize.focus({ preventScroll: true });
+    };
     const setOpen = open => {
       const next = Boolean(open);
       const changed = panel.hidden === next;
+      const hadPanelFocus = Boolean(shadow.activeElement);
+      if (changed && next) returnFocus = document.activeElement === host ? null : document.activeElement;
       panel.hidden = !next;
-      if (next) panel.classList.remove("minimized");
+      if (next) {
+        setMinimized(false);
+        if (changed) focusPanel();
+      } else if (changed) {
+        if (hadPanelFocus && returnFocus?.isConnected && typeof returnFocus.focus === "function")
+          returnFocus.focus({ preventScroll: true });
+        else if (hadPanelFocus) document.activeElement?.blur?.();
+        returnFocus = null;
+      }
       if (changed) onVisibilityChange(next);
     };
+    panel.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+      }
+    });
 
     // Uzantı yeniden yüklenirse eski content-script depolama bağlamı geçersizleşebilir.
     // Yalnızca zararsız panel konumu için origin-local fallback kullanılır.
@@ -1847,7 +1983,7 @@
       panel.style.top = next.top + "px";
     });
     close.addEventListener("click", () => setOpen(false));
-    minimize.addEventListener("click", () => panel.classList.toggle("minimized"));
+    minimize.addEventListener("click", () => setMinimized(!panel.classList.contains("minimized")));
     body.append(creator, tabs, moduleView, about);
     panel.append(head, body, footer);
     updateActiveToggle(state.active);
@@ -1955,7 +2091,7 @@
       },
       toggle: () => {
         if (panel.hidden) setOpen(true);
-        else if (panel.classList.contains("minimized")) panel.classList.remove("minimized");
+        else if (panel.classList.contains("minimized")) { setMinimized(false); focusPanel(); }
         else setOpen(false);
       },
       setPrerequisiteState: (subscriptionsEnabled, subscriptionsReady) => {
