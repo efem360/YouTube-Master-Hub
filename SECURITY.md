@@ -1,11 +1,11 @@
 # Güvenlik Politikası
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Güvenlik düzeltmeleri için güncel kaynak `main` dalıdır; açık teknik işler [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içinde izlenir.
+> **Güncel kaynak:** güvenlik düzeltmeleri `main` dalında izlenir. 0.1.2 bakım paketi hazırlığı ve açık canlı kabul maddeleri [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ile [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içinde kayıtlıdır.
 
 
 ## Desteklenen sürümler
 
-Güvenlik düzeltmeleri en güncel geliştirme dalını ve yayımlanmış en güncel kararlı sürümü hedefler. Henüz kararlı sürüm yayımlanmamıştır.
+Güvenlik düzeltmeleri en güncel geliştirme dalını ve yayımlanmış en güncel kararlı sürümü hedefler. Mağazada yayımlanan en son sürümü resmi listeden doğrulayın; bakım paketi hazırlığı yayın onayı anlamına gelmez.
 
 ## Güvenlik açığı bildirimi
 

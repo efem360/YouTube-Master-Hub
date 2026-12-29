@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 const entry = await read("src/content/entry.js");
+const pkg = JSON.parse(await read("package.json"));
 
 const modules = [
   ["hide-comments", "createHideCommentsModule", "src/modules/hide-comments.js"],
@@ -65,15 +66,15 @@ test("Shorts auto skip is event-driven, configurable and limited to Shorts pages
 });
 
 test("new markers are restricted to exact current-release feature metadata", async () => {
-  assert.ok(entry.includes('const BUILD_VERSION = "0.1.0-dev.57"'));
+  assert.ok(entry.includes(`const BUILD_VERSION = "${pkg.version}"`));
   assert.match(entry, /module\.isNew = isCurrentRelease\(module\.introducedInVersion\)/);
   assert.match(entry, /setting\.isNew = module\.isNew \|\|/);
   assert.match(entry, /isCurrentRelease\(setting\.introducedInVersion\)/);
   assert.doesNotMatch(entry, /module\.isNew = module\.isNew === true/);
   assert.doesNotMatch(entry, /importBadgePending/);
-  assert.ok(entry.includes('"0.1.0-dev.57"'));
+  assert.ok(entry.includes(`"${pkg.version}"`));
   const panel = await read("src/content/panel.js");
-  assert.ok(panel.includes('version = "0.1.0-dev.57"'));
+  assert.ok(panel.includes(`version = "${pkg.version}"`));
   assert.match(panel, /setting.type === "info"/);
   assert.match(panel, /setting-value/);
   const manager = await read("src/shared/module-manager.js");

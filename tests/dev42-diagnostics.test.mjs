@@ -83,10 +83,10 @@ test("development version and changelog are aligned", async () => {
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
   const log = await read("CHANGELOG.tr.md");
-  assert.equal(pkg.version, "0.1.0-dev.57");
-  assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.57"'));
-  assert.ok(panel.includes('version = "0.1.0-dev.57"'));
-  assert.ok(log.includes("## 0.1.0-dev.57"));
+  assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-dev\.\d+)?$/);
+  assert.ok(entry.includes(`BUILD_VERSION = "${pkg.version}"`));
+  assert.ok(panel.includes(`version = "${pkg.version}"`));
+  assert.ok(log.includes(`## ${pkg.version}`));
 });
 
 

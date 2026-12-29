@@ -1,3 +1,16 @@
+## 0.1.2 — Maintenance update
+
+- Playback controls, SPA navigation and module teardown: restored native state when players, cards and document roots are replaced.
+- Channel filtering, membership badges, Shorts and subscription matching: improved identity and visibility handling for reused cards.
+- Panel and settings: safer backup import/export, best-effort recovery after failed storage writes, ordered pin and speed changes, keyboard/focus handling, and clearer diagnostics.
+- SponsorBlock, DeArrow and Return YouTube Dislike: corrected stale response, retry, cache and restoration paths. Community actions were tested with synthetic responses, not real votes or submissions.
+- Packaging: synchronized extension and panel version, retained existing permissions, bundled LICENSE and third-party notices.
+- DeArrow now keeps random-frame duration and live state scoped to the video being changed, rejects missing or invalid returned timestamps, and never borrows thumbnails from related cards inside the watch root.
+- Toolbar recovery verifies the current YouTube tab before any reload. Unknown URLs and unrelated pages are left untouched, including unsaved work.
+- DeArrow retains the original-view choice on same-video language/data updates, commits preferences only after successful storage writes, and keeps the original-title control usable when thumbnail loading fails.
+
+Verification: the combined 0.1.2 candidate passed 409 automated tests and both browser builds; Mozilla web-ext reported zero errors and one pre-existing Android minimum-version warning. Source through [PR #58](https://github.com/efem360/YouTube-Master-Hub/pull/58) passed 398 automated tests and both browser builds. Controlled Chromium and Firefox regressions and limited signed-out live checks are recorded in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29). Full live playback, account-dependent features and comparative CPU/fan measurements remain open. This update is not a claim of complete live acceptance.
+
 ## 0.1.0-dev.57 — Stale extension-context recovery
 
 - The toolbar toggle now sends a per-tab storage acknowledgement probe when direct content-script messaging fails.

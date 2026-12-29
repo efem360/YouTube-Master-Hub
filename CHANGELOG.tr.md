@@ -1,3 +1,16 @@
+## 0.1.2 — Bakım güncellemesi
+
+- Oynatıcı, SPA gezinmesi ve modül temizliği: oynatıcı, kart ve belge kökü değiştiğinde yerel durumun geri yüklenmesi düzeltildi.
+- Kanal filtresi, üyelik rozetleri, Shorts ve abonelik eşleştirmesi: yeniden kullanılan kartlarda kimlik ve görünürlük işlemleri iyileştirildi.
+- Panel ve ayarlar: güvenli yedek aktarımı, başarısız depolama yazımlarında mümkün olan geri alma, sıralı sabitleme ve hız değişiklikleri, klavye/odak işlemleri ve daha doğru tanılama.
+- SponsorBlock, DeArrow ve Return YouTube Dislike: gecikmiş yanıt, tekrar deneme, önbellek ve geri yükleme işlemleri düzeltildi. Topluluk işlemleri temsili yanıtlarla sınandı; gerçek oy veya gönderi yapılmadı.
+- Paketleme: eklenti ve panel sürümleri eşitlendi, mevcut izinler korundu, LICENSE ve üçüncü taraf bildirimleri pakete eklendi.
+- DeArrow rastgele kare süresini ve canlı yayın durumunu ilgili videoya bağlı tutar, eksik veya geçersiz zaman damgalarını reddeder ve izleme kökü içindeki önerilen videoların küçük resimlerini yanlışlıkla değiştirmez.
+- Araç çubuğu kurtarması yenilemeden önce güncel YouTube sekmesini doğrular; adresi bilinmeyen veya ilgisiz sayfalara ve kaydedilmemiş çalışmaya dokunmaz.
+- DeArrow aynı videonun dil/veri güncellemesinde özgün görünüm seçimini korur, tercihleri başarılı depolama yazımından sonra işler ve küçük resim hatasında özgün başlık düğmesini çalışır tutar.
+
+Doğrulama: birleşik 0.1.2 aday paketi 409 otomatik testi ve iki tarayıcı derlemesini geçti; Mozilla web-ext sıfır hata ve önceden bulunan bir Android alt sürüm uyumluluk uyarısı verdi. [PR #58](https://github.com/efem360/YouTube-Master-Hub/pull/58) dahil kaynakta 398 otomatik test ve iki tarayıcı derlemesi geçti. Kontrollü Chromium ve Firefox regresyonları ile sınırlı oturumsuz canlı kontroller [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kaydındadır. Canlı oynatma, hesaba bağlı özellikler ve karşılaştırmalı CPU/fan ölçümü açık kalmaktadır. Bu güncelleme tam canlı kabul iddiası değildir.
+
 ## 0.1.0-dev.57 — YouTube bağlam kurtarma ve reklam filtresi
 
 - Araç çubuğundan panel açma isteği content script'e doğrudan iletilemezse sekme başına depolama onayı istenir. Tamamlanmış YouTube sekmesi yanıt vermezse, yalnızca araç çubuğu tıklaması sonrasında sekme yenilenerek güncel eklenti bağlamı kurulur.

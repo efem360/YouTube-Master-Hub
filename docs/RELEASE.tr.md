@@ -1,6 +1,24 @@
 # Sürümleme ve Yayın Süreci
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) statik kontrolleri, testleri ve Chrome/Firefox derlemelerini geçti. Canlı YouTube kabulü ayrıca izlenir.
+> **0.1.2 bakım paketi:** PR #58 sonrasında `main` / `da51ce4` üzerinden yayın hazırlığı. [Main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52550648177) 398 testi ve iki derlemeyi geçti. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kaydında 34 canlı kabul kontrolü açıktır; temiz yükseltme, kalan canlı oynatma/hesap kontrolleri ve karşılaştırmalı performans ölçümü tamamlanmış gibi sunulamaz.
+
+## Tekrarlanabilir bakım paketi derlemesi
+
+Yayın commit'ini Linux üzerinde Node.js 22.x ile kullan (CI araç zinciri). Paket bağımlılığı, birleştirme, küçültme veya harici derleme indirmesi gerekmez.
+
+```sh
+npm run check
+npm test
+npm run build:chrome
+npm run build:firefox
+(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.2-chrome.zip .)
+(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.2-firefox.zip .)
+sha256sum YouTube-Master-Hub-0.1.2-*.zip
+```
+
+Yayın commit'i etiketlendikten sonra aynı sürümün inceleme kaynak arşivini oluştur: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.2/ -o YouTube-Master-Hub-0.1.2-source.zip v0.1.2`. Okunabilir kaynak, manifestler, derleme betiği ve bu talimatlar arşivde bulunur. Firefox paketinin kökünde `manifest.json`, kaynak arşivinde ise depo kaynak ağacı bulunur. AMO kaynak istediğinde Firefox eklenti paketini ve kaynak arşivini ayrı gönder. [Mozilla kaynak gönderim talimatları](https://extensionworkshop.com/documentation/publish/source-code-submission/). Doğrulanmamış veya farklı derlenmiş paketi etiketleme, yayınlama ya da gönderme.
+
+Sayısal mağaza sürümü aşağıdaki canlı kabul kapılarını kaldırmaz. Proje sahibinin talep ettiği bakım yayınının sınırları açıkça kaydedilir.
 
 ## SemVer
 

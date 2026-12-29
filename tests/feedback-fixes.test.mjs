@@ -69,7 +69,7 @@ test("panel receives the complete development version", async () => {
   const pkg = JSON.parse(await read("package.json"));
   const entry = await read("src/content/entry.js");
   const panel = await read("src/content/panel.js");
-  assert.equal(pkg.version, "0.1.0-dev.57");
-  assert.ok(entry.includes('"0.1.0-dev.57"'));
-  assert.ok(panel.includes('version = "0.1.0-dev.57"'));
+  assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-dev\.\d+)?$/);
+  assert.ok(entry.includes(`"${pkg.version}"`));
+  assert.ok(panel.includes(`version = "${pkg.version}"`));
 });
