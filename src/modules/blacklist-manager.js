@@ -13,7 +13,48 @@
     function getUser(node){const el=node.querySelector("a[href^='/@'],a[href^='/channel/']")||node.querySelector(USERS);if(!el)return "";return (el.getAttribute("title")||el.textContent||"").trim();}
     function clearBlockedMarks(){document.querySelectorAll("["+BLOCKED+"]").forEach(x=>x.removeAttribute(BLOCKED));}
     function clearMarks(){clearBlockedMarks();document.querySelectorAll("."+ADD).forEach(x=>x.remove());}
-    function addButton(renderer,userEl,name,handle,channelId){if(!config.showButtons){renderer.querySelectorAll("."+ADD).forEach(x=>x.remove());return;}if(!userEl||renderer.querySelector("."+ADD))return;const value=channelId||handle||name;const displayName=name||(handle?"@"+handle:channelId);const b=document.createElement("button");b.type="button";b.className=ADD;b.textContent="×";b.title="Bu kanalı karalisteye ekle";b.setAttribute("aria-label",displayName+" kanalını karalisteye ekle");b.style.cssText="display:inline-grid;place-items:center;width:18px;height:18px;margin-inline-end:5px;border:0;border-radius:50%;background:#b3261e;color:#fff;font:700 13px/1 Arial;cursor:pointer;vertical-align:middle;";b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(!config.blacklist.some(x=>x.toLocaleLowerCase("tr-TR")===value.toLocaleLowerCase("tr-TR"))){config.blacklist.push(value);void persist();scanNode(renderer);}});userEl.parentNode?.insertBefore(b,userEl);}
+    function readIdentity(node) {
+      const userLink = "a[href^='/@'],a[href^='/channel/']";
+      const userEl = node.matches(userLink) ? node : node.querySelector(userLink) || node.querySelector(USERS);
+      const name = getUser(node);
+      const handle = (userEl?.getAttribute("href") || "").match(/^\/@([^/?#]+)/)?.[1] || "";
+      const channelId = getChannelId(node, userEl);
+      return { userEl, name, handle, channelId };
+    }
+    function addButton(renderer,userEl,name,handle,channelId) {
+      if (!config.showButtons) { renderer.querySelectorAll("." + ADD).forEach(x => x.remove()); return; }
+      if (!userEl) return;
+      const displayName = name || (handle ? "@" + handle : channelId);
+      let button = renderer.querySelector("." + ADD);
+      if (button) {
+        button.setAttribute("aria-label", displayName + " kanalını karalisteye ekle");
+        if (button.nextElementSibling !== userEl) userEl.parentNode?.insertBefore(button, userEl);
+        return;
+      }
+      button = document.createElement("button");
+      button.type = "button";
+      button.className = ADD;
+      button.textContent = "×";
+      button.title = "Bu kanalı karalisteye ekle";
+      button.setAttribute("aria-label", displayName + " kanalını karalisteye ekle");
+      button.style.cssText = "display:inline-grid;place-items:center;width:18px;height:18px;margin-inline-end:5px;border:0;border-radius:50%;background:#b3261e;color:#fff;font:700 13px/1 Arial;cursor:pointer;vertical-align:middle;";
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        // YouTube reuses card DOM. Resolve the channel at click time instead of
+        // retaining the old identity in the quick-add button's closure.
+        const current = button.closest(RENDERERS);
+        if (!current) return;
+        const identity = readIdentity(current);
+        const value = identity.channelId || identity.handle || identity.name;
+        if (value && !config.blacklist.some(x => x.toLocaleLowerCase("tr-TR") === value.toLocaleLowerCase("tr-TR"))) {
+          config.blacklist.push(value);
+          void persist();
+          scan();
+        }
+      });
+      userEl.parentNode?.insertBefore(button, userEl);
+    }
     function scanNode(node) {
       if (!(node instanceof Element) || node.closest("#" + STYLE_ID) || node.matches("." + ADD)) return;
       const comment = node.matches("ytd-comment-thread-renderer,ytd-comment-view-model,yt-comment-view-model,ytd-comment-renderer");
@@ -23,11 +64,7 @@
         node.removeAttribute(BLOCKED);
         return;
       }
-      const userLink = "a[href^='/@'],a[href^='/channel/']";
-      const userEl = node.matches(userLink) ? node : node.querySelector(userLink) || node.querySelector(USERS);
-      const name = getUser(node);
-      const handle = (userEl?.getAttribute("href") || "").match(/^\/@([^/?#]+)/)?.[1] || "";
-      const channelId = getChannelId(node, userEl);
+      const { userEl, name, handle, channelId } = readIdentity(node);
       if (!name && !handle && !channelId) {
         node.removeAttribute(BLOCKED);
         node.querySelectorAll("." + ADD).forEach(button => button.remove());

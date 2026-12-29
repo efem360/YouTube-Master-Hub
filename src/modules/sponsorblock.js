@@ -33,6 +33,8 @@
     let video = null;
     let videoId = "";
     let requestToken = 0;
+    let segmentLoadState = "idle";
+    let lastLookupFailureAt = 0;
     let segments = [];
     let observer = null;
     let playerRoot = null;
@@ -724,29 +726,44 @@
       if (!id) {
         requestToken++;
         videoId = "";
+        segmentLoadState = "idle";
+        lastLookupFailureAt = 0;
         segments = [];
         skipped.clear();
+        lastSkipped = null;
         removeNotice();
         removePreviewbar();
         stopWatchingVideo();
         return;
       }
       if (id !== videoId) {
+        // A reused HTMLVideoElement can carry a previous video's muted state.
+        // Restore it and detach our listeners before loading the next segments.
+        stopWatchingVideo();
         videoId = id;
         requestToken++;
+        segmentLoadState = "idle";
+        lastLookupFailureAt = 0;
         segments = [];
         skipped.clear();
+        lastSkipped = null;
         removeNotice();
         removePreviewbar();
+      }
+      if (segmentLoadState === "idle" || (segmentLoadState === "error" && Date.now() - lastLookupFailureAt >= 1000)) {
         const token = requestToken;
+        segmentLoadState = "loading";
         try {
           const result = await fetchSegments(id);
           if (enabled && token === requestToken && videoId === id && getVideoId() === id && Array.isArray(result)) {
             segments = result;
+            segmentLoadState = "ready";
             renderPreviewbar();
           }
         } catch (error) {
-          if (!enabled || videoId !== id || getVideoId() !== id) return;
+          if (!enabled || token !== requestToken || videoId !== id || getVideoId() !== id) return;
+          segmentLoadState = "error";
+          lastLookupFailureAt = Date.now();
           if (isInvalidExtensionContext(error)) {
             if (!extensionReloadNoticeShown) {
               extensionReloadNoticeShown = true;
@@ -763,6 +780,7 @@
           }
           console.warn("[YTMH] SponsorBlock lookup failed:", error);
         }
+        if (!enabled || token !== requestToken || videoId !== id || getVideoId() !== id) return;
       }
       bindVideo();
       renderPreviewbar();
@@ -1060,13 +1078,8 @@
 
     function onNavigation() {
       if (!enabled) return;
-      lastSkipped = null;
-      videoId = "";
-      segments = [];
-      skipped.clear();
-      requestToken++;
-      removeNotice();
-      removePreviewbar();
+      // YouTube also emits these lifecycle events while the same video remains
+      // active. Do not erase the user's Undo/skip state unless its identity changes.
       syncVideo();
       attachPlayerObserver();
     }
@@ -1097,6 +1110,8 @@
       retryTimer = null;
       retryCount = 0;
       videoId = "";
+      segmentLoadState = "idle";
+      lastLookupFailureAt = 0;
       segments = [];
       skipped.clear();
       lastSkipped = null;
