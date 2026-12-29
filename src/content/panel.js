@@ -19,6 +19,12 @@
     const shadow = host.attachShadow({ mode: "closed" });
     const focusedPanelInputs = new Set();
     const state = { pinned: [], seen: new Map(), selected: null, selectedSetting: null, controlGroups: new Map(), activeTab: "modules", expandedCategories: new Set(), active: initialActive !== false };
+    let pinSaveTail = Promise.resolve();
+    let pinSaveRevision = 0;
+    let pinSavePending = 0;
+    let lastPersistedPins = [];
+    const normalizePins = pins => Array.isArray(pins)
+      ? [...new Set(pins.filter(id => modules.some(module => module.id === id)))] : [];
     const style = document.createElement("style");
     style.textContent = `
       :host { all:initial; font-family:Inter,"Segoe UI",Arial,sans-serif; color:#edf2ff; }
@@ -1505,22 +1511,40 @@
       return error?.message || fallback;
     }
 
-    async function savePinned() {
+    function savePinned() {
       const snapshot = [...state.pinned];
-      try {
-        if (typeof storage?.set !== "function") return false;
-        await storage.set("panel.pinnedModules", snapshot);
-        return true;
-      } catch (error) {
-        // Extension reload invalidates the old content-script context. The UI
-        // remains usable for this document, but this change cannot be persisted.
-        if (isInvalidExtensionContext(error)) {
-          setStatus("Eklenti güncellendi veya yeniden yüklendi. Sabitleme değişikliği kaydedilemedi; kalıcı kayıt için YouTube sekmesini yenileyin.");
-        } else {
-          console.warn("[YTMH] pinned modules save failed:", error);
+      const revision = ++pinSaveRevision;
+      pinSavePending++;
+      // Keep optimistic interaction responsive, but perform storage writes in
+      // click order. An older delayed write must never replace the latest click.
+      pinSaveTail = pinSaveTail.catch(() => {}).then(async () => {
+        let failure = null;
+        try {
+          if (typeof storage?.set !== "function") throw new Error("Ayar deposu kullanılamıyor.");
+          await storage.set("panel.pinnedModules", snapshot);
+          lastPersistedPins = snapshot;
+        } catch (error) {
+          failure = error;
+          if (!isInvalidExtensionContext(error)) console.warn("[YTMH] pinned modules save failed:", error);
         }
-        return false;
-      }
+        try {
+          if (revision !== pinSaveRevision) return;
+          // Re-read instead of replaying earlier storage-event payloads; another
+          // tab may have written while this batch of local clicks was pending.
+          let persisted = lastPersistedPins;
+          try { if (typeof storage?.get === "function") persisted = normalizePins(await storage.get("panel.pinnedModules", lastPersistedPins)); }
+          catch { /* fallback to the last confirmed local/observed snapshot */ }
+          if (revision !== pinSaveRevision) return;
+          lastPersistedPins = persisted;
+          state.pinned = [...persisted];
+          renderCards();
+          if (failure) setStatus("Sabitleme değişikliği kaydedilemedi. " + errorText(failure, "Bilinmeyen hata"));
+          else setStatus("Sabitleme değişikliği kaydedildi.");
+        } finally {
+          pinSavePending--;
+        }
+      });
+      return pinSaveTail;
     }
 
     function movePinned(id, delta) {
@@ -2023,7 +2047,10 @@
           panel.style.bottom = "auto";
         }
         const pinned = await storage?.get("panel.pinnedModules", []);
-        state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(m => m.id === id)) : [];
+        if (!pinSaveRevision && !pinSavePending) {
+          lastPersistedPins = normalizePins(pinned);
+          state.pinned = [...lastPersistedPins];
+        }
         apiInput.value = await storage?.apiKey?.get?.() || "";
       } catch (error) { if (!isInvalidExtensionContext(error)) console.warn("[YTMH] panel preferences could not be loaded:", error); }
       renderCards();
@@ -2054,8 +2081,11 @@
         }
         if (changes["panel.pinnedModules"]) {
           const pinned = changes["panel.pinnedModules"].newValue;
-          state.pinned = Array.isArray(pinned) ? pinned.filter(id => modules.some(module => module.id === id)) : [];
-          renderCards();
+          if (!pinSavePending) {
+            lastPersistedPins = normalizePins(pinned);
+            state.pinned = [...lastPersistedPins];
+            renderCards();
+          }
         }
         if (changes["settings.apiKey"] && shadow.activeElement !== apiInput) {
           apiInput.value = changes["settings.apiKey"].newValue || "";

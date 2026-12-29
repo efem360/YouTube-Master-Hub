@@ -146,3 +146,10 @@ Tam sürüm dökümü: [Sürüm Geçmişi](../CHANGELOG.tr.md).
 ## YouTube Redux 3.12.0 uyarlaması (dev.45 entegrasyon dalı)
 
 Redux, `src/modules/youtube-redux.js` içinde bağımsız modül fabrikası olarak kayıtlıdır. Kaynak uzantının `browser.storage.sync` ayar nesnesi Master Hub depolamasındaki `youtubeRedux.settings` anahtarına köprülenir. Gerekli görsel dosyaları ve yeniden boyutlandırma yardımcısı `src/vendor/youtube-redux/` altında bulunur; derleme mevcut `src/` ağacını kopyaladığı için ek derleme adımı gerekmez. Kaynak kodda timer/listener temizleme sözleşmesi olmadığı için kapatma ve ayar yazımı sayfa yenilemesiyle temizlenir. Bu, güvenilir teardown sağlarken kullanıcıya görünür bir yenileme maliyeti getirir. Entegrasyon dalında canlı YouTube kabul testi tamamlanmadan ana dala birleştirilmemelidir.
+
+
+## Sabitleme ve küçük resim yaşam döngüsü
+
+Panelde sabitleme ve sıralama işlemleri arayüzü hemen günceller; `panel.pinnedModules` kayıtları tıklama sırasıyla yazılır. Son bekleyen işlem kayıtlı güncel değeri yeniden okur, hata durumunda arayüzü geri alır ve sonucu gösterir. Bu bir panel içi sıralamadır; sekmeler arasında atomik işlem garantisi değildir. DeArrow, asenkron servis yanıtından sonra ve görseli yazmadan önce isteğin, kartın, görselin, video kimliğinin ve görünüm tercihinin geçerliliğini tekrar kontrol eder. Modül durduğunda veya kayıt değiştiğinde bekleyen görsel dinleyicileri ve geçici nesne adresi temizlenir.
+
+Sekmeli izleme düzeni, panel içindeki yeni doğal öğeyi mevcut yer tutucu üzerinden geri taşır; ayrılmış eski DOM öğesini yeniden eklemez. Ertelenen canlı sohbet kaynağı, kök izleme ve daraltma sahipliğini takip eder, kullanıcının doğal açma işlemini korur; etkin modül olarak kayıtlı değildir.

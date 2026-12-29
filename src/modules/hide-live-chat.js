@@ -11,6 +11,7 @@
     let observedRoot = null;
     let chatClickHandler = null;
     let chatClickFrame = null;
+    let chatState = null;
 
     function updateChatData(data, collapsed) {
       const renderer = data?.liveChatRenderer;
@@ -46,29 +47,66 @@
     function onChatInteraction(event) {
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
       if (!target?.closest("#show-hide-button, button[aria-label*='collapse chat' i], button[aria-label*='expand chat' i]")) return;
+      const clickedChat = currentChat;
+      const before = Boolean(clickedChat?.collapsed);
       if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
       chatClickFrame = requestAnimationFrame(() => {
         chatClickFrame = null;
-        if (enabled && currentChat?.isConnected) preferredCollapsed = Boolean(currentChat.collapsed);
+        if (enabled && currentChat === clickedChat && currentChat?.isConnected) {
+          preferredCollapsed = Boolean(currentChat.collapsed);
+          if (preferredCollapsed !== before) chatState = null; // user's choice owns this state
+        }
       });
     }
 
+    function releaseChat() {
+      if (!currentChat) return;
+      currentChat.removeEventListener("click", chatClickHandler, true);
+      if (chatState && Boolean(currentChat.collapsed) === chatState.applied) {
+        currentChat.collapsed = chatState.original;
+      }
+      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
+      chatClickFrame = null;
+      currentChat = null;
+      chatState = null;
+    }
+
+    function isWatchRoute() {
+      return location.pathname === "/watch" || location.pathname.startsWith("/live/");
+    }
+
     function syncChatElement(force = false) {
-      const chat = document.getElementById("chat");
-      if (!chat) return;
+      const chat = isWatchRoute() ? document.getElementById("chat") : null;
       if (chat !== currentChat) {
-        currentChat?.removeEventListener("click", chatClickHandler, true);
+        releaseChat();
         currentChat = chat;
+        if (!chat) return;
         if (!chatClickHandler) chatClickHandler = onChatInteraction;
         chat.addEventListener("click", chatClickHandler, true);
-        chat.collapsed = preferredCollapsed;
-      } else if (force) {
+        force = true;
+      }
+      // A page-data event can fire synchronously inside the owner's toggle
+      // handler, before our frame has captured the resulting manual choice.
+      if (chatClickFrame !== null) return;
+      if (chat && force && Boolean(chat.collapsed) !== preferredCollapsed) {
+        chatState = { original: chat.collapsed, applied: preferredCollapsed };
         chat.collapsed = preferredCollapsed;
       }
     }
 
+    function chatRoot() {
+      if (!isWatchRoute()) return null;
+      return document.querySelector("#secondary, ytd-watch-flexy #columns, ytm-watch, ytd-watch-flexy");
+    }
+
     function onDomChanged(records) {
       if (!enabled) return;
+      if (chatRoot() !== observedRoot) {
+        attachChatObserver();
+        syncChatElement(true);
+        return;
+      }
+      if (currentChat && !currentChat.isConnected) syncChatElement(true);
       for (const record of records) {
         for (const node of record.addedNodes) {
           if (node.nodeType !== Node.ELEMENT_NODE) continue;
@@ -81,27 +119,27 @@
     }
 
     function attachChatObserver() {
-      const root = document.querySelector("#secondary, ytd-watch-flexy #columns, ytm-watch, ytd-watch-flexy");
-      if (root === observedRoot) return;
+      const root = chatRoot();
+      if (root === observedRoot && domObserver) return;
       domObserver?.disconnect();
       domObserver = null;
       observedRoot = root;
-      if (!root) return;
+      if (!isWatchRoute()) return;
+      const target = root || document.body;
+      if (!target) return;
       domObserver = new MutationObserver(onDomChanged);
-      domObserver.observe(root, { childList: true, subtree: true });
-    }
-
-    function collapseCurrentChat() {
-      const chat = document.getElementById("chat");
-      if (chat) {
-        currentChat = chat;
-        chat.collapsed = preferredCollapsed;
+      domObserver.observe(target, { childList: true, subtree: true });
+      // A complete watch-layout replacement may occur after navigation
+      // finishes. Observe only direct child lists of its current ancestors.
+      for (let parent = root?.parentElement; parent; parent = parent.parentElement) {
+        domObserver.observe(parent, { childList: true });
       }
     }
 
     function start() {
       if (enabled) return;
       enabled = true;
+      preferredCollapsed = true;
       pageDataHandler = onPageDataFetched;
       document.addEventListener("yt-page-data-fetched", pageDataHandler);
       navigationHandler = () => {
@@ -113,7 +151,7 @@
       document.addEventListener("yt-page-data-updated", navigationHandler);
       // Observe only the watch-layout subtree that can contain the chat.
       attachChatObserver();
-      collapseCurrentChat();
+      syncChatElement(true);
     }
 
     function stop() {
@@ -127,10 +165,7 @@
       domObserver?.disconnect();
       domObserver = null;
       observedRoot = null;
-      currentChat?.removeEventListener("click", chatClickHandler, true);
-      currentChat = null;
-      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
-      chatClickFrame = null;
+      releaseChat();
       chatClickHandler = null;
       pageDataHandler = navigationHandler = null;
     }

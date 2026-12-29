@@ -42,3 +42,19 @@ test("tabbed active preference updates the current UI on an external load, witho
   await scope.load();
   assert.deepEqual(switched, [["related", false]]);
 });
+
+test("tabbed stop restores current native replacement rather than resurrecting a retired moved node",()=>{
+  const retired={id:"retired"},latest={id:"related",matches:s=>s.includes("#related")};
+  const panel={children:[latest],contains:()=>false};
+  const container={querySelector:()=>panel};
+  const inserted=[];let removed=false;
+  const placeholder={parentNode:{insertBefore(n,p){inserted.push([n,p])}},remove(){removed=true}};
+  const moved=new Map([["related",{element:retired,placeholder}]]);
+  const scope={container,moved};
+  const code=source.slice(source.indexOf("    const ownedSelectors="),source.indexOf("    function restoreAll()"));
+  vm.runInNewContext(code+"\nthis.restore=restore;",scope);
+  scope.restore("related");assert.equal(inserted[0][0],latest);assert.equal(removed,true);assert.equal(moved.size,0);
+  // Removal with no replacement must not bring back the stale renderer.
+  panel.children=[];removed=false;moved.set("related",{element:retired,placeholder});
+  scope.restore("related");assert.equal(inserted.length,1);assert.equal(removed,true);
+});

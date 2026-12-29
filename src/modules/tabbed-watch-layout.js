@@ -12,7 +12,21 @@
   function createTabbedWatchLayoutModule(storage){
     let style=null,observer=null,container=null,currentFlexy=null,order=DEFAULT_ORDER,activeTab="comments",frame=0,enabled=false;
     const moved=new Map(), info={description:{label:"Açıklama",selectors:["#primary ytd-watch-metadata #description-inner","#primary ytd-watch-metadata #description"]},comments:{label:"Yorumlar",selectors:["#primary ytd-comments#comments","#primary ytd-comments"]},related:{label:"Videolar",selectors:["#secondary-inner #related","#secondary #related","#secondary-inner ytd-watch-next-secondary-results-renderer","#secondary ytd-watch-next-secondary-results-renderer"]}};
-    function restore(name){const r=moved.get(name);if(!r)return;if(r.placeholder?.parentNode)r.placeholder.parentNode.insertBefore(r.element,r.placeholder);r.placeholder?.remove();moved.delete(name);}
+    const ownedSelectors={description:"#description-inner, #description",comments:"ytd-comments",related:"#related, ytd-watch-next-secondary-results-renderer"};
+    function currentMovedElement(name, record) {
+      const panel = container?.querySelector('[data-ytmh-tab-panel="' + name + '"]');
+      if (!panel) return null;
+      if (panel.contains(record.element)) return record.element;
+      // YouTube can replace the moved element in-place, inside our panel.
+      // Never resurrect the retired node or discard its live replacement.
+      return Array.from(panel.children).find(node => node.matches(ownedSelectors[name])) || null;
+    }
+    function restore(name){
+      const record=moved.get(name);if(!record)return;
+      const element=currentMovedElement(name,record);
+      if(element&&record.placeholder?.parentNode)record.placeholder.parentNode.insertBefore(element,record.placeholder);
+      record.placeholder?.remove();moved.delete(name);
+    }
     function restoreAll(){Object.keys(info).forEach(restore);}
     function switchTab(name,persist=true){if(!info[name]||!container)return;activeTab=name;container.querySelectorAll("[data-ytmh-tab]").forEach(b=>{const yes=b.dataset.ytmhTab===name;b.classList.toggle("active",yes);b.setAttribute("aria-selected",String(yes));});container.querySelectorAll("[data-ytmh-tab-panel]").forEach(p=>p.hidden=p.dataset.ytmhTabPanel!==name);if(persist)void storage.set("tabbedWatch.activeTab",name).catch(()=>{});}
     function reorder(){if(!container)return;const h=container.querySelector(".ytmh-tabs-header"),b=container.querySelector(".ytmh-tabs-body");order.split("-").forEach(name=>{const btn=container.querySelector('[data-ytmh-tab="'+name+'"]'),panel=container.querySelector('[data-ytmh-tab-panel="'+name+'"]');if(btn)h.append(btn);if(panel)b.append(panel);});}
@@ -32,7 +46,7 @@
       if (!panel || panel.contains(element)) return;
       const previous = moved.get(name);
       if (previous) {
-        if (panel.contains(previous.element)) previous.element.remove();
+        currentMovedElement(name, previous)?.remove();
         previous.placeholder.remove();
       }
       const placeholder = document.createComment("YTMH restore " + name);

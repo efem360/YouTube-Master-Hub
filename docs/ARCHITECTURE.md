@@ -112,3 +112,10 @@ API: `YTMH.DOMMutationBus.subscribe({ root, selector, attributes, deep, includeA
 The module's original source provenance and standalone userscript counterpart are not present in PR #8's changed-file list. Do not treat the source-to-extension mapping as complete until located or explicitly documented as unavailable.
 
 See [Version History](../CHANGELOG.md) for the complete version ledger.
+
+
+## Pin and thumbnail persistence
+
+Panel pin and reorder actions update the interface immediately, but writes to `panel.pinnedModules` run in click order. The last pending action reads the authoritative stored value, rolls the interface back on failure, and reports the result. This is ordered within one panel, not an atomic multi-tab transaction. DeArrow checks thumbnail request, card, image, video identity and display mode ownership again after an asynchronous service response and before writing the image; stopping or recycling the record cancels pending image listeners and releases its temporary object URL.
+
+The tabbed watch layout restores a native replacement inside its panel through the existing placeholder rather than reviving a detached prior DOM node. Deferred live-chat source maintains per-root observer and collapse ownership and preserves native manual expansion; it is still not registered.
