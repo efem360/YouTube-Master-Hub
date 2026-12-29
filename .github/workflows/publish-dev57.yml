@@ -1,0 +1,39 @@
+name: Publish dev.57 browser packages
+on:
+  push:
+    branches: [release/publish-dev57]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_COMMIT: 8a85d826314024eba1aebbb84b1bc72887e8658bda7e116df7fb4e6e89e9f300
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build, verify and publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .github/dev57-release-notes.md "$RUNNER_TEMP/dev57-release-notes.md"
+          git checkout --detach "$RELEASE_COMMIT"
+          test "$(node -p 'require("./package.json").version')" = 0.1.0-dev.57
+          npm run build
+          assets="$RUNNER_TEMP/dev57-assets"
+          mkdir -p "$assets"
+          for browser in chrome firefox; do
+            package="$assets/youtube-master-hub-$browser-0.1.0-dev.57.zip"
+            (cd "dist/$browser" && zip -qr "$package" .)
+            unzip -tq "$package"
+            unzip -p "$package" manifest.json | python3 -m json.tool >/dev/null
+          done
+          (
+            cd "$assets"
+            sha256sum -- *.zip > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+          gh release create v0.1.0-dev.57 "$assets"/*.zip "$assets/SHA256SUMS.txt" \
+            --target "$RELEASE_COMMIT" --prerelease --title 'YouTube Master Hub 0.1.0-dev.57' \
+            --notes-file "$RUNNER_TEMP/dev57-release-notes.md"
