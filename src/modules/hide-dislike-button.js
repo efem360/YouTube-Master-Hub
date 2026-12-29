@@ -20,7 +20,10 @@
       style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent = `
-        segmented-like-dislike-button-view-model dislike-button-view-model {
+        segmented-like-dislike-button-view-model dislike-button-view-model,
+        segmented-like-dislike-button-view-model #segmented-dislike-button,
+        ytd-segmented-like-dislike-button-renderer #dislike-button,
+        ytd-segmented-like-dislike-button-renderer #segmented-dislike-button {
           display: none !important;
         }
       `;
