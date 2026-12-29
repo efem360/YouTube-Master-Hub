@@ -85,6 +85,11 @@
         }
 
         if (record.type !== "childList") continue;
+        // Opt-in subscribers may need to reevaluate a surviving card whose
+        // identity-bearing child was removed, without scanning detached nodes.
+        if (subscription.includeRemovals && record.removedNodes?.length) {
+          closestMatch(subscription, record.target, record, "removed", seen);
+        }
         for (const node of record.addedNodes || []) {
           if (!isElement(node)) continue;
           addCandidate(subscription, node, record, "added", seen);
@@ -124,6 +129,7 @@
       callback,
       attributes: normalizeAttributes(options.attributes),
       deep: options.deep === true,
+      includeRemovals: options.includeRemovals === true,
       includeAncestors: options.includeAncestors !== false
     };
     state.subscriptions.add(subscription);

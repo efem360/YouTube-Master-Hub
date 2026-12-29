@@ -140,6 +140,7 @@
         selector: CARD_SELECTOR,
         attributes: ["href", "channel-id", "data-channel-id"],
         deep: true,
+        includeRemovals: true,
         callback: ({ node }) => updateCard(node)
       });
     }

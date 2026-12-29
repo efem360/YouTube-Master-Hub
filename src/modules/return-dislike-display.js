@@ -15,6 +15,9 @@
     let anchorAttempts = 0;
     let requestToken = 0;
     let retryTimer = null;
+    let pendingRequest = false;
+    let lastFailureAt = 0;
+    const RETRY_COOLDOWN_MS = 1000;
     let buttonObserver = null;
     let observedButtonRoot = null;
     let observerFrame = null;
@@ -197,12 +200,14 @@
       const runtime = getExtensionRuntime();
       if (!runtime) {
         if (enabled && getVideoId() === id) {
+          lastFailureAt = Date.now();
           show("—");
           if (badge) badge.title = "Uzantı arka plan bağlantısı kullanılamıyor.";
         }
         return;
       }
 
+      pendingRequest = true;
       try {
         const response = await runtime.sendMessage({ type: RUNTIME_MESSAGE, videoId: id });
         if (token !== requestToken || !enabled || getVideoId() !== id) return;
@@ -211,12 +216,14 @@
             !Number.isFinite(response.dislikes) || response.dislikes < 0) {
           throw new Error(response?.error || "API yanıtı geçersiz.");
         }
+        lastFailureAt = 0;
         cache.set(id, { dislikes: response.dislikes, time: Date.now() });
         if (cache.size > 200) cache.delete(cache.keys().next().value);
         show(formatCount(response.dislikes));
         badge?.removeAttribute("title");
       } catch (error) {
         if (token === requestToken && enabled && getVideoId() === id) {
+          lastFailureAt = Date.now();
           show("—");
           const title = "Beğenmeme sayısı alınamadı: " + (error?.message || "API hatası");
           if (badge) badge.title = title;
@@ -224,9 +231,11 @@
             retryTimer = setTimeout(() => {
               retryTimer = null;
               if (token === requestToken && enabled && getVideoId() === id) void loadCount(id, false);
-            }, 1000);
+            }, RETRY_COOLDOWN_MS);
           }
         }
+      } finally {
+        if (token === requestToken) pendingRequest = false;
       }
     }
 
@@ -237,6 +246,8 @@
         clearTimeout(retryTimer);
         retryTimer = null;
         requestToken++;
+        pendingRequest = false;
+        lastFailureAt = 0;
         if (anchorTimer !== null) clearTimeout(anchorTimer);
         if (observerFrame !== null) cancelAnimationFrame(observerFrame);
         buttonObserver?.disconnect();
@@ -256,6 +267,8 @@
         retryTimer = null;
         currentId = id;
         requestToken++;
+        pendingRequest = false;
+        lastFailureAt = 0;
         lastCount = "…";
         if (badge) {
           badge.textContent = lastCount;
@@ -265,6 +278,11 @@
         if (anchorTimer !== null) clearTimeout(anchorTimer);
         anchorTimer = null;
         void loadCount(id);
+      } else if (lastCount === "—" && !pendingRequest && retryTimer === null &&
+                 Date.now() - lastFailureAt >= RETRY_COOLDOWN_MS) {
+        // A later YouTube page-data/navigation event can recover the same video
+        // after both original and bounded automatic retry failed. No polling loop.
+        void loadCount(id, false);
       }
 
       if (!ensureBadge()) watchForButton();
@@ -319,6 +337,8 @@
       observerFrame = null;
       scheduleTimer = anchorTimer = null;
       requestToken++;
+      pendingRequest = false;
+      lastFailureAt = 0;
       badge?.remove();
       badge = null;
       style?.remove();

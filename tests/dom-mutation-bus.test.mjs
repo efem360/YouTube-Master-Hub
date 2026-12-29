@@ -181,3 +181,19 @@ test("DOM mutation bus validates subscription contracts", () => {
   assert.throws(() => bus.subscribe({ root, selector: ".x" }), /callback/);
   assert.throws(() => bus.subscribe({ root, callback() {} }), /selector/);
 });
+
+test("opt-in removal subscribers reevaluate only the surviving renderer", () => {
+  const { root, bus } = loadBus();
+  const card = root.append(new FakeElement(["card"]));
+  const channel = card.append(new FakeElement(["channel"]));
+  const defaults = [], removals = [];
+  bus.subscribe({ root, selector: ".card", callback: event => defaults.push(event) });
+  bus.subscribe({ root, selector: ".card", includeRemovals: true, callback: event => removals.push(event) });
+  card.children = [];
+  channel.parentElement = null;
+  FakeMutationObserver.instances[0].emit([{ type: "childList", target: card, addedNodes: [], removedNodes: [channel] }]);
+  assert.equal(defaults.length, 0);
+  assert.equal(removals.length, 1);
+  assert.equal(removals[0].type, "removed");
+  assert.equal(removals[0].node, card);
+});
