@@ -36,6 +36,12 @@ Cloud ağ ilkesi zaten kısıtlamasız görünüyor. Buna rağmen çıkış prox
 
 Ayrı GitHub Actions çalıştırıcısındaki Chromium, canlı ana sayfa, izleme sayfası ve Shorts için HTTP 200 aldı. Dev.57 paneli üç sayfada da açıldı. Oturumsuz çalıştırıcıda YouTube izleme sayfası için `LOGIN_REQUIRED` döndürdü ve video yüklenmedi. Oynatma ve hesap gerektiren #29 senaryoları açık. [Canlı tarayıcı çalıştırması](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52416189009) Oturumsuz Chromium ana sayfasında üst çubuğun fareyle ve klavye odağıyla açılması, dar ve geniş ekran, sekmeler arası eşitleme ve kapatınca geri alma geçti. Sekme simgesini değiştirme, sayfayı yenileme ve özgün simgeyi geri yükleme de geçti. Premium logo, Firefox ve hesap kontrolleri açık. [Canlı kontroller](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52416664413)
 
+### 29 Aralık kontrollü regresyon kontrolleri
+
+- Hız Kontrol Paneli: ayar yazılamadığında son doğrulanan hızı ve göstergeyi geri yükler. Gecikmiş okuma veya eski yazım hatası, yeni tercihin ya da yeniden başlatılmış modülün üzerine yazmaz.
+- Katıl’a özel video filtresi gerçek üyelik rozetlerini tanır; başlığında üyelik sözcükleri geçen normal videoları gizlemez. Yeni sayfa köküne bağlanır ve ayrılan kartlardaki işaretleri temizler.
+- Bunlar kontrollü Chromium/Firefox koşullarında doğrulanmıştır; oturumlu canlı YouTube kabulü değildir. [Canlı kabul listesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) ayrıca izlenir.
+
 ## Eski YouTube Arayüzü — güncel temel (dev.57)
 
 - Modül varsayılan olarak kapalı kalır. Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması da kapalıdır; daha önce kaydedilmiş tercihler korunur.

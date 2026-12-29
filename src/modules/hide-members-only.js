@@ -18,6 +18,20 @@
     '[aria-label="Members only" i]',
     'svg path[d^="M6 .5a5.5 5.5 0"]'
   ].join(",");
+  const STRUCTURAL_BADGE_SELECTOR = [
+    "ytd-badge-supported-renderer", "ytm-badge", "ytm-badge-shape",
+    "yt-badge-shape", "badge-shape", ".yt-badge-shape", ".yt-badge-shape__text",
+    ".badge-shape-wiz__text", ".ytBadgeShapeText", ".ytBadgeShapeCommerce",
+    "[ytBadgeShapeText]", ".ytContentMetadataViewModelBadge",
+    ".yt-content-metadata-view-model-wiz__badge",
+    ".yt-badge-shape--membership", ".badge-style-type-members-only"
+  ].join(",");
+  const VIDEO_TITLE_SELECTOR = [
+    "#video-title", "#video-title-link", "h3",
+    ".yt-lockup-metadata-view-model-wiz__title", ".yt-lockup-view-model-wiz__title",
+    ".yt-lockup-metadata-view-model__title", ".yt-lockup-view-model__title",
+    "a[href]"
+  ].join(",");
   const BADGE_SELECTOR = [
     "ytd-badge-supported-renderer", "ytd-badge-supported-renderer .badge",
     "ytm-badge", "ytm-badge-shape", "yt-badge-shape", "badge-shape",
@@ -38,6 +52,8 @@
   function createHideMembersOnlyModule() {
     let content = null;
     let observer = null;
+    let unsubscribeRoots = null;
+    const hiddenCards = new Set();
     let navigationHandler = null;
     let enabled = false;
     const style = document.createElement("style");
@@ -95,6 +111,24 @@
       ].filter(Boolean);
     }
 
+    function isBadgeCandidate(badge) {
+      // Titles and accessible video links may contain membership words even
+      // when the video is public. A real badge inside a link still qualifies.
+      return Boolean(badge.closest(STRUCTURAL_BADGE_SELECTOR)) ||
+        !badge.closest(VIDEO_TITLE_SELECTOR);
+    }
+
+    function restoreHiddenCard(card) {
+      card.classList.remove(HIDDEN_CLASS);
+      hiddenCards.delete(card);
+    }
+
+    function restoreRemovedCards(node) {
+      if (!(node instanceof Element)) return;
+      if (node.classList.contains(HIDDEN_CLASS)) restoreHiddenCard(node);
+      for (const card of node.querySelectorAll("." + HIDDEN_CLASS)) restoreHiddenCard(card);
+    }
+
     function updateCards(cards) {
       for (const card of cards) {
         if (!card || !content?.contains(card)) continue;
@@ -102,10 +136,12 @@
         if (card.matches?.(BADGE_SELECTOR)) badges.unshift(card);
         const visibilityCache = new Map();
         const hide = badges.some(badge => {
-          if (cardFor(badge) !== card || badge.closest("[hidden]") || !badgeVisible(badge, card, visibilityCache)) return false;
+          if (cardFor(badge) !== card || !isBadgeCandidate(badge) || badge.closest("[hidden]") || !badgeVisible(badge, card, visibilityCache)) return false;
           return badge.matches(MEMBERSHIP_BADGE_MARKERS) || badgeLabels(badge, card, visibilityCache).some(isMembersOnlyLabel);
         });
         card.classList.toggle(HIDDEN_CLASS, hide);
+        if (hide) hiddenCards.add(card);
+        else hiddenCards.delete(card);
       }
     }
 
@@ -120,6 +156,7 @@
       const next = document.querySelector(CONTENT_SELECTOR);
       if (next === content) { scanAll(); return; }
       observer?.disconnect();
+      for (const card of hiddenCards) restoreHiddenCard(card);
       content = next;
       if (!content) return;
       if (!style.isConnected) (document.head || document.documentElement).append(style);
@@ -144,7 +181,8 @@
             continue;
           }
           if (record.type === "childList") {
-            if (record.removedNodes.length) cards.add(cardFor(target));
+            if (record.removedNodes.length || target.closest(BADGE_SELECTOR)) cards.add(cardFor(target));
+            for (const node of record.removedNodes) restoreRemovedCards(node);
             for (const node of record.addedNodes) collectCards(node, cards);
           }
         }
@@ -161,6 +199,15 @@
       if (enabled) return;
       enabled = true;
       connect();
+      if (document.documentElement && globalThis.YTMH.DOMMutationBus) {
+        unsubscribeRoots = globalThis.YTMH.DOMMutationBus.subscribe({
+          root: document.documentElement, selector: CONTENT_SELECTOR,
+          deep: true, includeAncestors: false,
+          callback: () => {
+            if (enabled && document.querySelector(CONTENT_SELECTOR) !== content) connect();
+          }
+        });
+      }
       navigationHandler = () => { if (enabled) connect(); };
       document.addEventListener("yt-navigate-finish", navigationHandler, true);
       document.addEventListener("yt-page-data-updated", navigationHandler, true);
@@ -169,6 +216,8 @@
     function stop() {
       if (!enabled) return;
       enabled = false;
+      unsubscribeRoots?.();
+      unsubscribeRoots = null;
       observer?.disconnect();
       observer = null;
       if (navigationHandler) {
@@ -176,6 +225,7 @@
         document.removeEventListener("yt-page-data-updated", navigationHandler, true);
       }
       navigationHandler = null;
+      for (const card of hiddenCards) restoreHiddenCard(card);
       document.querySelectorAll("." + HIDDEN_CLASS).forEach(card => card.classList.remove(HIDDEN_CLASS));
       style.remove();
       content = null;

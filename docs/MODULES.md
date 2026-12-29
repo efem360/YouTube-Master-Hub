@@ -38,6 +38,12 @@ The Cloud network policy already reports unrestricted access. The outbound proxy
 
 A separate GitHub-hosted Chromium run reached the live homepage, watch page, and Shorts with HTTP 200, and the dev.57 panel mounted on all three. Video playback remained blocked in the signed-out runner: YouTube returned `LOGIN_REQUIRED` on the watch page and the media element did not load. Playback and account-dependent scenarios in #29 remain open. [Hosted browser run](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52416189009) On a signed-out Chromium homepage, the masthead passed mouse hover, keyboard focus, narrow and wide viewport checks, cross-tab synchronization and cleanup. Favicon replacement, persistence after reload and restoration also passed. These results cover Chromium. Premium logo, Firefox, and account checks remain open. [Live checks](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52416664413)
 
+### December 29 controlled regression checks
+
+- Playback speed restores the last confirmed rate and control label after a failed settings write. A delayed storage read or rejection cannot overwrite a newer preference or restarted module.
+- Members-only filtering identifies actual membership badges without hiding normal videos whose title contains membership terms. It follows replacement page roots and restores detached cards.
+- These checks used controlled Chromium/Firefox fixtures, not a live signed-in YouTube session. See [the live acceptance checklist](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+
 ## dev.54–dev.56 extracted modules
 
 The current `main` baseline retains the 76 legacy Redux settings and extracts the first independent controls into dedicated modules:

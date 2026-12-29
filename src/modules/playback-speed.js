@@ -19,6 +19,12 @@
     let appliedRate = null;
     let control = null;
     let enabled = false;
+    let lifecycle = 0;
+    let preferenceRevision = 0;
+    let confirmedRevision = 0;
+    let confirmedIndex = DEFAULT_INDEX;
+    let writeQueue = Promise.resolve();
+    let pendingEchoes = [];
 
     // Selector lists match document order, so a generic video selector can
     // choose a preview that appears earlier than the actual watch player.
@@ -43,9 +49,42 @@
       if (value) value.textContent = `${SPEEDS[index].toFixed(1)}x`;
     }
 
+    function pruneEchoes() {
+      const now = Date.now();
+      pendingEchoes = pendingEchoes.filter(entry => entry.generation === lifecycle && entry.expires >= now).slice(-16);
+    }
+
+    function confirmPreference(requested, revision) {
+      if (revision >= confirmedRevision) {
+        confirmedIndex = requested;
+        confirmedRevision = revision;
+      }
+    }
+
     function persistIndex() {
-      storage.set("playbackSpeed.index", index).catch((error) => {
-        console.error("[YTMH] unable to persist playback speed:", error);
+      const requested = index;
+      const generation = lifecycle;
+      const revision = ++preferenceRevision;
+      // Local button writes execute in click order. An earlier write's event
+      // must not set the UI back while a later click is still pending.
+      writeQueue = writeQueue.then(async () => {
+        if (generation !== lifecycle || revision < confirmedRevision) return;
+        pruneEchoes();
+        const echo = { requested, generation, revision, expires: Infinity };
+        pendingEchoes.push(echo);
+        try {
+          await storage.set("playbackSpeed.index", requested);
+          if (generation === lifecycle) confirmPreference(requested, revision);
+          echo.expires = Date.now() + 1500;
+        } catch (error) {
+          pendingEchoes = pendingEchoes.filter(item => item !== echo);
+          console.error("[YTMH] unable to persist playback speed:", error);
+          // Roll back only the latest failed write. A later local click, storage
+          // update or lifecycle must never be overwritten by this rejection.
+          if (enabled && generation === lifecycle && revision === preferenceRevision) {
+            applyEffectiveIndex(confirmedIndex);
+          }
+        }
       });
     }
 
@@ -88,15 +127,19 @@
       if (index !== DEFAULT_INDEX) writeSpeed(video, SPEEDS[index]);
     }
 
-    function applySpeed(nextIndex) {
-      if (!enabled) return;
+    function applyEffectiveIndex(nextIndex) {
       const video = currentVideo();
       // Release the previous video using the speed index that was applied to it.
       if (video !== watchedVideo) watchVideo(video);
       index = Math.max(0, Math.min(SPEEDS.length - 1, nextIndex));
       if (video) writeSpeed(video, SPEEDS[index]);
-      persistIndex();
       updateDisplay();
+    }
+
+    function applySpeed(nextIndex) {
+      if (!enabled) return;
+      applyEffectiveIndex(nextIndex);
+      persistIndex();
     }
 
     function makeButton(label, title, action) {
@@ -180,10 +223,17 @@
     async function start() {
       if (enabled) return;
       enabled = true;
+      const generation = ++lifecycle;
+      const revision = preferenceRevision;
       injectStyle();
       const saved = await storage.get("playbackSpeed.index", DEFAULT_INDEX);
-      if (!enabled) return;
-      index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
+      if (!enabled || generation !== lifecycle) return;
+      // A storage event during startup is newer than this pending read.
+      if (revision === preferenceRevision) {
+        index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
+        confirmedIndex = index;
+        confirmedRevision = revision;
+      }
       observePlayer();
       navigationHandler = () => {
         clearTimeout(routeTimer);
@@ -201,6 +251,8 @@
     async function stop() {
       if (!enabled) return;
       enabled = false;
+      lifecycle++;
+      pendingEchoes = [];
       if (observer) observer.disconnect();
       observer = null;
       if (navigationHandler) document.removeEventListener("yt-navigate-finish", navigationHandler);
@@ -213,6 +265,8 @@
       removeControls();
       document.getElementById(STYLE_ID)?.remove();
       index = DEFAULT_INDEX;
+      confirmedIndex = DEFAULT_INDEX;
+      confirmedRevision = preferenceRevision;
     }
 
     return {
@@ -225,13 +279,22 @@
         const changed = changes?.["playbackSpeed.index"];
         if (!changed) return;
         const saved = changed.newValue;
-        const video = currentVideo();
+        const nextIndex = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
+        pruneEchoes();
+        const echoIndex = pendingEchoes.findIndex(entry => entry.requested === nextIndex);
+        if (echoIndex !== -1) {
+          const [echo] = pendingEchoes.splice(echoIndex, 1);
+          confirmPreference(nextIndex, echo.revision);
+          // An own storage echo confirms persistence but is not a new user
+          // preference. Later optimistic clicks remain visible.
+          return;
+        }
+        confirmedIndex = nextIndex;
+        confirmedRevision = ++preferenceRevision;
         // A cross-tab update can coincide with selecting a different video.
         // Restore the old video's rate before changing the effective index.
-        if (enabled && video !== watchedVideo) watchVideo(video);
-        index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
-        updateDisplay();
-        if (enabled && video) writeSpeed(video, SPEEDS[index]);
+        if (enabled) applyEffectiveIndex(nextIndex);
+        else index = nextIndex;
       },
       description: "Video hızını 0.5x–5.0x arasında ayarlar.",
       details: "Videonun hızını 0,5x ile 5x arasında ayarlayabilirsin. Eksi ve artı düğmeleriyle hızı değiştir; ortadaki hıza dokunarak 1x'e dön. Seçtiğin hız sonraki videolarda da korunur.",
