@@ -553,7 +553,9 @@
           (titleElement.dataset.ytmhDeArrowApplied !== id || refreshedTitle)) {
         record.originalTitle = titleElement.textContent || "";
         record.customTitle = title.title.replace(/‹/gu, "<");
-        titleElement.textContent = record.customTitle;
+        // A new title renderer for the same video must preserve the user's
+        // original-view selection while updating the stored native title.
+        if (!previousItem?.record.originalShown) titleElement.textContent = record.customTitle;
         titleElement.dataset.ytmhDeArrowOriginal = record.originalTitle;
         titleElement.dataset.ytmhDeArrowApplied = id;
         changed = true;
@@ -623,8 +625,15 @@
         const roots = [...pendingRoots];
         pendingRoots.clear();
         const cards = new Set();
+        const watchRoot = document.querySelector("ytd-watch-metadata") || document.querySelector("ytd-watch-flexy #columns");
+        const watchId = getVideoIdFromHref(location.href);
         for (const root of roots) {
           if (!root.isConnected) continue;
+          if (root === watchRoot && watchId) {
+            void applyToCard(watchRoot, watchId).catch(error => {
+              if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow watch processing failed:", error);
+            });
+          }
           for (const card of collectCards(root)) cards.add(card);
           const card = root.closest?.(CARD_SELECTOR);
           if (card) cards.add(card);
@@ -836,7 +845,7 @@
         });
       }
       const watchId = getVideoIdFromHref(location.href);
-      const watchRoot = document.querySelector("ytd-watch-metadata, ytd-watch-flexy #columns");
+      const watchRoot = document.querySelector("ytd-watch-metadata") || document.querySelector("ytd-watch-flexy #columns");
       if (watchId && watchRoot) {
         void applyToCard(watchRoot, watchId).catch(error => {
           if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow watch processing failed:", error);
@@ -856,12 +865,31 @@
           if (record.type === "attributes" && record.target.closest(CARD_SELECTOR)) added.push(record.target);
           if (record.type === "characterData" || record.type === "childList") {
             const parent = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
-            const title = parent?.closest(TITLE_SELECTOR);
-            // Only reprocess a card whose managed title has actually changed.
-            for (let card = title?.closest(CARD_SELECTOR); card; card = card.parentElement?.closest(CARD_SELECTOR)) {
+            // The watch title may be a nested yt-formatted-string and has no
+            // video-card ancestor. Check the actual tracked title node instead
+            // of guessing it from the list of clickable card-title selectors.
+            const watchRoot = parent?.closest("ytd-watch-metadata") || parent?.closest("ytd-watch-flexy #columns");
+            const managed = new Set();
+            if (watchRoot) {
+              managed.add(watchRoot);
+              const watchItem = trackedByCard.get(watchRoot);
+              if (record.type === "childList" && watchItem?.titleElement &&
+                  !watchItem.titleElement.isConnected) added.push(watchRoot);
+            }
+            for (let card = parent?.closest(CARD_SELECTOR); card; card = card.parentElement?.closest(CARD_SELECTOR)) managed.add(card);
+            for (const card of managed) {
               const item = trackedByCard.get(card);
-              if (item?.titleElement !== title) continue;
-              if (!item.record.originalShown && title.textContent !== item.record.customTitle) added.push(card);
+              if (!item?.titleElement?.contains(parent)) continue;
+              const { record, titleElement } = item;
+              const text = titleElement.textContent || "";
+              if (record.originalShown) {
+                // Native updates must not switch the user's view or preserve a
+                // stale title for subsequent toggling/restoration.
+                if (text !== record.originalTitle) {
+                  record.originalTitle = text;
+                  titleElement.dataset.ytmhDeArrowOriginal = text;
+                }
+              } else if (text !== record.customTitle) added.push(card);
               break;
             }
           }
