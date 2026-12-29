@@ -10,7 +10,7 @@
 
 **YouTube deneyiminizi tek bir modüler kontrol panelinden kişiselleştirin.**
 
-[![Version](https://img.shields.io/badge/Version-0.1.2--dev.30-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
+[![Version](https://img.shields.io/badge/Version-0.1.2--dev.31-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
@@ -38,9 +38,11 @@
 ---
 
 > [!IMPORTANT]
-> Geliştirme kaynağı: `0.1.2-dev.30`. [GitHub kümülatif ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; önceki `v0.1.2` değerlendirme yayını ve paketleri değişmedi. Firefox sayısal 0.1.2 Mozilla'ya gönderildi (6950611, inceleme bekliyor); [herkese açık mağaza](https://addons.mozilla.org/addon/youtube-master-hub/) hâlâ 0.1.1. Bu bir kararlı sürüm veya onaylanmış mağaza güncellemesi değildir. Canlı kabul listesi [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+> Geliştirme kaynağı: `0.1.2-dev.31` (yayımlanmamış yerel aday). Son yayımlanan GitHub geliştirme kaynağı: `0.1.2-dev.30`. [GitHub kümülatif ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; önceki `v0.1.2` değerlendirme yayını ve paketleri değişmedi. Mozilla sayısal Firefox 0.1.2 (sürüm kaydı 6950611) için açık onay e-postası gönderdi. Herkese açık mağaza son kontrolde hâlâ 0.1.1 gösterdi; yayılım ve onaylanan paketin herkese açık indirilmesi henüz bağımsız doğrulanmadı. [Herkese açık mağaza](https://addons.mozilla.org/addon/youtube-master-hub/). GitHub ön sürümü kararlı sürüm değildir. Canlı kabul listesi [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
 
 [Güncel kabul ve regresyon durumu](docs/ACCEPTANCE.tr.md): 518/518 otomatik test, iki derleme, [gerçek Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) ve gerçek Firefox162 geçici değiştirme/temiz kurulum başarılı. #22–28 ile #62–92 tamamlandı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek DeArrow kapak sorunu ve #29 kapsamındaki 35 canlı kabul maddesi açıktır.
+
+Yerel `0.1.2-dev.31` geliştirme adayı: [#95](https://github.com/efem360/YouTube-Master-Hub/issues/95) aynı videonun yeniden oluşturulan görünür kapağı kontrollü testlerde düzeltildi; yerel birleşik 521/521 test ve iki derleme geçti; bağımsız native paket kabulü ve PR/hosted CI bekliyor. #61 gerçek kapak sorunu çözülmüş sayılmaz.
 
 ## Genel bakış
 
@@ -77,7 +79,8 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 | Firefox Add-ons | [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
 | Kaynak manifest sürümü | 0.1.2 (yerel yapı) |
-| Kaynak paket | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Yerel geliştirme adayı | 0.1.2-dev.31 (yayımlanmadı) |
+| Yayımlanan kaynak paket | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
 | Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
 | Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
 

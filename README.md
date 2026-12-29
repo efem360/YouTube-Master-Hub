@@ -10,7 +10,7 @@
 
 **Personalize your YouTube experience from one modular control panel.**
 
-[![Version](https://img.shields.io/badge/Version-0.1.2--dev.30-E11D48?style=for-the-badge)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.1.2--dev.31-E11D48?style=for-the-badge)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
@@ -38,9 +38,11 @@
 ---
 
 > [!IMPORTANT]
-> Development source: `0.1.2-dev.30`. The [cumulative GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) is published; the previous `v0.1.2` evaluation release and its assets remain unchanged. Firefox numeric 0.1.2 was submitted to Mozilla (6950611, Awaiting Review); the [public store listing](https://addons.mozilla.org/addon/youtube-master-hub/) still shows 0.1.1. This is not a stable release or an approved store update. Live acceptance remains in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+> Development source: `0.1.2-dev.31` (unpublished local candidate). Latest published GitHub development source: `0.1.2-dev.30`. The [cumulative GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) is published; the previous `v0.1.2` evaluation release and its assets remain unchanged. Mozilla sent an explicit approval notice for numeric Firefox 0.1.2 (version record 6950611). The public listing was still observed as 0.1.1; public propagation and retrieval of the approved package have not yet been independently verified. [Public store listing](https://addons.mozilla.org/addon/youtube-master-hub/). The GitHub prerelease is not a stable release. Live acceptance remains in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
 
 [Current acceptance and regression status](docs/ACCEPTANCE.md): 518/518 automated tests, both builds, [actual Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) and actual Firefox 162 temporary replacement/fresh installation passed. #22–28 and #62–92 completed; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) actual DeArrow cover issue and all 35 live #29 acceptance items remain open.
+
+Local `0.1.2-dev.31` development candidate: [#95](https://github.com/efem360/YouTube-Master-Hub/issues/95) same-video replaced visible cover corrected in controlled tests; local integrated 521/521 and both builds passed; independent native package acceptance and PR/hosted CI pending. Actual cover issue #61 remains unresolved.
 
 ## Overview
 
@@ -77,7 +79,8 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 | Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
 | Source manifest version | 0.1.2 (local build) |
-| Source package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
+| Local development candidate | 0.1.2-dev.31 (unpublished) |
+| Published source package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
 
