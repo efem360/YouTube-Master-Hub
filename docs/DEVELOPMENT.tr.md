@@ -60,7 +60,7 @@ Panel durum mesajları sekme kapsamındadır: content script görünürlük ve a
 
 ## İçe aktarma farkı işaretleri
 
-Yeni özellik işaretleri genel sürüm rozetleri değildir. Yalnızca başarılı ayar içe aktarma işleminde ve içe aktarılan yedeğin uygulama sürümünden daha sonra eklenmiş modül/ayarlar için etkinleştirilir. İçe aktarma sonrasındaki ilk panel oturumu boyunca görünür; o oturumda panel kapatıldığında temizlenir. Normal sürüm yükseltmesi veya sıradan panel/kart tıklamaları bu işaretleri oluşturmamalı ya da tüketmemelidir.
+İçe aktarma farkı işaretleri sürüme özgü yeni özellik rozetlerinden ayrıdır. Eski bir yedek başarıyla içe aktarıldığında, yedek sürümünden sonra eklenen modül ve ayarlar çalışan sürüm kapsamında işaretlenir. Paneli kapatıp açmak bu işaretleri temizlemez; yeni bir sürüm veya içe aktarma işlemi kapsamı değiştirir. Yedekler taşınabilir ayar ve yerel verileri içerir; canlı araç çubuğu komutları, tanılama yoklamaları/yanıtları, önceki içe aktarma işaretleri ve tarayıcı tercihlerinin geri alma sahipliği taşınmaz. İçe aktarma sırasında fark işaretleri yedek sürümünden yeniden hesaplanır.
 
 ## Yeni özellik taşıma süreci
 

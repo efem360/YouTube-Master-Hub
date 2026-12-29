@@ -16,6 +16,8 @@
     let playerAutoplayButton = null;
     let previousPlayerAutoplay = null;
     const watchedShorts = new Map();
+    let guardedPreview = null;
+    let previewGuard = null;
     const previewStyle = document.createElement("style");
     previewStyle.id = PREVIEW_STYLE_ID;
     previewStyle.textContent = "#video-preview{display:none!important}";
@@ -61,6 +63,12 @@
 
     function disableShortsLoop() {
       const video = document.querySelector("#shorts-player video");
+      for (const [previous, state] of watchedShorts) {
+        if (previous === video) continue;
+        state.observer.disconnect();
+        previous.loop = Boolean(state.loop);
+        watchedShorts.delete(previous);
+      }
       if (!video || watchedShorts.has(video)) return;
       const originalLoop = video.loop;
       video.loop = false;
@@ -71,15 +79,28 @@
       watchedShorts.set(video, { loop: originalLoop, observer: shortsObserver });
     }
 
+    function releaseChannelPreview() {
+      if (guardedPreview && previewGuard) {
+        guardedPreview.removeEventListener("play", previewGuard, true);
+        if (guardedPreview.__ytmhAutoPlayGuard === previewGuard) {
+          delete guardedPreview.__ytmhAutoPlayGuard;
+        }
+      }
+      guardedPreview = null;
+      previewGuard = null;
+    }
+
     function pauseChannelPreview() {
       const renderer = document.querySelector("ytd-channel-video-player-renderer");
       const video = renderer?.player;
+      if (guardedPreview && guardedPreview !== video) releaseChannelPreview();
       if (!video || video.__ytmhAutoPlayGuard) return;
       const handler = event => {
-        event.currentTarget.pause();
-        event.currentTarget.removeEventListener("play", handler, true);
-        delete event.currentTarget.__ytmhAutoPlayGuard;
+        if (enabled && event.currentTarget === guardedPreview) event.currentTarget.pause();
+        releaseChannelPreview();
       };
+      guardedPreview = video;
+      previewGuard = handler;
       video.__ytmhAutoPlayGuard = handler;
       video.addEventListener("play", handler, true);
     }
@@ -169,13 +190,7 @@
         } else video.loop = Boolean(state);
       }
       watchedShorts.clear();
-      document.querySelectorAll("video").forEach(video => {
-        const handler = video.__ytmhAutoPlayGuard;
-        if (handler) {
-          video.removeEventListener("play", handler, true);
-          delete video.__ytmhAutoPlayGuard;
-        }
-      });
+      releaseChannelPreview();
       previewStyle.remove();
     }
 

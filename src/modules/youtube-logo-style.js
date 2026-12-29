@@ -40,6 +40,8 @@
     let observer = null;
     let observedRoot = null;
     let faviconObserver = null;
+    let observedHead = null;
+    let headObserver = null;
     const originalFavicons = new Map();
     const originalLogos = new Map();
     const originalLogoFlags = new Map();
@@ -94,13 +96,30 @@
       ].join(", ");
     }
 
+    function captureLatestNativeLogo(svg, original) {
+      if (!original?.appliedChildren) return false;
+      const children = [...svg.childNodes];
+      const rewritten = children.length !== original.appliedChildren.length ||
+        children.some((node, index) => node !== original.appliedChildren[index]);
+      if (rewritten) {
+        // The page replaced/recycled its SVG while Premium was selected.
+        // Keep the site's new child nodes, never our injected paths.
+        original.children = children.filter(node => !original.appliedChildren.includes(node));
+      }
+      if (svg.getAttribute("width") !== "101") original.width = svg.getAttribute("width");
+      if (svg.getAttribute("viewBox") !== "0 0 101 20") original.viewBox = svg.getAttribute("viewBox");
+      original.height = svg.getAttribute("height");
+      return rewritten;
+    }
+
     function restorePremiumLogos() {
       for (const [svg, original] of originalLogos) {
+        captureLatestNativeLogo(svg, original);
         for (const [name, value] of [["width", original.width], ["height", original.height], ["viewBox", original.viewBox]]) {
           if (value === null) svg.removeAttribute(name);
           else svg.setAttribute(name, value);
         }
-        svg.replaceChildren(...original.children.map(node => node.cloneNode(true)));
+        svg.replaceChildren(...original.children);
         if (original.premiumMarker === null) svg.removeAttribute("data-ytmh-premium-logo");
         else svg.setAttribute("data-ytmh-premium-logo", original.premiumMarker);
       }
@@ -147,13 +166,15 @@
       }
 
       for (const svg of collectOpenShadowElements(logo, "svg")) {
-        if (svg.getAttribute("data-ytmh-premium-logo") === "true") continue;
+        const previous = originalLogos.get(svg);
+        if (svg.getAttribute("data-ytmh-premium-logo") === "true" &&
+            (!previous || !captureLatestNativeLogo(svg, previous))) continue;
         if (!originalLogos.has(svg)) originalLogos.set(svg, {
           width: svg.getAttribute("width"),
           height: svg.getAttribute("height"),
           viewBox: svg.getAttribute("viewBox"),
           premiumMarker: svg.getAttribute("data-ytmh-premium-logo"),
-          children: [...svg.childNodes].map(node => node.cloneNode(true))
+          children: [...svg.childNodes]
         });
         const parsed = new DOMParser().parseFromString(
           '<svg xmlns="http://www.w3.org/2000/svg">' + SVG_MARKUP + "</svg>",
@@ -167,6 +188,7 @@
         svg.setAttribute("viewBox", "0 0 101 20");
         svg.setAttribute("data-ytmh-premium-logo", "true");
         svg.replaceChildren(...[...parsed.documentElement.childNodes].map(node => document.importNode(node, true)));
+        originalLogos.get(svg).appliedChildren = [...svg.childNodes];
       }
     }
 
@@ -189,8 +211,8 @@
       if (!style) {
         style = document.createElement("style");
         style.id = STYLE_ID;
-        (document.head || document.documentElement).append(style);
       }
+      if (!style.isConnected) (document.head || document.documentElement).append(style);
       const choice = settings[0].value;
       if (choice === "premium" || choice === "2017") {
         style.textContent = "";
@@ -247,15 +269,22 @@
         return;
       }
       for (const link of document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"]')) {
-        if (!originalFavicons.has(link)) originalFavicons.set(link, link.getAttribute("href"));
-        if (link.getAttribute("href") !== target) link.setAttribute("href", target);
+        const current = link.getAttribute("href");
+        const previous = originalFavicons.get(link);
+        // Site icon can change while we own an override. Remember the newest
+        // native value, not the previous extension-managed icon.
+        if (!previous || current !== previous.applied) originalFavicons.set(link, { href: current, applied: target });
+        else previous.applied = target;
+        if (current !== target) link.setAttribute("href", target);
       }
     }
 
     function restoreFavicons() {
       for (const [link, original] of originalFavicons) {
-        if (original === null) link.removeAttribute("href");
-        else link.setAttribute("href", original);
+        // A native update just before disable is already the intended value.
+        if (link.getAttribute("href") !== original.applied) continue;
+        if (original.href === null) link.removeAttribute("href");
+        else link.setAttribute("href", original.href);
       }
       originalFavicons.clear();
     }
@@ -289,11 +318,16 @@
         });
         observeTree(root);
       }
-      if (document.head && !faviconObserver) {
+      if (document.head !== observedHead) {
+        faviconObserver?.disconnect();
+        faviconObserver = null;
+        observedHead = document.head;
+      }
+      if (observedHead && !faviconObserver) {
         faviconObserver = new MutationObserver(records => {
           if (records.some(record => record.type === "childList" || record.attributeName === "href")) applyFavicons();
         });
-        faviconObserver.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+        faviconObserver.observe(observedHead, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
       }
     }
 
@@ -310,6 +344,12 @@
       if (enabled && style?.isConnected) return;
       enabled = true;
       refresh();
+      if (document.documentElement && !headObserver) {
+        headObserver = new MutationObserver(() => {
+          if (enabled && document.head !== observedHead) refresh();
+        });
+        headObserver.observe(document.documentElement, { childList: true });
+      }
       document.addEventListener("yt-navigate-finish", refresh);
       document.addEventListener("yt-page-data-updated", refresh);
     }
@@ -321,6 +361,9 @@
       observedRoot = null;
       faviconObserver?.disconnect();
       faviconObserver = null;
+      observedHead = null;
+      headObserver?.disconnect();
+      headObserver = null;
       document.removeEventListener("yt-navigate-finish", refresh);
       document.removeEventListener("yt-page-data-updated", refresh);
       style?.remove();

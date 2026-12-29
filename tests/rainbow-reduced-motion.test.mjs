@@ -8,11 +8,11 @@ test("rainbow reduced motion disables geometric thumbnail scaling and button tra
   const source = await readFile(new URL("../src/modules/rainbow-theme.js", import.meta.url), "utf8");
   const context = {
     YTMH: {},
-    document: {
+    document: Object.assign(new EventTarget(), {
       getElementById: () => style,
       createElement: () => ({textContent: "", remove() {style = null;}}),
       head: {append(node) {style = node;}}
-    }
+    })
   };
   runInNewContext(source, context);
   const module = context.YTMH.createRainbowThemeModule();

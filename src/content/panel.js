@@ -1,6 +1,18 @@
 (() => {
   "use strict";
 
+  function portableBackupSettings(values) {
+    const copy = { ...values };
+    for (const key of Object.keys(copy)) {
+      if (key === "panel.toggleRequest" || key === "diagnostics.syncProbe" ||
+          key.startsWith("diagnostics.syncAck.") ||
+          key === "panel.settingsSourceVersion" || key.startsWith("panel.importBadge")) {
+        delete copy[key];
+      }
+    }
+    return copy;
+  }
+
   function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.57", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
@@ -503,7 +515,7 @@
       exportSettingsButton.disabled = true;
       try {
         if (typeof storage?.getAll !== "function") throw new Error("Ayar deposu dışa aktarmayı desteklemiyor.");
-        const settings = await storage.getAll();
+        const settings = portableBackupSettings(await storage.getAll());
         // Preference ownership describes this browser's original cookie, not
         // portable configuration. Do not export it to another profile.
         for (const key of globalThis.YTMH.youtubePreferenceOwnershipKeys || []) delete settings[key];
@@ -541,7 +553,7 @@
         }
         if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
         if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
-        const replacement = { ...importedSettings };
+        const replacement = portableBackupSettings(importedSettings);
         // Keep this profile's rollback state, never accept it from a backup.
         for (const key of globalThis.YTMH.youtubePreferenceOwnershipKeys || []) {
           delete replacement[key];

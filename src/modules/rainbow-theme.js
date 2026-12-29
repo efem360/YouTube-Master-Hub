@@ -5,11 +5,10 @@
 
   function createRainbowThemeModule() {
     let enabled = false;
+    let headObserver = null;
 
-    function start() {
-      if (enabled) return;
-      enabled = true;
-      if (document.getElementById(STYLE_ID)) return;
+    function apply() {
+      if (!enabled || document.getElementById(STYLE_ID)) return;
 
       const style = document.createElement("style");
       style.id = STYLE_ID;
@@ -89,9 +88,25 @@
       (document.head || document.documentElement).append(style);
     }
 
+    function start() {
+      if (enabled) return;
+      enabled = true;
+      apply();
+      document.addEventListener("yt-navigate-finish", apply);
+      document.addEventListener("yt-page-data-updated", apply);
+      if (document.documentElement) {
+        headObserver = new MutationObserver(apply);
+        headObserver.observe(document.documentElement, { childList: true });
+      }
+    }
+
     function stop() {
       if (!enabled) return;
       enabled = false;
+      document.removeEventListener("yt-navigate-finish", apply);
+      document.removeEventListener("yt-page-data-updated", apply);
+      headObserver?.disconnect();
+      headObserver = null;
       document.getElementById(STYLE_ID)?.remove();
     }
 
