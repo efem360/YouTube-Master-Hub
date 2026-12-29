@@ -38,9 +38,9 @@
 ---
 
 > [!IMPORTANT]
-> Development source: `0.1.2-dev.30`, local evaluation only. The public Firefox listing remains 0.1.1; the existing GitHub 0.1.2 evaluation release is unchanged. Dev.1–29 remain historical local builds. Cumulative dev.30 is an authorized release candidate pending final verification: a unique GitHub prerelease `v0.1.2-dev.30` and a separate Firefox numeric 0.1.2 submission. Neither is published yet. The live acceptance checklist remains in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+> Development source: `0.1.2-dev.30`. The [cumulative GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) is published; the previous `v0.1.2` evaluation release and its assets remain unchanged. Firefox numeric 0.1.2 was submitted to Mozilla (6950611, Awaiting Review); the [public store listing](https://addons.mozilla.org/addon/youtube-master-hub/) still shows 0.1.1. This is not a stable release or an approved store update. Live acceptance remains in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
 
-[Current acceptance and regression status](docs/ACCEPTANCE.md): Last accepted dev.29: 514/514 local tests, both builds and native Firefox temporary installation. Dev.30 integrated candidate: 518/518 and both builds; actual Firefox 162.0.2 temporary replacement and fresh installation passed; Chrome native hosted acceptance pending; 35 full live acceptance items are currently open in #29 (0/35 checked). Seven original defects #22–28 are closed; DeArrow field defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) remains open.
+[Current acceptance and regression status](docs/ACCEPTANCE.md): 518/518 automated tests, both builds, [actual Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) and actual Firefox 162 temporary replacement/fresh installation passed. #22–28 and #62–92 completed; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) actual DeArrow cover issue and all 35 live #29 acceptance items remain open.
 
 ## Overview
 
@@ -77,7 +77,7 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 | Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
 | Source manifest version | 0.1.2 (local build) |
-| Source package | 0.1.2-dev.30 (local only) |
+| Source package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
 

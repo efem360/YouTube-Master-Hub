@@ -1,6 +1,6 @@
 # Sürümleme ve Yayın Süreci
 
-> **0.1.2 geliştirme döngüsü:** `0.1.2-dev.30` yalnızca yerel geliştirme yapısıdır. Firefox mağazası 0.1.1 olarak kalır. GitHub 0.1.2 değerlendirme yayını, etiketi ve paketleri değişmez; dev.1–29 yayımlanmadı. Kümülatif dev.30 kesin doğrulamayı bekleyen yetkilendirilmiş yayın adayıdır; ayrı GitHub ön sürümü ve ayrıca yetkilendirilen Firefox sayısal 0.1.2 gönderimi henüz yayımlanmadı.
+> **Yayın sonrası durum, 30 Aralık 2026:** `0.1.2-dev.30` [GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) main'e birleştirildi (yayın kaynağı `97b7c5d`). 518/518 otomatik test, iki derleme, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) ve [gerçek native Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılıdır. Firefox 162.0.2'de geçici aynı sayısal dev.29→dev.30 değiştirme ve temiz kurulum, kayıtlı tercihler, sabitlemeler, fiziksel klavye ve doğal geri yükleme geçti. Bunlar gerçek kurulum ve kontrollü regresyon kanıtıdır; tam canlı YouTube kabulü değildir. Mozilla'ya sayısal 0.1.2, sürüm kaydı 6950611 ile gönderildi; **Awaiting Review (inceleme bekliyor)**. [Herkese açık Firefox mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) hâlâ 0.1.1 gösteriyor. #62–92 çözülmüş dar kapsamlı regresyonlar olarak kapatıldı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek kapak sorunu ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) 35 canlı kabul maddesi açık (0/35 işaretli).
 
 ## Geliştirme sürüm sırası ve yerel derleme
 
@@ -17,7 +17,7 @@ npm run build:firefox
 
 Mevcut GitHub `v0.1.2` etiketi değerlendirme paketine işaret eder. Bu paketin içeriği veya etiketi değiştirilmez. Geliştirme ve canlı kabul kapıları geçildiğinde, proje sahibi mevcut yayını değiştirmeden kararlı paketin GitHub'da nasıl tanımlanacağına ayrıca karar vermelidir; Mozilla mağazası ayrı bir kanaldır. Gelecekte onaylı kaynak arşivi için `git archive` komutunda yeniden kullanılan etiket yerine test edilen kesin commit SHA'sı kullanılır.
 
-Kümülatif geliştirme değerlendirmesi için önerilen ayrı GitHub etiketi `v0.1.2-dev.30` ve ön sürüm işaretidir. Önce exact kaynak, iki paket, test sonuçları ve SHA-256 paket toplamları doğrulanır; mevcut `v0.1.2` etiketi/paketi değişmez. GitHub ön sürümü mağaza gönderimi veya kararlı yayın değildir. Ayrı yetkilendirilen Firefox gönderimi sayısal 0.1.2 manifestini kullanır; doğrulanmış kesin paket ile gerçek Mozilla inceleme/yayın kaydı gerekir. Gerçek yayın kaydı olmadan yayımlandı denmez. [Kabul matrisi](ACCEPTANCE.tr.md).
+Kümülatif [v0.1.2-dev.30 GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) doğrulanmış kaynak, iki paket ve SHA-256 toplamlarıyla yayımlandı. Mevcut `v0.1.2` etiketi/paketleri değişmedi. Sayısal Firefox 0.1.2 ayrıca Mozilla'ya gönderildi (6950611, Awaiting Review). Mağaza onayı ve herkese açık güncelleme ayrı aşamadır; bu tarihi kaynak arşivini geriye dönük düzenleme. [Kabul matrisi](ACCEPTANCE.tr.md).
 
 ## SemVer
 
