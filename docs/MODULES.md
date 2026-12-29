@@ -33,6 +33,8 @@ The other locally checked scenarios covered Join, voice search, dislike, downloa
 
 The last code revision checked was `b67c532`. All 271 automated tests passed, both extension packages built, and GitHub CI passed. The Cloud YouTube connection still returned HTTP 403 on December 29, 2026. The first pending live check is picture-in-picture before enabling the module, after enabling it, during video navigation, and after disabling it. The rest of the checklist remains open. [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
+The Cloud network policy already reports unrestricted access. The outbound proxy still returned HTTP 403 during CONNECT for both desktop and mobile YouTube, before an HTTP response from YouTube. GitHub returned HTTP 200 in the same environment. The local test suite at `ead2a54` passed GitHub CI. Live checks require a browser environment that can reach YouTube. [CI run](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52415560900)
+
 ## dev.54–dev.56 extracted modules
 
 The current `main` baseline retains the 76 legacy Redux settings and extracts the first independent controls into dedicated modules:
