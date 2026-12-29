@@ -16,12 +16,26 @@
       // The module filters feed cards, not deliberately opened channel Posts
       // (formerly Community) pages or individual post detail pages.
       const scope = ":root." + ACTIVE_CLASS + " ";
+      const post = ":is(ytd-post-renderer, ytd-backstage-post-thread-renderer, ytm-post-renderer)";
+      // Only collapse a container if it contains posts and no independent
+      // media cards. A video attached to a post is part of that post, not an
+      // ordinary neighbouring feed item. Include classic and modern renderers
+      // so late-loaded Shorts, playlists and recycled sections stay visible.
+      const media = ":is(ytd-rich-grid-media, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, " +
+        "yt-lockup-view-model, ytd-playlist-renderer, ytd-grid-playlist-renderer, ytd-compact-playlist-renderer, " +
+        "ytd-playlist-video-renderer, ytd-playlist-panel-video-renderer, ytd-reel-item-renderer, ytd-reel-shelf-renderer, " +
+        "yt-shorts-lockup-view-model, ytd-rich-shelf-renderer[is-shorts], ytm-video-with-context-renderer, " +
+        "ytm-compact-video-renderer, ytm-playlist-renderer, ytm-shorts-lockup-view-model, ytm-reel-item-renderer, " +
+        'a[href^="/watch?"], a[href^="/playlist?"], a[href^="/shorts/"])';
+      const independentMedia = media + ":not(" + post + " *)";
+      const postOnly = ":has(" + post + "):not(:has(" + independentMedia + "))";
       style.textContent = `
-        ${scope}ytd-rich-section-renderer:has(ytd-post-renderer):not(:has(ytd-rich-grid-media, ytd-video-renderer, yt-lockup-view-model)),
-        ${scope}ytd-rich-section-renderer:has(ytd-backstage-post-thread-renderer):not(:has(ytd-rich-grid-media, ytd-video-renderer, yt-lockup-view-model)),
-        ${scope}ytd-rich-section-renderer ytd-post-renderer,
+        ${scope}ytd-rich-section-renderer${postOnly},
+        ${scope}ytd-rich-item-renderer${postOnly},
+        ${scope}ytm-rich-item-renderer${postOnly},
+        ${scope}ytd-post-renderer,
         ${scope}ytd-backstage-post-thread-renderer,
-        ${scope}ytm-pivot-bar-item-renderer[tab-identifier="FEsubscriptions"] + ytm-section-list-renderer ytm-post-renderer {
+        ${scope}ytm-post-renderer {
           display: none !important;
         }
       `;
