@@ -32,7 +32,7 @@ Panel state messages are tab-scoped: the content script reports visibility and a
 
 ## Import-difference indicators
 
-New-feature indicators are not general release badges. They are enabled only by a successful settings import, and only for modules/settings whose introduction version is newer than the imported backup's app version. They remain visible for the first panel session after import and are cleared when that session closes. Normal upgrades and ordinary panel/card clicks must not create or consume these indicators.
+Import-difference indicators are separate from release-specific new-feature badges. A successful import of an older backup enables differences for modules/settings introduced after the backup version, scoped to the current build. Closing or reopening the panel does not clear them; a later build or a new import changes their scope. Backups contain portable settings and local data, not live toolbar toggle requests, diagnostic probes/acknowledgements, previous import indicators, or browser preference rollback ownership. Import recomputes difference indicators from the backup version instead of replaying session state.
 
 ## Source migration workflow
 
