@@ -22,8 +22,6 @@ jobs:
               print(f'{route}: player={"ytInitialPlayerResponse" in body}, page={"ytInitialData" in body}, title={title[1][:100] if title else ""}')
           PY
       - uses: actions/checkout@v7
-        with:
-          ref: b26a26d
       - name: Build Chrome and install browser tooling
         run: |
           npm run build:chrome
