@@ -92,7 +92,7 @@
 
     async function start() {
       if (document.documentElement.classList.contains("ytmh-youtube-redux-active")) throw new Error("Video, Yorumlar, Öneriler Konumunu Değiştir, Eski YouTube Arayüzü ile aynı anda kullanılamaz. Önce Eski YouTube Arayüzü modülünü kapatın.");
-      if (document.documentElement.classList.contains("ytmh-tabbed-watch-layout-active")) throw new Error("Yorumları Video Yanına Taşı, Sekmeli Görünüm ile aynı anda kullanılamaz.");
+      if (document.documentElement.classList.contains("ytmh-tabbed-watch-layout-enabled")) throw new Error("Yorumları Video Yanına Taşı, Sekmeli Görünüm ile aynı anda kullanılamaz.");
       if (style?.isConnected) return;
       document.documentElement.classList.add("ytmh-comments-side-active");
       order = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;

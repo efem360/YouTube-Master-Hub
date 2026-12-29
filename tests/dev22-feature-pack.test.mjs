@@ -56,7 +56,7 @@ test("tabbed layout restores moved DOM nodes and is mutually exclusive with comm
   const comments = await read("src/modules/comments-side.js");
   assert.ok(source.includes("restoreAll()"));
   assert.ok(source.includes("ytmh-comments-side-active"));
-  assert.ok(comments.includes("ytmh-tabbed-watch-layout-active"));
+  assert.ok(comments.includes("ytmh-tabbed-watch-layout-enabled"));
   assert.ok(panel.includes('setting.type === "tabbed-layout"'));
   assert.ok(panel.includes("tabbed-preview"));
 });

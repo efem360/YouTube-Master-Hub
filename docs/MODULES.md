@@ -24,6 +24,7 @@
 | YouTube Ad Protection | Disabling protection removes its feed styles and local page-filter configuration. A late network-rule reply cannot overwrite the current status. |
 | YouTube Logo Style | The default favicon follows YouTube updates. Disabling the module restores the favicon and Premium logo on detached elements too. |
 | Old YouTube Interface | The grid column count accepts whole numbers from 1 to 10, including numeric strings from older settings. An invalid saved count falls back to six. |
+| Watch area visibility and tabbed layout | In Chromium, hiding or removing the comments or recommendations tabs leaves the other tab contents intact. Side comments rejects activation when the tabbed layout is enabled, including outside watch pages. |
 
 The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
 
