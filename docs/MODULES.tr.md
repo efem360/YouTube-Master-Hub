@@ -118,7 +118,7 @@ dev.21 canlı kabul edilmiş olarak tanımlanamaz. PR #5 kapalıdır; kullanıc�
 
 ## Panel özellik envanteri
 
-Panelde 20 özellik kayıtlıdır. Aşağıdaki tablo uygulama durumunu temkinli biçimde belirtir; "kodda mevcut" ifadesi tüm kaynak varyantlarının ve YouTube sayfa türlerinin canlı kabulden geçtiği anlamına gelmez.
+Güncel içerik girişinde 38 modül kayıtlıdır. Aşağıdaki tablo önceki özellik envanterini korur; güncel canlı kabul kapsamı için [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ve #22–#28 kayıtlarına bakın. Aşağıdaki tablo uygulama durumunu temkinli biçimde belirtir; "kodda mevcut" ifadesi tüm kaynak varyantlarının ve YouTube sayfa türlerinin canlı kabulden geçtiği anlamına gelmez.
 
 | Özellik | Mevcut uygulama / bağımlılık | Durum |
 |---|---|---|
