@@ -32,6 +32,15 @@ for (const filename of manifestFiles) {
   const manifest = JSON.parse(await readFile(path.join(root, filename), "utf8"));
   if (manifest.manifest_version !== 3) errors.push(`${filename}: manifest_version must be 3`);
   if (manifest.version !== expectedVersion) errors.push(`${filename}: version must match package.json base version ${expectedVersion}`);
+  if (filename === "manifest.chrome.json") {
+    if (packageJson.version !== expectedVersion && manifest.version_name !== packageJson.version) {
+      errors.push(`${filename}: a development manifest version_name must match package.json`);
+    } else if (packageJson.version === expectedVersion && manifest.version_name && manifest.version_name !== packageJson.version) {
+      errors.push(`${filename}: a stable manifest must not display another version`);
+    }
+  } else if (manifest.version_name !== undefined) {
+    errors.push(`${filename}: Firefox does not support manifest version_name; the panel displays the full build version`);
+  }
   if (!manifest.content_scripts?.length) errors.push(`${filename}: missing content_scripts`);
 
   for (const script of manifest.content_scripts ?? []) {

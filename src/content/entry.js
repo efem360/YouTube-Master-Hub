@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.2";
+  const BUILD_VERSION = "0.1.2-dev.30";
   globalThis.YTMH.version = BUILD_VERSION;
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
@@ -14,6 +14,15 @@
   const diagnosticsTabToken = globalThis.crypto?.randomUUID?.() ||
     (Date.now().toString(36) + Math.random().toString(36).slice(2));
 
+  const isPanelShortcut = event =>
+    event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
+    event.code === "KeyY" && !event.isComposing && !event.getModifierState?.("AltGraph");
+  const isEditableShortcutTarget = event => {
+    const path = event.composedPath?.() || [];
+    return [event.target, ...path].some(node => node?.isContentEditable === true ||
+      /^(INPUT|TEXTAREA|SELECT)$/.test(node?.tagName || ""));
+  };
+
   // Register before YouTube's page scripts. Closed Shadow DOM retargets keyboard
   // events to the host, so the page sees them as keystrokes on a DIV and triggers
   // player shortcuts. Forward keydown into the focused panel control, then stop
@@ -23,7 +32,14 @@
     const path = event.composedPath?.() || [];
     if (event.target?.id !== "ytmh-panel-host" &&
         !path.some(node => node?.id === "ytmh-panel-host")) return;
-    if (event.type === "keydown") panel?.handleKeydown?.(event);
+    if (event.type === "keydown") {
+      // Opening the panel focuses an internal control. The same reserved
+      // chord must close it even when the document listener cannot see it.
+      if (isPanelShortcut(event)) {
+        event.preventDefault();
+        if (!event.repeat) panel?.toggle();
+      } else panel?.handleKeydown?.(event);
+    }
     event.stopImmediatePropagation();
   };
   for (const type of ["keydown", "keyup", "keypress"]) {
@@ -239,15 +255,16 @@
     });
 
     document.addEventListener("keydown", event => {
-      if (event.ctrlKey && event.altKey && !event.shiftKey && !event.metaKey &&
-          event.code === "KeyY" && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "") &&
+      if (isPanelShortcut(event) && !isEditableShortcutTarget(event) &&
           !event.composedPath?.().some(node => node?.id === "ytmh-panel-host")) {
         event.preventDefault();
         event.stopPropagation();
-        panel.toggle();
+        if (!event.repeat) panel.toggle();
       }
     }, true);
-    notifyToolbarState(false);
+    // A toolbar click can be queued before the panel is constructed. Its
+    // actual visibility must survive the final bootstrap state report.
+    notifyToolbarState(panel.isVisible());
   }
   boot().catch(error => console.error("[YTMH] bootstrap failed:", error));
 })();

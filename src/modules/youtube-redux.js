@@ -2755,8 +2755,12 @@ function addCustomStyles() {
 		`,
 		extraComments: "",
 		trimSubs: `
-		#info #owner-sub-count,
-		#reduxSubDiv > #owner-sub-count {
+		[data-ytmh-redux-trimmed-subs] {
+			display: none !important;
+		}
+		`,
+		trimViews: `
+		[data-ytmh-redux-trimmed-views] {
 			display: none !important;
 		}
 		`,
@@ -2856,7 +2860,7 @@ function addCustomStyles() {
 		ytd-item-section-renderer > #redux-autoplay {
 			margin-bottom: 8px;
 		}
-		[data-tooltip-target-id="ytp-autonav-toggle-button"] {
+		[data-ytmh-redux-autoplay-moved] {
 			display: none !important;
 		} 
 		/* disabled due to YT no longer exposing next autoplayed item in the related column
@@ -3726,73 +3730,211 @@ function sortPlaylists() {
 }
 
 function trimStrings() {
-	trimSubs();
-
-	let checkForChannelChange = setInterval(() => {
-		let subString = document.querySelector('#reduxSubDiv > #owner-sub-count') || document.querySelector('#info #owner-sub-count');
-		let channelElement = document.querySelector('#upload-info a[href]');
-		if (!subString || !channelElement) return;
-		if (subString.getAttribute('redux-sub-check') !== channelElement.href) {
-			trimSubs();
-			clearInterval(checkForChannelChange);
+	const selector = '#reduxSubDiv > #owner-sub-count, #owner #owner-sub-count, #info #owner-sub-count';
+	const marker = 'data-ytmh-redux-trimmed-subs';
+	let source = null;
+	let display = null;
+	let observer = null;
+	let observedRoot = null;
+	let observedParent = null;
+	const release = () => {
+		source?.removeAttribute(marker);
+		display?.remove();
+		source = null;
+		display = null;
+	};
+	const bindRoot = root => {
+		if (!root || (root === observedRoot && root.parentElement === observedParent)) return;
+		if (observedRoot) observer.disconnect();
+		observedRoot = root;
+		observedParent = root.parentElement;
+		observer.observe(root, { childList: true, subtree: true, characterData: true });
+		// A native owner/metadata wrapper may be replaced without a SPA event.
+		// Watch only direct parent child lists up to the metadata boundary.
+		const boundary = root.closest?.('ytd-watch-metadata') || root;
+		for (let parent = root.parentElement; parent && parent !== document.body && parent !== document.documentElement; parent = parent.parentElement) {
+			observer.observe(parent, { childList: true });
+			if (parent === boundary.parentElement) break;
 		}
-	}, 50);
-	intervalsArray.push(() => clearInterval(checkForChannelChange));
-
-	setTimeout(() => {
-		if (checkForChannelChange) {
-			clearInterval(checkForChannelChange);
+	};
+	const sync = () => {
+		const next = document.querySelector(selector);
+		if (next !== source) {
+			release();
+			source = next;
+			// A native cloned owner may carry our copied marker/span. Never hide
+			// the fresh native count until a replacement owned by this runtime exists.
+			source?.removeAttribute(marker);
+			for (const copied of source?.parentElement?.querySelectorAll?.('#redux-trim-span') || []) copied.remove();
 		}
-	}, 10000);
-
-	function trimSubs() {
-		let subString = document.querySelector('#reduxSubDiv > #owner-sub-count') || document.querySelector('#info #owner-sub-count');
-		let channelElement = document.querySelector('#upload-info a[href]');
-		if (!subString || !channelElement) return;
-		subString.setAttribute('redux-sub-check', channelElement.href);
-
-		let existingSpan = document.querySelector('#redux-trim-span');
-		if (subString.innerText === '') {
-			if (existingSpan) existingSpan.remove();
+		const ownerRoot = source?.closest('ytd-watch-metadata, #owner') || source?.parentElement ||
+			document.querySelector('#primary-inner ytd-watch-metadata #owner, ytd-watch-metadata #owner');
+		bindRoot(ownerRoot);
+		if (!source?.isConnected || !source.parentElement) return;
+		const nativeText = (source.textContent || '').trim();
+		if (!nativeText) {
+			source.removeAttribute(marker);
+			display?.remove();
+			display = null;
 			return;
-		} else if (existingSpan) {
-			existingSpan.innerText = subString.innerText.replace(/\s+\S*$/g, '');
-			return;
 		}
+		// Preserve the original Redux label-trimming behavior; never replace
+		// a nonempty native count with an empty label.
+		const compact = nativeText.replace(/\s+\S*$/g, '').trim() || nativeText;
+		if (!display) {
+			display = document.createElement('span');
+			display.id = 'redux-trim-span';
+			display.classList.add('style-scope', 'ytd-video-owner-renderer');
+		}
+		if (display.textContent !== compact) display.textContent = compact;
+		if (display.parentElement !== source.parentElement || display.nextElementSibling !== source) {
+			source.parentElement.insertBefore(display, source);
+		}
+		// Hide the native count only after its own replacement is mounted.
+		if (display.isConnected) source.setAttribute(marker, '');
+	};
+	observer = new MutationObserver(records => {
+		const hasCount = node => node?.nodeType === 1 && (node.id === 'owner-sub-count' || node.querySelector?.('#owner-sub-count'));
+		const hasOwner = node => node?.nodeType === 1 && (node.id === 'owner' || node.matches?.('ytd-watch-metadata') || node.querySelector?.('#owner, ytd-watch-metadata'));
+		for (const record of records) {
+			const changed = [...record.addedNodes, ...record.removedNodes];
+			if (changed.some(node => node === observedRoot || node.contains?.(observedRoot)) ||
+				(!observedRoot?.isConnected && changed.some(node => hasOwner(node) || hasCount(node)))) {
+				sync();
+				break;
+			}
+			if (record.target !== observedRoot && !observedRoot?.contains(record.target)) continue;
+			if ((source && (source.contains(record.target) || !source.isConnected)) ||
+				(display && !display.isConnected && [...record.removedNodes].some(node => node === display || node.contains?.(display))) ||
+				changed.some(hasCount)) {
+				sync();
+				break;
+			}
+		}
+	});
+	sync();
+	// Redux refreshes on actual route changes and reloads when disabled.
+	// Release only our own presentation; never leave a retired native count hidden.
+	intervalsArray.push(() => {
+		observer?.disconnect();
+		release();
+	});
+}
 
-		let reduxTrimSpan = document.createElement('span');
-		reduxTrimSpan.id = 'redux-trim-span';
-		reduxTrimSpan.innerText = subString.innerText.replace(/\s+\S*$/g, '');
-		reduxTrimSpan.classList.add('style-scope', 'ytd-video-owner-renderer');
-
-		let container = document.querySelector('#reduxSubDiv');
-		container.insertBefore(reduxTrimSpan, subString);
-	}
+function formatCompactViewCount(value, locale) {
+	const nativeText = String(value || '').trim();
+	if (!nativeText) return '';
+	const language = String(locale || '').toLowerCase().split('-')[0];
+	// Only interpret the documented, unambiguous TR/EN integer grouping.
+	// In every other locale or unknown format, retain YouTube's actual value.
+	if (language !== 'tr' && language !== 'en') return nativeText;
+	const label = language === 'tr' ? /\s+görüntüleme(?:ler)?$/iu : /\s+views?$/iu;
+	const count = nativeText.replace(label, '').trim();
+	const compact = language === 'tr'
+		? /^\d+(?:[,.]\d+)?\s*(?:B|Mn|Mr|Tn|bin|milyon|milyar|trilyon)$/iu
+		: /^\d+(?:[,.]\d+)?\s*(?:K|M|B|T|thousand|million|billion|trillion)$/iu;
+	// The native compact unit is part of the number, not a removable word.
+	if (compact.test(count)) return count;
+	const integer = language === 'tr' ? /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/ : /^(?:\d+|\d{1,3}(?:,\d{3})+)$/;
+	if (!integer.test(count)) return nativeText;
+	const number = Number(count.replace(language === 'tr' ? /\./g : /,/g, ''));
+	if (!Number.isSafeInteger(number) || number < 0) return nativeText;
+	try {
+		return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1, roundingMode: 'trunc' }).format(number);
+	} catch { return nativeText; }
 }
 
 function trimViews() {
-	let views = document.querySelector('#redux-views-count') || document.querySelector('span.view-count:not(#redux-views-count-trimmed)');
-	let reduxViewsTrimmed = document.querySelector('#redux-views-count-trimmed');
-	if (reduxViewsTrimmed || !views) return;
-	let container = document.querySelector('#redux-video-stats') || document.querySelector('#count ytd-video-view-count-renderer');
-	if (!container) return;
-	views.style.display = 'none';
-	reduxViewsTrimmed = document.createElement('span');
-	reduxViewsTrimmed.id = 'redux-views-count-trimmed';
-	reduxViewsTrimmed.classList.add('view-count', 'style-scope', 'ytd-video-view-count-renderer');
-	container.prepend(reduxViewsTrimmed);
-
-	const modifyViews = () => {
-		let views = document.querySelector('#redux-views-count') || document.querySelector('span.view-count:not(#redux-views-count-trimmed)');
-		let reduxViewsTrimmed = document.querySelector('#redux-views-count-trimmed');
-		if (!views || !reduxViewsTrimmed || !views.isConnected || !reduxViewsTrimmed.isConnected) return;
-		reduxViewsTrimmed.textContent = views.textContent.replace(/[^,.\d\s]/g,'').trim();
+	const selector = '#redux-views-count, span.view-count:not(#redux-views-count-trimmed)';
+	const marker = 'data-ytmh-redux-trimmed-views';
+	let source = null;
+	let display = null;
+	let observer = null;
+	let observedRoot = null;
+	let observedAncestors = [];
+	const metadataRoot = () => document.querySelector('#primary-inner ytd-watch-metadata') || document.querySelector('ytd-watch-metadata');
+	const findSource = () => {
+		const root = metadataRoot() || document;
+		return root.querySelector('#redux-views-count') || root.querySelector('#count ytd-video-view-count-renderer span.view-count:not(#redux-views-count-trimmed)') || root.querySelector('span.view-count:not(#redux-views-count-trimmed)');
 	};
-
-	modifyViews();
-
-	let viewsObserver = new MutationObserver(modifyViews);
-	viewsObserver.observe(views, {attributes: true});
+	const release = () => {
+		source?.removeAttribute(marker);
+		display?.remove();
+		source = null;
+		display = null;
+	};
+	const bindRoot = root => {
+		if (!root) return;
+		// Native metadata can be moved with its immediate parent intact, or a
+		// higher watch/app wrapper can be replaced without a route event.
+		const ancestors = [];
+		for (let parent = root.parentElement; parent; parent = parent.parentElement) {
+			ancestors.push(parent);
+			if (parent === document.documentElement) break;
+		}
+		if (root === observedRoot && ancestors.length === observedAncestors.length &&
+			ancestors.every((parent, index) => parent === observedAncestors[index])) return;
+		if (observedRoot) observer.disconnect();
+		observedRoot = root;
+		observedAncestors = ancestors;
+		observer.observe(root, { childList: true, subtree: true, characterData: true });
+		// Only direct ancestor child lists, never a page-wide subtree observer.
+		for (const parent of ancestors) observer.observe(parent, { childList: true });
+	};
+	const sync = () => {
+		const next = findSource();
+		if (next !== source) {
+			release();
+			source = next;
+			// The fresh native renderer can contain a copied marker/old compact span.
+			source?.removeAttribute(marker);
+			for (const copied of source?.parentElement?.querySelectorAll?.('#redux-views-count-trimmed') || []) copied.remove();
+		}
+		bindRoot(source?.closest('ytd-watch-metadata') || metadataRoot() || source?.closest('#count') || source?.parentElement);
+		if (!source?.isConnected || !source.parentElement) return;
+		const nativeText = (source.textContent || '').trim();
+		const compact = formatCompactViewCount(nativeText, document.documentElement.lang || navigator.language);
+		if (!compact || compact === nativeText) {
+			source.removeAttribute(marker);
+			display?.remove();
+			display = null;
+			return;
+		}
+		if (!display) {
+			display = document.createElement('span');
+			display.id = 'redux-views-count-trimmed';
+			display.classList.add('view-count', 'style-scope', 'ytd-video-view-count-renderer');
+		}
+		if (display.textContent !== compact) display.textContent = compact;
+		if (display.parentElement !== source.parentElement || display.nextElementSibling !== source) {
+			source.parentElement.insertBefore(display, source);
+		}
+		if (display.isConnected) source.setAttribute(marker, '');
+	};
+	observer = new MutationObserver(records => {
+		const hasCount = node => node?.nodeType === 1 && (node.matches?.(selector) || node.querySelector?.(selector));
+		const hasMetadata = node => node?.nodeType === 1 && (node.matches?.('ytd-watch-metadata') || node.querySelector?.('ytd-watch-metadata'));
+		for (const record of records) {
+			const changed = [...record.addedNodes, ...record.removedNodes];
+			if (changed.some(node => node === observedRoot || node.contains?.(observedRoot)) ||
+				(!observedRoot?.isConnected && changed.some(node => hasMetadata(node) || hasCount(node)))) {
+				sync();
+				break;
+			}
+			if (record.target !== observedRoot && !observedRoot?.contains(record.target)) continue;
+			if ((source && (source.contains(record.target) || !source.isConnected)) ||
+				(display && !display.isConnected && [...record.removedNodes].some(node => node === display || node.contains?.(display))) ||
+				changed.some(hasCount)) {
+				sync();
+				break;
+			}
+		}
+	});
+	sync();
+	intervalsArray.push(() => {
+		observer.disconnect();
+		release();
+	});
 }
 
 function alternativeStrings() {
@@ -3812,33 +3954,72 @@ function hideThanks() {
 }
 
 function moveAutoplay() {
-	addOldAutoplay();
-	if (!document.querySelector('[data-tooltip-target-id="ytp-autonav-toggle-button"]')) {
-		waitForElement('[data-tooltip-target-id="ytp-autonav-toggle-button"]', 250, addOldAutoplay, 10000);
-	}
-}
-
-function addOldAutoplay() {
-	const reduxAutoplay = document.querySelector('#redux-autoplay');
-
-	if (getRelatedVideosType() != relatedVideosType) {
-		setRelatedVideosType();
-		if (reduxAutoplay) {
-			reduxAutoplay.remove();
+	const nativeSelector = '[data-tooltip-target-id="ytp-autonav-toggle-button"]';
+	const relatedSelector = '#secondary-inner.ytd-watch-flexy #related #items ytd-item-section-renderer #contents, #secondary-inner.ytd-watch-flexy #related #items';
+	const marker = 'data-ytmh-redux-autoplay-moved';
+	let native = null, related = null, control = null, active = true, waitingForNative = false;
+	let observedRoots = [], observedAncestors = [];
+	const findNative = () => document.querySelector('#movie_player ' + nativeSelector) || document.querySelector(nativeSelector);
+	const findRelated = () => document.querySelector('#secondary-inner.ytd-watch-flexy #related #items ytd-item-section-renderer #contents') || document.querySelector('#secondary-inner.ytd-watch-flexy #related #items');
+	const readState = button => {
+		const node = button?.matches('[aria-checked]') ? button : button?.querySelector('[aria-checked]');
+		const checked = node?.getAttribute('aria-checked');
+		if (checked !== 'true' && checked !== 'false') return null;
+		return { checked: checked === 'true', label: button.getAttribute('aria-label') || node.getAttribute('aria-label') || '' };
+	};
+	const release = () => {
+		native?.removeAttribute(marker);
+		control?.remove();
+		native = null;
+		related = null;
+	};
+	const same = (left, right) => left.length === right.length && left.every((node, index) => node === right[index]);
+	const bindRoots = (button, container) => {
+		const playerRoot = button?.closest('#movie_player') || document.querySelector('#movie_player') || button?.parentElement;
+		const relatedRoot = container?.closest('#secondary-inner') || document.querySelector('#secondary-inner') || container?.parentElement;
+		const roots = [...new Set([playerRoot, relatedRoot].filter(Boolean))];
+		if (!roots.length) return;
+		const ancestors = [];
+		for (const root of roots) {
+			for (let parent = root.parentElement; parent; parent = parent.parentElement) {
+				if (!roots.includes(parent) && !ancestors.includes(parent)) ancestors.push(parent);
+				if (parent === document.documentElement) break;
+			}
 		}
-	}
-
-	if (window.location.href.includes('&list') || reduxAutoplay || !document.querySelector('[data-tooltip-target-id="ytp-autonav-toggle-button"]')) return;
-
-	const relatedContainer = document.querySelector('#secondary-inner.ytd-watch-flexy #related #items ytd-item-section-renderer #contents') || document.querySelector('#secondary-inner.ytd-watch-flexy #related #items');
-	if (!relatedContainer) return;
-	const relatedContainerParent = relatedContainer.parentElement;
-	const originalAutoplay = document.querySelector('[data-tooltip-target-id="ytp-autonav-toggle-button"]');
-	const upNext = document.querySelector('.ytp-autonav-endscreen-upnext-header');
-	const autoplayElement = document.createElement('div');
-	autoplayElement.id = 'redux-autoplay';
-	autoplayElement.style = 'display: flex; justify-content: space-between; padding-right: 24px; padding-bottom: 2px;';
-	autoplayElement.innerHTML = `
+		if (same(roots, observedRoots) && same(ancestors, observedAncestors)) return;
+		observer.disconnect();
+		observedRoots = roots;
+		observedAncestors = ancestors;
+		for (const root of roots) observer.observe(root, root === playerRoot
+			? { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'aria-checked', 'data-tooltip-target-id'] }
+			: { childList: true, subtree: true });
+		for (const parent of ancestors) observer.observe(parent, { childList: true });
+	};
+	const sync = () => {
+		if (!active) return;
+		const button = findNative(), container = findRelated(), state = readState(button);
+		bindRoots(button, container);
+		if (button !== native) { native?.removeAttribute(marker); native = button; native?.removeAttribute(marker); }
+		related = container;
+		if (!control || control.parentElement !== container?.parentElement) {
+			for (const copied of container?.parentElement?.querySelectorAll('#redux-autoplay') || []) if (copied !== control) copied.remove();
+		}
+		// Playlists or missing/unsupported native controls keep their normal UI.
+		// Never hide the real control without a functional owned replacement.
+		if (new URL(location.href).searchParams.has('list') || !button || !container?.parentElement || !state) {
+			native?.removeAttribute(marker);
+			control?.remove();
+			if (!button && !waitingForNative) {
+				waitingForNative = true;
+				waitForElement(nativeSelector, 250, () => { waitingForNative = false; sync(); }, 10000, true);
+			}
+			return;
+		}
+		if (!control) {
+			control = document.createElement('div');
+			control.id = 'redux-autoplay';
+			control.style = 'display: flex; justify-content: space-between; padding-right: 24px; padding-bottom: 2px;';
+	control.innerHTML = `
 	<div class="redux-auto-left">
 		<span id="redux-autoplay-upnext"></span>
 	</div>
@@ -3854,22 +4035,50 @@ function addOldAutoplay() {
 		</span>
 	</div>
 	`;
-
-	// disabled due to YT no longer exposing next autoplayed item in the related column
-	// if (upNext) autoplayElement.querySelector('#redux-autoplay-upnext').innerText = upNext.innerText;	
-	autoplayElement.querySelector('#redux-autoplay-label').innerText = originalAutoplay.getAttribute('aria-label');
-
-	if (originalAutoplay.querySelector('div[aria-checked]').getAttribute('aria-checked') === 'true') {
-		autoplayElement.querySelector('#redux-autoplay-checkbox').checked = true;
-	}
-	
-	relatedContainerParent.insertBefore(autoplayElement, relatedContainer);
-	
-	autoplayElement.querySelector('span.redux-autoplay-checkbox-toggle').addEventListener('click', () => {
-		originalAutoplay.click();
-		setTimeout(() => {
-			document.querySelector('#redux-autoplay-label').innerText = originalAutoplay.getAttribute('aria-label');
-		}, 50);
+			control.querySelector('#redux-autoplay-checkbox').addEventListener('change', event => {
+				if (!active || !control.isConnected) return;
+				const current = findNative(), actual = readState(current);
+				// Resolve the live native element at the moment of user interaction.
+				// Label and keyboard activation change one checkbox, not two clicks.
+				if (actual && event.currentTarget.checked !== actual.checked) current.click();
+				sync();
+			});
+		}
+		if (control.parentElement !== container.parentElement || control.nextElementSibling !== container) {
+			container.parentElement.insertBefore(control, container);
+		}
+		const label = control.querySelector('#redux-autoplay-label'), input = control.querySelector('#redux-autoplay-checkbox');
+		if (label.textContent !== state.label) label.textContent = state.label;
+		if (input.checked !== state.checked) input.checked = state.checked;
+		const ariaLabel = state.label || 'Otomatik oynatma';
+		if (input.getAttribute('aria-label') !== ariaLabel) input.setAttribute('aria-label', ariaLabel);
+		if (control.isConnected) {
+			if (!button.hasAttribute(marker)) button.setAttribute(marker, '');
+		}
+	};
+	const observer = new MutationObserver(records => {
+		const contains = (node, target) => Boolean(node && target && (node === target || node.contains?.(target)));
+		const matches = (node, selector) => node?.nodeType === 1 && (node.matches?.(selector) || node.querySelector?.(selector));
+		for (const record of records) {
+			if (record.type === 'attributes') {
+				if (contains(native, record.target) || (!native && matches(record.target, nativeSelector))) { sync(); return; }
+				continue;
+			}
+			const changed = [...record.addedNodes, ...record.removedNodes];
+			if (contains(native, record.target) ||
+				changed.some(node => observedRoots.some(root => contains(node, root))) ||
+				changed.some(node => contains(node, native) || contains(node, related) || matches(node, nativeSelector) || matches(node, relatedSelector)) ||
+				(control && !control.isConnected && [...record.removedNodes].some(node => contains(node, control)))) {
+				sync();
+				return;
+			}
+		}
+	});
+	sync();
+	intervalsArray.push(() => {
+		active = false;
+		observer.disconnect();
+		release();
 	});
 }
 
@@ -4094,10 +4303,10 @@ function main() {
 		);
 	}
 	if (reduxSettings.trimSubs && pageLocation === PAGE_LOCATION.Video) {
-		waitForElement('#reduxSubDiv > #owner-sub-count', 10, trimStrings);
+		waitForElement('#reduxSubDiv > #owner-sub-count, #owner #owner-sub-count, #info #owner-sub-count', 10, trimStrings);
 	}
 	if (reduxSettings.trimViews && pageLocation === PAGE_LOCATION.Video) {
-		waitForElement('span.view-count', 10, trimViews);
+		waitForElement('#redux-views-count, span.view-count:not(#redux-views-count-trimmed)', 10, trimViews);
 	}
 	if (reduxSettings.altStrings && pageLocation === PAGE_LOCATION.Video) {
 		// Wait for the actual action label; comments may render before the buttons.
@@ -4107,7 +4316,7 @@ function main() {
 		waitForElement('#above-the-fold path[d="M16.25 2A6.7 6.7 0 0012 3.509 6.75 6.75 0 001 8.75c0 4.497 2.784 7.818 5.207 9.87a23.498 23.498 0 004.839 3.143l.096.044.03.013.01.005.003.002.002.001c.273-.609.544-1.218.813-1.828 0 0-9-4-9-11.25a4.75 4.75 0 018.932-2.247A1 1 0 0011 7.5v.638c-.357.1-.689.26-.979.49A2.35 2.35 0 009.13 10.5c-.007.424.112.84.342 1.197.21.31.497.563.831.734.546.29 1.23.411 1.693.502.557.109.899.19 1.117.315.086.048.109.082.114.09.004.006.028.045.028.162 0 .024-.008.118-.165.235-.162.122-.5.27-1.09.27-.721 0-1.049-.21-1.181-.323a.6.6 0 01-.142-.168l.005.013.006.014.002.009a.996.996 0 00-1.884.64l.947-.316-.003.001c-.875.292-.939.314-.943.317l.001.003.003.006.004.015.012.032c.045.111.1.218.162.321.146.236.324.444.535.624.357.306.841.566 1.476.702v.605a1 1 0 002 0v-.614c1.29-.289 2.245-1.144 2.245-2.386 0-.44-.103-.852-.327-1.212-.22-.355-.52-.6-.82-.77-.555-.316-1.244-.445-1.719-.539-.567-.111-.915-.185-1.143-.305a.5.5 0 01-.1-.07l-.004-.003-.003-.009a.4.4 0 01-.009-.092c0-.158.053-.244.14-.314.109-.086.341-.19.74-.19.373-.001.73.144.997.404a.996.996 0 001.518-1.286l-.699.58.698-.582v-.001l-.002-.001-.002-.003-.006-.006-.016-.018a2.984 2.984 0 00-.178-.182A3.45 3.45 0 0013 8.154V7.5a1 1 0 00-.933-.997A4.75 4.75 0 0121 8.75C21 16 12 20 12 20l.813 1.827.002-.001.003-.001.01-.005.029-.013.097-.045c.081-.037.191-.09.33-.16a23.5 23.5 0 004.509-2.982C20.216 16.568 23 13.248 23 8.75A6.75 6.75 0 0016.25 2Zm-3.437 19.827L12 20l-.813 1.828.813.36.813-.361Z"]', 100, hideThanks);
 	}
 	if (reduxSettings.moveAutoplay && pageLocation === PAGE_LOCATION.Video) {
-		waitForElement('#secondary-inner #related #contents > yt-lockup-view-model', 10, moveAutoplay);
+		waitForElement('#secondary-inner #related #contents > yt-lockup-view-model, #secondary-inner #related #items > yt-lockup-view-model', 10, moveAutoplay);
 	}
 	if (reduxSettings.disableMiniplayer) {
 		waitForElement('.ytp-miniplayer-ui .ytp-miniplayer-close-button', 10, removeMiniplayer);

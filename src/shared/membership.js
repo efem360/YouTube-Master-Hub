@@ -1,15 +1,13 @@
 (() => {
   "use strict";
   function normalizeMembershipLabel(value) {
-    let text = String(value || "").normalize("NFKC")
+    return String(value || "").normalize("NFKC")
       .replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, "")
       .replace(/[’‘\x60´]/g, "'")
       .replace(/[\u00A0\u2000-\u200A\u202F\u205F]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-    try { text = text.toLocaleLowerCase("tr-TR"); }
-    catch { text = text.toLowerCase(); }
-    return text;
+
   }
   const patterns = [
     /members?\s*[-–—]?\s*only/,
@@ -24,7 +22,13 @@
   ];
   function isMembersOnlyLabel(value) {
     const label = normalizeMembershipLabel(value);
-    return Boolean(label) && patterns.some(pattern => pattern.test(label));
+    if (!label) return false;
+    // Default Unicode case folding keeps Latin I correct in English, German
+    // and Spanish; Turkish also needs its own dotted/dotless I mapping.
+    const folded = label.toLowerCase();
+    if (patterns.some(pattern => pattern.test(folded))) return true;
+    try { return patterns.some(pattern => pattern.test(label.toLocaleLowerCase("tr-TR"))); }
+    catch { return false; }
   }
   globalThis.YTMH.isMembersOnlyLabel = isMembersOnlyLabel;
 })();

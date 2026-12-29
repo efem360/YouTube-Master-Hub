@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+const source = await readFile(new URL("../src/modules/shorts-auto-skip.js", import.meta.url), "utf8");
+
+test("late active renderer marker changes rebind the existing media and restore native loops", () => {
+  const videos = [0, 1].map(n => Object.assign(new EventTarget(), {
+    duration: 2, currentTime: 0, currentSrc: "fixture" + n, loop: true, isConnected: true
+  }));
+  let active = 0;
+  const root = {};
+  const document = Object.assign(new EventTarget(), {
+    querySelector(selector) {
+      if (selector.includes("[is-active]") && selector.includes(" video")) return videos[active];
+      if (selector.startsWith("ytd-shorts,")) return root;
+      return null;
+    },
+    querySelectorAll: () => []
+  });
+  const observerList = [];
+  class MutationObserver {
+    constructor(callback) { this.callback = callback; observerList.push(this); }
+    observe(target, config) { this.target = target; this.config = config; }
+    disconnect() { this.config = null; }
+  }
+  const context = { YTMH: {}, document, location: { pathname: "/shorts/abcdefghijk" }, MutationObserver, setTimeout, clearTimeout };
+  vm.runInNewContext(source, context);
+  const module = context.YTMH.createShortsAutoSkipModule({});
+  module.start();
+  assert.deepEqual(videos.map(v => v.loop), [false, true]);
+  context.location.pathname = "/shorts/lmnopqrstuv";
+  document.dispatchEvent(new Event("yt-navigate-finish"));
+  active = 1;
+  for (const observer of [...observerList]) {
+    if (observer.config?.attributeFilter.includes("is-active")) observer.callback([{type:"attributes",attributeName:"is-active"}]);
+  }
+  assert.deepEqual(videos.map(v => v.loop), [true, false]);
+  active = 0;
+  for (const observer of [...observerList]) {
+    if (observer.config?.attributeFilter.includes("active")) observer.callback([{type:"attributes",attributeName:"active"}]);
+  }
+  assert.deepEqual(videos.map(v => v.loop), [false, true]);
+  module.stop();
+  assert.deepEqual(videos.map(v => v.loop), [true, true]);
+  assert.ok(observerList.every(item => item.config === null));
+});
+
+test("progress indicator returns the old native control and selects the active reel control", () => {
+  const old = {}, active = {};
+  const buttonFor = owner => ({
+    isConnected: true, matches: () => true, getAttribute: name => name === "aria-label" ? "Remix" : null,
+    textContent: "Remix", closest: () => owner
+  });
+  const original = buttonFor(old), next = buttonFor(active);
+  let restored = 0;
+  const context = {
+    progressButton: buttonFor(old),
+    document: {
+      querySelector: () => active,
+      querySelectorAll: selector => selector.includes("Remix") ? [original, next] : []
+    },
+    restoreRemixControl() { restored++; context.progressButton = null; }
+  };
+  const start = source.indexOf("    function findRemixControl()");
+  const end = source.indexOf("    function restoreRemixControl()", start);
+  vm.runInNewContext(source.slice(start, end) + "\nglobalThis.find = findRemixControl;", context);
+  assert.equal(context.find(), next);
+  assert.equal(restored, 1);
+  context.progressButton = next;
+  assert.equal(context.find(), next);
+  assert.equal(restored, 1);
+});

@@ -1,6 +1,8 @@
 # Advanced Control Panel — Audit of 78 Source Plugins
 
-**Current project baseline:** dev.41 on `main`; PR #8 merged on 2026-12-10. Main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed 203/203 tests and both browser builds. This remains a historical static source audit, not live compatibility proof. This remains a historical static source audit, not live compatibility proof. See [CHANGELOG.md](../CHANGELOG.md).
+This source inventory retains its historical scope. Dev.29's 514/514 local tests and both builds, bounded observation, preference persistence and native restoration corrections do not establish live compatibility of all 78 source plugins. [Current acceptance and measurement scope](ACCEPTANCE.md) is tracked separately; matched actual-page CPU/heap/console profiling remains open.
+
+**Historical project baseline:** dev.41 on `main`; PR #8 merged on 2026-12-10. Main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed 203/203 tests and both browser builds. This remains a historical static source audit, not live compatibility proof. See [CHANGELOG.md](../CHANGELOG.md).
 
 
 > Audit date: 2026-12-06. This inventory statically records source entries, `_runtime` functions and declared page scopes. It is not evidence that the plugins currently work on YouTube.

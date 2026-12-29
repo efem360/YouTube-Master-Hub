@@ -20,7 +20,7 @@ test("RYD same-video lifecycle event retries after two transient failures withou
     anchorTimer: null, anchorAttempts: 0, observerFrame: null, buttonObserver: null, observedButtonRoot: null,
     badge: { textContent: "…", removeAttribute() {}, title: "" },
     getVideoId: () => id, getExtensionRuntime: () => runtime, formatCount: String, RUNTIME_MESSAGE: "read",
-    ensureBadge: () => true, watchForButton() {}, setTimeout(callback) { const key = ++timerId; timers.set(key, callback); return key; }, clearTimeout(key) { timers.delete(key); },
+    ensureBadge: () => true, watchForButton() {}, observeButtonVisibility() {}, setTimeout(callback) { const key = ++timerId; timers.set(key, callback); return key; }, clearTimeout(key) { timers.delete(key); },
   };
   context.show = value => { context.lastCount = value; context.badge.textContent = value; };
   vm.runInNewContext(source.slice(start, end) + "\nglobalThis.sync = sync;", context);

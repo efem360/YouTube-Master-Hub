@@ -200,9 +200,9 @@ test("Eski YouTube Arayüzü handles missing action buttons and invalidated exte
   assert.ok(source.includes("waitForElement('#above-the-fold #flexible-item-buttons button .ytSpecButtonShapeNextButtonTextContent'"));
   assert.ok(source.includes("const isInvalidExtensionContext = error =>"));
   assert.ok(source.includes("if (isInvalidExtensionContext(error)) return Promise.resolve();"));
-  assert.ok(source.includes("if (!subString || !channelElement) return;"));
-  assert.ok(source.includes("if (reduxViewsTrimmed || !views) return;"));
-  assert.ok(source.includes("!reduxViewsTrimmed.isConnected"));
+  assert.ok(source.includes("if (!source?.isConnected || !source.parentElement) return;"));
+  assert.ok(source.includes("if (!source?.isConnected || !source.parentElement) return;"));
+  assert.ok(source.includes("data-ytmh-redux-trimmed-views"));
 });
 
 test("optional external dislike compatibility does not emit a missing-target warning", async () => {
@@ -401,9 +401,11 @@ test("YouTube logo variants and favicon controls are combined in one independent
 
 test("Redux temporary polling intervals are registered for SPA cleanup", async () => {
   const source = await read("src/modules/youtube-redux.js");
-  for (const name of ["loop", "repeatInsert", "checkLoop", "checkingVideo", "splitLoop", "checkForChannelChange", "checkIfChanged"]) {
+  for (const name of ["loop", "repeatInsert", "checkLoop", "checkingVideo", "splitLoop", "checkIfChanged"]) {
     assert.ok(source.includes("intervalsArray.push(() => clearInterval(" + name + "))"), "untracked Redux interval: " + name);
   }
+  assert.doesNotMatch(source, /let checkForChannelChange = setInterval/);
+  assert.match(source, /intervalsArray\.push\(\(\) => \{\s*observer\?\.disconnect\(\);\s*release\(\);/);
 });
 
 test("Redux accepts legacy whole-number grid settings and falls back for invalid column counts", async () => {

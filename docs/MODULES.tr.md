@@ -1,6 +1,12 @@
 # Özellik Envanteri ve Uygulama Durumu
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
+**Güncel dev.30 adayı (yerel doğrulama):** birleşik 518/518 otomatik test ve iki derleme geçti. Geliştirici ve bağımsız gerçek tarayıcı testlerinde kart başlığı, kopyalanan kart ve kapak geri yükleme geçti; gerçek Firefox 162.0.2 aynı sayısal geçici değiştirme ve temiz kurulum, ayarlar, sabitleme, fiziksel klavye ve doğal geri yükleme başarılı. Chrome paket hazırlık kontrolü geçti ancak gerçek Chrome kabulü bekliyor. Yetkilendirilen kümülatif GitHub ön sürümü ve ayrı Firefox gönderimi henüz yayımlanmadı; 35 canlı kabul maddesinin tamamı güncel olarak açık (0/35 işaretli).
+
+**Önceki doğrulama kaydı, 29 Aralık 2026:** 0.1.2-dev.29 yerel dondurulmuş bütünleşik sürümünde 514/514 otomatik test ve iki tarayıcı derlemesi başarılıdır. Firefox 162.0.2'de geçici dev.28→dev.29 değiştirme ve temiz profil kurulumu, aynı eklenti kimliği, kayıtlı tercihler, sabitlenen modül ve fiziksel klavye kontrolleri geçti. Bu kayıt sırasında tam native Chrome kurulum kabulü ve 35 canlı YouTube maddesinin 34’ü açıktı. Güncel canlı kabul listesinde 35 madde açıktır. [Canlı kabul matrisi](ACCEPTANCE.tr.md) ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ayrı izlenir.
+
+Modül bazındaki 35 açık canlı kontrol ve hata kayıtları artık [kabul matrisinde](ACCEPTANCE.tr.md) tek yerde izlenir. Aşağıdaki eski kayıtlar geçmiş kanıtlardır; canlı doğrulama ayrı kalır.
+
+> **Tarihsel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
 
 ## PR #30 kapsamındaki dev.57 regresyon kontrolleri
 

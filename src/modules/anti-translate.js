@@ -15,6 +15,7 @@
     let preferences = { ...DEFAULTS };
     let observer = null;
     let rootObserver = null;
+    let rootGuard = null;
     let observedRoot = null;
     let timer = null;
     let routeHandler = null;
@@ -26,9 +27,11 @@
     let metadataRetryId = "";
     let metadataRetryAt = 0;
     let routeVideoId = "";
-    const originalMarkup = new WeakMap();
-    const originalChapterText = new WeakMap();
-    const originalImageAttributes = new WeakMap();
+    // Owned nodes must be restored even if the page detaches and later reuses
+    // them. Scoped observer cleanup removes detached entries promptly.
+    const originalMarkup = new Map();
+    const originalChapterText = new Map();
+    const originalImageAttributes = new Map();
 
     // Adapted audio-track parsing/default-flag strategy from YouTube-Enhancer (MIT).
     // Copyright (c) 2023 Nathaniel Farley; full notice is recorded in the feature research document.
@@ -217,22 +220,41 @@
         document.querySelector("ytd-watch-metadata #description-inline-expander, #description");
     }
 
+    function ownsTextChildren(element, previous) {
+      const children = element.childNodes;
+      return children.length === previous.appliedChildren?.length &&
+        previous.appliedChildren.every((child, index) => child === children[index]);
+    }
+
     function applyText(element, value, key) {
       if (!element || !value) return;
+      // Community title selection owns only the visible watch title. Keep our
+      // underlying original content ready for the user's native-title toggle.
+      if (key === "title" && globalThis.YTMH?.getDeArrowWatchTitleLayer?.(element)?.owns()) return;
       const current = element.textContent || "";
-      if (current.trim() === value.trim()) return;
       const previous = originalMarkup.get(element);
+      if (current.trim() === value.trim()) {
+        // Native hydration can replace our text with new DOM/handlers even
+        // when its visible string is identical. That newer markup is native.
+        if (previous && !ownsTextChildren(element, previous)) {
+          originalMarkup.delete(element);
+          if (element.getAttribute("data-ytmh-anti-translate") === key) element.removeAttribute("data-ytmh-anti-translate");
+        }
+        return;
+      }
       // Retain actual child nodes (including native handlers), not innerHTML.
       // If YouTube updates a recycled element, its newest markup becomes the
       // rollback value instead of overwriting it with the previous video's text.
-      if (!previous || previous.videoId !== videoId() || current !== previous.applied) {
-        originalMarkup.set(element, { children: [...element.childNodes], applied: value, videoId: videoId() });
+      if (!previous || previous.videoId !== videoId() || previous.key !== key ||
+          current !== previous.applied || !ownsTextChildren(element, previous)) {
+        originalMarkup.set(element, { children: [...element.childNodes], applied: value, videoId: videoId(), key });
       } else {
         previous.applied = value;
       }
       applying = true;
       try {
         element.textContent = value;
+        originalMarkup.get(element).appliedChildren = [...element.childNodes];
         element.setAttribute("data-ytmh-anti-translate", key);
       } finally {
         applying = false;
@@ -340,13 +362,22 @@
         const currentTime = Number(document.querySelector("#movie_player video")?.currentTime) || 0;
         const chapter = original.chapters.filter(item => item.start <= currentTime).at(-1);
         const target = document.querySelector(".ytp-chapter-title-content");
-        if (chapter && target && target.textContent.trim() !== chapter.title) {
+        if (chapter && target) {
           const previousChapter = originalChapterText.get(target);
-          if (!previousChapter || previousChapter.videoId !== id || target.textContent !== previousChapter.applied) {
-            originalChapterText.set(target, { text: target.textContent, applied: chapter.title, videoId: id });
-          } else previousChapter.applied = chapter.title;
-          target.textContent = chapter.title;
-          target.setAttribute("data-ytmh-anti-translate", "chapter");
+          if (target.textContent.trim() === chapter.title) {
+            if (previousChapter && !ownsTextChildren(target, previousChapter)) {
+              originalChapterText.delete(target);
+              if (target.getAttribute("data-ytmh-anti-translate") === "chapter") target.removeAttribute("data-ytmh-anti-translate");
+            }
+          } else {
+            if (!previousChapter || previousChapter.videoId !== id || target.textContent !== previousChapter.applied ||
+                !ownsTextChildren(target, previousChapter)) {
+              originalChapterText.set(target, { children: [...target.childNodes], applied: chapter.title, videoId: id });
+            } else previousChapter.applied = chapter.title;
+            target.textContent = chapter.title;
+            originalChapterText.get(target).appliedChildren = [...target.childNodes];
+            target.setAttribute("data-ytmh-anti-translate", "chapter");
+          }
         }
       }
       applyThumbnail();
@@ -357,32 +388,34 @@
       timer = setTimeout(() => { timer = null; apply(); }, 180);
     }
 
-    function restoreText(key) {
-      for (const element of document.querySelectorAll("[data-ytmh-anti-translate=\"" + key + "\"]")) {
-        const previous = originalMarkup.get(element);
-        if (previous) {
-          if (element.textContent?.trim() === previous.applied.trim()) element.replaceChildren(...previous.children);
-          originalMarkup.delete(element);
+    function restoreText(key, detachedOnly = false) {
+      for (const [element, previous] of originalMarkup) {
+        if (previous.key !== key || (detachedOnly && element.isConnected)) continue;
+        if (element.getAttribute("data-ytmh-anti-translate") === key) {
+          if (key === "title" && globalThis.YTMH?.getDeArrowWatchTitleLayer?.(element)?.restoreUnderlying(previous.appliedChildren, previous.children)) {
+            // DeArrow is showing community text; restore our own underneath it.
+          } else if (element.textContent?.trim() === previous.applied.trim() && ownsTextChildren(element, previous)) element.replaceChildren(...previous.children);
+          element.removeAttribute("data-ytmh-anti-translate");
         }
-        element.removeAttribute("data-ytmh-anti-translate");
+        originalMarkup.delete(element);
       }
     }
 
-    function restoreChapters() {
-      for (const element of document.querySelectorAll("[data-ytmh-anti-translate=\"chapter\"]")) {
-        const previous = originalChapterText.get(element);
-        if (previous) {
-          if (element.textContent === previous.applied) element.textContent = previous.text;
-          originalChapterText.delete(element);
+    function restoreChapters(detachedOnly = false) {
+      for (const [element, previous] of originalChapterText) {
+        if (detachedOnly && element.isConnected) continue;
+        if (element.getAttribute("data-ytmh-anti-translate") === "chapter") {
+          if (element.textContent === previous.applied && ownsTextChildren(element, previous)) element.replaceChildren(...previous.children);
+          element.removeAttribute("data-ytmh-anti-translate");
         }
-        element.removeAttribute("data-ytmh-anti-translate");
+        originalChapterText.delete(element);
       }
     }
 
-    function restoreThumbnail() {
-      for (const image of document.querySelectorAll("img[data-ytmh-anti-translate=\"thumbnail\"]")) {
-        const attributes = originalImageAttributes.get(image);
-        if (attributes) {
+    function restoreThumbnail(detachedOnly = false) {
+      for (const [image, attributes] of originalImageAttributes) {
+        if (detachedOnly && image.isConnected) continue;
+        if (image.getAttribute("data-ytmh-anti-translate") === "thumbnail") {
           if (image.getAttribute("src") === attributes.appliedSource) {
             for (const name of ["src", "srcset", "sizes"]) {
               // Do not undo a newer responsive-image attribute supplied by YouTube.
@@ -392,12 +425,18 @@
               else image.setAttribute(name, value);
             }
           }
-          originalImageAttributes.delete(image);
+          image.removeAttribute("data-ytmh-anti-translate");
         }
-        image.removeAttribute("data-ytmh-anti-translate");
+        originalImageAttributes.delete(image);
       }
     }
 
+    function restoreDetachedContent() {
+      restoreText("title", true);
+      restoreText("description", true);
+      restoreChapters(true);
+      restoreThumbnail(true);
+    }
 
     async function restoreAudioState(state) {
       if (!state || videoId() !== state.videoId || getAudioPlayer() !== state.player || !state.appliedTrackId) return;
@@ -433,25 +472,72 @@
       observer = null;
       rootObserver?.disconnect();
       rootObserver = null;
+      rootGuard?.disconnect();
+      rootGuard = null;
       observedRoot = null;
     }
 
+    function watchRoot() {
+      return document.querySelector("ytd-watch-flexy, ytd-shorts, ytd-reel-video-renderer, #shorts-player");
+    }
+
+    function rootAncestors(root) {
+      const ancestors = [];
+      for (let ancestor = root.parentNode; ancestor; ancestor = ancestor.parentNode) ancestors.push(ancestor);
+      return ancestors;
+    }
+
+    function bindRootGuard(root) {
+      rootGuard?.disconnect();
+      const ancestors = rootAncestors(root);
+      // Only direct child changes on the root's ancestor path are relevant.
+      // This catches whole-root or containing-shell replacement without a
+      // permanent document-wide subtree observer.
+      rootGuard = new MutationObserver(() => {
+        const currentAncestors = rootAncestors(root);
+        if (watchRoot() === root && currentAncestors.length === ancestors.length &&
+            ancestors.every((ancestor, index) => ancestor === currentAncestors[index])) return;
+        rootGuard?.disconnect();
+        rootGuard = null;
+        bindWatchObserver();
+        scheduleApply();
+      });
+      for (const ancestor of ancestors) rootGuard.observe(ancestor, { childList: true });
+    }
+
     function bindWatchObserver() {
-      const root = document.querySelector("ytd-watch-flexy, ytd-shorts, ytd-reel-video-renderer, #shorts-player");
+      const root = watchRoot();
       if (root) {
         rootObserver?.disconnect();
         rootObserver = null;
-        if (observedRoot === root && observer) return;
+        if (observedRoot === root && observer) {
+          if (!rootGuard) bindRootGuard(root);
+          return;
+        }
         observer?.disconnect();
+        restoreDetachedContent();
         observedRoot = root;
-        observer = new MutationObserver(() => { if (!applying) scheduleApply(); });
+        observer = new MutationObserver(() => {
+          restoreDetachedContent();
+          if (!applying) scheduleApply();
+        });
         observer.observe(root, { childList: true, subtree: true, characterData: true,
           attributes: true, attributeFilter: ["src", "srcset", "sizes"] });
+        bindRootGuard(root);
         return;
       }
+      observer?.disconnect();
+      observer = null;
+      rootGuard?.disconnect();
+      rootGuard = null;
+      observedRoot = null;
+      restoreDetachedContent();
       if (!rootObserver && document.documentElement) {
         rootObserver = new MutationObserver(() => {
-          if (document.querySelector("ytd-watch-flexy, ytd-shorts, ytd-reel-video-renderer, #shorts-player")) bindWatchObserver();
+          if (watchRoot()) {
+            bindWatchObserver();
+            scheduleApply();
+          }
         });
         rootObserver.observe(document.documentElement, { childList: true, subtree: true });
       }

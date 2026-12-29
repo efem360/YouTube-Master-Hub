@@ -1,8 +1,14 @@
 # Feature Inventory and Implementation Status
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
+**Current dev.30 candidate (local validation):** 518/518 integrated automated tests and both builds passed. Author and independent native card-title, copied-card and cover restoration passed; Actual Firefox 162.0.2 same-numeric temporary replacement and fresh installation passed, with saved preferences, pinning, physical keyboard and native restoration. Chrome native full acceptance remains pending; Chrome prepare-only package verification passed, not the browser run. The authorized cumulative GitHub prerelease and separate Firefox submission are not yet published; all 35 live items are currently open (0/35 checked).
 
-**Last reconciled:** 2026-12-12 · **Build:** 0.1.0-dev.57 · **Base:** `main` · **PR:** #14 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
+**Previous verification record, 29 December 2026:** the frozen integrated local 0.1.2-dev.29 passed 514/514 automated tests and both browser builds. Firefox 162.0.2 temporary replacement from dev.28 and fresh-profile installation passed, preserving the extension ID, saved preferences, pinned module and physical keyboard controls. At that recorded checkpoint, full native Chrome installation acceptance and 34 of 35 live YouTube items remained open. The current live checklist now has 35 open items. See the [acceptance matrix](ACCEPTANCE.md) and [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+
+The 35 open module-level live checks and defect records are maintained in the [acceptance matrix](ACCEPTANCE.md). Earlier records below are historical evidence; live acceptance remains separate.
+
+> **Historical baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
+
+**Historical reconciliation:** 2026-12-12 · **Build:** 0.1.0-dev.57 · **Base:** `main` · **PR:** #14 merged. CI: static checks, automated tests and Chrome/Firefox builds passed; live acceptance remains separate.
 
 ## dev.57 regression checks in PR #30
 

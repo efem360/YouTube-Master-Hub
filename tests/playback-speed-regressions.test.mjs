@@ -245,3 +245,79 @@ test("rapid local clicks remain optimistic through earlier own storage echoes an
   assert.equal(speedLabel(f),"2.5x");assert.equal(f.initial.video.playbackRate,2.5);
   await f.module.stop();
 });
+
+test("explicit center reset to saved 1x persists across native non-1x video replacement and restores original rate on stop", async () => {
+  let saved=2;
+  const f=fixture({async get(){return saved;},async set(_key,value){saved=value;}});
+  f.initial.video.playbackRate=1.25;
+  await f.module.start(); f.flushMutations();
+  const center=f.document.getElementById("ytmh-playback-speed").find(e=>e.dataset.speedValue);
+  center.click(); await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(saved,1);
+  assert.equal(f.initial.video.playbackRate,1);
+  f.initial.player.remove();
+  const next=f.makePlayer();next.video.playbackRate=2;f.container.append(next.player);f.flushMutations();
+  assert.equal(f.initial.video.playbackRate,1.25);
+  assert.equal(next.video.playbackRate,1);
+  assert.equal(next.controls.find(e=>e.dataset.speedValue).textContent,"1.0x");
+  await f.module.stop();
+  assert.equal(next.video.playbackRate,2);
+});
+test("explicit saved or cross-tab 1x is distinct from a never-saved default",async()=>{
+  const saved=fixture({async get(){return 1;},async set(){}});
+  saved.initial.video.playbackRate=2;
+  await saved.module.start();saved.flushMutations();assert.equal(saved.initial.video.playbackRate,1);
+  await saved.module.stop();assert.equal(saved.initial.video.playbackRate,2);
+  const absent=fixture({async get(_k,fallback){return fallback;},async set(){}});
+  absent.initial.video.playbackRate=2;
+  await absent.module.start();absent.flushMutations();assert.equal(absent.initial.video.playbackRate,2);
+  absent.module.onStorageChange({"playbackSpeed.index":{newValue:1}});
+  absent.initial.player.remove();
+  const next=absent.makePlayer();next.video.playbackRate=2.5;absent.container.append(next.player);absent.flushMutations();
+  assert.equal(next.video.playbackRate,1);
+  await absent.module.stop();assert.equal(next.video.playbackRate,2.5);
+});
+
+test("failed first speed save returns to an honest unforced native rate, preserving a newer manual choice", async()=>{
+  const f=fixture({async get(_k,fallback){return fallback;},async set(){throw Error("fixture first write failed");}});
+  f.initial.video.playbackRate=2;
+  await f.module.start();f.flushMutations();
+  assert.equal(f.document.getElementById("ytmh-playback-speed").find(e=>e.dataset.speedValue).textContent,"2.0x");
+  f.document.getElementById("ytmh-playback-speed").find(e=>e.attributes["aria-label"]==="Increase speed by 0.5x").click();
+  assert.equal(f.initial.video.playbackRate,2.5);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.initial.video.playbackRate,2);
+  assert.equal(f.document.getElementById("ytmh-playback-speed").find(e=>e.dataset.speedValue).textContent,"2.0x");
+  let fail;const g=fixture({async get(_k,fallback){return fallback;},set(){return new Promise((_r,j)=>{fail=j;});}});
+  g.initial.video.playbackRate=2;
+  await g.module.start();g.flushMutations();
+  g.document.getElementById("ytmh-playback-speed").find(e=>e.dataset.speedValue).click();
+  await new Promise(resolve=>setImmediate(resolve));g.initial.video.playbackRate=2.5;fail(Error("fixture late first write failed"));
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(g.initial.video.playbackRate,2.5);
+  assert.equal(g.document.getElementById("ytmh-playback-speed").find(e=>e.dataset.speedValue).textContent,"2.5x");
+  await g.module.stop();assert.equal(g.initial.video.playbackRate,2.5);
+});
+test("external deleted speed preference restores only owned native rate and is never treated as explicit reset echo",async()=>{
+  const f=fixture();f.initial.video.playbackRate=1.25;
+  await f.module.start();f.flushMutations();assert.equal(f.initial.video.playbackRate,1.5);
+  f.document.getElementById("ytmh-playback-speed").find(e=>e.dataset.speedValue).click();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.initial.video.playbackRate,1);
+  f.module.onStorageChange({"playbackSpeed.index":{oldValue:1}});
+  assert.equal(f.initial.video.playbackRate,1.25);
+  assert.equal(f.document.getElementById("ytmh-playback-speed").find(e=>e.dataset.speedValue).textContent,"1.25x");
+  const next=f.makePlayer();next.video.playbackRate=2.5;f.initial.player.remove();f.container.append(next.player);f.flushMutations();
+  assert.equal(next.video.playbackRate,2.5);
+  assert.equal(next.controls.find(e=>e.dataset.speedValue).textContent,"2.5x");
+  // A new explicit reset after deletion is a fresh preference, not the
+  // stale own echo from the earlier center click.
+  f.module.onStorageChange({"playbackSpeed.index":{newValue:1}});
+  assert.equal(next.video.playbackRate,1);
+  await f.module.stop();
+  const g=fixture();g.initial.video.playbackRate=1.25;
+  await g.module.start();g.flushMutations();g.initial.video.playbackRate=2.5;
+  g.module.onStorageChange({"playbackSpeed.index":{oldValue:2}});
+  assert.equal(g.initial.video.playbackRate,2.5);
+  await g.module.stop();assert.equal(g.initial.video.playbackRate,2.5);
+});

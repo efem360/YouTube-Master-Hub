@@ -14,7 +14,7 @@ test("blacklist handles newly inserted renderers incrementally", async () => {
   assert.ok(source.includes("scanNode(item)"));
   assert.match(source, /if\s*\(!name\s*&&\s*!handle\s*&&\s*!channelId\)\s*\{\s*node\.removeAttribute\(BLOCKED\)/);
   assert.ok(source.includes("function getChannelId(node,userEl)"));
-  assert.ok(source.includes('attributeFilter: ["href", "channel-id", "data-channel-id"]'));
+  assert.ok(source.includes('attributeFilter: ["href", "channel-id", "data-channel-id", "title"]'));
   assert.match(source, /attributes: true,\s+attributeFilter:/);
   assert.ok(source.includes("matches(name, handle, channelId)"));
   new vm.Script(source);
@@ -103,8 +103,9 @@ test("live chat keeps its collapsed-by-default contract across SPA page data", a
   assert.ok(chat.includes("function syncChatElement(force = false)"));
   assert.ok(chat.includes("function onChatInteraction(event)"));
   assert.ok(chat.includes('chat.addEventListener("click", chatClickHandler, true)'));
-  assert.ok(chat.includes("preferredCollapsed = Boolean(currentChat.collapsed)"));
-  assert.ok(chat.includes("cancelAnimationFrame(chatClickFrame)"));
+  assert.ok(chat.includes("preferredCollapsed = state"));
+  assert.ok(chat.includes("MANUAL_ACK_TIMEOUT"));
+  assert.ok(chat.includes("cancelAnimationFrame(entry.frame)"));
   new vm.Script(chat);
 });
 

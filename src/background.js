@@ -25,6 +25,89 @@
   const tabTokens = new Map();
   const isSupportedTabUrl = value => /^https:\/\/(?:www|m)\.youtube\.com\//i.test(String(value || ""));
 
+  // The .youtube.com PREF cookie and extension ownership keys are shared
+  // between desktop and mobile YouTube. Keep one extension-private FIFO.
+  const preferenceLockQueue = [];
+  const preferenceOwnerKeys = new Set(["preference.youtube.language.lifecycle", "preference.youtube.region.lifecycle"]);
+  function validPreferenceOwner(key, owner) {
+    if (!preferenceOwnerKeys.has(key)) return false;
+    if (owner === null) return true;
+    const safe = value => value === null || (typeof value === "string" && value.length <= 256 && !/[;&\x00-\x1f\x7f]/.test(value));
+    const applied = value => typeof value === "string" && (key.includes(".language.")
+      ? /^[a-z]{2,3}(?:-[A-Z]{2})?$/.test(value) : /^[A-Z]{2}$/.test(value));
+    const base = value => value && safe(value.previous) && applied(value.applied);
+    if (!base(owner)) return false;
+    if (owner.prepared === true) {
+      return Object.keys(owner).every(key => ["previous","applied","prepared","preparedFrom","prior"].includes(key)) &&
+        safe(owner.preparedFrom) && (owner.prior === null ||
+          (base(owner.prior) && Object.keys(owner.prior).every(key => ["previous","applied"].includes(key))));
+    }
+    return Object.keys(owner).every(key => ["previous","applied"].includes(key));
+  }
+
+  function handlePreferenceLockPort(port) {
+    if (port.name !== "YTMH_YOUTUBE_PREFERENCE_LOCK") return;
+    const sender = port.sender;
+    let origin;
+    try { origin = new URL(sender?.url).origin; } catch {}
+    if (sender?.id !== extensionApi.runtime.id || sender?.frameId !== 0 ||
+        !isSupportedTabUrl(sender?.url) || !["https://www.youtube.com","https://m.youtube.com"].includes(origin)) {
+      try { port.disconnect(); } catch {}
+      return;
+    }
+    function grantNext() {
+      const next = preferenceLockQueue[0];
+      if (!next || next.granted) return;
+      next.granted = true;
+      try { next.port.postMessage({ type: "granted" }); }
+      catch { next.release(); try { next.port.disconnect(); } catch {} }
+    }
+    const entry = { port, granted: false, writing: false, disconnected: false, release() {
+      entry.disconnected = true;
+      // An ownership write dispatched by this live lease must settle before
+      // another tab reads it, even if the originating tab has navigated away.
+      if (entry.writing) return;
+      const index = preferenceLockQueue.indexOf(entry);
+      if (index < 0) return;
+      preferenceLockQueue.splice(index, 1);
+      if (index === 0) grantNext();
+    }};
+    port.onDisconnect.addListener(entry.release);
+    port.onMessage.addListener(message => {
+      if (!["persistOwner","readOwner"].includes(message?.type) || entry.disconnected || !entry.granted ||
+          preferenceLockQueue[0] !== entry || !Number.isSafeInteger(message.id)) return;
+      const respond = (ok, value = null) => {
+        if (entry.disconnected) return;
+        try { port.postMessage({ type: "ownerResult", id:message.id, ok, value }); }
+        catch { entry.release(); }
+      };
+      if (entry.writing || !preferenceOwnerKeys.has(message.key) ||
+          (message.type === "persistOwner" && !validPreferenceOwner(message.key, message.value))) {
+        respond(false);
+        return;
+      }
+      entry.writing = true;
+      const complete = (ok, value = null) => {
+        entry.writing = false;
+        if (entry.disconnected) entry.release();
+        else respond(ok, value);
+      };
+      Promise.resolve().then(async () => {
+        if (message.type === "persistOwner") {
+          await extensionApi.storage.local.set({[message.key]:message.value});
+          return null;
+        }
+        const result = await extensionApi.storage.local.get(message.key);
+        const owner = result?.[message.key] ?? null;
+        if (!validPreferenceOwner(message.key, owner)) throw new Error("Invalid persisted preference owner.");
+        return owner;
+      }).then(value => complete(true, value), () => complete(false));
+    });
+    preferenceLockQueue.push(entry);
+    grantNext();
+  }
+  extensionApi.runtime.onConnect?.addListener(handlePreferenceLockPort);
+
   async function waitForContentScriptAck(tabToken, requestId, timeoutMs = 900) {
     if (!tabToken) return false;
     const key = "diagnostics.syncAck." + tabToken;
@@ -663,7 +746,8 @@
           deArrowCache.set(videoId, { time: Date.now(), branding: empty });
           return { ok: true, videoId, branding: empty };
         }
-        if (!response.ok) return { ok: false, error: "DeArrow API HTTP " + response.status };
+        if (!response.ok) return { ok: false, status: response.status,
+          retryable: [500, 502, 503, 504].includes(response.status), error: "DeArrow API HTTP " + response.status };
         const data = await response.json();
         if (!isCurrent()) return invalidated();
         const branding = data && typeof data === "object" ? data[videoId] : null;
@@ -681,6 +765,7 @@
         if (!isCurrent()) return invalidated();
         return {
           ok: false,
+          retryable: ["AbortError", "TypeError"].includes(error?.name),
           error: error?.name === "AbortError" ? "DeArrow request timed out." : (error?.message || "DeArrow request failed.")
         };
       } finally {

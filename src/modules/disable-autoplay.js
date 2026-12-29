@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const AUTOPLAY_ACK_TIMEOUT = 1000;
   const PREVIEW_STYLE_ID = "ytmh-disable-autoplay-preview-style";
 
   function createDisableAutoplayModule() {
@@ -14,7 +15,10 @@
     let playlistManager = null;
     let previousAutoAdvance = null;
     let playerAutoplayButton = null;
-    let previousPlayerAutoplay = null;
+    let playerAutoplayChanged = false;
+    let internalAutoplayClick = false;
+    let pendingAutoplay = null;
+    let confirmedAutoplay = null;
     const watchedShorts = new Map();
     let guardedPreview = null;
     let previewGuard = null;
@@ -22,21 +26,201 @@
     previewStyle.id = PREVIEW_STYLE_ID;
     previewStyle.textContent = "#video-preview{display:none!important}";
 
-    function disablePlayerAutoplay() {
-      const button = document.querySelector(
+    function findPlayerAutoplayButton() {
+      return document.querySelector(
         "#autoplay-button button, button.ytp-autonav-toggle-button, .ytp-autonav-toggle-button"
-      ) || document.querySelector("#autoplay-button")?.querySelector("button");
-      if (!button) return;
+      ) || document.querySelector("#autoplay-button")?.querySelector("button") || null;
+    }
+
+    function readPlayerAutoplay(button) {
+      const value = button?.getAttribute("aria-checked") ?? button?.getAttribute("aria-pressed");
+      return value === "true" ? true : value === "false" ? false : null;
+    }
+
+    function onPlayerAutoplayClick() {
+      // Physical or other user-facing controls may explicitly choose a state.
+      // Do not restore over that choice when the module is disabled.
+      if (!internalAutoplayClick) {
+        cancelPlayerAutoplayAck();
+        clearConfirmedPlayerAutoplay();
+        if (!enabled) releasePlayerAutoplay();
+      }
+    }
+
+    function cancelPlayerAutoplayAck() {
+      if (!pendingAutoplay) return;
+      pendingAutoplay.observer.disconnect();
+      clearTimeout(pendingAutoplay.timer);
+      if (pendingAutoplay.cleanupNavigation) {
+        document.removeEventListener("yt-navigate-finish", pendingAutoplay.cleanupNavigation);
+      }
+      pendingAutoplay = null;
+    }
+
+    function currentAutoplayButton(button) {
+      return button?.isConnected && button === playerAutoplayButton &&
+        findPlayerAutoplayButton() === button;
+    }
+
+    function clearConfirmedPlayerAutoplay() {
+      confirmedAutoplay?.observer.disconnect();
+      confirmedAutoplay = null;
+      playerAutoplayChanged = false;
+    }
+
+    function validPlayerAutoplayHistory(button, records, accept) {
+      const values = {
+        "aria-checked": button.getAttribute("aria-checked"),
+        "aria-pressed": button.getAttribute("aria-pressed")
+      };
+      const state = () => values["aria-checked"] ?? values["aria-pressed"];
+      if (!accept(state())) return false;
+      // Review old values too: native hydration may pass through an unknown or
+      // on state and finish at false within one task, including while detached.
+      for (const record of [...records].reverse()) {
+        if (record.type !== "attributes" || !Object.hasOwn(values, record.attributeName)) continue;
+        values[record.attributeName] = record.oldValue;
+        if (!accept(state())) return false;
+      }
+      return true;
+    }
+
+    function checkConfirmedPlayerAutoplay(entry, records = []) {
+      if (!entry || confirmedAutoplay !== entry) return false;
+      const valid = entry.route === (globalThis.location?.href || "") &&
+        validPlayerAutoplayHistory(entry.button,
+          [...records, ...(entry.observer.takeRecords?.() || [])], value => value === "false");
+      if (!valid) clearConfirmedPlayerAutoplay();
+      return valid;
+    }
+
+    function confirmPlayerAutoplay(button) {
+      clearConfirmedPlayerAutoplay();
+      if (!currentAutoplayButton(button) || readPlayerAutoplay(button) !== false) return;
+      const entry = { button, route: globalThis.location?.href || "", observer: null };
+      confirmedAutoplay = entry;
+      playerAutoplayChanged = true;
+      // Observe only the owned native button's state, even during temporary
+      // same-route reparenting. No broad DOM observer or polling is needed.
+      entry.observer = new MutationObserver(records => checkConfirmedPlayerAutoplay(entry, records));
+      entry.observer.observe(button, { attributes: true, attributeOldValue: true,
+        attributeFilter: ["aria-checked", "aria-pressed"] });
+    }
+
+    function checkPlayerAutoplayAck(entry, records = []) {
+      if (pendingAutoplay !== entry) return;
+      // Drain queued direct removals before a synchronous stop/ack as well:
+      // the same node could already have been detached and reused in this task.
+      const mutations = [...records, ...(entry.observer.takeRecords?.() || [])];
+      const detached = mutations.some(record =>
+        record.type === "childList" && Array.from(record.removedNodes).some(node =>
+          node === entry.button || node.contains?.(entry.button)));
+      if (detached || !currentAutoplayButton(entry.button) || entry.route !== (globalThis.location?.href || "") ||
+          !validPlayerAutoplayHistory(entry.button, mutations, value => value === "true" || value === "false")) {
+        cancelPlayerAutoplayAck();
+        clearConfirmedPlayerAutoplay();
+        if (!enabled) releasePlayerAutoplay();
+        return;
+      }
+      if (readPlayerAutoplay(entry.button) !== (entry.kind === "restore")) return;
+      const { cleanup, button, kind } = entry;
+      cancelPlayerAutoplayAck();
+      if (kind === "restore") {
+        // A restarted module may be waiting for the already-dispatched undo.
+        // Reconcile only its observed true acknowledgement on this same control.
+        if (enabled) disablePlayerAutoplay();
+        else releasePlayerAutoplay();
+      } else if (cleanup && !enabled) {
+        // Stop raced an already-dispatched native toggle. A bounded, same-
+        // control acknowledgement permits undo; never click a new/unknown button.
+        restorePlayerAutoplay(button);
+      } else if (enabled) confirmPlayerAutoplay(button);
+    }
+
+    function watchCleanupNavigation(entry) {
+      if (entry.cleanupNavigation) return;
+      entry.cleanupNavigation = () => {
+        if (pendingAutoplay === entry && !enabled) releasePlayerAutoplay();
+      };
+      document.addEventListener("yt-navigate-finish", entry.cleanupNavigation);
+    }
+
+    function awaitPlayerAutoplayAck(button, kind = "disable") {
+      cancelPlayerAutoplayAck();
+      const entry = { button, kind, route: globalThis.location?.href || "", cleanup: false,
+        cleanupNavigation: null, observer: null, timer: null };
+      pendingAutoplay = entry;
+      entry.observer = new MutationObserver(records => checkPlayerAutoplayAck(entry, records));
+      entry.observer.observe(button, { attributes: true, attributeOldValue: true, attributeFilter: ["aria-checked", "aria-pressed"] });
+      for (let parent = button.parentNode; parent; parent = parent.parentNode) {
+        entry.observer.observe(parent, { childList: true });
+      }
+      entry.timer = setTimeout(() => {
+        if (pendingAutoplay !== entry) return;
+        checkPlayerAutoplayAck(entry);
+        if (pendingAutoplay !== entry) return;
+        cancelPlayerAutoplayAck();
+        if (!enabled) releasePlayerAutoplay();
+      }, AUTOPLAY_ACK_TIMEOUT);
+      if (!enabled) watchCleanupNavigation(entry);
+      checkPlayerAutoplayAck(entry);
+    }
+
+    function restorePlayerAutoplay(button) {
+      if (!currentAutoplayButton(button) || readPlayerAutoplay(button) !== false) {
+        releasePlayerAutoplay();
+        return;
+      }
+      clearConfirmedPlayerAutoplay();
+      internalAutoplayClick = true;
+      try {
+        button.click();
+        if (currentAutoplayButton(button) && readPlayerAutoplay(button) === false) {
+          awaitPlayerAutoplayAck(button, "restore");
+        } else releasePlayerAutoplay();
+      } catch (error) { releasePlayerAutoplay(); throw error; }
+      finally { internalAutoplayClick = false; }
+    }
+
+    function releasePlayerAutoplay() {
+      cancelPlayerAutoplayAck();
+      playerAutoplayButton?.removeEventListener("click", onPlayerAutoplayClick, true);
+      playerAutoplayButton = null;
+      clearConfirmedPlayerAutoplay();
+    }
+
+    function disablePlayerAutoplay() {
+      const button = findPlayerAutoplayButton();
       if (button !== playerAutoplayButton) {
-        playerAutoplayButton = button;
-        if (previousPlayerAutoplay === null) {
-          const state = button.getAttribute("aria-checked") ?? button.getAttribute("aria-pressed");
-          previousPlayerAutoplay = state === "true" ? true : state === "false" ? false : null;
+        releasePlayerAutoplay();
+        if (button) {
+          playerAutoplayButton = button;
+          button.addEventListener("click", onPlayerAutoplayClick, true);
         }
       }
-      const checked = button.getAttribute("aria-checked");
-      const pressed = button.getAttribute("aria-pressed");
-      if (checked === "true" || pressed === "true") button.click();
+      if (pendingAutoplay) {
+        checkPlayerAutoplayAck(pendingAutoplay);
+        if (pendingAutoplay) return; // wait for this native action, not another click
+      }
+      checkConfirmedPlayerAutoplay(confirmedAutoplay);
+      const state = readPlayerAutoplay(button);
+      if (state === null) {
+        clearConfirmedPlayerAutoplay();
+        return;
+      }
+      if (state !== true) return;
+      // Only this still-current control owns the state change. Never inherit
+      // an earlier renderer's original preference across replacement.
+      internalAutoplayClick = true;
+      clearConfirmedPlayerAutoplay();
+      try {
+        button.click();
+        if (readPlayerAutoplay(button) === false) confirmPlayerAutoplay(button);
+        else if (currentAutoplayButton(button) && readPlayerAutoplay(button) === true) {
+          awaitPlayerAutoplayAck(button);
+        }
+      } catch (error) { clearConfirmedPlayerAutoplay(); throw error; }
+      finally { internalAutoplayClick = false; }
     }
 
     function disablePlaylistAdvance() {
@@ -128,6 +312,16 @@
     function start() {
       if (enabled) return;
       enabled = true;
+      // Restart during a same-control acknowledgement adopts the in-flight
+      // disable instead of undoing it after the module has been enabled again.
+      if (pendingAutoplay) {
+        if (currentAutoplayButton(pendingAutoplay.button) &&
+            pendingAutoplay.route === (globalThis.location?.href || "")) {
+          if (pendingAutoplay.cleanupNavigation) document.removeEventListener("yt-navigate-finish", pendingAutoplay.cleanupNavigation);
+          pendingAutoplay.cleanupNavigation = null;
+          pendingAutoplay.cleanup = false;
+        } else releasePlayerAutoplay();
+      }
       // Only watch until YouTube creates its playlist manager. Disconnect
       // immediately after discovery; normal SPA updates use YouTube events.
       if (!document.querySelector("yt-playlist-manager")) {
@@ -176,13 +370,20 @@
       }
       playlistManager = null;
       previousAutoAdvance = null;
-      if (playerAutoplayButton && typeof previousPlayerAutoplay === "boolean") {
-        const current = playerAutoplayButton.getAttribute("aria-checked") ??
-          playerAutoplayButton.getAttribute("aria-pressed");
-        if ((current === "true") !== previousPlayerAutoplay) playerAutoplayButton.click();
+      // The old control may have been detached without a navigation event.
+      // Restore only a known, currently connected control we actually changed.
+      if (pendingAutoplay) {
+        const entry = pendingAutoplay;
+        if (entry.kind === "disable") entry.cleanup = true;
+        watchCleanupNavigation(entry);
+        checkPlayerAutoplayAck(entry);
       }
-      playerAutoplayButton = null;
-      previousPlayerAutoplay = null;
+      checkConfirmedPlayerAutoplay(confirmedAutoplay);
+      const restoreButton = playerAutoplayButton;
+      const restore = playerAutoplayChanged && restoreButton?.isConnected &&
+        findPlayerAutoplayButton() === restoreButton && readPlayerAutoplay(restoreButton) === false;
+      if (restore) restorePlayerAutoplay(restoreButton);
+      else if (!pendingAutoplay) releasePlayerAutoplay();
       for (const [video, state] of watchedShorts) {
         if (state && typeof state === "object") {
           state.observer?.disconnect();

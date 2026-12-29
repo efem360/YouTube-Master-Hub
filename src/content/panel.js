@@ -42,7 +42,7 @@
     };
   }
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.2", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.2-dev.30", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });
@@ -1876,6 +1876,7 @@
       minimize.setAttribute("aria-label", minimize.title);
       minimize.setAttribute("aria-expanded", String(!value));
       minimize.textContent = value ? "+" : "−";
+      if (!value) reclampPanelPosition();
       if (value && body.contains(shadow.activeElement)) minimize.focus({ preventScroll: true });
     };
     const setOpen = open => {
@@ -1930,6 +1931,7 @@
     let dragFrame = 0;
     let pendingDragPosition = null;
     let pendingDragPointer = null;
+    let preferredPanelPosition = null;
     const clampPanelPosition = (left, top, bounds = null) => {
       const viewportWidth = bounds?.viewportWidth ?? window.innerWidth;
       const viewportHeight = bounds?.viewportHeight ?? window.innerHeight;
@@ -1939,6 +1941,28 @@
         left: Math.max(0, Math.min(left, Math.max(0, viewportWidth - panelWidth))),
         top: Math.max(0, Math.min(top, Math.max(0, viewportHeight - Math.min(panelHeight, viewportHeight))))
       };
+    };
+    // A hidden panel has zero dimensions. Keep the stored position intact
+    // until the panel is measurable, then clamp using its actual viewport size.
+    const reclampPanelPosition = () => {
+      if (!preferredPanelPosition || panel.hidden || dragState) return;
+      const next = clampPanelPosition(preferredPanelPosition.left, preferredPanelPosition.top);
+      panel.style.left = next.left + "px";
+      panel.style.top = next.top + "px";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+    };
+    const restorePanelPosition = position => {
+      if (position && Number.isFinite(position.left) && Number.isFinite(position.top)) {
+        preferredPanelPosition = { left: position.left, top: position.top };
+        reclampPanelPosition();
+      } else {
+        preferredPanelPosition = null;
+        panel.style.left = "";
+        panel.style.top = "";
+        panel.style.right = "16px";
+        panel.style.bottom = "16px";
+      }
     };
     head.addEventListener("pointerdown", event => {
       if (event.button !== 0 || event.target?.closest("button,input,select,textarea,a")) return;
@@ -2006,6 +2030,7 @@
       panel.style.right = "auto";
       panel.style.bottom = "auto";
       const position = { left: Math.round(finalPosition.left), top: Math.round(finalPosition.top) };
+      preferredPanelPosition = position;
       try {
         await storage?.set("panel.position", position);
         clearPanelPositionFallback();
@@ -2030,13 +2055,14 @@
       panel.style.transform = "none";
       panel.style.willChange = "";
     });
-    window.addEventListener("resize", () => {
-      if (!panel.style.left || !panel.style.top) return;
-      const rect = panel.getBoundingClientRect();
-      const next = clampPanelPosition(rect.left, rect.top);
-      panel.style.left = next.left + "px";
-      panel.style.top = next.top + "px";
-    });
+    window.addEventListener("resize", reclampPanelPosition);
+    if (typeof ResizeObserver === "function") {
+      const panelSizeObserver = new ResizeObserver(() => {
+        // Minimizing should leave the header where the user clicked it.
+        if (!panel.classList.contains("minimized")) reclampPanelPosition();
+      });
+      panelSizeObserver.observe(panel);
+    }
     close.addEventListener("click", () => setOpen(false));
     minimize.addEventListener("click", () => setMinimized(!panel.classList.contains("minimized")));
     body.append(creator, tabs, moduleView, about);
@@ -2058,13 +2084,7 @@
             if (!isInvalidExtensionContext(error)) console.warn("[YTMH] fallback panel position migration failed:", error);
           }
         }
-        if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
-          const restored = clampPanelPosition(savedPosition.left, savedPosition.top);
-          panel.style.left = restored.left + "px";
-          panel.style.top = restored.top + "px";
-          panel.style.right = "auto";
-          panel.style.bottom = "auto";
-        }
+        restorePanelPosition(savedPosition);
         const pinned = await storage?.get("panel.pinnedModules", []);
         if (!pinSaveRevision && !pinSavePending) {
           lastPersistedPins = normalizePins(pinned);
@@ -2084,19 +2104,7 @@
     return {
       syncStorageChanges: changes => {
         if (changes["panel.position"]) {
-          const savedPosition = changes["panel.position"].newValue;
-          if (savedPosition && Number.isFinite(savedPosition.left) && Number.isFinite(savedPosition.top)) {
-            const restored = clampPanelPosition(savedPosition.left, savedPosition.top);
-            panel.style.left = restored.left + "px";
-            panel.style.top = restored.top + "px";
-            panel.style.right = "auto";
-            panel.style.bottom = "auto";
-          } else {
-            panel.style.left = "";
-            panel.style.top = "";
-            panel.style.right = "16px";
-            panel.style.bottom = "16px";
-          }
+          restorePanelPosition(changes["panel.position"].newValue);
         }
         if (changes["panel.pinnedModules"]) {
           const pinned = changes["panel.pinnedModules"].newValue;

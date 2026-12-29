@@ -1,24 +1,23 @@
 # Versioning and Release Process
 
-> **0.1.2 maintenance package:** release preparation from `main` at `da51ce4` (PR #58). [Main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52550648177) passed 398 tests and both builds. The live checklist [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) retains 34 open checks; clean upgrade, remaining live playback/account checks and comparative performance profiling must not be described as complete.
+> **0.1.2 development cycle:** `0.1.2-dev.30` is a local development build. The Firefox store remains at 0.1.1. The GitHub 0.1.2 evaluation release and its tag/assets stay immutable; dev.1–29 were not published. Cumulative dev.30 is an authorized release candidate pending exact final verification; neither its separate GitHub prerelease nor its separately authorized Firefox numeric 0.1.2 submission has been published.
 
-## Reproducible maintenance-package build
+## Development version sequence and local builds
 
-Use the exact release commit on Linux with Node.js 22.x (CI toolchain). No project dependencies, bundling, minification or external build downloads are required.
+Use `0.1.2-dev.1`, `0.1.2-dev.2`, … `0.1.2-dev.10` or later for distinct, tested development increments before considering the target release. These are Semantic Versioning prereleases; a stable `0.1.2` is greater than its development variants. At least ten genuine increments are required, not ten metadata-only commits. Only increment after a real, recorded change and successful verification. A release candidate is optional after feature freeze; it is not permission to publish.
+
+Package version, panel version and changelog heading use the full development identifier. Both browser manifests use the project's existing numeric base `0.1.2` for local loading. Chrome uses `version_name` for the full displayed identifier; Firefox does not support that field and displays the numeric version in its manager, while the extension panel displays the full development identifier in both browsers. See [Chrome manifest version](https://developer.chrome.com/docs/extensions/reference/manifest/version), [MDN version](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/version) and [Mozilla compatibility data](https://github.com/mdn/browser-compat-data/blob/main/webextensions/manifest/version_name.json). A development build with the same numeric manifest version as an evaluation package is not a store update: use an isolated unpacked or temporary installation and reload it explicitly. Never submit interim development packages. The separately authorized, frozen dev.30 cumulative candidate may be submitted to Firefox as numeric 0.1.2 only after final verification; it is not a local same-numeric replacement of the GitHub evaluation artifact.
 
 ```sh
 npm run check
 npm test
 npm run build:chrome
 npm run build:firefox
-(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.2-chrome.zip .)
-(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.2-firefox.zip .)
-sha256sum YouTube-Master-Hub-0.1.2-*.zip
 ```
 
-After the release commit is tagged, make the review source archive from that exact revision: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.2/ -o YouTube-Master-Hub-0.1.2-source.zip v0.1.2`. It contains the readable source, manifests, build script and these instructions. The Firefox package has `manifest.json` at its archive root, whereas the source archive has the repository source tree. Submit the Firefox extension package and source archive separately if AMO requests source. See [Mozilla's source submission instructions](https://extensionworkshop.com/documentation/publish/source-code-submission/). Do not tag, publish or submit an unverified or differently built package.
+The existing GitHub tag `v0.1.2` already points to an evaluation artifact. Do not replace or retag those bytes. After the development and live gates pass, the owner must decide separately how the stable package is identified on GitHub without changing that existing release; Mozilla's store version is a separate channel. For a future approved source archive, use the exact tested commit SHA with `git archive`, not a reused tag.
 
-A numeric store version does not waive the remaining live acceptance gates below. Record any owner-directed maintenance release with its limitations explicitly.
+For the cumulative development evaluation, use a separate GitHub tag `v0.1.2-dev.30` marked as a prerelease, after verifying exact source, both packages, tests and SHA-256 package checksums. The existing `v0.1.2` tag/assets stay unchanged. The GitHub prerelease is not a store submission or a stable release. The separately authorized Firefox submission uses numeric manifest 0.1.2 and requires the verified final package and an actual Mozilla review/publication record. Do not claim publication until the actual release record exists. [Acceptance matrix](ACCEPTANCE.md).
 
 ## Semantic versioning
 

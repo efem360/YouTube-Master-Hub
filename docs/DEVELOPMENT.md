@@ -1,6 +1,12 @@
 # Development, Testing and CI
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated by [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, tests and Chrome/Firefox builds. Live YouTube acceptance is tracked separately.
+**Current dev.30 candidate (local validation):** 518/518 integrated automated tests and both builds passed. Author and independent native card-title, copied-card and cover restoration passed; Actual Firefox 162.0.2 same-numeric temporary replacement and fresh installation passed, with saved preferences, pinning, physical keyboard and native restoration. Chrome native full acceptance remains pending; Chrome prepare-only package verification passed, not the browser run. The authorized cumulative GitHub prerelease and separate Firefox submission are not yet published; all 35 live items are currently open (0/35 checked).
+
+**Previous verification record, 29 December 2026:** the frozen integrated local 0.1.2-dev.29 passed 514/514 automated tests and both browser builds. Firefox 162.0.2 temporary replacement from dev.28 and fresh-profile installation passed, preserving the extension ID, saved preferences, pinned module and physical keyboard controls. At that recorded checkpoint, full native Chrome installation acceptance and 34 of 35 live YouTube items remained open. The current live checklist now has 35 open items. See the [acceptance matrix](ACCEPTANCE.md) and [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+
+Reproduce the original defect in a controlled fixture first; after the correction, rerun the same repro, affected normal behavior and teardown/restoration, then build both packages. Run `npm run check`, `npm test`, `npm run build:chrome`, `npm run build:firefox`. Actual installation and live YouTube checks are separate gates; missing targets are recorded as B. Keep the [acceptance matrix](ACCEPTANCE.md) and #29 synchronized.
+
+> **Historical baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated by [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, tests and Chrome/Firefox builds. Live YouTube acceptance is tracked separately.
 
 ## Repository workflow
 

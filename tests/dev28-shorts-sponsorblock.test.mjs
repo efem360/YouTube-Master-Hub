@@ -338,7 +338,8 @@ test("DeArrow recognizes current YouTube lockup cards, title links and visible t
   const source = await readFile(new URL("../src/modules/dearrow.js", import.meta.url), "utf8");
   assert.match(source, /yt-lockup-view-model--wrapper/);
   assert.match(source, /a\.yt-lockup-metadata-view-model-wiz__title/);
-  assert.match(source, /yt-thumbnail-view-model \*:not\(\.ytThumbnailViewModelBlurredImage\) img/);
+  assert.match(source, /yt-thumbnail-view-model img/);
+  assert.match(source, /!image\.closest\("\.ytThumbnailViewModelBlurredImage,/);
   assert.match(source, /ytd-thumbnail:not\(\[hidden\]\) img/);
   assert.doesNotMatch(source, /"\.yt-lockup-view-model__content-image img"/);
 });
@@ -474,12 +475,15 @@ test("DeArrow discards a late thumbnail result after the card changes video", as
   const sandbox = { YTMH: {}, delayedTimestamp, URL, location: { origin: "https://www.youtube.com" } };
   vm.runInNewContext(source, sandbox);
   sandbox.YTMH.createDeArrowModule({});
-  const title = { textContent: "Original", dataset: {} };
+  const title = { textContent: "Original", dataset: {}, matches: () => false,
+    closest: () => card, querySelector: () => null };
   const card = {
     href: "https://www.youtube.com/watch?v=aaaaaaaaaaa",
     dataset: {}, isConnected: true,
     matches: selector => selector === "a[href]",
-    querySelector: selector => selector.includes("#video-title") ? title : null
+    getAttribute(name) { return name === "href" ? this.href : null; },
+    querySelector: selector => selector.includes("#video-title") ? title : null,
+    querySelectorAll: () => []
   };
   const lookup = sandbox.applyCardForTest(card);
   await new Promise(setImmediate);

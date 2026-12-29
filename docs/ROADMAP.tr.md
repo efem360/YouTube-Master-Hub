@@ -1,10 +1,16 @@
 # Proje Yol Haritası
 
+**Güncel dev.30 adayı (yerel doğrulama):** birleşik 518/518 otomatik test ve iki derleme geçti. Geliştirici ve bağımsız gerçek tarayıcı testlerinde kart başlığı, kopyalanan kart ve kapak geri yükleme geçti; gerçek Firefox 162.0.2 aynı sayısal geçici değiştirme ve temiz kurulum, ayarlar, sabitleme, fiziksel klavye ve doğal geri yükleme başarılı. Chrome paket hazırlık kontrolü geçti ancak gerçek Chrome kabulü bekliyor. Yetkilendirilen kümülatif GitHub ön sürümü ve ayrı Firefox gönderimi henüz yayımlanmadı; 35 canlı kabul maddesinin tamamı güncel olarak açık (0/35 işaretli).
+
+**Önceki doğrulama kaydı, 29 Aralık 2026:** 0.1.2-dev.29 yerel dondurulmuş bütünleşik sürümünde 514/514 otomatik test ve iki tarayıcı derlemesi başarılıdır. Firefox 162.0.2'de geçici dev.28→dev.29 değiştirme ve temiz profil kurulumu, aynı eklenti kimliği, kayıtlı tercihler, sabitlenen modül ve fiziksel klavye kontrolleri geçti. Bu kayıt sırasında tam native Chrome kurulum kabulü ve 35 canlı YouTube maddesinin 34’ü açıktı. Güncel canlı kabul listesinde 35 madde açıktır. [Canlı kabul matrisi](ACCEPTANCE.tr.md) ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ayrı izlenir.
+
+Öncelik: #61 gerçek kapak örneği, #62–90 doğrulanmış yerel düzeltmelerin birleştirilmesi, güncel iki tarayıcı kabulü, hesap/oynatma koşulları ve gerçek sayfa performansı. #22–28 kapatıldı. Kümülatif dev.30, ayrı GitHub ön sürüm adımı; mağaza/kararlı sürüm değildir.
+
 **Son eşitleme:** 2026-12-29. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-[PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57) sonrasında main `fc3ee7f` üzerinde 383 otomatik test geçti, Chrome ve Firefox paketleri derlendi ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). PR #30 sonuçları ve Cloud HTTP 403 kaydı tarihsel bağlamdır. Sonraki oturumsuz canlı ve kontrollü tarayıcı sonuçları #29’da kayıtlıdır; hesap ve oynatma kontrolleri dahil 34 kabul kutusu açık kalmaktadır. [Modül doğrulaması](MODULES.tr.md#pr-30-kapsamındaki-dev57-regresyon-kontrolleri) · [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+[PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57) sonrasında main `fc3ee7f` üzerinde 383 otomatik test geçti, Chrome ve Firefox paketleri derlendi ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). PR #30 sonuçları ve Cloud HTTP 403 kaydı tarihsel bağlamdır. Sonraki oturumsuz canlı ve kontrollü tarayıcı sonuçları #29’da kayıtlıdır; o tarihsel kontrol noktasında 34 kabul kutusu açıktı; güncel listede hesap ve oynatma kontrolleri dahil 35 kutunun tamamı açıktır. [Modül doğrulaması](MODULES.tr.md#pr-30-kapsamındaki-dev57-regresyon-kontrolleri) · [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
-## Güncel temel — dev.57 / main
+## Tarihsel temel — dev.57 / main
 
 dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
 

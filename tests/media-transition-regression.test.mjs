@@ -66,3 +66,34 @@ test("auto-like rejects late high-progress metadata and waits for same-source re
   video.currentTime=1.2;video.dispatchEvent(new Event("timeupdate"));assert.equal(clicks,2);
   mod.stop();
 });
+
+test("Shorts cancels pending advance on manual rewind and waits for the new end", async () => {
+  const video = Object.assign(new EventTarget(), {
+    isConnected: true, duration: 2, currentTime: 0, currentSrc: "fixture", loop: true, ended: false
+  });
+  let clicks = 0;
+  const next = { getAttribute: () => null, click: () => clicks++ };
+  const document = Object.assign(new EventTarget(), {
+    querySelector: selector => selector.includes("[is-active]") ? video : selector.startsWith("#navigation-button-down") ? next : null,
+    querySelectorAll: () => []
+  });
+  const pending = new Map(); let timerId = 0;
+  const context = vm.createContext({
+    YTMH: {}, document, location: { pathname: "/shorts/abcdefghijk" },
+    setTimeout(fn) { pending.set(++timerId, fn); return timerId; },
+    clearTimeout(id) { pending.delete(id); }
+  });
+  vm.runInContext(await read("shorts-auto-skip.js"), context);
+  const mod = context.YTMH.createShortsAutoSkipModule({});
+  const expire = () => { for (const [id, fn] of [...pending]) { if (pending.delete(id)) fn(); } };
+  mod.start(); video.currentTime = 2; video.ended = true; video.dispatchEvent(new Event("ended"));
+  video.currentTime = 0.2; video.ended = false; video.dispatchEvent(new Event("seeking"));
+  assert.equal(pending.size, 0);
+  expire(); assert.equal(clicks, 0);
+  // Timer also rechecks the native media position, even without a delivered seek event.
+  video.currentTime = 2; video.dispatchEvent(new Event("timeupdate"));
+  video.currentTime = 0.2; expire(); assert.equal(clicks, 0);
+  video.currentTime = 2; video.dispatchEvent(new Event("timeupdate"));
+  expire(); assert.equal(clicks, 1);
+  mod.stop(); assert.equal(video.loop, true); assert.equal(pending.size, 0);
+});

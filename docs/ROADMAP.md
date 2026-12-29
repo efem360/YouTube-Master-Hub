@@ -1,10 +1,16 @@
 # Project Roadmap
 
+**Current dev.30 candidate (local validation):** 518/518 integrated automated tests and both builds passed. Author and independent native card-title, copied-card and cover restoration passed; Actual Firefox 162.0.2 same-numeric temporary replacement and fresh installation passed, with saved preferences, pinning, physical keyboard and native restoration. Chrome native full acceptance remains pending; Chrome prepare-only package verification passed, not the browser run. The authorized cumulative GitHub prerelease and separate Firefox submission are not yet published; all 35 live items are currently open (0/35 checked).
+
+**Previous verification record, 29 December 2026:** the frozen integrated local 0.1.2-dev.29 passed 514/514 automated tests and both browser builds. Firefox 162.0.2 temporary replacement from dev.28 and fresh-profile installation passed, preserving the extension ID, saved preferences, pinned module and physical keyboard controls. At that recorded checkpoint, full native Chrome installation acceptance and 34 of 35 live YouTube items remained open. The current live checklist now has 35 open items. See the [acceptance matrix](ACCEPTANCE.md) and [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+
+Priorities: the actual cover sample (#61), integration of verified local corrections (#62–90), current two-browser acceptance, account/playback conditions and real-page performance. Original defects #22–28 are closed. Cumulative dev.30 is a separate GitHub prerelease step, not a store/stable release.
+
 **Last reconciled:** 2026-12-29. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-At main `fc3ee7f` after [PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57), 383 automated tests and both Chrome and Firefox builds passed ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). The earlier PR #30 results and the Cloud HTTP 403 are historical. Later signed-out live and controlled browser runs are recorded in issue #29; 34 acceptance boxes remain open, including account-dependent and playback checks. [Module verification](MODULES.md#dev57-regression-checks-in-pr-30) · [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+At main `fc3ee7f` after [PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57), 383 automated tests and both Chrome and Firefox builds passed ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). The earlier PR #30 results and the Cloud HTTP 403 are historical. Later signed-out live and controlled browser runs are recorded in issue #29; the recorded checkpoint had 34 acceptance boxes open; the current checklist has all 35 open, including account-dependent and playback checks. [Module verification](MODULES.md#dev57-regression-checks-in-pr-30) · [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
-## Current baseline — dev.57 on main
+## Historical baseline — dev.57 on main
 
 The dev.53–dev.56 line was consolidated through [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13); dev.57 was merged through [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, all automated tests, and Chrome/Firefox builds.
 

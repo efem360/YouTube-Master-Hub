@@ -16,12 +16,15 @@ test("viewer mode respects a row's ordinary navigation identity before creator-l
     getAttribute:key=>key==="href"?href:null
   });
   const row = (text, hrefs=[], ownHref=null) => {
+    const attrs=new Map(ownHref===null?[]:[["href",ownHref]]);
     const el = {
       textContent:text,
       isConnected:true,
       classList:cls(),
-      getAttribute:key=>key==="href"?ownHref:null,
-      hasAttribute:key=>key==="href"&&ownHref!==null,
+      getAttribute:key=>attrs.get(key)??null,
+      hasAttribute:key=>attrs.has(key),
+      setAttribute:(key,value)=>attrs.set(key,value),
+      removeAttribute:key=>attrs.delete(key),
       matches:()=>true,
       closest:()=>el,
       querySelectorAll:()=>hrefs.map(makeLink)
@@ -29,7 +32,7 @@ test("viewer mode respects a row's ordinary navigation identity before creator-l
     return el;
   };
   const context = {URL, location:{href:"https://www.youtube.com/",origin:"https://www.youtube.com"}};
-  runInNewContext(source.slice(start,end)+"\nglobalThis.updateRow=update;",context);
+  runInNewContext(source.slice(start,end)+"\nglobalThis.updateRow=update;globalThis.clearOwned=clearOwned;globalThis.isCreatorLink=isCreatorLink;",context);
   const ordinaryStudio=row("Studio Ghibli",["/@studioghibli"]);
   const ordinaryCreate=row("Create With Me",["/@createwithme/videos"]);
   const directNormal=row("Studio direct",[],"/@studiochannel");
@@ -46,4 +49,19 @@ test("viewer mode respects a row's ordinary navigation identity before creator-l
   creatorLink.textContent="New Studio";
   context.updateRow(creatorLink);
   assert.equal(hidden(creatorLink),false);
+  const clone=row("Ordinary",[ "/@newstudio" ]);
+  clone.classList.add("ytmh-viewer-hidden");clone.setAttribute("data-ytmh-viewer-owned","added");
+  context.updateRow(clone);
+  assert.equal(hidden(clone),false);assert.equal(clone.hasAttribute("data-ytmh-viewer-owned"),false);
+  const nativeClass=row("Ordinary native class",["/@ordinary"]);
+  nativeClass.classList.add("ytmh-viewer-hidden");
+  context.updateRow(nativeClass);assert.equal(hidden(nativeClass),true);
+  const nativeCreator=row("Open editor",["/upload"]);nativeCreator.classList.add("ytmh-viewer-hidden");
+  context.updateRow(nativeCreator);assert.equal(nativeCreator.getAttribute("data-ytmh-viewer-owned"),"existing");
+  context.clearOwned(nativeCreator);assert.equal(hidden(nativeCreator),true);assert.equal(nativeCreator.hasAttribute("data-ytmh-viewer-owned"),false);
+  assert.equal(context.isCreatorLink(makeLink("https://www.youtube.com/upload?from=fixture")),true);
+  assert.equal(context.isCreatorLink(makeLink("https://www.youtube.com/create")),true);
+  assert.equal(context.isCreatorLink(makeLink("https://example.invalid/upload")),false);
+  assert.equal(context.isCreatorLink(makeLink("https://www.youtube.com/uploads")),false);
+  assert.equal(context.isCreatorLink(makeLink("https://www.youtube.com/@studio")),false);
 });

@@ -290,30 +290,62 @@
     }
 
     function observe() {
-      const root = document.querySelector("ytd-masthead, #masthead-container") ||
-        document.querySelector("ytd-app") || document.documentElement;
-      if (root && root !== observedRoot) {
+      // Classic logos are CSS-only; favicon changes have their own head
+      // observer. Do not watch the masthead when Premium is not selected.
+      const root = settings[0].value === "premium"
+        ? document.querySelector("ytd-masthead, #masthead-container") ||
+          document.querySelector("ytd-app") || document.documentElement
+        : null;
+      if (root !== observedRoot) {
         observer?.disconnect();
         observer = null;
         observedRoot = root;
       }
       if (root && !observer) {
-        const observedTargets = new WeakSet();
+        const observedTargets = new Set();
         const observeTree = target => {
-          if (!target || observedTargets.has(target)) return;
-          observer.observe(target, { childList: true, subtree: true });
-          observedTargets.add(target);
+          if (!target) return;
+          // The masthead's subtree observation already covers light DOM.
+          // Only open shadow roots need their own observation registration.
+          if (target === root || target.nodeType === 11) {
+            if (observedTargets.has(target)) return;
+            observer.observe(target, { childList: true, subtree: true });
+            observedTargets.add(target);
+          }
           if (target.shadowRoot) observeTree(target.shadowRoot);
-          for (const element of collectOpenShadowElements(target, "*")) {
+          for (const element of target.querySelectorAll?.("*") || []) {
             if (element.shadowRoot) observeTree(element.shadowRoot);
           }
         };
+        const containsObservedShadow = node => {
+          if (node.nodeType !== Node.ELEMENT_NODE) return false;
+          if (node.shadowRoot && observedTargets.has(node.shadowRoot)) return true;
+          return Array.from(node.querySelectorAll?.("*") || [])
+            .some(element => element.shadowRoot && observedTargets.has(element.shadowRoot));
+        };
+        const belongsToRoot = node => {
+          for (let current = node; current; current = current.getRootNode?.()?.host) {
+            if (current === root || root.contains?.(current)) return true;
+          }
+          return false;
+        };
         observer = new MutationObserver(records => {
-          for (const record of records) for (const node of record.addedNodes) {
-            if (node.nodeType === Node.ELEMENT_NODE) {
-              applyPremiumRoot(node);
-              observeTree(node);
+          let removedShadow = false;
+          for (const record of records) {
+            if (!removedShadow) removedShadow = Array.from(record.removedNodes || []).some(containsObservedShadow);
+            for (const node of record.addedNodes) {
+              if (node.nodeType === Node.ELEMENT_NODE && node.isConnected && belongsToRoot(node)) {
+                applyPremiumRoot(node);
+                observeTree(node);
+              }
             }
+          }
+          // MutationObserver has no unobserve(target). When an observed
+          // shadow host departs, rebuild only the connected scope's targets.
+          if (removedShadow) {
+            observer.disconnect();
+            observedTargets.clear();
+            observeTree(root);
           }
         });
         observeTree(root);

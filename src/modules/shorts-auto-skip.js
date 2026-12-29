@@ -104,6 +104,11 @@
       }, 1200);
     }
 
+    function isNearEnd(candidate) {
+      return candidate.ended || (Number.isFinite(candidate.duration) && candidate.duration > 0 &&
+        candidate.currentTime / candidate.duration >= 0.98);
+    }
+
     function scheduleAdvance() {
       if (!enabled || !isShortsPage() || advancing || advanceTimer ||
           !video || advancedMediaKey === getMediaKey()) return;
@@ -113,13 +118,20 @@
       advanceTimer = setTimeout(() => {
         advanceTimer = null;
         if (!scheduledVideo.isConnected || scheduledVideo !== findVideo() ||
-            scheduledMediaKey !== getMediaKey()) return;
+            scheduledMediaKey !== getMediaKey() || !isNearEnd(scheduledVideo)) return;
         advance();
       }, wait);
     }
 
     function findRemixControl() {
-      if (progressButton?.isConnected) return progressButton;
+      const activeRenderer = document.querySelector(
+        "ytd-reel-video-renderer[is-active], ytd-reel-video-renderer[active]"
+      );
+      if (progressButton?.isConnected) {
+        const owner = progressButton.closest("ytd-reel-video-renderer");
+        if (!activeRenderer || !owner || owner === activeRenderer) return progressButton;
+        restoreRemixControl();
+      }
       const matches = [];
       for (const selector of [
         ".ytSpecTouchFeedbackShapeStroke",
@@ -147,6 +159,8 @@
             const actualButton = clickable.matches("button")
               ? clickable
               : (clickable.querySelector("button") || clickable);
+            const owner = actualButton.closest?.("ytd-reel-video-renderer");
+            if (activeRenderer && owner && owner !== activeRenderer) continue;
             matches.push(actualButton);
           }
         }
@@ -245,11 +259,13 @@
       const progress = Math.min(100, Math.max(0, video.currentTime / video.duration * 100));
       updateHud(progress);
       if (video.ended || progress >= 98) scheduleAdvance();
+      else if (!advancing && advanceTimer !== null) resetAdvance();
     }
 
     function unbindVideo() {
       if (video) {
         video.removeEventListener("timeupdate", timeUpdateHandler);
+        video.removeEventListener("seeking", timeUpdateHandler);
         video.removeEventListener("ended", endedHandler);
         video.removeEventListener("loadedmetadata", metadataHandler);
         video.removeEventListener("durationchange", metadataHandler);
@@ -302,6 +318,7 @@
         resetMediaState();
       };
       video.addEventListener("timeupdate", timeUpdateHandler);
+      video.addEventListener("seeking", timeUpdateHandler);
       video.addEventListener("ended", endedHandler);
       video.addEventListener("loadedmetadata", metadataHandler);
       video.addEventListener("durationchange", metadataHandler);
@@ -338,7 +355,9 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["src"]
+        // YouTube may switch between already mounted reels using only these
+        // active-marker attributes after the navigation event has fired.
+        attributeFilter: ["src", "is-active", "active"]
       });
     }
 

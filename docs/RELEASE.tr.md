@@ -1,24 +1,23 @@
 # Sürümleme ve Yayın Süreci
 
-> **0.1.2 bakım paketi:** PR #58 sonrasında `main` / `da51ce4` üzerinden yayın hazırlığı. [Main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52550648177) 398 testi ve iki derlemeyi geçti. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kaydında 34 canlı kabul kontrolü açıktır; temiz yükseltme, kalan canlı oynatma/hesap kontrolleri ve karşılaştırmalı performans ölçümü tamamlanmış gibi sunulamaz.
+> **0.1.2 geliştirme döngüsü:** `0.1.2-dev.30` yalnızca yerel geliştirme yapısıdır. Firefox mağazası 0.1.1 olarak kalır. GitHub 0.1.2 değerlendirme yayını, etiketi ve paketleri değişmez; dev.1–29 yayımlanmadı. Kümülatif dev.30 kesin doğrulamayı bekleyen yetkilendirilmiş yayın adayıdır; ayrı GitHub ön sürümü ve ayrıca yetkilendirilen Firefox sayısal 0.1.2 gönderimi henüz yayımlanmadı.
 
-## Tekrarlanabilir bakım paketi derlemesi
+## Geliştirme sürüm sırası ve yerel derleme
 
-Yayın commit'ini Linux üzerinde Node.js 22.x ile kullan (CI araç zinciri). Paket bağımlılığı, birleştirme, küçültme veya harici derleme indirmesi gerekmez.
+Hedef yayın düşünülmeden önce `0.1.2-dev.1`, `0.1.2-dev.2`, … `0.1.2-dev.10` veya daha ilerisi, ayrı ve test edilmiş geliştirme adımları olarak kullanılır. Bunlar SemVer ön sürümleridir; kararlı `0.1.2` kendi geliştirme sürümlerinden büyüktür. En az on gerçek geliştirme adımı gerekir; yalnızca sürüm numarası değişen on commit yeterli sayılmaz. Sürüm ancak gerçek değişiklik, kayıt ve başarılı doğrulama sonrasında artırılır. Özellik dondurma sonrasında RC isteğe bağlıdır; yayın izni değildir.
+
+Paket, panel ve changelog tam geliştirme kimliğini taşır. İki tarayıcı manifesti projenin mevcut uygulamasıyla uyumlu olarak yerel yükleme için sayısal taban `0.1.2` kullanır. Chrome tam görünen kimlik için `version_name` kullanır; Firefox bu alanı desteklemez ve yöneticide sayısal sürümü, eklenti panelinde ise iki tarayıcıda da tam geliştirme kimliği gösterilir. [Chrome manifest sürümü](https://developer.chrome.com/docs/extensions/reference/manifest/version), [MDN sürüm](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/version) ve [Mozilla uyumluluk verisi](https://github.com/mdn/browser-compat-data/blob/main/webextensions/manifest/version_name.json). Değerlendirme paketiyle aynı sayısal manifest sürümüne sahip geliştirme yapısı mağaza güncellemesi değildir; izole paketlenmemiş/geçici kurulumda elle yeniden yüklenir. Ara geliştirme paketleri mağazaya gönderilmez. Ayrı yetkilendirilen, dondurulmuş kümülatif dev.30 adayı yalnızca kesin doğrulamadan sonra Firefox mağazasına sayısal 0.1.2 olarak gönderilebilir; mevcut GitHub değerlendirme paketinin yerel aynı-sayısal sürüm değiştirmesi değildir.
 
 ```sh
 npm run check
 npm test
 npm run build:chrome
 npm run build:firefox
-(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.2-chrome.zip .)
-(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.2-firefox.zip .)
-sha256sum YouTube-Master-Hub-0.1.2-*.zip
 ```
 
-Yayın commit'i etiketlendikten sonra aynı sürümün inceleme kaynak arşivini oluştur: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.2/ -o YouTube-Master-Hub-0.1.2-source.zip v0.1.2`. Okunabilir kaynak, manifestler, derleme betiği ve bu talimatlar arşivde bulunur. Firefox paketinin kökünde `manifest.json`, kaynak arşivinde ise depo kaynak ağacı bulunur. AMO kaynak istediğinde Firefox eklenti paketini ve kaynak arşivini ayrı gönder. [Mozilla kaynak gönderim talimatları](https://extensionworkshop.com/documentation/publish/source-code-submission/). Doğrulanmamış veya farklı derlenmiş paketi etiketleme, yayınlama ya da gönderme.
+Mevcut GitHub `v0.1.2` etiketi değerlendirme paketine işaret eder. Bu paketin içeriği veya etiketi değiştirilmez. Geliştirme ve canlı kabul kapıları geçildiğinde, proje sahibi mevcut yayını değiştirmeden kararlı paketin GitHub'da nasıl tanımlanacağına ayrıca karar vermelidir; Mozilla mağazası ayrı bir kanaldır. Gelecekte onaylı kaynak arşivi için `git archive` komutunda yeniden kullanılan etiket yerine test edilen kesin commit SHA'sı kullanılır.
 
-Sayısal mağaza sürümü aşağıdaki canlı kabul kapılarını kaldırmaz. Proje sahibinin talep ettiği bakım yayınının sınırları açıkça kaydedilir.
+Kümülatif geliştirme değerlendirmesi için önerilen ayrı GitHub etiketi `v0.1.2-dev.30` ve ön sürüm işaretidir. Önce exact kaynak, iki paket, test sonuçları ve SHA-256 paket toplamları doğrulanır; mevcut `v0.1.2` etiketi/paketi değişmez. GitHub ön sürümü mağaza gönderimi veya kararlı yayın değildir. Ayrı yetkilendirilen Firefox gönderimi sayısal 0.1.2 manifestini kullanır; doğrulanmış kesin paket ile gerçek Mozilla inceleme/yayın kaydı gerekir. Gerçek yayın kaydı olmadan yayımlandı denmez. [Kabul matrisi](ACCEPTANCE.tr.md).
 
 ## SemVer
 

@@ -21,12 +21,20 @@
       // media cards. A video attached to a post is part of that post, not an
       // ordinary neighbouring feed item. Include classic and modern renderers
       // so late-loaded Shorts, playlists and recycled sections stay visible.
+      // Unknown card renderers may expose canonical absolute or
+      // protocol-relative YouTube endpoints rather than relative links.
+      // Recognize direct media routes only, never foreign lookalikes or
+      // video paths appearing merely inside a query/fragment.
+      const mediaLinks = ["", "https://www.youtube.com", "https://m.youtube.com",
+        "https://youtube.com", "//www.youtube.com", "//m.youtube.com", "//youtube.com"]
+        .flatMap(origin => ["/watch?", "/playlist?", "/shorts/", "/live/"]
+          .map(path => `a[href^="${origin}${path}"]`)).join(", ");
       const media = ":is(ytd-rich-grid-media, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer, " +
         "yt-lockup-view-model, ytd-playlist-renderer, ytd-grid-playlist-renderer, ytd-compact-playlist-renderer, " +
         "ytd-playlist-video-renderer, ytd-playlist-panel-video-renderer, ytd-reel-item-renderer, ytd-reel-shelf-renderer, " +
         "yt-shorts-lockup-view-model, ytd-rich-shelf-renderer[is-shorts], ytm-video-with-context-renderer, " +
         "ytm-compact-video-renderer, ytm-playlist-renderer, ytm-shorts-lockup-view-model, ytm-reel-item-renderer, " +
-        'a[href^="/watch?"], a[href^="/playlist?"], a[href^="/shorts/"])';
+        mediaLinks + ")";
       const independentMedia = media + ":not(" + post + " *)";
       const postOnly = ":has(" + post + "):not(:has(" + independentMedia + "))";
       style.textContent = `

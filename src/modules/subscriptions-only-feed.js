@@ -27,6 +27,7 @@
     let pageNavigationHandler = null;
     let scanTimer = null;
     let enabled = false;
+    let starting = false, lifecycle = 0, readRevision = 0;
 
     function normalizeChannelName(value) {
       return String(value || "").replace(/[\r\n\t]+/g, " ").replace(/\s+/g, " ").trim()
@@ -50,11 +51,15 @@
     }
 
     async function loadSubscriptions() {
-      const saved = await storage.get(STORAGE_KEY, []);
+      const revision = ++readRevision;
+      let saved;
+      try { saved = await storage.get(STORAGE_KEY, []); }
+      catch (error) { if (revision !== readRevision) return false; throw error; }
+      if (revision !== readRevision) return false;
       ids.clear();
       handles.clear();
       names.clear();
-      if (!Array.isArray(saved)) return;
+      if (!Array.isArray(saved)) return true;
       for (const item of saved) {
         if (!item || typeof item !== "object") continue;
         if (typeof item.id === "string" && /^UC[a-zA-Z0-9_-]{22}$/.test(item.id)) ids.add(item.id);
@@ -64,9 +69,13 @@
         const normalizedName = normalizeChannelName(item.name);
         if (normalizedName.length >= 2) names.add(normalizedName);
       }
+      return true;
     }
 
     function cardIsSubscribed(card) {
+      // An explicitly cleared prerequisite list is not evidence that every
+      // channel is unsubscribed. Leave the feed usable until records return.
+      if (!ids.size && !handles.size && !names.size) return null;
       const rendererId = card.getAttribute("channel-id") || card.dataset.channelId || "";
       if (rendererId && ids.has(rendererId)) return true;
       const links = card.querySelectorAll('a[href*="/channel/"], a[href*="/@"]');
@@ -148,18 +157,75 @@
       });
     }
 
+    let latestRead = null;
+    function requestRead() {
+      latestRead?.supersede();
+      let supersede;
+      const superseded = new Promise(resolve => { supersede = () => resolve(null); });
+      const read = {
+        supersede, superseded,
+        result: loadSubscriptions().then(ok => ({ ok }), error => ({ error }))
+      };
+      latestRead = read;
+      return read;
+    }
+    async function awaitLatestRead(generation) {
+      while (generation === lifecycle && latestRead) {
+        const read = latestRead;
+        const outcome = await Promise.race([read.result, read.superseded]);
+        if (generation !== lifecycle) return false;
+        if (read !== latestRead) continue;
+        return { read, outcome };
+      }
+      return false;
+    }
+    function watchReads() {
+      subscriptionsUpdatedHandler = async () => {
+        const read = requestRead();
+        const outcome = await read.result;
+        if (read !== latestRead || !enabled) return;
+        if (outcome.error) console.warn("[YTMH] abonelik verileri güncellenemedi:", outcome.error);
+        else if (outcome.ok) scheduleScan();
+      };
+      document.addEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
+      requestRead();
+    }
+    function stopReads() {
+      readRevision++;
+      latestRead?.supersede();
+      latestRead = null;
+      if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
+      subscriptionsUpdatedHandler = null;
+    }
+
     async function start() {
-      if (enabled) return;
+      if (enabled || starting) return;
       if (globalThis.YTMH_SUBSCRIPTIONS_ENABLED !== true || globalThis.YTMH_SUBSCRIPTIONS_READY !== true) {
         const error = new Error("Önce Abonelikler bölümünde kanal listesini tamamlayın.");
         error.code = "YTMH_PREREQUISITE_REQUIRED";
         throw error;
       }
-      await loadSubscriptions();
-      if (!ids.size && !handles.size && !names.size) {
-        const error = new Error("Abonelik kaydı bulunamadı. Önce Abonelikler sayfasında kanal listesini yükleyin.");
-        error.code = "YTMH_SUBSCRIPTIONS_NOT_FOUND";
+      const generation = ++lifecycle;
+      starting = true;
+      watchReads();
+      try {
+        let verified;
+        do {
+          verified = await awaitLatestRead(generation);
+          if (!verified || generation !== lifecycle) return;
+        } while (verified.read !== latestRead);
+        if (verified.outcome?.error) throw verified.outcome.error;
+        if (!verified.outcome?.ok) return;
+        if (!ids.size && !handles.size && !names.size) {
+          const error = new Error("Abonelik kaydı bulunamadı. Önce Abonelikler sayfasında kanal listesini yükleyin.");
+          error.code = "YTMH_SUBSCRIPTIONS_NOT_FOUND";
+          throw error;
+        }
+      } catch (error) {
+        if (generation === lifecycle) stopReads();
         throw error;
+      } finally {
+        if (generation === lifecycle) starting = false;
       }
       enabled = true;
       injectStyle();
@@ -176,8 +242,6 @@
         }
       });
       observe();
-      subscriptionsUpdatedHandler = async () => { await loadSubscriptions(); scheduleScan(); };
-      document.addEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
       pageNavigationHandler = () => {
         if (!enabled) return;
         restoreHidden();
@@ -190,6 +254,9 @@
     }
 
     async function stop() {
+      lifecycle++;
+      stopReads();
+      starting = false;
       if (!enabled) return;
       enabled = false;
       unsubscribeRoots?.();
@@ -197,12 +264,10 @@
       observedRoot = null;
       unsubscribeMutations?.();
       unsubscribeMutations = null;
-      if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
       if (pageNavigationHandler) {
         document.removeEventListener("yt-navigate-finish", pageNavigationHandler);
         window.removeEventListener("popstate", pageNavigationHandler);
       }
-      subscriptionsUpdatedHandler = null;
       pageNavigationHandler = null;
       navigationHandler = null;
       if (scanTimer) clearTimeout(scanTimer);

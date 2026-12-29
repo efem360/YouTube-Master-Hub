@@ -35,7 +35,9 @@ test("viewer mode matches Studio label descendants and hides their row", async (
   assert.match(source, /ytd-guide-entry-renderer/);
   assert.match(source, /youtube studio/);
   assert.match(source, /ytd-compact-link-renderer,ytd-guide-entry-renderer/);
-  assert.match(source, /target\.classList\.add\("ytmh-viewer-hidden"\)/);
+  assert.match(source, /hideOwned\(target\)/);
+  assert.match(source, /element\.classList\.add\(hiddenClass\)/);
+  assert.match(source, /data-ytmh-viewer-owned/);
   new vm.Script(source);
 });
 
