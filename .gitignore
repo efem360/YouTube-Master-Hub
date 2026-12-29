@@ -16,3 +16,6 @@ target/
 experiments/adblock-rust/wasm-prototype/pkg/
 experiments/adblock-rust/wasm-prototype/pkg-web/
 experiments/adblock-rust/wasm-prototype/pkg-classic/
+
+# Generated native browser CI evidence is uploaded as an artifact, not source.
+/artifacts/native-chromium-install.json

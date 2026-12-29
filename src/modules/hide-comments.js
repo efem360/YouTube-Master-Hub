@@ -28,6 +28,57 @@
     let visibility = { ...DEFAULT_VISIBILITY };
     let settingsRevision = 0;
 
+    const styleOwnerAttr = "data-ytmh-layout-style-owner";
+    const styleOwnerSelector = 'style[' + styleOwnerAttr + '="' + STYLE_ID + '"]';
+    let styleGuard = null, styleTarget = null;
+    function removeStyleCopies(target) {
+      for (const copy of target?.querySelectorAll?.(styleOwnerSelector) || []) {
+        if (copy !== style) copy.remove();
+      }
+    }
+    function cleanRetiredHeads(records) {
+      for (const record of records || []) {
+        for (const node of record.removedNodes) {
+          if (node.nodeName === "HEAD") removeStyleCopies(node);
+        }
+      }
+    }
+    function guardStyle() {
+      if (!style || typeof MutationObserver !== "function") return;
+      style.setAttribute(styleOwnerAttr, STYLE_ID);
+      const sync = records => {
+        if (!style) return;
+        cleanRetiredHeads(records);
+        const target = document.head || document.documentElement;
+        if (!target) return;
+        if (styleTarget === target && style.parentNode === target &&
+            !records?.some(record => [...record.addedNodes].some(node => node !== style && node.getAttribute?.(styleOwnerAttr) === STYLE_ID))) return;
+        // Native head replacement may include a cloned extension style.
+        // Retain the actual owned node, never accumulate copied styles.
+        removeStyleCopies(target);
+        if (style.parentNode !== target) target.append(style);
+        if (styleTarget !== target) {
+          styleGuard.disconnect();
+          styleTarget = target;
+          styleGuard.observe(document.documentElement, { childList: true });
+          if (target !== document.documentElement) styleGuard.observe(target, { childList: true });
+        }
+      };
+      styleGuard?.disconnect();
+      styleTarget = null;
+      styleGuard = new MutationObserver(sync);
+      sync();
+    }
+    function stopStyleGuard() {
+      // A cloned head may be installed and the module stopped in the same
+      // task, before the MutationObserver callback runs.
+      cleanRetiredHeads(styleGuard?.takeRecords?.());
+      removeStyleCopies(document.head || document.documentElement);
+      styleGuard?.disconnect();
+      styleGuard = null;
+      styleTarget = null;
+    }
+
     function applyVisibility() {
       const root = document.documentElement;
       if (!root) return;
@@ -100,6 +151,7 @@
         `;
         (document.head || document.documentElement).append(style);
       }
+      guardStyle();
       applyVisibility();
     }
 
@@ -118,6 +170,7 @@
 
     function stop() {
       document.documentElement?.classList.remove("ytmh-watch-layout-visibility-active");
+      stopStyleGuard();
       style?.remove();
       style = null;
       for (const area of AREAS) {

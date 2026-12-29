@@ -26,7 +26,7 @@ function backgroundFixture() {
     fetch(url, options) {
       if (options.method === "POST") return Promise.resolve({ok:!failWrite,status:failWrite?500:200,text:async()=>""});
       assert.match(url,/\/api\/branding\//);
-      return new Promise(resolve=>gets.push({resolve,signal:options.signal}));
+      return new Promise((resolve,reject)=>gets.push({resolve,reject,signal:options.signal}));
     },
   };
   vm.runInNewContext(background,context);
@@ -68,13 +68,13 @@ test("failed synthetic DeArrow contribution preserves the existing in-flight bac
 });
 
 function contentFixture() {
-  const pending=new Map(),cache=new Map(),gets=[];
+  const pending=new Map(),cache=new Map(),gets=[],timers=[];
   const context={pending,cache,enabled:true,MESSAGE:"YTMH_DEARROW_BRANDING_FETCH",
     getRuntime:()=>({sendMessage:m=>new Promise(resolve=>gets.push({m,resolve}))}),
-    enqueueRequest:fn=>Promise.resolve().then(fn),isInvalidExtensionContext:()=>false,console};
+    enqueueRequest:fn=>Promise.resolve().then(fn),isInvalidExtensionContext:()=>false,console,setTimeout:(fn,delay)=>{timers.push({fn,delay});}};
   vm.runInNewContext(content.slice(content.indexOf("    function invalidateBranding("),content.indexOf("    function accepted("))+
     "\nthis.api={invalidateBranding,fetchBranding};",context);
-  return {gets,pending,cache,lookup:(videoId=id)=>context.api.fetchBranding(videoId),
+  return {gets,pending,cache,timers,context,lookup:(videoId=id)=>context.api.fetchBranding(videoId),
     invalidate:()=>context.api.invalidateBranding(id),
     respond:(entry,title,videoId=id)=>entry.resolve({ok:true,videoId,branding:{titles:[{title,votes:1}]}})};
 }
@@ -125,4 +125,46 @@ test("content invalidation ignores all old same-video callers without discarding
   assert.equal((await f.lookup(another)).titles[0].title,"pending other");
   assert.equal((await f.lookup()).titles[0].title,"fresh");
   assert.equal(f.gets.length,4);
+});
+
+
+test("background classifies only temporary DeArrow service failures for retry", async()=>{
+  for (const [status,retryable] of [[500,true],[502,true],[503,true],[504,true],[400,false],[401,false],[403,false],[429,false]]) {
+    const f=backgroundFixture(),pending=f.lookup();await waitFor(()=>f.gets.length===1);
+    f.gets[0].resolve({ok:false,status});const result=await pending;
+    assert.equal(result.ok,false);assert.equal(result.status,status);assert.equal(result.retryable,retryable);
+  }
+  const missing=backgroundFixture(),request=missing.lookup();await waitFor(()=>missing.gets.length===1);
+  missing.gets[0].resolve({ok:false,status:404});assert.equal((await request).ok,true);
+  for(const name of ["TypeError","AbortError","SyntaxError"]){
+    const f=backgroundFixture(),pending=f.lookup();await waitFor(()=>f.gets.length===1);
+    f.gets[0].reject(Object.assign(Error("synthetic"),{name}));assert.equal((await pending).retryable,name!=="SyntaxError");
+  }
+});
+
+test("DeArrow transient branding failure has one bounded retry shared by duplicate cards",async()=>{
+  const f=contentFixture(),first=f.lookup(),second=f.lookup();assert.equal(first,second);
+  await waitFor(()=>f.gets.length===1);f.gets[0].resolve({ok:false,status:503,retryable:true});
+  await waitFor(()=>f.timers.length===1);assert.equal(f.timers[0].delay,1200);assert.equal(f.lookup(),first);
+  f.timers[0].fn();await waitFor(()=>f.gets.length===2);f.respond(f.gets[1],"recovered");
+  assert.equal((await first).titles[0].title,"recovered");assert.equal((await second).titles[0].title,"recovered");
+  assert.equal((await f.lookup()).titles[0].title,"recovered");assert.equal(f.gets.length,2);
+});
+
+test("DeArrow exhausted branding failures and rate limits do not hammer the service",async()=>{
+  const f=contentFixture(),first=f.lookup();await waitFor(()=>f.gets.length===1);
+  f.gets[0].resolve({ok:false,status:503,retryable:true});await waitFor(()=>f.timers.length===1);f.timers[0].fn();await waitFor(()=>f.gets.length===2);
+  f.gets[1].resolve({ok:false,status:503,retryable:true});assert.equal(await first,null);assert.equal(await f.lookup(),null);assert.equal(f.gets.length,2);assert.equal(f.timers.length,1);
+  for(const status of [429,401,403]){
+    const g=contentFixture(),pending=g.lookup();await waitFor(()=>g.gets.length===1);
+    g.gets[0].resolve({ok:false,status,retryable:false});assert.equal(await pending,null);assert.equal(await g.lookup(),null);assert.equal(g.gets.length,1);assert.equal(g.timers.length,0);
+  }
+});
+
+test("DeArrow deferred retries are canceled on invalidation, route departure, and disable",async()=>{
+  for(const cancel of [f=>f.invalidate(),f=>f.pending.clear(),f=>{f.context.enabled=false;f.pending.clear();}]){
+    const f=contentFixture(),first=f.lookup();await waitFor(()=>f.gets.length===1);
+    f.gets[0].resolve({ok:false,status:503,retryable:true});await waitFor(()=>f.timers.length===1);
+    cancel(f);f.timers[0].fn();assert.equal(await first,null);assert.equal(f.gets.length,1);
+  }
 });

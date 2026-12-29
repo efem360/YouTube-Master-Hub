@@ -1,6 +1,6 @@
 # Katkıda Bulunma
 
-> **Güncel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Tek çalışma tabanı `main` dalıdır; eski PR'lar kapatılmıştır. Açık işler [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içindedir.
+> **Tarihsel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Ana çalışma tabanı `main` dalıdır; açık PR ve hata kayıtları GitHub'da izlenir. Güncel doğrulama ve açık işler [kabul matrisi](docs/ACCEPTANCE.tr.md) ve [yol haritasında](docs/ROADMAP.tr.md) bulunur.
 
 
 ## Değişiklikten önce

@@ -40,7 +40,9 @@ test("watch-area visibility supports independent hide/remove modes and cleanup",
   assert.match(source, /display: none !important/);
   assert.match(source, /watchLayout\.visibility/);
   assert.match(source, /style\?\.remove\(\)/);
-  assert.doesNotMatch(source, /setInterval|MutationObserver/);
+  assert.doesNotMatch(source, /setInterval|subtree:\s*true/);
+  assert.match(source, /styleGuard\.observe\(document\.documentElement, \{ childList: true \}\)/);
+  assert.match(source, /styleGuard\.observe\(target, \{ childList: true \}\)/);
   new vm.Script(source);
 });
 

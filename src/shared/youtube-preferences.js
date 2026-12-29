@@ -95,26 +95,112 @@
     return true;
   }
 
-  // The Web Locks API serializes the read/modify/write in normal same-origin
-  // tabs. Older engines fall back to a synchronous cookie merge.
-  const withLock = operation => navigator.locks?.request
-    ? navigator.locks.request("ytmh-youtube-pref-cookie", operation)
-    : operation();
+  // Gecko Web Locks in a content script can reject access to the callback's
+  // Promise (even for a synchronous callback), releasing the lock too early.
+  // Use the extension-only background FIFO there, before any mutation begins.
+  function withBackgroundLock(runtime, operation) {
+    return new Promise((resolve, reject) => {
+      let port, granted = false, disconnected = false, finished = false, pendingWrite = null, sequence = 0;
+      const assertHeld = () => {
+        if (disconnected) throw new Error("YouTube tercih kilidi bağlantısı kesildi.");
+      };
+      const requestOwner = (type, key, value) => new Promise((resolveWrite, rejectWrite) => {
+        assertHeld();
+        if (pendingWrite) throw new Error("YouTube tercih kaydı zaten sürüyor.");
+        const id = ++sequence;
+        pendingWrite = { id, resolve: resolveWrite, reject: rejectWrite };
+        try { port.postMessage({ type, id, key, value }); }
+        catch (error) { pendingWrite = null; rejectWrite(error); }
+      });
+      const persistOwner = (key, value) => requestOwner("persistOwner", key, value);
+      const readOwner = key => requestOwner("readOwner", key);
+      const finish = (error, value) => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        try { port?.disconnect(); } catch {}
+        if (error) reject(error); else resolve(value);
+      };
+      const timer = setTimeout(() => {
+        if (!granted) finish(new Error("YouTube tercih kilidi zaman aşımına uğradı."));
+      }, 15000);
+      try {
+        port = runtime.connect({ name: "YTMH_YOUTUBE_PREFERENCE_LOCK" });
+        port.onDisconnect.addListener(() => {
+          disconnected = true;
+          if (pendingWrite) {
+            const write = pendingWrite;
+            pendingWrite = null;
+            write.reject(new Error("YouTube tercih kilidi bağlantısı kesildi."));
+          }
+          if (!granted) finish(new Error("YouTube tercih kilidi kullanılamadı."));
+        });
+        port.onMessage.addListener(message => {
+          if (finished) return;
+          if (message?.type === "ownerResult" && message.id === pendingWrite?.id) {
+            const write = pendingWrite;
+            pendingWrite = null;
+            if (message.ok === true) write.resolve(message.value);
+            else write.reject(new Error("YouTube tercih kaydı yapılamadı."));
+            return;
+          }
+          if (granted || message?.type !== "granted") return;
+          granted = true;
+          clearTimeout(timer);
+          Promise.resolve().then(() => {
+            assertHeld();
+            return operation(assertHeld, persistOwner, readOwner);
+          }).then(value => finish(null, value), error => finish(error));
+        });
+      } catch (error) { finish(error); }
+    });
+  }
+
+  // Retain native Web Locks on Chromium, and the synchronous cookie merge
+  // fallback on engines without Web Locks or an extension runtime.
+  function withLock(operation) {
+    const runtime = (globalThis.browser || globalThis.chrome)?.runtime;
+    if (typeof exportFunction === "function") {
+      if (!runtime?.connect) throw new Error("YouTube tercih kilidi kullanılamadı.");
+      return withBackgroundLock(runtime, operation);
+    }
+    const run = () => operation(() => {});
+    return navigator.locks?.request ? navigator.locks.request("ytmh-youtube-pref-cookie", run) : run();
+  }
 
   function createController(storage, field, storageKey, choices) {
     let active = false;
     const ownerKey = storageKey + ".lifecycle";
     const valid = value => choices.includes(value);
     const safePrevious = value => value === null || (typeof value === "string" && value.length <= 256 && !/[;&\x00-\x1f\x7f]/.test(value));
-    const getOwner = async () => {
-      const owner = await storage.get(ownerKey, null);
-      return owner && valid(owner.applied) && safePrevious(owner.previous) ? owner : null;
+    const validOwner = owner => owner && valid(owner.applied) && safePrevious(owner.previous);
+    const getOwner = async readOwner => {
+      const owner = readOwner ? await readOwner(ownerKey) : await storage.get(ownerKey, null);
+      if (!validOwner(owner)) return null;
+      if (owner.prepared !== true) return owner;
+      // A disconnected Gecko tab may have journaled its intent before
+      // changing the cookie. Resolve ownership against the native state.
+      const current = readPref().get(field) ?? null;
+      if (current === owner.applied) return { previous:owner.previous, applied:owner.applied };
+      if (current === owner.preparedFrom) {
+        if (validOwner(owner.prior) && current === owner.prior.applied) {
+          return { previous:owner.prior.previous, applied:owner.prior.applied };
+        }
+        return { previous:owner.previous, applied:owner.applied, unapplied:true };
+      }
+      // The cookie changed to a third value: treat it as a manual native
+      // change, not as an unperformed request that should be retried.
+      return { previous:owner.previous, applied:owner.applied };
     };
     async function apply(value, explicit = false, synchronizeUrl = false) {
       if (!valid(value)) return;
-      await withLock(async () => {
+      await withLock(async (assertHeld, persistOwner, readOwner) => {
         if (!active) return;
-        const owner = await getOwner();
+        const storedOwner = await getOwner(readOwner);
+        assertHeld();
+        if (!active) return;
+        const owner = storedOwner?.unapplied ? null : storedOwner;
+        const saveOwner = value => persistOwner ? persistOwner(ownerKey, value) : storage.set(ownerKey, value);
         const current = readPref().get(field) ?? null;
         // Already applied on reload/another tab. A later manual YouTube cookie
         // change belongs to the user; only an explicit extension choice may
@@ -127,15 +213,47 @@
         }
         const previous = owner && current === owner.applied ? owner.previous : current;
         if (!safePrevious(previous)) throw new Error("Mevcut YouTube tercihi güvenle saklanamadı.");
-        // The read and cookie write are synchronous, with no storage await in
-        // between that could overwrite a newer choice made by the page.
         const urlBefore = location.href;
-        const changed = writePref(field, value);
-        try { await storage.set(ownerKey, { previous, applied: value }); }
+        const ownership = { previous, applied:value };
+        let changed = false;
+        if (persistOwner) {
+          // Journal before mutation. If the port disappears, the cookie has
+          // either not changed or its recoverable owner is already persisted.
+          const prior = owner && current === owner.applied ? { previous:owner.previous, applied:owner.applied } : null;
+          await saveOwner({ ...ownership, prepared:true, preparedFrom:current, prior });
+          assertHeld();
+          if (!active || (readPref().get(field) ?? null) !== current) {
+            await saveOwner(owner);
+            assertHeld();
+            if (restoreUrl(field, true)) scheduleReload();
+            return;
+          }
+          try { changed = writePref(field, value); }
+          catch (error) {
+            assertHeld();
+            // Verification can fail after a successful assignment (for
+            // example, an overlapping native PREF cookie appears). Keep the
+            // journal unless a fresh unambiguous read proves no mutation.
+            let unchanged = false;
+            try { unchanged = (readPref().get(field) ?? null) === current; } catch {}
+            if (unchanged) await saveOwner(owner);
+            throw error;
+          }
+        } else {
+          // Native Web Locks on Chromium retain the existing synchronous
+          // read/write behavior before ownership is saved.
+          changed = writePref(field, value);
+        }
+        try { await saveOwner(ownership); }
         catch (error) {
+          assertHeld();
           if (changed && (readPref().get(field) ?? null) === value) writePref(field, current);
+          if (persistOwner) {
+            try { await saveOwner(owner); } catch {}
+          }
           throw error;
         }
+        assertHeld();
         const stillOwned = (readPref().get(field) ?? null) === value;
         const urlChanged = stillOwned && location.href === urlBefore ? setUrl(field, value) :
           !stillOwned ? restoreUrl(field, true) : false;
@@ -152,15 +270,20 @@
         const wasActive = active;
         active = false;
         try {
-          await withLock(async () => {
-            const owner = await getOwner();
+          await withLock(async (assertHeld, persistOwner, readOwner) => {
+            const owner = await getOwner(readOwner);
+            assertHeld();
             let changed = false;
             const manualCookieChange = owner && (readPref().get(field) ?? null) !== owner.applied;
             if (owner && !manualCookieChange) changed = writePref(field, owner.previous);
             // A stale extension-owned URL parameter must not override a later
             // native cookie selection after the reload.
             const urlChanged = restoreUrl(field, Boolean(manualCookieChange));
-            if (owner) await storage.set(ownerKey, null);
+            if (owner) {
+              if (persistOwner) await persistOwner(ownerKey, null);
+              else await storage.set(ownerKey, null);
+            }
+            assertHeld();
             if (changed || urlChanged) scheduleReload();
           });
         } catch (error) { active = wasActive; throw error; }

@@ -95,18 +95,18 @@ test("external visibility preference reloads active module through the real modu
 
 test("side layout applies removal-driven grid tracks even before optional comments are mounted", async () => {
   const properties = new Map();
-  const columns = { querySelector: () => null, style: {
+  const columns = { querySelector: () => null, hasAttribute(){return false},setAttribute(){},removeAttribute(){},style: {
     setProperty: (key, value) => properties.set(key, value), removeProperty: key => properties.delete(key),
   }};
   const classes = new Set(["ytmh-video-remove"]);
   const document = {
     documentElement: { classList: {contains: name => classes.has(name), add: name => classes.add(name), remove: name => classes.delete(name)} },
-    querySelector: () => columns,
+    querySelector: () => columns,querySelectorAll:()=>[],
     createElement() { return { isConnected: false, remove() { this.isConnected = false; } }; },
     head: { append(node) { node.isConnected = true; } }, addEventListener() {}, removeEventListener() {},
   };
   const window = {innerWidth: 1440, addEventListener() {}, removeEventListener() {}};
-  class MutationObserver { observe() {} disconnect() {} }
+  class MutationObserver { observe() {} disconnect() {} takeRecords(){return []} }
   const context = vm.createContext({ document, window, MutationObserver, YTMH: {} });
   vm.runInContext(await readFile(new URL("../src/modules/comments-side.js", import.meta.url), "utf8"), context);
   const module = context.YTMH.createCommentsSideModule({ async get(key, fallback) { return fallback; } });

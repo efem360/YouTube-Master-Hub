@@ -53,3 +53,43 @@ test("Rainbow reapplies on head replacement without duplicate stylesheet or resi
   assert.ok(second);assert.notEqual(first,second);f.document.dispatchEvent(new Event("yt-page-data-updated"));assert.equal(f.document.getElementById("ytmh-rainbow-theme-style"),second);
   mod.stop();assert.equal(f.document.getElementById("ytmh-rainbow-theme-style"),null);assert.ok(f.observers.every(o=>o.disconnected));
 });
+
+test("logo observation is Premium-only, registers only actual roots and releases removed shadow targets", async()=>{
+  const source=await read("youtube-logo-style.js");
+  const start=source.indexOf("    function observe() {"),end=source.indexOf("    function refresh()",start);
+  const registrations=[],applied=[],observers=[];
+  class MutationObserver {
+    constructor(cb){this.cb=cb;this.targets=new Set();observers.push(this)}
+    observe(target){this.targets.add(target);registrations.push(target)}
+    disconnect(){this.targets.clear()}
+  }
+  const element=(name,children=[])=>({nodeType:1,name,isConnected:true,children,
+    querySelectorAll(){return this.children},contains(node){return this===node||this.children.includes(node)}});
+  const root=element("masthead");
+  const document={head:{},querySelector:()=>root,documentElement:{}};
+  const context=vm.createContext({document,MutationObserver,Node:{ELEMENT_NODE:1},
+    settings:[{value:"2017"}],applyPremiumRoot:node=>applied.push(node),applyFavicons(){}});
+  vm.runInContext("let observer=null,observedRoot=null,faviconObserver=null,observedHead=null;"+source.slice(start,end)+"\nglobalThis.observeLogo=observe;",context);
+  context.observeLogo();
+  assert.deepEqual(registrations,[document.head],"favicon-only state needs no masthead observer");
+  context.settings[0].value="premium";context.observeLogo();
+  const logoObserver=observers.find(o=>o.targets.has(root));
+  assert.ok(logoObserver);
+  const ordinary=element("ordinary");root.children.push(ordinary);
+  const previous=registrations.length;
+  logoObserver.cb([{addedNodes:[ordinary],removedNodes:[]}]);
+  assert.equal(registrations.length,previous,"light DOM is already covered by the root");
+  assert.equal(applied.at(-1),ordinary);
+
+  const host=element("shadow host");host.shadowRoot={nodeType:11,querySelectorAll:()=>[]};root.children.push(host);
+  logoObserver.cb([{addedNodes:[host],removedNodes:[]}]);
+  assert.ok(logoObserver.targets.has(host.shadowRoot));
+  assert.ok(!logoObserver.targets.has(host));
+  root.children=root.children.filter(node=>node!==host);host.isConnected=false;
+  logoObserver.cb([{addedNodes:[],removedNodes:[host]}]);
+  assert.deepEqual([...logoObserver.targets],[root],"departed open shadow target must be disconnected");
+
+  context.settings[0].value="2017";context.observeLogo();
+  assert.equal(logoObserver.targets.size,0);
+  assert.ok(observers.some(o=>o.targets.has(document.head)),"favicon observer remains active");
+});

@@ -30,7 +30,16 @@ test("Shorts stylesheet does not hide a whole mixed section because of one Short
   vm.runInNewContext(source, context);
   const module = context.globalThis.YTMH.createHideShortsModule();
   module.start();
-  assert.ok(style.textContent.includes('ytd-playlist-video-renderer:has(a[href^="/shorts/"])'));
+  assert.ok(style.textContent.includes('ytd-playlist-video-renderer:has(:is('));
+  assert.ok(style.textContent.includes('a.yt-lockup-view-model__content-image'));
+  assert.ok(style.textContent.includes('a[href^="/shorts/"],a[href^="https://www.youtube.com/shorts/"]'));
+  assert.ok(style.textContent.includes('a[href^="/watch?"]'));
+  assert.ok(style.textContent.includes('yt-lockup-view-model:not(:has(:is('));
+  assert.ok(style.textContent.includes(':not(:has(:is('));
+  assert.ok(style.textContent.includes('a[href^="https://m.youtube.com/shorts/"]'));
+  assert.ok(style.textContent.includes('a[href="https://www.youtube.com/shorts"]'));
+  assert.ok(style.textContent.includes('a[href^="/shorts?"]'));
+  assert.ok(!style.textContent.includes('href*="/shorts/"'));
   assert.ok(style.textContent.includes('ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts])'));
   assert.ok(!style.textContent.includes('ytd-rich-section-renderer:has(a[href^="/shorts/"])'));
   module.stop(); assert.equal(style.removed, true);
@@ -38,7 +47,7 @@ test("Shorts stylesheet does not hide a whole mixed section because of one Short
 test("DeArrow prefers a nested clickable title, covers direct desktop Shorts and watches native title updates", async () => {
   const source = await read("dearrow.js");
   const helper = source.slice(source.indexOf("    function findCardTitle("), source.indexOf("    function getCardVideoId("));
-  const scope = { TITLE_SELECTOR: "h3,a" };
+  const scope = { TITLE_SELECTOR: "h3,a", queryOwned: (card, selector) => card.querySelector(selector) };
   vm.runInNewContext(helper + "\nthis.findCardTitle=findCardTitle;", scope);
   const ancestor = {}, anchor = {};
   const card = { matches: () => false, querySelector: selector => selector === scope.TITLE_SELECTOR ? ancestor : anchor };
@@ -51,7 +60,7 @@ test("DeArrow prefers a nested clickable title, covers direct desktop Shorts and
 
 test("DeArrow observes native watch-title updates and retains the latest original-view text", async () => {
   const source = await read("dearrow.js");
-  const helper = source.slice(source.indexOf("    function attachObserver("), source.indexOf("    function restoreCard("));
+  const helper = source.slice(source.indexOf("    function onNativeThumbnailLoad("), source.indexOf("    function restoreCard("));
   const watchRoot = {};
   const title = { isConnected:true, textContent:"new native", dataset:{}, contains:node=>node===title };
   title.nodeType=1;
@@ -62,7 +71,7 @@ test("DeArrow observes native watch-title updates and retains the latest origina
   let callback;
   const scope = {
     Node:{ELEMENT_NODE:1}, CARD_SELECTOR:"ytd-video-renderer", observedRoot:null, observer:null,
-    document:{querySelector:()=>({})}, trackedByCard:new Map([[watchRoot,item]]),
+    document:{querySelector:()=>({addEventListener(){}})}, trackedByCard:new Map([[watchRoot,item]]),
     MutationObserver:class { constructor(fn){callback=fn;} observe(){} },
     scheduleNodes:nodes=>scheduled.push(...nodes)
   };

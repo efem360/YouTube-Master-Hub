@@ -37,6 +37,9 @@
       (document.head || document.documentElement).append(style);
       visitVideos(document, apply);
       observer = new MutationObserver(records => {
+        // Head/style hydration can remove the website-button rule without
+        // changing the watched video. Keep the existing rule while enabled.
+        if (style && !style.isConnected) (document.head || document.documentElement).append(style);
         for (const record of records) {
           if (record.type === "attributes") {
             const video = record.target;

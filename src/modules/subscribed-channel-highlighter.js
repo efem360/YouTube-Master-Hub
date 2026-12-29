@@ -16,6 +16,7 @@
     let navigationHandler = null;
     let scanTimer = null;
     let enabled = false;
+    let starting = false, lifecycle = 0, readRevision = 0;
     let root = null;
     let lastSaved = "";
     let subscriptionsUpdatedHandler = null;
@@ -107,7 +108,11 @@
     }
 
     async function loadRecords() {
-      const saved = await storage.get(STORAGE_KEY, []);
+      const revision = ++readRevision;
+      let saved;
+      try { saved = await storage.get(STORAGE_KEY, []); }
+      catch (error) { if (revision !== readRevision) return false; throw error; }
+      if (revision !== readRevision) return false;
       records.clear();
       if (Array.isArray(saved)) {
         for (const item of saved) {
@@ -127,6 +132,7 @@
       }
       rebuildIndexes();
       lastSaved = JSON.stringify(Array.from(records.values()));
+      return true;
     }
 
     function collectSubscriptions() {
@@ -233,15 +239,77 @@
       scheduleScan();
     }
 
+    let latestRead = null;
+    function requestRead() {
+      latestRead?.supersede();
+      let supersede;
+      const superseded = new Promise(resolve => { supersede = () => resolve(null); });
+      const read = {
+        supersede, superseded,
+        result: loadRecords().then(ok => ({ ok }), error => ({ error }))
+      };
+      latestRead = read;
+      return read;
+    }
+    async function awaitLatestRead(generation) {
+      while (generation === lifecycle && latestRead) {
+        const read = latestRead;
+        const outcome = await Promise.race([read.result, read.superseded]);
+        if (generation !== lifecycle) return false;
+        if (read !== latestRead) continue;
+        return { read, outcome };
+      }
+      return false;
+    }
+    function watchReads() {
+      subscriptionsUpdatedHandler = async () => {
+        const read = requestRead();
+        const outcome = await read.result;
+        if (read !== latestRead || !enabled) return;
+        if (outcome.error) console.warn("[YTMH] abonelik verileri güncellenemedi:", outcome.error);
+        else if (outcome.ok) scheduleScan();
+      };
+      document.addEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
+      requestRead();
+    }
+    function stopReads() {
+      readRevision++;
+      latestRead?.supersede();
+      latestRead = null;
+      if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
+      subscriptionsUpdatedHandler = null;
+    }
+
     async function start() {
-      if (enabled) return;
+      if (enabled || starting) return;
       if (globalThis.YTMH_SUBSCRIPTIONS_ENABLED !== true || globalThis.YTMH_SUBSCRIPTIONS_READY !== true) {
         const error = new Error("Önce Abonelikler bölümünde kanal listesini tamamlayın.");
         error.code = "YTMH_PREREQUISITE_REQUIRED";
         throw error;
       }
+      const generation = ++lifecycle;
+      starting = true;
+      watchReads();
+      try {
+        let verified;
+        do {
+          verified = await awaitLatestRead(generation);
+          if (!verified || generation !== lifecycle) return;
+        } while (verified.read !== latestRead);
+        if (verified.outcome?.error) throw verified.outcome.error;
+        if (!verified.outcome?.ok) return;
+        if (!records.size) {
+          const error = new Error("Abonelik kaydı bulunamadı. Önce Abonelikler sayfasında kanal listesini yükleyin.");
+          error.code = "YTMH_SUBSCRIPTIONS_NOT_FOUND";
+          throw error;
+        }
+      } catch (error) {
+        if (generation === lifecycle) stopReads();
+        throw error;
+      } finally {
+        if (generation === lifecycle) starting = false;
+      }
       enabled = true;
-      await loadRecords();
       injectStyle();
       // The SPA may replace its page manager after firing navigation events.
       // Keep a lightweight root-arrival listener separate from card mutations.
@@ -259,15 +327,13 @@
       navigationHandler = onNavigate;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       window.addEventListener("popstate", navigationHandler);
-      subscriptionsUpdatedHandler = async () => {
-        await loadRecords();
-        scheduleScan();
-      };
-      document.addEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
       scheduleScan();
     }
 
     async function stop() {
+      lifecycle++;
+      stopReads();
+      starting = false;
       if (!enabled) return;
       enabled = false;
       unsubscribeRoots?.();
@@ -280,8 +346,6 @@
         window.removeEventListener("popstate", navigationHandler);
       }
       navigationHandler = null;
-      if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
-      subscriptionsUpdatedHandler = null;
       if (scanTimer) clearTimeout(scanTimer);
       scanTimer = null;
       clearMarks();

@@ -10,6 +10,7 @@
 
   function createPlaybackSpeedModule(storage) {
     let index = DEFAULT_INDEX;
+    let selectedPreference = false;
     let observer = null;
     let navigationHandler = null;
     let routeTimer = null;
@@ -23,6 +24,7 @@
     let preferenceRevision = 0;
     let confirmedRevision = 0;
     let confirmedIndex = DEFAULT_INDEX;
+    let confirmedPreference = false;
     let writeQueue = Promise.resolve();
     let pendingEchoes = [];
 
@@ -45,8 +47,14 @@
     }
 
     function updateDisplay() {
-      const value = document.querySelector(`#${CONTROL_ID} [data-speed-value]`);
-      if (value) value.textContent = `${SPEEDS[index].toFixed(1)}x`;
+      const value = document.querySelector("#" + CONTROL_ID + " [data-speed-value]");
+      if (!value) return;
+      // With no saved preference the native rate is the current value, not
+      // an extension-imposed 1x. Preserve selected-speed behavior otherwise.
+      const native = Number(watchedVideo?.playbackRate);
+      const rate = !selectedPreference && Number.isFinite(native) ? native : SPEEDS[index];
+      const label = Number.isInteger(rate * 10) ? rate.toFixed(1) : Number(rate.toFixed(2)).toString();
+      value.textContent = label + "x";
     }
 
     function pruneEchoes() {
@@ -57,6 +65,7 @@
     function confirmPreference(requested, revision) {
       if (revision >= confirmedRevision) {
         confirmedIndex = requested;
+        confirmedPreference = true;
         confirmedRevision = revision;
       }
     }
@@ -82,7 +91,10 @@
           // Roll back only the latest failed write. A later local click, storage
           // update or lifecycle must never be overwritten by this rejection.
           if (enabled && generation === lifecycle && revision === preferenceRevision) {
-            applyEffectiveIndex(confirmedIndex);
+            if (confirmedPreference) {
+              selectedPreference = true;
+              applyEffectiveIndex(confirmedIndex);
+            } else clearEffectivePreference();
           }
         }
       });
@@ -108,6 +120,7 @@
 
     function onRateChange(event) {
       const video = event.currentTarget;
+      if (!selectedPreference) { updateDisplay(); return; }
       if (index === DEFAULT_INDEX || video.playbackRate !== 1) return;
       setTimeout(() => {
         if (enabled && video === watchedVideo && video.isConnected &&
@@ -124,7 +137,9 @@
       watchedVideo = video;
       originalRate = video.playbackRate;
       video.addEventListener("ratechange", onRateChange);
-      if (index !== DEFAULT_INDEX) writeSpeed(video, SPEEDS[index]);
+      // Explicitly choosing 1x is still a preference. Only a never-saved
+      // default leaves the initial native rate alone.
+      if (selectedPreference || index !== DEFAULT_INDEX) writeSpeed(video, SPEEDS[index]);
     }
 
     function applyEffectiveIndex(nextIndex) {
@@ -136,10 +151,33 @@
       updateDisplay();
     }
 
+    function clearEffectivePreference() {
+      // Release only our still-owned mutation. A native change made in the
+      // meantime belongs to the user and must survive the failed/cleared save.
+      const video = currentVideo();
+      releaseWatchedVideo();
+      selectedPreference = false;
+      index = DEFAULT_INDEX;
+      watchVideo(video);
+      updateDisplay();
+    }
+
     function applySpeed(nextIndex) {
       if (!enabled) return;
+      selectedPreference = true;
       applyEffectiveIndex(nextIndex);
       persistIndex();
+    }
+
+    function stepSpeed(direction) {
+      if (!selectedPreference && watchedVideo) {
+        const rate = watchedVideo.playbackRate;
+        // The native rate may fall between our supported half-speed steps.
+        const next = direction > 0 ? SPEEDS.findIndex(speed => speed > rate) :
+          SPEEDS.findLastIndex(speed => speed < rate);
+        return applySpeed(next === -1 ? (direction > 0 ? SPEEDS.length - 1 : 0) : next);
+      }
+      applySpeed(index + direction);
     }
 
     function makeButton(label, title, action) {
@@ -161,7 +199,7 @@
       wrapper.id = CONTROL_ID;
       wrapper.setAttribute("role", "group");
       wrapper.setAttribute("aria-label", "Playback speed");
-      const minus = makeButton("−", "Decrease speed by 0.5x", () => applySpeed(index - 1));
+      const minus = makeButton("−", "Decrease speed by 0.5x", () => stepSpeed(-1));
       const value = document.createElement("button");
       value.type = "button";
       value.dataset.speedValue = "true";
@@ -172,7 +210,7 @@
         event.stopPropagation();
         applySpeed(DEFAULT_INDEX);
       });
-      const plus = makeButton("+", "Increase speed by 0.5x", () => applySpeed(index + 1));
+      const plus = makeButton("+", "Increase speed by 0.5x", () => stepSpeed(1));
       wrapper.append(minus, value, plus);
       return wrapper;
     }
@@ -189,7 +227,10 @@
       const controls = player?.querySelector(".ytp-right-controls");
       // Always track the actual player video, even before its controls render.
       watchVideo(currentVideo());
-      if (control?.parentElement === controls && control?.isConnected) return;
+      if (control?.parentElement === controls && control?.isConnected) {
+        updateDisplay();
+        return;
+      }
       removeControls();
       if (!controls) return;
       control = buildControls();
@@ -226,12 +267,14 @@
       const generation = ++lifecycle;
       const revision = preferenceRevision;
       injectStyle();
-      const saved = await storage.get("playbackSpeed.index", DEFAULT_INDEX);
+      const saved = await storage.get("playbackSpeed.index", null);
       if (!enabled || generation !== lifecycle) return;
       // A storage event during startup is newer than this pending read.
       if (revision === preferenceRevision) {
         index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
+        selectedPreference = Number.isInteger(saved);
         confirmedIndex = index;
+        confirmedPreference = selectedPreference;
         confirmedRevision = revision;
       }
       observePlayer();
@@ -265,7 +308,9 @@
       removeControls();
       document.getElementById(STYLE_ID)?.remove();
       index = DEFAULT_INDEX;
+      selectedPreference = false;
       confirmedIndex = DEFAULT_INDEX;
+      confirmedPreference = false;
       confirmedRevision = preferenceRevision;
     }
 
@@ -281,7 +326,8 @@
         const saved = changed.newValue;
         const nextIndex = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
         pruneEchoes();
-        const echoIndex = pendingEchoes.findIndex(entry => entry.requested === nextIndex);
+        const explicit = Number.isInteger(saved);
+        const echoIndex = explicit ? pendingEchoes.findIndex(entry => entry.requested === nextIndex) : -1;
         if (echoIndex !== -1) {
           const [echo] = pendingEchoes.splice(echoIndex, 1);
           confirmPreference(nextIndex, echo.revision);
@@ -290,11 +336,20 @@
           return;
         }
         confirmedIndex = nextIndex;
+        confirmedPreference = explicit;
         confirmedRevision = ++preferenceRevision;
+        if (!explicit) pendingEchoes = [];
         // A cross-tab update can coincide with selecting a different video.
         // Restore the old video's rate before changing the effective index.
-        if (enabled) applyEffectiveIndex(nextIndex);
-        else index = nextIndex;
+        if (enabled) {
+          if (explicit) {
+            selectedPreference = true;
+            applyEffectiveIndex(nextIndex);
+          } else clearEffectivePreference();
+        } else {
+          index = nextIndex;
+          selectedPreference = explicit;
+        }
       },
       description: "Video hızını 0.5x–5.0x arasında ayarlar.",
       details: "Videonun hızını 0,5x ile 5x arasında ayarlayabilirsin. Eksi ve artı düğmeleriyle hızı değiştir; ortadaki hıza dokunarak 1x'e dön. Seçtiğin hız sonraki videolarda da korunur.",

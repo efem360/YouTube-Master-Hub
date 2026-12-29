@@ -10,7 +10,7 @@
 
 **Personalize your YouTube experience from one modular control panel.**
 
-[![Version](https://img.shields.io/badge/Version-0.1.2-E11D48?style=for-the-badge)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.1.2--dev.30-E11D48?style=for-the-badge)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
@@ -38,7 +38,9 @@
 ---
 
 > [!IMPORTANT]
-> Source package: `0.1.2` maintenance evaluation release (409 automated tests and both builds passed). Verification through [PR #58](https://github.com/efem360/YouTube-Master-Hub/pull/58) passed 398 tests and Chrome/Firefox builds; live acceptance remains tracked in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29). Store publication is a separate step.
+> Development source: `0.1.2-dev.30`, local evaluation only. The public Firefox listing remains 0.1.1; the existing GitHub 0.1.2 evaluation release is unchanged. Dev.1–29 remain historical local builds. Cumulative dev.30 is an authorized release candidate pending final verification: a unique GitHub prerelease `v0.1.2-dev.30` and a separate Firefox numeric 0.1.2 submission. Neither is published yet. The live acceptance checklist remains in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+
+[Current acceptance and regression status](docs/ACCEPTANCE.md): Last accepted dev.29: 514/514 local tests, both builds and native Firefox temporary installation. Dev.30 integrated candidate: 518/518 and both builds; actual Firefox 162.0.2 temporary replacement and fresh installation passed; Chrome native hosted acceptance pending; 35 full live acceptance items are currently open in #29 (0/35 checked). Seven original defects #22–28 are closed; DeArrow field defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) remains open.
 
 ## Overview
 
@@ -74,8 +76,8 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 |---|---|
 | Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
-| Source manifest version | 0.1.2 |
-| Source package | 0.1.2 |
+| Source manifest version | 0.1.2 (local build) |
+| Source package | 0.1.2-dev.30 (local only) |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
 

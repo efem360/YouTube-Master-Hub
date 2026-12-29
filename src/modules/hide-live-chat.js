@@ -1,16 +1,20 @@
 (() => {
   "use strict";
 
+  const MANUAL_ACK_TIMEOUT = 1000;
   function createHideLiveChatModule() {
     let enabled = false;
     let pageDataHandler = null;
     let navigationHandler = null;
     let domObserver = null;
     let preferredCollapsed = true;
+    let manualPreference = false;
     let currentChat = null;
     let observedRoot = null;
     let chatClickHandler = null;
-    let chatClickFrame = null;
+    let manualChat = null;
+    let retiredChat = null;
+    let activeVideoId = "";
     let chatState = null;
 
     function updateChatData(data, collapsed) {
@@ -32,7 +36,7 @@
     }
 
     function onPageDataFetched(event) {
-      if (!enabled) return;
+      if (!enabled || !isWatchRoute()) return;
       const response = event.detail?.pageData?.response;
       const conversationBar =
         response?.contents?.twoColumnWatchNextResults?.conversationBar;
@@ -40,42 +44,165 @@
       // This feature's contract is "collapsed by default". Do not infer the
       // preference from YouTube's initial expanded state; that would overwrite
       // our default with the very state we are trying to change.
+      syncRoutePreference();
+      if (manualChat) {
+        sampleManualChat(manualChat);
+        if (manualChat) return;
+      }
+      sampleRetiredChat();
       updateChatData(conversationBar, preferredCollapsed);
       syncChatElement(true);
     }
 
+    function readCollapsed(chat) {
+      return typeof chat?.collapsed === "boolean" ? chat.collapsed : null;
+    }
+
+    function finishEntry(entry) {
+      if (!entry) return;
+      if (entry.frame !== null) cancelAnimationFrame(entry.frame);
+      entry.observer.disconnect();
+      clearTimeout(entry.timer);
+      if (manualChat === entry) manualChat = null;
+      if (retiredChat === entry) retiredChat = null;
+    }
+
+    function sampleManualChat(entry, final = false) {
+      if (!entry || manualChat !== entry || currentChat !== entry.chat ||
+          (!final && (!enabled || !entry.chat.isConnected))) return;
+      const state = readCollapsed(entry.chat);
+      if (state === null) {
+        chatState = null;
+        finishEntry(entry);
+        finishEntry(retiredChat);
+        return;
+      }
+      if (state !== entry.last) {
+        preferredCollapsed = state;
+        manualPreference = true;
+        chatState = null; // the acknowledged user's choice owns this state
+        finishEntry(entry);
+      }
+    }
+
+    function sampleRetiredChat() {
+      const entry = retiredChat;
+      if (!entry) return;
+      if (!enabled || currentChat !== entry.chat || !entry.chat.isConnected ||
+          watchVideoId() !== activeVideoId) {
+        finishEntry(entry);
+        return;
+      }
+      const state = readCollapsed(entry.chat);
+      if (state === null) { finishEntry(entry); return; }
+      if (state === entry.observed) return;
+      entry.observed = state;
+      if (state === entry.last) return;
+      // One bounded retired-route acknowledgement: an indistinguishable
+      // transition matching the newest manual intent is accepted as such.
+      // Never interrupt a new manual action that is still pending.
+      finishEntry(entry);
+      if (!manualChat && state !== preferredCollapsed) {
+        chatState = manualPreference ? null : { original: state, applied: preferredCollapsed };
+        entry.chat.collapsed = preferredCollapsed;
+      }
+    }
+
+    function sampleInteraction(entry) {
+      if (manualChat !== entry && retiredChat !== entry) return;
+      sampleManualChat(manualChat);
+      sampleRetiredChat();
+    }
+
     function onChatInteraction(event) {
+      if (event.isTrusted === false) return;
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
       if (!target?.closest("#show-hide-button, button[aria-label*='collapse chat' i], button[aria-label*='expand chat' i]")) return;
       const clickedChat = currentChat;
-      const before = Boolean(clickedChat?.collapsed);
-      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
-      chatClickFrame = requestAnimationFrame(() => {
-        chatClickFrame = null;
-        if (enabled && currentChat === clickedChat && currentChat?.isConnected) {
-          preferredCollapsed = Boolean(currentChat.collapsed);
-          if (preferredCollapsed !== before) chatState = null; // user's choice owns this state
-        }
+      if (!clickedChat?.isConnected) return;
+      sampleManualChat(manualChat);
+      sampleRetiredChat();
+      finishEntry(manualChat);
+      const state = readCollapsed(clickedChat);
+      if (state === null) return;
+      const entry = { chat: clickedChat, last: state, observer: null, timer: null, frame: null };
+      manualChat = entry;
+      // Native Polymer state may settle after the first animation frame.
+      // Observe only the clicked chat for a bounded acknowledgement window,
+      // and let same-route page-data echoes sample rather than overwrite it.
+      entry.observer = new MutationObserver(() => sampleInteraction(entry));
+      entry.observer.observe(clickedChat, { attributes: true, subtree: true,
+        attributeFilter: ["collapsed", "hidden", "aria-expanded"] });
+      entry.frame = requestAnimationFrame(() => {
+        entry.frame = null;
+        sampleInteraction(entry);
       });
+      entry.timer = setTimeout(() => {
+        sampleInteraction(entry);
+        finishEntry(entry);
+      }, MANUAL_ACK_TIMEOUT);
     }
 
-    function releaseChat() {
+    function releaseChat(restore = true) {
       if (!currentChat) return;
+      sampleManualChat(manualChat, true);
+      finishEntry(manualChat);
+      finishEntry(retiredChat);
       currentChat.removeEventListener("click", chatClickHandler, true);
-      if (chatState && Boolean(currentChat.collapsed) === chatState.applied) {
+      if (restore && chatState && readCollapsed(currentChat) === chatState.applied) {
         currentChat.collapsed = chatState.original;
       }
-      if (chatClickFrame !== null) cancelAnimationFrame(chatClickFrame);
-      chatClickFrame = null;
       currentChat = null;
       chatState = null;
     }
 
+    function watchVideoId() {
+      const path = location.pathname || "";
+      const match = path.startsWith("/live/") ? path.match(/^\/live\/([A-Za-z0-9_-]{11})(?:\/|$)/) :
+        path === "/watch" ? String(location.search || "").match(/[?&]v=([A-Za-z0-9_-]{11})(?:&|$)/) : null;
+      return match?.[1] || "";
+    }
+
+    function syncRoutePreference() {
+      if (!isWatchRoute()) {
+        releaseChat();
+        activeVideoId = "";
+        preferredCollapsed = true;
+        manualPreference = false;
+        return;
+      }
+      const nextId = watchVideoId();
+      if (!nextId) return;
+      if (activeVideoId && nextId !== activeVideoId) {
+        // A reused native chat is already the next video's context; never
+        // restore the old route's captured state over it.
+        const sameChat = currentChat && currentChat === document.getElementById("chat") &&
+          currentChat.isConnected;
+        if (sameChat && manualChat && readCollapsed(currentChat) === manualChat.last) {
+          // Preserve the old action's deadline independently from the next
+          // video's manual action. Only one retired action is retained.
+          finishEntry(retiredChat);
+          retiredChat = manualChat;
+          retiredChat.observed = readCollapsed(currentChat);
+          manualChat = null;
+          chatState = null;
+        } else if (sameChat && retiredChat && !manualChat) {
+          chatState = null;
+        } else {
+          releaseChat(!sameChat);
+        }
+        preferredCollapsed = true;
+        manualPreference = false;
+      }
+      activeVideoId = nextId;
+    }
+
     function isWatchRoute() {
-      return location.pathname === "/watch" || location.pathname.startsWith("/live/");
+      return Boolean(watchVideoId());
     }
 
     function syncChatElement(force = false) {
+      syncRoutePreference();
       const chat = isWatchRoute() ? document.getElementById("chat") : null;
       if (chat !== currentChat) {
         releaseChat();
@@ -85,12 +212,21 @@
         chat.addEventListener("click", chatClickHandler, true);
         force = true;
       }
-      // A page-data event can fire synchronously inside the owner's toggle
-      // handler, before our frame has captured the resulting manual choice.
-      if (chatClickFrame !== null) return;
-      if (chat && force && Boolean(chat.collapsed) !== preferredCollapsed) {
-        chatState = { original: chat.collapsed, applied: preferredCollapsed };
+      // Echoes during a pending physical toggle must not overwrite the
+      // owner's eventual state (even if it settles after our first frame).
+      if (manualChat) {
+        sampleManualChat(manualChat);
+        if (manualChat) return;
+      }
+      sampleRetiredChat();
+      const state = readCollapsed(chat);
+      if (state === null) { chatState = null; return; }
+      if (chat && force && state !== preferredCollapsed) {
+        // Reasserting a user's known choice is not extension-owned default
+        // manipulation; disabling must not undo that user's choice.
+        chatState = manualPreference ? null : { original: state, applied: preferredCollapsed };
         chat.collapsed = preferredCollapsed;
+        if (retiredChat) retiredChat.observed = preferredCollapsed;
       }
     }
 
@@ -140,6 +276,8 @@
       if (enabled) return;
       enabled = true;
       preferredCollapsed = true;
+      manualPreference = false;
+      activeVideoId = "";
       pageDataHandler = onPageDataFetched;
       document.addEventListener("yt-page-data-fetched", pageDataHandler);
       navigationHandler = () => {
@@ -166,6 +304,7 @@
       domObserver = null;
       observedRoot = null;
       releaseChat();
+      activeVideoId = "";
       chatClickHandler = null;
       pageDataHandler = navigationHandler = null;
     }

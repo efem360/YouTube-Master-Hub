@@ -60,3 +60,81 @@ test("Firefox forced-composed KeyboardEvent uses a non-composed local Event inst
   assert.equal(received[0].ctrlKey, true);
   assert.equal(canceled, true);
 });
+
+test("reserved panel shortcut closes a focused closed-shadow panel without forwarding or leaking", async () => {
+  const source = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  const start = source.indexOf("  const isPanelShortcut =");
+  const end = source.indexOf("  for (const type", start);
+  assert.ok(start >= 0 && end > start);
+  let toggles = 0, forwarded = 0;
+  const context = { panel: { toggle() { toggles++; }, handleKeydown() { forwarded++; } } };
+  runInNewContext(source.slice(start, end) + "\nglobalThis.isolate = isolatePanelKeyboard;", context);
+  const host = { id: "ytmh-panel-host" };
+  const make = overrides => {
+    const state = { prevented: false, stopped: false };
+    const event = {
+      type: "keydown", isTrusted: true, target: host, composedPath: () => [host],
+      code: "KeyY", ctrlKey: true, altKey: true, shiftKey: false, metaKey: false,
+      repeat: false, isComposing: false, getModifierState: () => false,
+      preventDefault() { state.prevented = true; }, stopImmediatePropagation() { state.stopped = true; },
+      ...overrides
+    };
+    return { state, event };
+  };
+  const press = make({});
+  context.isolate(press.event);
+  assert.deepEqual(press.state, { prevented: true, stopped: true });
+  assert.equal(toggles, 1);
+  assert.equal(forwarded, 0);
+  const repeat = make({ repeat: true });
+  context.isolate(repeat.event);
+  assert.deepEqual(repeat.state, { prevented: true, stopped: true });
+  assert.equal(toggles, 1, "held shortcut must not toggle repeatedly");
+  for (const variant of [{ code: "KeyA" }, { getModifierState: key => key === "AltGraph" }, { isComposing: true }, { shiftKey: true }]) {
+    const other = make(variant);
+    context.isolate(other.event);
+    assert.deepEqual(other.state, { prevented: false, stopped: true });
+  }
+  assert.equal(forwarded, 4, "ordinary panel keys, AltGraph and composition reach the panel normally");
+  assert.equal(toggles, 1);
+  const outside = make({ target: { id: "website-input" }, composedPath: () => [] });
+  context.isolate(outside.event);
+  assert.deepEqual(outside.state, { prevented: false, stopped: false });
+  assert.equal(toggles, 1, "outside shortcut remains handled by the document listener");
+});
+
+
+test("document shortcut leaves website editable controls and their descendants alone", async () => {
+  const source = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
+  const helperStart = source.indexOf("  const isPanelShortcut =");
+  const helperEnd = source.indexOf("  // Register before YouTube", helperStart);
+  const listenerStart = source.indexOf('    document.addEventListener("keydown", event => {', helperEnd);
+  const listenerClose = "\n    }, true);";
+  const listenerEnd = source.indexOf(listenerClose, listenerStart) + listenerClose.length;
+  assert.ok(listenerStart >= 0 && listenerEnd > listenerStart);
+  let handler, toggles = 0;
+  const context = {
+    panel: { toggle() { toggles++; } },
+    document: { addEventListener(type, listener) { assert.equal(type, "keydown"); handler = listener; } }
+  };
+  runInNewContext(source.slice(helperStart, helperEnd) + source.slice(listenerStart, listenerEnd), context);
+  for (const [target, path] of [
+    [{tagName:"INPUT"}, []],
+    [{tagName:"TEXTAREA"}, []],
+    [{tagName:"SELECT"}, []],
+    [{tagName:"DIV",isContentEditable:true}, []],
+    [{tagName:"SPAN"}, [{tagName:"DIV",isContentEditable:true}]],
+    [{tagName:"CUSTOM-INPUT"}, [{tagName:"INPUT"}]]
+  ]) {
+    let canceled = false;
+    handler({target, composedPath:()=>path, ctrlKey:true,altKey:true,code:"KeyY",
+      preventDefault(){canceled=true},stopPropagation(){}});
+    assert.equal(canceled,false);
+  }
+  assert.equal(toggles,0);
+  let canceled=false;
+  handler({target:{tagName:"BUTTON"},composedPath:()=>[],ctrlKey:true,altKey:true,code:"KeyY",
+    preventDefault(){canceled=true},stopPropagation(){}});
+  assert.equal(canceled,true);
+  assert.equal(toggles,1);
+});

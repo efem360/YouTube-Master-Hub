@@ -1,6 +1,9 @@
 (() => {
   "use strict";
   const STYLE_ID = "ytmh-comments-side-style";
+  const LAYOUT_MARKER = "data-ytmh-comments-layout";
+  const WRAPPER_MARKER = "data-ytmh-comments-wrapper";
+  const PLACEHOLDER_TEXT = "YTMH comments position";
   const DEFAULT_ORDER = "comments-video-recommendations";
   const ORDER_OPTIONS = [
     { value: "comments-video-recommendations", label: "Yorumlar · Video · Öneriler" },
@@ -25,6 +28,7 @@
 
     const applyOrder = () => {
       if (!current?.columns) return;
+      current.columns.setAttribute(LAYOUT_MARKER, "");
       const parts = order.split("-");
       const visibleParts = parts.filter(name => !isRemoved(name));
       // Explicit grid areas are deterministic even when YouTube changes the
@@ -38,17 +42,117 @@
       current.columns.style.setProperty("--ytmh-grid-template-columns", tracks.length ? tracks.join(" ") : "minmax(0, 1fr)");
     };
 
+    function ownedPlaceholders(primary) {
+      const placeholders = [];
+      if (primary) {
+        const walker = document.createTreeWalker(primary, NodeFilter.SHOW_COMMENT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.nodeValue === PLACEHOLDER_TEXT) placeholders.push(node);
+        }
+      }
+      return placeholders;
+    }
+
+    // A native framework may clone a marked columns subtree, including the
+    // moved renderer and its comment-position placeholder. Restore only
+    // explicitly owned copies; never use an ID alone to remove an aside.
+    function restoreCopiedLayout(columns) {
+      if (!columns?.hasAttribute(LAYOUT_MARKER)) return;
+      const primary = columns.querySelector("#primary");
+      const placeholders = ownedPlaceholders(primary);
+      const placeholder = placeholders[0];
+      for (const wrapper of columns.querySelectorAll("aside[" + WRAPPER_MARKER + "]")) {
+        if (wrapper.parentElement !== columns) continue;
+        const comments = wrapper.querySelector("ytd-comments");
+        if (comments && !primary?.querySelector("ytd-comments")) {
+          if (placeholder?.parentNode) placeholder.parentNode.insertBefore(comments, placeholder);
+          else if (primary) (primary.querySelector("#primary-inner") || primary).append(comments);
+          else columns.insertBefore(comments, wrapper);
+        }
+        retireCopiedWrapper(wrapper);
+      }
+      placeholders.forEach(node => node.remove());
+      columns.removeAttribute(LAYOUT_MARKER);
+      columns.style.removeProperty("--ytmh-grid-template-areas");
+      columns.style.removeProperty("--ytmh-grid-template-columns");
+    }
+
+    function restoreRetiredCopies(records) {
+      for (const record of records) {
+        for (const node of record.removedNodes) {
+          if (node.nodeType !== 1 || node.isConnected) continue;
+          const copies = [...node.querySelectorAll("[" + LAYOUT_MARKER + "]")];
+          if (node.hasAttribute(LAYOUT_MARKER)) copies.unshift(node);
+          for (const columns of copies) {
+            if (columns !== current?.columns) restoreCopiedLayout(columns);
+          }
+          // Consecutive same-task aside replacements can retire an
+          // intermediate untracked copy before the observer ever sees it.
+          if (node !== current?.wrapper && node.matches("aside[" + WRAPPER_MARKER + "]")) {
+            retireCopiedWrapper(node);
+          }
+          // A same-columns primary replacement can retire a copied position
+          // without retiring the columns themselves.
+          if (node.matches("#primary, #primary-inner")) {
+            ownedPlaceholders(node).forEach(placeholder => placeholder.remove());
+          }
+        }
+      }
+    }
+
+    function retireCopiedWrapper(wrapper) {
+      wrapper.querySelector("ytd-comments")?.remove();
+      wrapper.removeAttribute(WRAPPER_MARKER);
+      if (wrapper.id === "ytmh-comments-column") wrapper.removeAttribute("id");
+      wrapper.remove();
+    }
+
+    function reconcileCopiedWrapper() {
+      const columns = current?.columns;
+      const old = current?.wrapper;
+      if (!columns || !old || !columns.hasAttribute(LAYOUT_MARKER)) return;
+      const copies = [...columns.querySelectorAll("aside[" + WRAPPER_MARKER + "]")]
+        .filter(wrapper => wrapper.parentElement === columns);
+      // The native framework may replace just the owned aside while keeping
+      // its original comment-position placeholder. Use the current renderer,
+      // not the retired detached renderer, when restoring the layout.
+      if (old.parentElement !== columns && copies.length === 1) {
+        current.wrapper = copies[0];
+        current.comments = copies[0].querySelector("ytd-comments");
+        retireCopiedWrapper(old);
+      }
+    }
+
+    function reconcilePrimaryPosition() {
+      const primary = current?.columns?.querySelector("#primary");
+      if (!current?.wrapper) return primary;
+      const tracked = current.placeholder;
+      if (tracked && primary?.contains(tracked)) return primary;
+      tracked?.remove();
+      const placeholders = ownedPlaceholders(primary);
+      current.placeholder = placeholders.shift() || null;
+      placeholders.forEach(placeholder => placeholder.remove());
+      return primary;
+    }
+
     function restoreComments({ discard = false } = {}) {
       if (!current) return;
-      const { placeholder, wrapper } = current;
+      reconcileCopiedWrapper();
+      const primary = reconcilePrimaryPosition();
+      const { placeholder, wrapper, columns } = current;
       // The framework may replace the moved renderer inside our wrapper.
       // Restore its current native child, not a detached retired renderer.
       const comments = wrapper?.querySelector("ytd-comments") || null;
-      if (!discard && placeholder?.parentNode && comments) {
-        placeholder.parentNode.insertBefore(comments, placeholder);
+      // A fresh native primary renderer takes precedence over the retired
+      // moved renderer, including a stop before the mutation callback runs.
+      if (!discard && comments && !primary?.querySelector("ytd-comments")) {
+        if (placeholder?.parentNode) placeholder.parentNode.insertBefore(comments, placeholder);
+        else if (primary) (primary.querySelector("#primary-inner") || primary).append(comments);
+        else if (columns && wrapper.parentElement === columns) columns.insertBefore(comments, wrapper);
       }
       placeholder?.remove();
-      wrapper?.remove();
+      if (wrapper) retireCopiedWrapper(wrapper);
+      current?.columns?.removeAttribute(LAYOUT_MARKER);
       current?.columns?.style.removeProperty("--ytmh-grid-template-areas");
       current?.columns?.style.removeProperty("--ytmh-grid-template-columns");
       current = null;
@@ -56,17 +160,25 @@
 
     function syncLayout() {
       if (!style?.isConnected) return;
+      const columns = document.querySelector("ytd-watch-flexy #columns");
+      if (columns !== current?.columns) {
+        restoreComments();
+        restoreCopiedLayout(columns);
+      }
       if (window.innerWidth < 1280) {
         restoreComments();
         return;
       }
-      const columns = document.querySelector("ytd-watch-flexy #columns");
       if (!columns) {
         restoreComments();
         return;
       }
       const replacement = columns.querySelector("#primary ytd-comments");
       const sameColumns = current?.columns === columns;
+      if (sameColumns) {
+        reconcileCopiedWrapper();
+        reconcilePrimaryPosition();
+      }
       if (sameColumns && !replacement && current.wrapper?.isConnected) {
         current.comments = current.wrapper.querySelector("ytd-comments");
       }
@@ -85,10 +197,11 @@
         return;
       }
 
-      const placeholder = document.createComment("YTMH comments position");
+      const placeholder = document.createComment(PLACEHOLDER_TEXT);
       comments.parentNode.insertBefore(placeholder, comments);
       const wrapper = document.createElement("aside");
       wrapper.id = "ytmh-comments-column";
+      wrapper.setAttribute(WRAPPER_MARKER, "");
       wrapper.setAttribute("aria-label", "YouTube yorumları");
       wrapper.append(comments);
       columns.append(wrapper);
@@ -248,11 +361,12 @@
       (document.head || document.documentElement).append(style);
       syncLayout();
       observer = new MutationObserver(records => {
+        restoreRetiredCopies(records);
         for (const record of records) {
           const nodes = [...record.addedNodes, ...record.removedNodes];
           if (nodes.some(node => node.nodeType === 1 &&
-            (node.matches?.("ytd-comments, #columns, ytd-watch-flexy") ||
-             node.querySelector?.("ytd-comments, #columns, ytd-watch-flexy")))) {
+            (node.matches?.("ytd-comments, #primary, #primary-inner, #columns, ytd-watch-flexy") ||
+             node.querySelector?.("ytd-comments, #primary, #primary-inner, #columns, ytd-watch-flexy")))) {
             queueSync();
             break;
           }
@@ -281,12 +395,14 @@
       enabled = false;
       lifecycle++;
       document.documentElement.classList.remove("ytmh-comments-side-active");
+      restoreRetiredCopies(observer?.takeRecords() || []);
       observer?.disconnect();
       observer = null;
       document.removeEventListener("yt-navigate-finish", queueSync);
       window.removeEventListener("resize", queueSync);
       document.removeEventListener("ytmh-watch-layout-visibility-change", applyOrder);
       restoreComments();
+      document.querySelectorAll("ytd-watch-flexy #columns[" + LAYOUT_MARKER + "]").forEach(restoreCopiedLayout);
       style?.remove();
       style = null;
     }

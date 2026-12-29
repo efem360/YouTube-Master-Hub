@@ -70,9 +70,12 @@ test("community filter collapses only post-only containers and preserves indepen
       "ytd-compact-video-renderer", "yt-lockup-view-model", "ytd-playlist-renderer", "ytd-grid-playlist-renderer",
       "ytd-compact-playlist-renderer", "ytd-reel-item-renderer", "ytd-reel-shelf-renderer",
       "yt-shorts-lockup-view-model", "ytd-rich-shelf-renderer[is-shorts]", "ytm-video-with-context-renderer",
-      'a[href^="/watch?"]', 'a[href^="/playlist?"]', 'a[href^="/shorts/"]']) {
+      'a[href^="/watch?"]', 'a[href^="/playlist?"]', 'a[href^="/shorts/"]', 'a[href^="/live/"]',
+      'a[href^="https://www.youtube.com/watch?"]', 'a[href^="https://m.youtube.com/live/"]',
+      'a[href^="//www.youtube.com/playlist?"]', 'a[href^="https://youtube.com/shorts/"]']) {
       assert.ok(selector.includes(renderer), renderer);
     }
+    assert.ok(!selector.includes('href*='), "paths must not be matched inside arbitrary URLs");
   }
   for (const target of ["ytd-post-renderer", "ytd-backstage-post-thread-renderer", "ytm-post-renderer"]) {
     assert.ok(css.includes(scope + target), "standalone post must be filtered: " + target);

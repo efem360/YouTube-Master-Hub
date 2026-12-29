@@ -224,7 +224,9 @@ test("autoplay feature disables playlist manager and player autonav without perm
   const source = await readFile(new URL("../src/modules/disable-autoplay.js", import.meta.url), "utf8");
   assert.match(source, /canAutoAdvance_/);
   assert.match(source, /#autoplay-button button/);
-  assert.match(source, /previousPlayerAutoplay/);
+  assert.match(source, /playerAutoplayChanged/);
+  assert.match(source, /findPlayerAutoplayButton\(\) === restoreButton/);
+  assert.match(source, /readPlayerAutoplay\(restoreButton\) === false/);
   assert.match(source, /#video-preview/);
   assert.match(source, /#shorts-player video/);
   assert.match(source, /previousAutoAdvance/);
@@ -269,11 +271,14 @@ test("members-only label matcher handles Turkish Unicode and English badge varia
   for (const label of [
     "Üyelere özel", "Yalnızca üyelere özel", "Katıl'a özel",
     "Katıla özel", "KATIL’A ÖZEL", "Members only", "Members-only",
-    "Join to watch", "Nur für Mitglieder", "Solo para miembros"
+    "Join to watch", "JOIN TO WATCH", "JoIn To WaTcH",
+    "Nur für Mitglieder", "NUR FÜR MITGLIEDER", "EXKLUSIV FÜR MITGLIEDER",
+    "Solo para miembros", "SOLO PARA MIEMBROS", "EXCLUSIVO PARA MIEMBROS",
+    "YALNIZCA ÜYELERE ÖZEL", "MEMBERS ONLY"
   ]) assert.equal(matches(label), true, label);
   for (const label of [
     "Abone ol", "Katıl", "Ücretsiz video",
-    "Üyelik hakkında bilgi", "Members", "Join"
+    "Üyelik hakkında bilgi", "Members", "Join", "JOIN", "MITGLIEDER", "MIEMBROS"
   ]) assert.equal(matches(label), false, label);
 });
 

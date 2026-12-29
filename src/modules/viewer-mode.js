@@ -5,10 +5,14 @@
     let style = null;
     const marked = new Set();
     const hiddenClass = "ytmh-viewer-hidden";
+    const ownerAttr = "data-ytmh-viewer-owned";
+    const ownerSelector = "[" + ownerAttr + '="added"],[' + ownerAttr + '="existing"]';
     const creatorPath = /^\/(studio|upload|create)(\/|$)/i;
     const blocked = /(?:^|\b)(?:create|oluştur|upload|video yükle|studio|youtube studio)(?:\b|$)/i;
     const rows = "ytd-masthead ytd-topbar-menu-button-renderer,ytd-compact-link-renderer,ytd-guide-entry-renderer,ytd-mini-guide-entry-renderer";
-    const selectors = rows + ',a[href^="/studio"],a[href^="/upload"],a[href^="/create"],a[href*="studio.youtube.com"],a.' + hiddenClass;
+    // Include absolute and relative creator-shaped destinations, then parse
+    // origin and exact path below instead of matching arbitrary link wording.
+    const selectors = rows + ',a[href*="/studio" i],a[href*="/upload" i],a[href*="/create" i],a[href^="studio" i],a[href^="upload" i],a[href^="create" i],a[href*="studio.youtube.com" i],' + ownerSelector;
 
     function isCreatorLink(link) {
       const href = link.getAttribute("href");
@@ -23,11 +27,34 @@
       }
     }
 
+    function clearOwned(element) {
+      const owner = element.getAttribute(ownerAttr);
+      if (owner === "added") element.classList.remove(hiddenClass);
+      if (owner === "added" || owner === "existing") element.removeAttribute(ownerAttr);
+      marked.delete(element);
+    }
+
+    function hideOwned(element) {
+      const owner = element.getAttribute(ownerAttr);
+      if (owner !== "added" && owner !== "existing") {
+        element.setAttribute(ownerAttr, element.classList.contains(hiddenClass) ? "existing" : "added");
+      }
+      element.classList.add(hiddenClass);
+      marked.add(element);
+    }
+
+    function clearOwnedTree(root) {
+      if (root.matches?.(ownerSelector)) clearOwned(root);
+      root.querySelectorAll?.(ownerSelector).forEach(clearOwned);
+    }
+
     function update(element) {
       const target = element.closest(rows) || element;
+      // A link can move between standalone and row renderers. The row now
+      // owns classification; never keep a copied child marker independently.
+      if (target !== element) clearOwned(element);
       if (!target.isConnected) {
-        marked.delete(target);
-        target.classList.remove(hiddenClass);
+        clearOwned(target);
         return;
       }
       const isRow = target.matches(rows);
@@ -44,10 +71,9 @@
       });
       if (isCreatorLink(target) || (isRow &&
           (links.some(isCreatorLink) || (!hasOrdinaryDestination && blocked.test(label))))) {
-        target.classList.add("ytmh-viewer-hidden");
-        marked.add(target);
-      } else if (marked.delete(target)) {
-        target.classList.remove(hiddenClass);
+        hideOwned(target);
+      } else {
+        clearOwned(target);
       }
     }
 
@@ -64,7 +90,7 @@
       if (observer) return;
       style = document.createElement("style");
       style.id = "ytmh-viewer-style";
-      style.textContent = ".ytmh-viewer-hidden{display:none!important}";
+      style.textContent = ":is(" + ownerSelector + "){display:none!important}";
       (document.head || document.documentElement).append(style);
       scan(document);
       guard();
@@ -75,7 +101,7 @@
           const target = element?.closest(selectors);
           if (target) changed.add(target);
           for (const node of record.addedNodes) if (node.nodeType === 1) scan(node);
-          for (const node of record.removedNodes) if (node.nodeType === 1 && !node.isConnected) scan(node);
+          for (const node of record.removedNodes) if (node.nodeType === 1 && !node.isConnected) clearOwnedTree(node);
         }
         changed.forEach(update);
       });
@@ -89,12 +115,19 @@
     }
 
     function stop() {
+      const queued = observer?.takeRecords?.() || [];
       observer?.disconnect();
       observer = null;
+      // Clones may be inserted or removed in the same task as stop, before
+      // the observer has ever registered them in marked.
+      for (const record of queued) {
+        for (const node of [...record.addedNodes, ...record.removedNodes]) clearOwnedTree(node);
+      }
       document.removeEventListener("yt-navigate-start", guard, true);
       document.removeEventListener("yt-navigate-finish", guard, true);
       window.removeEventListener("popstate", guard, true);
-      for (const element of marked) element.classList.remove(hiddenClass);
+      for (const element of marked) clearOwned(element);
+      clearOwnedTree(document);
       marked.clear();
       style?.remove();
       style = null;

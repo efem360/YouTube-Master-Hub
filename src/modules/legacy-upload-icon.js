@@ -3,7 +3,15 @@
   const ID = "legacy-upload-icon";
   const ENABLED_KEY = "module." + ID + ".enabled";
   const STYLE_ID = "ytmh-legacy-upload-icon-style";
-  const CSS_TEMPLATE = "\t\t#end ytd-button-renderer:first-child button {\n\t\t\tbackground: none;\n\t\t\tpadding: 0;\n\t\t}\n\t\t#end ytd-button-renderer:first-child span[role=\"text\"] {\n\t\t\tdisplay: none;\n\t\t}\n\t\t#end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD__') !important;\n\t\t\tfilter: contrast(0.25);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\tytd-masthead[dark] #end ytd-button-renderer:first-child .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD_DARK__') !important;\n\t\t\tfilter: contrast(1);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\t`";
+  // The first topbar renderer is not necessarily Create (signed-out sign-in,
+  // notifications and recycled controls can occupy that position). Match
+  // only the known action's accessible name and leave unknown controls alone.
+  const CREATE_LABELS = ["Create", "Upload", "Upload video", "Oluştur", "OLUŞTUR",
+    "Yükle", "YÜKLE", "Video yükle", "VİDEO YÜKLE"];
+  const ARIA_LABELS = CREATE_LABELS.map(label => `[aria-label="${label}" i]`).join(",");
+  const TITLE_LABELS = CREATE_LABELS.map(label => `[title="${label}" i]`).join(",");
+  const CREATE_BUTTON = `#end ytd-button-renderer button:is(${ARIA_LABELS},:is(:not([aria-label]),[aria-label=""]):is(${TITLE_LABELS}))`;
+  const CSS_TEMPLATE = "\t\t__CREATE_BUTTON__ {\n\t\t\tbackground: none;\n\t\t\tpadding: 0;\n\t\t}\n\t\t__CREATE_BUTTON__ span[role=\"text\"] {\n\t\t\tdisplay: none;\n\t\t}\n\t\t__CREATE_BUTTON__ .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD__') !important;\n\t\t\tfilter: contrast(0.25);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\tytd-masthead[dark] __CREATE_BUTTON__ .ytSpecButtonShapeNextIcon {\n\t\t\tcontent: url('__OLD_UPLOAD_DARK__') !important;\n\t\t\tfilter: contrast(1);\n\t\t\theight: 20px;\n\t\t\twidth: 17px;\n\t\t}\n\t\t`";
   const HOST_SELECTOR = "ytd-masthead, ytd-app";
   function createModule(storage) {
     let enabled = false;
@@ -15,6 +23,7 @@
       return api.runtime.getURL("src/vendor/youtube-redux/images/" + path);
     }
     function cssText() { return CSS_TEMPLATE
+      .replaceAll("__CREATE_BUTTON__", CREATE_BUTTON)
       .replace("__OLD_UPLOAD__", getRuntimeURL("old-upload.svg"))
       .replace("__OLD_UPLOAD_DARK__", getRuntimeURL("old-upload-dark.svg"));
     }

@@ -1,0 +1,57 @@
+name: Native Chromium install and upgrade
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/native-chromium-install.yml'
+      - 'tests/live/chromium-install-upgrade.mjs'
+      - 'tests/live/chromium-candidate-version.mjs'
+      - 'tests/chromium-native-version-policy.test.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-chromium-install-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: efem360/YouTube-Master-Hub
+          ref: 8a85d826314024eba1aebbb84b1bc72887e8658bda7e116df7fb4e6e89e9f300
+          path: .prior-0.1.1
+          persist-credentials: false
+      - name: Download checksum-pinned published 0.1.2 Chrome ZIP
+        run: |
+          curl --fail --location --silent --show-error --max-time 60 \
+            https://github.com/efem360/YouTube-Master-Hub/releases/download/v0.1.2/youtube-master-hub-chrome-0.1.2.zip \
+            --output .prior-0.1.2.zip
+          echo "5fe6eb6b914cf6254042f1e03f2f3c29a8fab55605e4c5001f9dd26237a32d26  .prior-0.1.2.zip" | sha256sum -c -
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build current Chrome package
+        run: npm run build:chrome
+      - name: Install pinned full Chrome for Testing
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.66.1
+          npx --no-install playwright install --with-deps chromium
+      - name: Verify exact prior package reconstruction and native extension lifecycle
+        run: node tests/live/chromium-install-upgrade.mjs
+      - name: Upload results even on failure
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: native-chromium-install-${{ github.sha }}
+          path: artifacts/native-chromium-install.json
+          if-no-files-found: warn
+          retention-days: 7

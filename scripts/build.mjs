@@ -23,6 +23,8 @@ if (!/^\d+\.\d+\.\d+(?:\.\d+)?$/.test(extensionVersion)) {
   throw new Error(`Invalid extension version derived from package.json: ${extensionVersion}`);
 }
 manifest.version = extensionVersion;
+if (target === "chrome" && packageJson.version !== extensionVersion) manifest.version_name = packageJson.version;
+else delete manifest.version_name;
 
 await rm(outDir, { recursive: true, force: true });
 await mkdir(outDir, { recursive: true });
