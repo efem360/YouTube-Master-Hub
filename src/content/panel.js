@@ -486,6 +486,9 @@
       try {
         if (typeof storage?.getAll !== "function") throw new Error("Ayar deposu dışa aktarmayı desteklemiyor.");
         const settings = await storage.getAll();
+        // Preference ownership describes this browser's original cookie, not
+        // portable configuration. Do not export it to another profile.
+        for (const key of globalThis.YTMH.youtubePreferenceOwnershipKeys || []) delete settings[key];
         const backup = { format: "youtube-master-hub-settings", schemaVersion: 1, appVersion: version, exportedAt: new Date().toISOString(), settings };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
         const url = URL.createObjectURL(blob);
@@ -521,6 +524,12 @@
         if (!window.confirm("Mevcut tüm Master Hub ayarları içe aktarılan dosyayla değiştirilecek. Dosyada ortak API anahtarı ve abonelik verileri bulunabilir. Devam edilsin mi?")) return;
         if (typeof storage?.replaceAll !== "function") throw new Error("Ayar deposu içe aktarmayı desteklemiyor.");
         const replacement = { ...importedSettings };
+        // Keep this profile's rollback state, never accept it from a backup.
+        for (const key of globalThis.YTMH.youtubePreferenceOwnershipKeys || []) {
+          delete replacement[key];
+          const current = await storage.get(key, null);
+          if (current !== null) replacement[key] = current;
+        }
         delete replacement["panel.settingsSourceVersion"];
         delete replacement["panel.importBadgePending"];
         delete replacement["panel.importBadgeOpened"];

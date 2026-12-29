@@ -56,6 +56,7 @@
         "src/modules/compact-watch-layout.js",
         "src/modules/rainbow-theme.js",
         "src/modules/disable-picture-in-picture.js",
+        "src/shared/youtube-preferences.js",
         "src/modules/youtube-language.js",
         "src/modules/youtube-region.js",
         "src/modules/hide-join-button.js",

@@ -29,7 +29,7 @@
 | Viewer Mode | Direct YouTube Studio links and navigation rows that gain their labels after rendering are hidden. Reusing a row for ordinary navigation or disabling the module restores its visibility. Verified in Chromium. |
 | Language and country | A local Chromium page verified that changing and restoring each preference preserved the unrelated PREF cookie field and URL parameter across reloads. Live application by YouTube remains open. |
 
-The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
+The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and controlled language/region panel operations in Chromium and Firefox browser engines (mock extension storage API); independent rollback, reload, and preservation of later native PREF changes. This does not establish live server or signed-in behavior.
 
 The last code revision checked was `b67c532`. All 271 automated tests passed, both extension packages built, and GitHub CI passed. The Cloud YouTube connection still returned HTTP 403 on December 29, 2026. The first pending live check is picture-in-picture before enabling the module, after enabling it, during video navigation, and after disabling it. The rest of the checklist remains open. [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
