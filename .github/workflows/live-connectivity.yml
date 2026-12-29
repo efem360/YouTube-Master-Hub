@@ -1,0 +1,23 @@
+name: YouTube live connectivity probe
+on:
+  push:
+    branches: [test/ytmh-live-connectivity]
+permissions:
+  contents: read
+jobs:
+  youtube:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify access to public YouTube routes
+        run: |
+          curl -sSL --max-time 20 -o /tmp/ytmh-home.html -w 'Home HTTP %{http_code}\n' https://www.youtube.com/
+          curl -sSL --max-time 20 -o /tmp/ytmh-watch.html -w 'Watch HTTP %{http_code}\n' 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
+          curl -sSL --max-time 20 -o /tmp/ytmh-shorts.html -w 'Shorts HTTP %{http_code}\n' https://www.youtube.com/shorts/
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          for route in ('home', 'watch', 'shorts'):
+              body = Path(f'/tmp/ytmh-{route}.html').read_text(errors='replace')
+              title = re.search(r'<title>(.*?)</title>', body, re.I | re.S)
+              print(f'{route}: player={"ytInitialPlayerResponse" in body}, page={"ytInitialData" in body}, title={title[1][:100] if title else ""}')
+          PY
