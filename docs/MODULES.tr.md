@@ -31,6 +31,8 @@ Yerelde ayrıca Katıl, sesli arama, beğenmeme, indirme ve topluluk gönderisi 
 
 Son doğrulanan kod sürümü `b67c532`. 271 otomatik test geçti, iki eklenti paketi derlendi ve GitHub doğrulaması başarılı oldu. 29 Aralık 2026'da Cloud’dan YouTube bağlantısı yine HTTP 403 döndürdü. Sıradaki ilk canlı kontrol, resim içinde resmin modülü açmadan önce, açtıktan sonra, başka videoya geçildiğinde ve modül kapatıldığında sınanması. Kalan maddeler takip listesinde açık. [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
+Cloud ağ ilkesi zaten kısıtlamasız görünüyor. Buna rağmen çıkış proxy’si masaüstü ve mobil YouTube için bağlantı tünelini kurarken, YouTube’dan HTTP yanıtı gelmeden önce 403 döndürdü. Aynı ortamda GitHub HTTP 200 döndürdü. `ead2a54` sürümünün otomatik testleri GitHub’da geçti. Canlı kontroller için YouTube’a erişebilen bir tarayıcı ortamı gerekiyor. [GitHub doğrulaması](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52415560900)
+
 ## Eski YouTube Arayüzü — güncel temel (dev.57)
 
 - Modül varsayılan olarak kapalı kalır. Yeni kurulumlarda otomatik onay ve ana sayfa oynatma listesi sıralaması da kapalıdır; daha önce kaydedilmiş tercihler korunur.
