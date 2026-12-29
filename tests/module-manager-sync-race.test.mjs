@@ -104,3 +104,33 @@ test("failed persistence or lifecycle clears pending state and allows a later re
   assert.equal(manager.isEnabled("fixture"),true);
   assert.equal(values[key],true);
 });
+
+test("bulk backup import enables parent before child regardless of file key order", async () => {
+  const values={}, order=[];
+  const parent={id:"parent",async start(){order.push("parent")},stop(){}};
+  const child={id:"child",requiresModule:"parent",async start(){order.push("child")},stop(){}};
+  const storage={async get(k,fallback){return k in values?values[k]:fallback},async set(k,v){values[k]=v}};
+  const manager=new Manager([parent,child],storage);
+  await manager.restore();
+  values["module.child.enabled"]=true;
+  values["module.parent.enabled"]=true;
+  await manager.syncExternalChanges({"module.child.enabled":{newValue:true},"module.parent.enabled":{newValue:true}});
+  assert.deepEqual(order,["parent","child"]);
+  assert.equal(manager.isEnabled("parent"),true);
+  assert.equal(manager.isEnabled("child"),true);
+});
+
+test("bulk backup import updates prerequisite data before starting dependent", async () => {
+  const values={"module.parent.enabled":true},order=[];
+  let ready=false;
+  const parent={id:"parent",storageKeys:["records"],start(){},stop(){},async onStorageChange(){ready=true;order.push("records")}};
+  const child={id:"child",requiresModule:"parent",canEnable:()=>ready,start(){order.push("child")},stop(){}};
+  const storage={async get(k,fallback){return k in values?values[k]:fallback},async set(k,v){values[k]=v}};
+  const manager=new Manager([parent,child],storage);
+  await manager.restore();
+  values["module.child.enabled"]=true;
+  values.records=["one"];
+  await manager.syncExternalChanges({"module.child.enabled":{newValue:true},records:{newValue:["one"]}});
+  assert.deepEqual(order,["records","child"]);
+  assert.equal(manager.isEnabled("child"),true);
+});

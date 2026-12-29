@@ -189,12 +189,8 @@
 
     async applyExternalChanges(changes) {
       const entries = Object.entries(changes || {});
-      for (const [key, change] of entries) {
-        const match = key.match(/^module\.(.+)\.enabled$/);
-        if (!match) continue;
-        const id = match[1];
-        const module = this.modules.get(id);
-        if (!module) continue;
+      const deferred = [];
+      const reconcile = async (key, id, module) => {
         // Do not discard a newer cross-tab change during a pending local or
         // external transition. Wait, then reconcile the actual persisted value
         // instead of replaying an older event payload.
@@ -204,6 +200,17 @@
           try { await this.setEnabled(id, next, { persist: false }); }
           catch (error) { console.error("[YTMH] external module state sync failed:", id, error); }
         }
+      };
+      for (const [key] of entries) {
+        const match = key.match(/^module\.(.+)\.enabled$/);
+        if (!match) continue;
+        const id = match[1];
+        const module = this.modules.get(id);
+        if (!module) continue;
+        // Backup objects can list children before their prerequisites. Reconcile
+        // dependents only after main modules and their imported data are ready.
+        if (module.requiresModule) deferred.push([key, id, module]);
+        else await reconcile(key, id, module);
       }
 
       const changedKeys = new Set(entries.map(([key]) => key));
@@ -240,6 +247,7 @@
           console.warn("[YTMH] module settings sync failed:", module.id, error);
         }
       }
+      for (const [key, id, module] of deferred) await reconcile(key, id, module);
     }
 
     async configure(id, key, value) {
