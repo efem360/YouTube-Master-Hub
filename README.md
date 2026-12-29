@@ -10,7 +10,7 @@
 
 **Personalize your YouTube experience from one modular control panel.**
 
-[![Version](https://img.shields.io/badge/Version-0.1.2-E11D48?style=for-the-badge)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.1.3-E11D48?style=for-the-badge)](./CHANGELOG.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
@@ -38,7 +38,7 @@
 ---
 
 > [!IMPORTANT]
-> Source package: `0.1.2` maintenance evaluation release (409 automated tests and both builds passed). Verification through [PR #58](https://github.com/efem360/YouTube-Master-Hub/pull/58) passed 398 tests and Chrome/Firefox builds; live acceptance remains tracked in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29). Store publication is a separate step.
+> Source package: `0.1.3` maintenance evaluation candidate. Installation, upgrade and publication evidence is recorded in the release and issue notes. Controlled regression and live acceptance records are tracked separately in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
 
 ## Overview
 
@@ -74,8 +74,8 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 |---|---|
 | Firefox Add-ons | [Install from Mozilla](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
-| Source manifest version | 0.1.2 |
-| Source package | 0.1.2 |
+| Source manifest version | 0.1.3 |
+| Source package | 0.1.3 |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
 

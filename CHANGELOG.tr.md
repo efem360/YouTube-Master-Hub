@@ -1,8 +1,11 @@
-## Yayınlanmadı — 0.1.2 sonrası regresyonlar
+## 0.1.3 — Bakım değerlendirme adayı
 
-- DeArrow başlık, küçük resim ve özgün görünüm düğmesini en yakın video kartına bağlar; ayrılan kartlar yerel durumuna döner ve yeni yerel görseli değiştirmez.
-- Shorts otomatik geçiş, kullanıcı geri sardığında bekleyen geçişi iptal eder ve ilerlemeden önce güncel konumu doğrular.
-- Kontrollü yerel düzenek ve birebir yeniden oluşturulan 0.1.1 paketini kullanan gerçek Chromium kurulumu ve aynı profil yükseltme denetimi eklendi. Chrome Web Store veya canlı YouTube kabulü değildir.
+- DeArrow başlık, küçük resim ve özgün görünüm düğmesini en yakın uygun video kartına bağlar. Durdurulan veya ayrılan kartlar kendisine ait görselleri temizler ve sonradan gelen yerel görseli ezmeden özgün duruma döner.
+- Shorts otomatik geçiş, geri sarma sonrasında bekleyen gezinmeyi iptal eder ve ilerlemeden hemen önce medya konumunu doğrular.
+- Ctrl+Alt+Y odaklanmış paneli açıp kapatır; sayfanın düzenlenebilir alanlarına ve normal yazı girişine müdahale etmez.
+- Kontrollü yerel düzenek ve sabitlenmiş 0.1.1 paketinin yeniden oluşturulmasıyla gerçek Chromium kurulumu ve aynı profil yükseltme denetimi eklendi. Aynı profil yükseltmesi için yayımlanan 0.1.2 Chrome ZIP dosyası da sağlama toplamıyla doğrulanır.
+
+Doğrulama: birleşik 0.1.3 adayında 415 otomatik test ve iki tarayıcı derlemesi başarılıdır; Chromium ve Firefox kontrollü doğal regresyonları sınandı. Gerçek Chrome kurulumu ve yükseltme kanıtı yayın öncesinde ayrıca kaydedilir. Canlı oynatma, hesaba bağlı işlemler ve karşılaştırmalı CPU/fan profili [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamında açık kalmaktadır.
 
 ## 0.1.2 — Bakım güncellemesi
 

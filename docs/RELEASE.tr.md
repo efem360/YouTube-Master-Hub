@@ -1,6 +1,6 @@
 # Sürümleme ve Yayın Süreci
 
-> **0.1.2 bakım paketi:** PR #58 sonrasında `main` / `da51ce4` üzerinden yayın hazırlığı. [Main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52550648177) 398 testi ve iki derlemeyi geçti. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kaydında 34 canlı kabul kontrolü açıktır; temiz yükseltme, kalan canlı oynatma/hesap kontrolleri ve karşılaştırmalı performans ölçümü tamamlanmış gibi sunulamaz.
+> **0.1.3 bakım değerlendirme adayı:** 0.1.2 sonrası kontrollü regresyon düzeltmeleri. Adayın gerçek Chrome denetimi, paketleme ve kurulum kontrolleri yapılmalıdır; yayımlanmış 0.1.2 paketinden aynı profil yükseltmesi kaydedilene kadar açıktır. 0.1.2 yayınına/etiketine dokunulmaz. Tam canlı oynatma, hesap kontrolleri ve karşılaştırmalı performans [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamında izlenir.
 
 ## Tekrarlanabilir bakım paketi derlemesi
 
@@ -11,12 +11,12 @@ npm run check
 npm test
 npm run build:chrome
 npm run build:firefox
-(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.2-chrome.zip .)
-(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.2-firefox.zip .)
-sha256sum YouTube-Master-Hub-0.1.2-*.zip
+(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.3-chrome.zip .)
+(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.3-firefox.zip .)
+sha256sum YouTube-Master-Hub-0.1.3-*.zip
 ```
 
-Yayın commit'i etiketlendikten sonra aynı sürümün inceleme kaynak arşivini oluştur: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.2/ -o YouTube-Master-Hub-0.1.2-source.zip v0.1.2`. Okunabilir kaynak, manifestler, derleme betiği ve bu talimatlar arşivde bulunur. Firefox paketinin kökünde `manifest.json`, kaynak arşivinde ise depo kaynak ağacı bulunur. AMO kaynak istediğinde Firefox eklenti paketini ve kaynak arşivini ayrı gönder. [Mozilla kaynak gönderim talimatları](https://extensionworkshop.com/documentation/publish/source-code-submission/). Doğrulanmamış veya farklı derlenmiş paketi etiketleme, yayınlama ya da gönderme.
+Yayın commit'i etiketlendikten sonra aynı sürümün inceleme kaynak arşivini oluştur: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.3/ -o YouTube-Master-Hub-0.1.3-source.zip v0.1.3`. Okunabilir kaynak, manifestler, derleme betiği ve bu talimatlar arşivde bulunur. Firefox paketinin kökünde `manifest.json`, kaynak arşivinde ise depo kaynak ağacı bulunur. AMO kaynak istediğinde Firefox eklenti paketini ve kaynak arşivini ayrı gönder. [Mozilla kaynak gönderim talimatları](https://extensionworkshop.com/documentation/publish/source-code-submission/). Doğrulanmamış veya farklı derlenmiş paketi etiketleme, yayınlama ya da gönderme.
 
 Sayısal mağaza sürümü aşağıdaki canlı kabul kapılarını kaldırmaz. Proje sahibinin talep ettiği bakım yayınının sınırları açıkça kaydedilir.
 

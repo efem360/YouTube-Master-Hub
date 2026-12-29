@@ -1,8 +1,11 @@
-## Unreleased — post-0.1.2 regressions
+## 0.1.3 — Maintenance evaluation candidate
 
-- DeArrow now assigns title, thumbnail and original-view controls to the nearest recognized video card; detached cards immediately release owned images and recover their native state without altering a later native image.
-- Shorts auto-skip cancels delayed navigation when the viewer rewinds and verifies the current media position immediately before advancing.
-- Added a native Chromium unpacked install and same-profile upgrade gate using a controlled local fixture and a pinned, reconstructed 0.1.1 package. This is not a Chrome Web Store or live YouTube acceptance test.
+- DeArrow keeps title, thumbnail and original-view controls scoped to the nearest eligible video card. Stopped or detached cards release owned images and restore native state without overwriting later native images.
+- Shorts auto-skip cancels pending navigation after rewinding and checks the current media position immediately before advancing.
+- Ctrl+Alt+Y opens and closes the focused panel without swallowing ordinary text input; editable website controls are not interrupted.
+- Added a native Chromium unpacked-install and same-profile upgrade gate with a controlled local fixture and a pinned reconstruction of the 0.1.1 package. The gate also verifies the checksum-pinned published 0.1.2 Chrome ZIP before testing the same-profile upgrade.
+
+Verification: the integrated 0.1.3 candidate passed 415 automated tests and both browser builds, with native controlled Chromium and Firefox regression checks. Native Chrome installation and upgrade evidence is recorded separately before publication. Live playback, account-dependent operations and comparative CPU/fan profiling remain open in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
 
 ## 0.1.2 — Maintenance update
 

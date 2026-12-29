@@ -1,6 +1,6 @@
 # Versioning and Release Process
 
-> **0.1.2 maintenance package:** release preparation from `main` at `da51ce4` (PR #58). [Main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52550648177) passed 398 tests and both builds. The live checklist [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) retains 34 open checks; clean upgrade, remaining live playback/account checks and comparative performance profiling must not be described as complete.
+> **0.1.3 maintenance evaluation candidate:** post-0.1.2 controlled regression fixes. The exact candidate must pass its own native Chrome gate and package/install checks; same-profile upgrade from the published 0.1.2 package remains pending until recorded. The 0.1.2 release/tag must not be changed. Full live playback, account checks and comparative performance remain tracked in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
 
 ## Reproducible maintenance-package build
 
@@ -11,12 +11,12 @@ npm run check
 npm test
 npm run build:chrome
 npm run build:firefox
-(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.2-chrome.zip .)
-(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.2-firefox.zip .)
-sha256sum YouTube-Master-Hub-0.1.2-*.zip
+(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.3-chrome.zip .)
+(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.3-firefox.zip .)
+sha256sum YouTube-Master-Hub-0.1.3-*.zip
 ```
 
-After the release commit is tagged, make the review source archive from that exact revision: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.2/ -o YouTube-Master-Hub-0.1.2-source.zip v0.1.2`. It contains the readable source, manifests, build script and these instructions. The Firefox package has `manifest.json` at its archive root, whereas the source archive has the repository source tree. Submit the Firefox extension package and source archive separately if AMO requests source. See [Mozilla's source submission instructions](https://extensionworkshop.com/documentation/publish/source-code-submission/). Do not tag, publish or submit an unverified or differently built package.
+After the release commit is tagged, make the review source archive from that exact revision: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.3/ -o YouTube-Master-Hub-0.1.3-source.zip v0.1.3`. It contains the readable source, manifests, build script and these instructions. The Firefox package has `manifest.json` at its archive root, whereas the source archive has the repository source tree. Submit the Firefox extension package and source archive separately if AMO requests source. See [Mozilla's source submission instructions](https://extensionworkshop.com/documentation/publish/source-code-submission/). Do not tag, publish or submit an unverified or differently built package.
 
 A numeric store version does not waive the remaining live acceptance gates below. Record any owner-directed maintenance release with its limitations explicitly.
 

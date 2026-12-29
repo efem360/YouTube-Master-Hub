@@ -1,6 +1,6 @@
 # Güvenlik Politikası
 
-> **Güncel kaynak:** güvenlik düzeltmeleri `main` dalında izlenir. 0.1.2 bakım paketi hazırlığı ve açık canlı kabul maddeleri [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ile [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içinde kayıtlıdır.
+> **Güncel kaynak:** güvenlik düzeltmeleri `main` dalında izlenir. 0.1.3 bakım adayı hazırlığı ve açık canlı kabul maddeleri [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ile [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içinde kayıtlıdır.
 
 
 ## Desteklenen sürümler

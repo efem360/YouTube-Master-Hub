@@ -13,10 +13,15 @@ import path from "node:path";
 const PRIOR_SOURCE_TREE = "8a85d826314024eba1aebbb84b1bc72887e8658bda7e116df7fb4e6e89e9f300";
 const PRIOR_PACKAGE_TREE = "6bfc0a322b72c052971025962b4f3c8c73fef0e132e2c91340b102bdc002c7f0";
 const PRIOR_VERSION = "0.1.1";
+const RELEASED_012_REVISION = "88bc54c9104e2e103189f3688120a742114fce44a03dac591d2c67045cc0b582";
+const RELEASED_012_ZIP = "5fe6eb6b914cf6254042f1e03f2f3c29a8fab55605e4c5001f9dd26237a32d26";
+const RELEASED_012_TREE = "d6e1183d1bb6eb2604bc1bbb197c5f0fcd95d689aa1aa6bb2488b58f985ef9ac";
+const RELEASED_012_VERSION = "0.1.2";
 const fixtureURL = "https://www.youtube.com/";
 const artifact = path.resolve("artifacts/native-chromium-install.json");
 const prepareOnly = process.argv.includes("--prepare-only");
 const priorSource = path.resolve(process.env.YTMH_PRIOR_SOURCE || ".prior-0.1.1");
+const released012Zip = path.resolve(process.env.YTMH_RELEASED_012_ZIP || ".prior-0.1.2.zip");
 const candidate = path.resolve(process.env.YTMH_CHROME_PACKAGE || "dist/chrome");
 const work = await mkdtemp(path.join(os.tmpdir(), "ytmh-native-chromium-"));
 const installedPath = path.join(work, "extension");
@@ -26,6 +31,9 @@ const report = {
   priorSourceRevision: PRIOR_SOURCE_TREE,
   priorPackageTree: null,
   priorVersion: PRIOR_VERSION,
+  released012SourceRevision: RELEASED_012_REVISION,
+  released012ArchiveSha256: null,
+  released012PackageTree: null,
   candidateVersion: null,
   candidatePackageTree: null,
   chromium: null,
@@ -86,6 +94,22 @@ async function buildPrevious() {
   return output;
 }
 
+async function extractReleased012() {
+  // Use the actual published release ZIP, not a simulated historical package.
+  // Verify the archive before extraction and then verify all extracted files.
+  const archiveSha256 = createHash("sha256").update(await readFile(released012Zip)).digest("hex");
+  assert.equal(archiveSha256, RELEASED_012_ZIP, "Released 0.1.2 archive checksum");
+  report.released012ArchiveSha256 = archiveSha256;
+  const output = path.join(work, "released-012");
+  await mkdir(output, { recursive: true });
+  execFileSync("unzip", ["-q", released012Zip, "-d", output], { stdio: "inherit" });
+  const digest = await fileTreeDigest(output);
+  assert.deepEqual(digest, { files: 112, sha256: RELEASED_012_TREE }, "Released 0.1.2 extracted package checksum");
+  report.released012PackageTree = digest;
+  record("PASS", "published 0.1.2 archive and extracted contents", { archiveSha256, ...digest });
+  return output;
+}
+
 async function manifest(directory) {
   return JSON.parse(await readFile(path.join(directory, "manifest.json"), "utf8"));
 }
@@ -104,7 +128,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><title>YTMH contr
 <ytd-video-renderer id="video">Local synthetic normal card</ytd-video-renderer>
 </ytd-rich-section-renderer></div></body></html>`;
 
-async function waitFor(fn, predicate, timeout = 12000) {
+async function waitFor(fn, predicate, timeout = 12000, stage = "state") {
   const end = Date.now() + timeout;
   let value;
   do {
@@ -112,7 +136,7 @@ async function waitFor(fn, predicate, timeout = 12000) {
     if (predicate(value)) return value;
     await new Promise(resolve => setTimeout(resolve, 100));
   } while (Date.now() < end);
-  throw new Error("Timed out waiting for expected state: " + JSON.stringify(value));
+  throw new Error("Timed out waiting for " + stage + ": " + JSON.stringify(value));
 }
 
 async function replaceInstalled(directory) {
@@ -177,7 +201,7 @@ async function panel(run) {
   return state;
 }
 
-async function openFixture(run, hidden, adDefault) {
+async function openFixture(run, hidden, adDefault, closeMethod = "shortcut") {
   const response = await run.page.goto(fixtureURL, { waitUntil: "domcontentloaded", timeout: 15000 });
   assert.equal(response.status(), 200);
   assert.equal(await run.page.title(), "YTMH controlled fixture");
@@ -186,10 +210,24 @@ async function openFixture(run, hidden, adDefault) {
   assert.equal((await state()).visible, false);
   // Exercise the actual user's documented panel shortcut, without relying on
   // shadow-root internals. Browser action state is queried from the extension.
+  const focus = () => run.page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName || null);
+  console.log("shortcut before open", run.native.version, await focus());
   await run.page.keyboard.press("Control+Alt+KeyY");
-  await waitFor(state, value => value?.visible === true);
-  await run.page.keyboard.press("Control+Alt+KeyY");
-  await waitFor(state, value => value?.visible === false);
+  await waitFor(state, value => value?.visible === true, 12000, "keyboard shortcut open");
+  console.log("shortcut after open", run.native.version, await focus());
+  if (closeMethod === "Escape") {
+    // Released 0.1.2 auto-focuses the panel but has the known focused shortcut
+    // closure defect. Exercise its actual Escape close path for seeding only;
+    // never report its second shortcut as passed.
+    assert.equal(run.native.version, RELEASED_012_VERSION);
+    console.log("known 0.1.2 focused-shortcut defect: close with Escape for upgrade seeding; second shortcut NOT_RUN");
+    await run.page.keyboard.press("Escape");
+    await waitFor(state, value => value?.visible === false, 12000, "0.1.2 Escape close while panel focused");
+  } else {
+    await run.page.keyboard.press("Control+Alt+KeyY");
+    await waitFor(state, value => value?.visible === false, 12000, "keyboard shortcut close while panel focused");
+  }
+  console.log("after close", run.native.version, closeMethod, await focus());
   const dom = await run.page.evaluate(() => ({
     panel: !!document.querySelector("#ytmh-panel-host"),
     post: getComputedStyle(document.querySelector("#post")).display,
@@ -204,7 +242,7 @@ async function openFixture(run, hidden, adDefault) {
   assert.equal(dom.shortsStyle, false);
   const storage = await readPreferences(run);
   assert.equal(storage[moduleKeys[1]], adDefault);
-  return { dom, storage };
+  return { dom, storage, panelCloseMethod: closeMethod, focusedShortcutClose: closeMethod === "shortcut" ? "PASS" : "NOT_RUN_KNOWN_0.1.2_DEFECT" };
 }
 
 function assertSeed(storage, hidden = true) {
@@ -229,17 +267,22 @@ async function closeContext() {
 
 try {
   const previous = await buildPrevious();
+  const released012 = await extractReleased012();
   const oldManifest = await manifest(previous);
+  const released012Manifest = await manifest(released012);
   const nextManifest = await manifest(candidate);
   assert.equal(oldManifest.version, PRIOR_VERSION);
+  assert.equal(released012Manifest.version, RELEASED_012_VERSION);
   assert.match(nextManifest.version, /^\d+\.\d+\.\d+$/);
   const compare = (a, b) => {
     const x = a.split(".").map(Number), y = b.split(".").map(Number);
     for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
     return false;
   };
-  assert.ok(compare(nextManifest.version, oldManifest.version), "Candidate must have a newer numeric manifest version");
+  assert.ok(compare(nextManifest.version, oldManifest.version), "Candidate must have a newer numeric manifest version than 0.1.1");
+  assert.ok(compare(nextManifest.version, released012Manifest.version), "Candidate must have a newer numeric manifest version than released 0.1.2");
   assertNoPermissionExpansion(oldManifest, nextManifest);
+  assertNoPermissionExpansion(released012Manifest, nextManifest);
   report.candidateVersion = nextManifest.version;
   report.candidatePackageTree = await fileTreeDigest(candidate);
   record("PASS", "candidate manifest version and unchanged permission declarations", {
@@ -274,6 +317,29 @@ try {
     const off = await openFixture(run, false, false);
     assertSeed(off.storage, false);
     record("PASS", "upgraded module can be switched off and cleanup persists", off);
+    await closeContext();
+
+    const upgrade012Profile = path.join(work, "upgrade-012-profile");
+    await replaceInstalled(released012);
+    run = await launch(chromium, upgrade012Profile, RELEASED_012_VERSION, oldId);
+    const releasedClean = await openFixture(run, false, true, "Escape");
+    assertDefaults(releasedClean.storage);
+    record("PASS", "0.1.2 actual native install, panel opens and Escape closes; focused shortcut close NOT_RUN", { ...run.native, ...releasedClean });
+    await setPreferences(run, seed);
+    const releasedSeeded = await openFixture(run, true, false, "Escape");
+    assertSeed(releasedSeeded.storage);
+    record("PASS", "0.1.2 actual preferences persisted after reload, Escape closure", releasedSeeded);
+    await closeContext();
+
+    await replaceInstalled(candidate);
+    run = await launch(chromium, upgrade012Profile, nextManifest.version, oldId);
+    const upgraded012 = await openFixture(run, true, false);
+    assertSeed(upgraded012.storage);
+    record("PASS", "0.1.2 to newer native package same ID/profile, persistence and focused shortcut", { ...run.native, ...upgraded012 });
+    await setPreferences(run, { [moduleKeys[0]]: false });
+    const off012 = await openFixture(run, false, false);
+    assertSeed(off012.storage, false);
+    record("PASS", "0.1.2 to newer upgraded module disabled and restored", off012);
     await closeContext();
 
     const cleanProfile = path.join(work, "clean-profile");

@@ -10,7 +10,7 @@
 
 **YouTube deneyiminizi tek bir modüler kontrol panelinden kişiselleştirin.**
 
-[![Version](https://img.shields.io/badge/Version-0.1.2-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
+[![Version](https://img.shields.io/badge/Version-0.1.3-E11D48?style=for-the-badge)](./CHANGELOG.tr.md)
 [![License](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Install-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
@@ -38,7 +38,7 @@
 ---
 
 > [!IMPORTANT]
-> Kaynak paket: `0.1.2` bakım amaçlı değerlendirme sürümü (409 otomatik test ve iki derleme başarılı). [PR #58](https://github.com/efem360/YouTube-Master-Hub/pull/58) dahil doğrulamada 398 test ve Chrome/Firefox derlemeleri geçti; canlı kabul [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) üzerinden ayrıca izlenir. Mağaza yayını ayrı adımdır.
+> Kaynak paket: `0.1.3` bakım değerlendirme adayı. Kurulum, yükseltme ve yayın kanıtları sürüm ve issue kayıtlarında yer alır. Kontrollü regresyonlar ile canlı kabul kayıtları [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamında ayrı izlenir.
 
 ## Genel bakış
 
@@ -74,8 +74,8 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 |---|---|
 | Firefox Add-ons | [Mozilla mağazasından yükle](https://addons.mozilla.org/addon/youtube-master-hub/) |
 | GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
-| Kaynak manifest sürümü | 0.1.2 |
-| Kaynak paket | 0.1.2 |
+| Kaynak manifest sürümü | 0.1.3 |
+| Kaynak paket | 0.1.3 |
 | Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
 | Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
 
