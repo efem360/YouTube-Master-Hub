@@ -13,6 +13,8 @@ The extension uses the browser's local extension storage for preferences and fea
 - Locally generated random identifiers used by SponsorBlock and DeArrow contribution features.
 - Cached feature results and other operational state.
 
+If you enter the optional shared API key, it is stored in the browser extension’s local storage without additional encryption. A settings backup is saved as a local JSON file and can contain that key, local service identifiers, subscription data and other saved settings. Keep the file private; the project does not receive a copy. Only export or import files you trust.
+
 SponsorBlock and DeArrow each use a random service-specific identifier generated on the device. When a contribution or vote is submitted, the respective service receives that local pseudonymous identifier. The Public User ID shown in the panel is derived from the local identifier using SHA-256. These identifiers are not the user's name or email address, but can link contributions from the same installation.
 
 ## 2. Data sent to third-party services
