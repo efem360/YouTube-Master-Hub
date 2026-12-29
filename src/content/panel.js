@@ -1980,13 +1980,25 @@
       handleKeydown: event => {
         const target = shadow.activeElement;
         if (!target || target === host) return;
-        const forwarded = new KeyboardEvent("keydown", {
+        const keyboard = {
           key: event.key, code: event.code, location: event.location,
           ctrlKey: event.ctrlKey, shiftKey: event.shiftKey, altKey: event.altKey,
-          metaKey: event.metaKey, repeat: event.repeat, isComposing: event.isComposing,
-          bubbles: true, cancelable: true, composed: true
-        });
-        target.dispatchEvent(forwarded);
+          metaKey: event.metaKey, repeat: event.repeat, isComposing: event.isComposing
+        };
+        // Keep forwarded synthetic key events inside the shadow root.
+        // Composed events would also reach YouTube's document listeners.
+        const local = { bubbles: true, cancelable: true, composed: false };
+        let forwarded = new KeyboardEvent("keydown", { ...keyboard, ...local });
+        // Firefox can force KeyboardEvent.composed=true despite the init value.
+        // A plain Event with the properties consumed by our own controls keeps
+        // the event contained and still supports preventDefault().
+        if (forwarded.composed) {
+          forwarded = new Event("keydown", local);
+          for (const [key, value] of Object.entries(keyboard)) {
+            Object.defineProperty(forwarded, key, { value });
+          }
+        }
+        if (!target.dispatchEvent(forwarded)) event.preventDefault();
       },
       isVisible: () => !panel.hidden
     };

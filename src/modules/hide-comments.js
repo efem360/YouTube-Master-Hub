@@ -35,6 +35,9 @@
           root.classList.toggle("ytmh-" + area.value + "-" + mode, visibility[area.value] === mode && mode !== "normal");
         }
       }
+      // Comments-side uses explicit grid tracks. Notify after every class update
+      // so a removed area does not leave behind a reserved blank column.
+      document.dispatchEvent(new Event("ytmh-watch-layout-visibility-change"));
     }
 
     async function loadSettings() {
@@ -96,6 +99,8 @@
       for (const area of AREAS) {
         for (const mode of MODES) document.documentElement?.classList.remove("ytmh-" + area.value + "-" + mode);
       }
+      // Also restore the other layout's grid tracks when this module is disabled.
+      document.dispatchEvent(new Event("ytmh-watch-layout-visibility-change"));
     }
 
     const module = {
