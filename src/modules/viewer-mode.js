@@ -33,8 +33,17 @@
       const isRow = target.matches(rows);
       const label = [target.getAttribute("aria-label"), target.getAttribute("title"), target.textContent]
         .filter(Boolean).join(" ");
+      const links = isRow ? [...(target.hasAttribute("href") ? [target] : []), ...target.querySelectorAll("a[href]")] : [];
+      // A creator-looking channel name (e.g. "Studio Ghibli") is not a
+      // creator control when the row has an explicit ordinary navigation link.
+      const hasOrdinaryDestination = links.some(link => {
+        const href = link.getAttribute("href")?.trim();
+        if (!href || href.startsWith("#") || isCreatorLink(link)) return false;
+        try { return /^https?:$/.test(new URL(href, location.href).protocol); }
+        catch { return false; }
+      });
       if (isCreatorLink(target) || (isRow &&
-          (blocked.test(label) || [...target.querySelectorAll("a[href]")].some(isCreatorLink)))) {
+          (links.some(isCreatorLink) || (!hasOrdinaryDestination && blocked.test(label))))) {
         target.classList.add("ytmh-viewer-hidden");
         marked.add(target);
       } else if (marked.delete(target)) {

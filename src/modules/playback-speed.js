@@ -16,9 +16,14 @@
     let mutationFrame = 0;
     let watchedVideo = null;
     let originalRate = null;
+    let appliedRate = null;
+    let control = null;
     let enabled = false;
 
-    const currentVideo = () => document.querySelector("#movie_player video, .html5-video-player video, video");
+    // Selector lists match document order, so a generic video selector can
+    // choose a preview that appears earlier than the actual watch player.
+    const currentPlayer = () => document.querySelector("#movie_player") || document.querySelector(".html5-video-player");
+    const currentVideo = () => currentPlayer()?.querySelector("video") || null;
 
     function injectStyle() {
       if (document.getElementById(STYLE_ID)) return;
@@ -47,11 +52,19 @@
     function releaseWatchedVideo() {
       if (!watchedVideo) return;
       watchedVideo.removeEventListener("ratechange", onRateChange);
-      if (watchedVideo.isConnected && watchedVideo.playbackRate === SPEEDS[index]) {
+      // Detached player nodes can be reused by the SPA. Restore the old
+      // rate before releasing them, without undoing a later user choice.
+      if (appliedRate !== null && watchedVideo.playbackRate === appliedRate) {
         watchedVideo.playbackRate = originalRate;
       }
       watchedVideo = null;
       originalRate = null;
+      appliedRate = null;
+    }
+
+    function writeSpeed(video, rate) {
+      video.playbackRate = rate;
+      if (video === watchedVideo) appliedRate = video.playbackRate;
     }
 
     function onRateChange(event) {
@@ -60,26 +73,28 @@
       setTimeout(() => {
         if (enabled && video === watchedVideo && video.isConnected &&
             video.playbackRate === 1 && index !== DEFAULT_INDEX) {
-          video.playbackRate = SPEEDS[index];
+          writeSpeed(video, SPEEDS[index]);
         }
       }, 200);
     }
 
     function watchVideo(video) {
-      if (!video || video === watchedVideo) return;
+      if (video === watchedVideo) return;
       releaseWatchedVideo();
+      if (!video) return;
       watchedVideo = video;
       originalRate = video.playbackRate;
       video.addEventListener("ratechange", onRateChange);
-      if (index !== DEFAULT_INDEX) video.playbackRate = SPEEDS[index];
+      if (index !== DEFAULT_INDEX) writeSpeed(video, SPEEDS[index]);
     }
 
     function applySpeed(nextIndex) {
+      if (!enabled) return;
       const video = currentVideo();
       // Release the previous video using the speed index that was applied to it.
-      if (video && video !== watchedVideo) watchVideo(video);
+      if (video !== watchedVideo) watchVideo(video);
       index = Math.max(0, Math.min(SPEEDS.length - 1, nextIndex));
-      if (video) video.playbackRate = SPEEDS[index];
+      if (video) writeSpeed(video, SPEEDS[index]);
       persistIndex();
       updateDisplay();
     }
@@ -119,29 +134,38 @@
       return wrapper;
     }
 
+    function removeControls() {
+      control?.remove();
+      control = null;
+      document.getElementById(CONTROL_ID)?.remove();
+    }
+
     function inject() {
-      if (!enabled || document.getElementById(CONTROL_ID)) return;
-      const controls = document.querySelector("#movie_player .ytp-right-controls, .html5-video-player .ytp-right-controls");
-      if (!controls) return;
-      controls.prepend(buildControls());
-      updateDisplay();
+      if (!enabled) return;
+      const player = currentPlayer();
+      const controls = player?.querySelector(".ytp-right-controls");
+      // Always track the actual player video, even before its controls render.
       watchVideo(currentVideo());
+      if (control?.parentElement === controls && control?.isConnected) return;
+      removeControls();
+      if (!controls) return;
+      control = buildControls();
+      controls.prepend(control);
+      updateDisplay();
     }
 
     function observePlayer() {
       if (observer) observer.disconnect();
       observer = null;
-      const player = document.querySelector("#movie_player, .html5-video-player, ytd-watch-flexy");
+      const player = currentPlayer() || document.querySelector("ytd-watch-flexy");
       observer = new MutationObserver(() => {
         if (mutationFrame) return;
         mutationFrame = requestAnimationFrame(() => {
           mutationFrame = 0;
           if (!enabled) return;
-          const nextPlayer = document.querySelector("#movie_player, .html5-video-player, ytd-watch-flexy");
+          const nextPlayer = currentPlayer() || document.querySelector("ytd-watch-flexy");
           if (nextPlayer !== player) observePlayer();
-          if (!nextPlayer) return;
           inject();
-          watchVideo(currentVideo());
         });
       });
       observer.observe(player || document.documentElement, { childList: true, subtree: true });
@@ -165,10 +189,9 @@
         clearTimeout(routeTimer);
         routeTimer = setTimeout(() => {
           if (!enabled) return;
-          document.getElementById(CONTROL_ID)?.remove();
+          removeControls();
           observePlayer();
           inject();
-          watchVideo(currentVideo());
         }, 450);
       };
       document.addEventListener("yt-navigate-finish", navigationHandler);
@@ -187,7 +210,7 @@
       if (mutationFrame) cancelAnimationFrame(mutationFrame);
       mutationFrame = 0;
       releaseWatchedVideo();
-      document.getElementById(CONTROL_ID)?.remove();
+      removeControls();
       document.getElementById(STYLE_ID)?.remove();
       index = DEFAULT_INDEX;
     }
@@ -205,10 +228,10 @@
         const video = currentVideo();
         // A cross-tab update can coincide with selecting a different video.
         // Restore the old video's rate before changing the effective index.
-        if (enabled && video && video !== watchedVideo) watchVideo(video);
+        if (enabled && video !== watchedVideo) watchVideo(video);
         index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
         updateDisplay();
-        if (enabled && video) video.playbackRate = SPEEDS[index];
+        if (enabled && video) writeSpeed(video, SPEEDS[index]);
       },
       description: "Video hızını 0.5x–5.0x arasında ayarlar.",
       details: "Videonun hızını 0,5x ile 5x arasında ayarlayabilirsin. Eksi ve artı düğmeleriyle hızı değiştir; ortadaki hıza dokunarak 1x'e dön. Seçtiğin hız sonraki videolarda da korunur.",

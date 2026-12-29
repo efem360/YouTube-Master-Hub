@@ -41,6 +41,11 @@ function fixture() {
       this.parentElement = null;
       mutations.push(parent);
     }
+    querySelector(selector) {
+      if (selector === "video") return this.find(element => element.tagName === "VIDEO");
+      if (selector === ".ytp-right-controls") return this.find(element => element.className === "ytp-right-controls");
+      throw new Error(`Unsupported player selector: ${selector}`);
+    }
     find(predicate) {
       if (predicate(this)) return this;
       for (const child of this.children) { const found = child.find(predicate); if (found) return found; }
@@ -62,9 +67,9 @@ function fixture() {
     createElement: tag => new Element(tag),
     getElementById: id => root.find(element => element.id === id),
     querySelector(selector) {
-      if (selector === "#movie_player, .html5-video-player, ytd-watch-flexy") return this.getElementById("movie_player");
-      if (selector === "#movie_player video, .html5-video-player video, video") return root.find(element => element.tagName === "VIDEO");
-      if (selector === "#movie_player .ytp-right-controls, .html5-video-player .ytp-right-controls") return root.find(element => element.className === "ytp-right-controls");
+      if (selector === "#movie_player") return this.getElementById("movie_player");
+      if (selector === ".html5-video-player") return root.find(element => element.className === "html5-video-player");
+      if (selector === "ytd-watch-flexy") return root.find(element => element.tagName === "YTD-WATCH-FLEXY");
       if (selector === "#ytmh-playback-speed [data-speed-value]") return this.getElementById("ytmh-playback-speed")?.find(element => element.dataset.speedValue);
       throw new Error(`Unsupported fixture selector: ${selector}`);
     },
@@ -139,3 +144,48 @@ for (const action of ["cross-tab", "local click"]) {
     assert.equal(next.playbackRate, 1);
   });
 }
+
+test("playback speed ignores an unrelated preview before the real player", async () => {
+  const f = fixture();
+  const preview = new f.Element("video");
+  f.container.prepend(preview);
+  f.initial.video.playbackRate = 1.25;
+  await f.module.start(); f.flushMutations();
+  assert.equal(preview.playbackRate, 1);
+  assert.equal(f.initial.video.playbackRate, 1.5);
+  await f.module.stop();
+  assert.equal(preview.playbackRate, 1);
+  assert.equal(f.initial.video.playbackRate, 1.25);
+});
+
+test("playback speed restores detached players and removes their controls before reuse", async () => {
+  const f = fixture();
+  f.initial.video.playbackRate = 1.25;
+  await f.module.start(); f.flushMutations();
+  assert.equal(f.initial.video.playbackRate, 1.5);
+  const oldControl = f.document.getElementById("ytmh-playback-speed");
+  f.initial.player.remove();
+  const next = f.makePlayer();
+  f.container.append(next.player); f.flushMutations();
+  assert.equal(f.initial.video.playbackRate, 1.25);
+  assert.equal(oldControl.parentElement, null);
+  assert.equal(next.video.playbackRate, 1.5);
+  const nextControl = f.document.getElementById("ytmh-playback-speed");
+  next.player.remove(); f.container.append(f.initial.player); f.flushMutations();
+  assert.equal(next.video.playbackRate, 1);
+  assert.equal(nextControl.parentElement, null);
+  assert.equal(f.initial.video.playbackRate, 1.5);
+  await f.module.stop();
+  assert.equal(f.initial.video.playbackRate, 1.25);
+  assert.equal(f.document.getElementById("ytmh-playback-speed"), null);
+});
+
+test("playback speed restores a vanished player even before a replacement renders", async () => {
+  const f = fixture();
+  f.initial.video.playbackRate = 1.25;
+  await f.module.start(); f.flushMutations();
+  f.initial.player.remove(); f.flushMutations();
+  assert.equal(f.initial.video.playbackRate, 1.25);
+  assert.equal(f.initial.controls.find(element => element.id === "ytmh-playback-speed"), null);
+  await f.module.stop();
+});
