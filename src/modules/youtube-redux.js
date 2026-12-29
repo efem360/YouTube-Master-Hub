@@ -2949,7 +2949,9 @@ function addCustomStyles() {
 		hideShorts: `
 		#endpoint[title="Shorts"],
 		ytd-search ytd-reel-shelf-renderer,
-		ytd-two-column-search-results-renderer grid-shelf-view-model,
+		ytd-search ytd-video-renderer:has(#thumbnail[href*="/shorts/"]),
+		ytd-search yt-shorts-lockup-view-model,
+		ytd-two-column-search-results-renderer grid-shelf-view-model:has(a[href*="/shorts/"]):not(:has(a[href*="/watch?"])),
 		#related ytd-reel-shelf-renderer,
 		[slot="extra-content"] ytd-reel-shelf-renderer {
 			display: none !important;
@@ -3954,25 +3956,6 @@ function updateLikesBar(likesCount, dislikesCount) {
 	likeBar.style.width = (likes / (likes + dislikes)) * 100 + '%';
 }
 
-function hideShortsInSearch() {
-	const searchContents = document.querySelector('#contents.ytd-section-list-renderer');
-	const observer = new MutationObserver(hideRows);
-	const observerOptions = {
-		childList: true,
-		subtree: true
-	};
-	observer.observe(searchContents, observerOptions);
-	hideRows();
-
-	function hideRows() {
-		const shorts = document.querySelectorAll('#thumbnail[href*="/shorts/"]');
-		for (const short of shorts) {
-			const parentRow = short.closest('ytd-video-renderer');
-			if (parentRow) parentRow.style.display = 'none';
-		}
-	}
-}
-
 function redirectShorts() {
 	const currentLocation = window.location.href;
 	const redirectLocation = currentLocation.replace('/shorts/', '/watch?v=');
@@ -3981,19 +3964,39 @@ function redirectShorts() {
 
 function adjustAmbient() {
 	if (cinematicsObserver) return;
-	let cinematics = document.querySelector('#cinematics');
-	const initialProperty = document.querySelector('html').style.getPropertyValue('--redux-spec-general-background-a') || "#181818";
-
-	cinematicsObserver = new MutationObserver(() => {
-		cinematics = document.querySelector('#cinematics');
-
-		if (cinematics.hasChildNodes()) {
-			document.querySelector('html[dark]').style.setProperty('--redux-spec-general-background-a', 'transparent');
-		} else {
-			document.querySelector('html[dark]').style.setProperty('--redux-spec-general-background-a', initialProperty);
+	const cinematics = document.querySelector('#cinematics');
+	const root = document.documentElement;
+	if (!cinematics || !root) return;
+	const property = '--redux-spec-general-background-a';
+	let previous = null;
+	const restore = () => {
+		if (!previous) return;
+		if (root.style.getPropertyValue(property) === 'transparent' && !root.style.getPropertyPriority(property)) {
+			if (previous.value) root.style.setProperty(property, previous.value, previous.priority);
+			else root.style.removeProperty(property);
 		}
+		previous = null;
+	};
+	const update = () => {
+		if (!root.hasAttribute('dark') || !cinematics.isConnected || !cinematics.hasChildNodes()) {
+			restore();
+			return;
+		}
+		if (root.style.getPropertyValue(property) !== 'transparent') {
+			previous = { value: root.style.getPropertyValue(property), priority: root.style.getPropertyPriority(property) };
+			root.style.setProperty(property, 'transparent');
+		}
+	};
+	const observer = new MutationObserver(update);
+	cinematicsObserver = observer;
+	observer.observe(cinematics, { childList: true });
+	observer.observe(root, { attributes: true, attributeFilter: ['dark'] });
+	intervalsArray.push(() => {
+		observer.disconnect();
+		if (cinematicsObserver === observer) cinematicsObserver = null;
+		restore();
 	});
-	cinematicsObserver.observe(cinematics, { childList: true });
+	update();
 }
 
 function main() {
@@ -4075,13 +4078,10 @@ function main() {
 	if (reduxSettings.autoExpandSidebarSections) {
 		waitForElement('#section-items > ytd-guide-collapsible-entry-renderer #expander-item', 10, expandSidebarSections);
 	}
-	if (reduxSettings.hideShorts && pageLocation === PAGE_LOCATION.SearchResults) {
-		waitForElement('#contents.ytd-section-list-renderer', 10, hideShortsInSearch);
-	}
 	if (reduxSettings.redirectShorts && pageLocation === PAGE_LOCATION.Shorts) {
 		redirectShorts();
 	}
-	if (!reduxSettings.ignoreAmbientAdjustment && getTheme() === THEME.Dark && pageLocation === PAGE_LOCATION.Video) {
+	if (!reduxSettings.ignoreAmbientAdjustment && pageLocation === PAGE_LOCATION.Video) {
 		waitForElement('#cinematics', 10, adjustAmbient);
 	}
 }
