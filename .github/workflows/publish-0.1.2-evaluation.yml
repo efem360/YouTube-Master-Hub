@@ -1,0 +1,56 @@
+name: Publish 0.1.2 evaluation packages
+on:
+  push:
+    branches: [release/publish-0.1.2-evaluation]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_COMMIT: 88bc54c9104e2e103189f3688120a742114fce44a03dac591d2c67045cc0b582
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify and publish exact release tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .github/release-0.1.2-notes.md "$RUNNER_TEMP/release-0.1.2-notes.md"
+          git checkout --detach "$RELEASE_COMMIT"
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" = "fc86751c61154ebc51b77a006ffc48fedb5c2ba2beaab5037c1b9e9e7c9dc386"
+          test "$(node -p 'require("./package.json").version')" = 0.1.2
+          npm run build
+          assets="$RUNNER_TEMP/ytmh-0.1.2-assets"
+          mkdir -p "$assets"
+          for browser in chrome firefox; do
+            package="$assets/youtube-master-hub-$browser-0.1.2.zip"
+            cmp LICENSE "dist/$browser/LICENSE"
+            cmp THIRD-PARTY-NOTICES.md "dist/$browser/THIRD-PARTY-NOTICES.md"
+            (cd "dist/$browser" && zip -qr "$package" .)
+            unzip -tq "$package"
+            test "$(unzip -p "$package" manifest.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')" = 0.1.2
+          done
+          git archive --format=zip --prefix=YouTube-Master-Hub-0.1.2/ -o "$assets/youtube-master-hub-source-0.1.2.zip" "$RELEASE_COMMIT"
+          unzip -tq "$assets/youtube-master-hub-source-0.1.2.zip"
+          src="$RUNNER_TEMP/verify-source"
+          mkdir -p "$src"
+          unzip -q "$assets/youtube-master-hub-source-0.1.2.zip" -d "$src"
+          (cd "$src/YouTube-Master-Hub-0.1.2" && npm run build:chrome && npm run build:firefox)
+          diff -qr "dist/chrome" "$src/YouTube-Master-Hub-0.1.2/dist/chrome"
+          diff -qr "dist/firefox" "$src/YouTube-Master-Hub-0.1.2/dist/firefox"
+          (
+            cd "$assets"
+            sha256sum -- *.zip > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+          gh release create v0.1.2 "$assets"/*.zip "$assets/SHA256SUMS.txt" --target "$RELEASE_COMMIT" \
+            --prerelease --title "YouTube Master Hub 0.1.2 — Evaluation release" --notes-file "$RUNNER_TEMP/release-0.1.2-notes.md"
+          gh release view v0.1.2 --json url,tagName,isPrerelease,isDraft,assets
