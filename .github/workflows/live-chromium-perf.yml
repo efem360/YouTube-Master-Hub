@@ -1,0 +1,37 @@
+name: Issue 29 live Chromium performance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/live-chromium-perf.yml'
+      - 'tests/live/chromium-perf.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue29-live-chromium-perf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm run build:chrome
+      - run: npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.66.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node tests/live/chromium-perf.mjs
+      - name: Upload A/B evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: issue29-chromium-perf-${{ github.sha }}
+          path: artifacts/issue29-live-chromium-perf.json
+          if-no-files-found: warn
+          retention-days: 7
