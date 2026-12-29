@@ -32,14 +32,24 @@
     return result;
   }
 
+  async function requestLocal(service, operation, localUserId) {
+    const api = globalThis.browser || globalThis.chrome;
+    const response = await api?.runtime?.sendMessage?.({
+      type: "YTMH_SERVICE_IDENTITY_LOCAL", service, operation, localUserId
+    });
+    if (response?.ok !== true || !VALID_LOCAL.test(response.localUserId || "")) {
+      throw new Error(response?.error || "Yerel kimlik kaydedilemedi.");
+    }
+    return response.localUserId;
+  }
+
   async function getLocal(storage, service) {
     const config = getService(service);
     if (localPromises.has(service)) return localPromises.get(service);
     const promise = (async () => {
       let value = await storage.get(config.local, "");
       if (typeof value !== "string" || !VALID_LOCAL.test(value)) {
-        value = generateLocalId();
-        await storage.set(config.local, value);
+        value = await requestLocal(service, "get");
       }
       cachedLocalValues.set(service, value);
       return value;
@@ -77,8 +87,7 @@
     if (!VALID_LOCAL.test(normalized)) {
       throw new Error("Yerel kimlik tam 36 karakter olmalı ve yalnızca harf/rakam içermelidir.");
     }
-    await storage.set(config.local, normalized);
-    await storage.set(config.public, null);
+    await requestLocal(service, "set", normalized);
     cachedLocalValues.set(service, normalized);
     localPromises.set(service, Promise.resolve(normalized));
     publicPromises.delete(service);

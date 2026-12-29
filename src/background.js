@@ -354,6 +354,53 @@
     }
   }
 
+  const localIdentityQueues = new Map();
+  const localIdentityServices = Object.freeze({
+    sponsorBlock: "identity.sponsorBlock",
+    deArrow: "identity.deArrow"
+  });
+
+  async function handleLocalIdentity(message, sender) {
+    const senderUrl = sender?.url || sender?.tab?.url || "";
+    if (!/^https:\/\/(?:www\.|m\.)?youtube\.com\//i.test(senderUrl)) {
+      return { ok: false, error: "Unauthorized request origin." };
+    }
+    const service = message?.service;
+    const operation = message?.operation;
+    if (!Object.hasOwn(localIdentityServices, service) || !["get", "set"].includes(operation)) {
+      return { ok: false, error: "Invalid identity operation." };
+    }
+    const valid = value => typeof value === "string" && /^[A-Za-z0-9]{36}$/.test(value);
+    if (operation === "set" && !valid(message.localUserId)) {
+      return { ok: false, error: "Invalid local identity." };
+    }
+    // Both Chrome's worker and Firefox's background script own this queue.
+    // Persist before responding so simultaneous cold tabs cannot invent IDs.
+    const prefix = localIdentityServices[service];
+    const key = prefix + ".localUserId";
+    const area = extensionApi.storage.local;
+    const previous = localIdentityQueues.get(service) || Promise.resolve();
+    const pending = previous.catch(() => {}).then(async () => {
+      let localUserId = message.localUserId;
+      if (operation === "get") {
+        localUserId = (await area.get(key))?.[key];
+        if (valid(localUserId)) return localUserId;
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        localUserId = Array.from(crypto.getRandomValues(new Uint32Array(36)), value => alphabet[value % alphabet.length]).join("");
+      }
+      await area.set({ [key]: localUserId, [prefix + ".publicUserId"]: null });
+      return localUserId;
+    });
+    localIdentityQueues.set(service, pending);
+    try {
+      return { ok: true, localUserId: await pending };
+    } catch (error) {
+      return { ok: false, error: error?.message || "Local identity storage failed." };
+    } finally {
+      if (localIdentityQueues.get(service) === pending) localIdentityQueues.delete(service);
+    }
+  }
+
   const publicIdentityCache = new Map();
 
   async function getPublicUserId(localUserId) {
@@ -833,6 +880,10 @@
     }
     if (message?.type === "YTMH_SPONSORBLOCK_SUBMIT") {
       handleSponsorBlockSubmit(message, sender).then(sendResponse);
+      return true;
+    }
+    if (message?.type === "YTMH_SERVICE_IDENTITY_LOCAL") {
+      handleLocalIdentity(message, sender).then(sendResponse);
       return true;
     }
     if (message?.type === "YTMH_SERVICE_IDENTITY_HASH") {

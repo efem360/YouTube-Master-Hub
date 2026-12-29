@@ -13,6 +13,8 @@ Eklenti; tercihleri ve özellik verilerini tarayıcının yerel eklenti depolama
 - SponsorBlock ve DeArrow katkı özellikleri için yerel olarak oluşturulan rastgele kimlikler.
 - Önbelleğe alınan özellik sonuçları ve diğer çalışma verileri.
 
+İsteğe bağlı ortak API anahtarını girerseniz, anahtar tarayıcının eklenti yerel depolamasında ayrıca şifrelenmeden saklanır. Ayar yedeği yerel bir JSON dosyası olarak kaydedilir ve bu anahtarı, yerel servis kimliklerini, abonelik verilerini ve diğer kayıtlı ayarları içerebilir. Dosyayı gizli ve güvenli saklayın; proje bu dosyanın bir kopyasını almaz. Yalnızca güvendiğiniz dosyaları dışa veya içe aktarın.
+
 SponsorBlock ve DeArrow için ayrı rastgele servis kimlikleri cihazda oluşturulur. Bir katkı veya oy gönderildiğinde ilgili servis yerel takma kullanıcı kimliğini alır. Panelde görünen Public User ID, yerel kimlikten SHA-256 kullanılarak türetilir. Bu kimlikler kullanıcının adı veya e-posta adresi değildir; aynı kurulumdan gelen katkıları ilişkilendirebilir.
 
 ## 2. Üçüncü taraf servislere gönderilen veriler
