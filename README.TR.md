@@ -54,7 +54,7 @@ YouTube Master Hub, Chrome ve Firefox için Manifest V3 tabanlı modüler bir ta
 
 ## İçindekiler
 
-[Projenin amacı](#purpose) · [Kurulum](#installation) · [Modüller](#modules) · [Ayrıntılı modül kataloğu](#catalog) · [Kitaplık rehberi](#library) · [Sorun giderme](#troubleshooting) · [Lisans](./LICENSE)
+[Projenin amacı](#purpose) · [Kurulum](#installation) · [Modüller](#modules) · [Ayrıntılı modül kataloğu](#catalog) · [Kitaplık rehberi](#library) · [Sorun giderme](#troubleshooting) · [Testler](#testing) · [Lisans](./LICENSE)
 
 <a id="purpose"></a>
 
@@ -194,18 +194,50 @@ Ayarlar tarayıcının yerel eklenti deposunda tutulur. Projenin kendi analitik 
 
 [Gizlilik politikası](./PRIVACY.tr.md)
 
+<a id="testing"></a>
+
 ## Testler ve yol haritası
 
-Otomatik testler ve iki tarayıcı derlemesi kayıtlı dev.57 CI çalışmasında başarılıdır. Canlı oynatma, performans, logo, harici servisler, abonelik kaynak uyumu ve modül temizliği için kabul çalışmaları sürmektedir.
+<div align="center">
+  <img src="./docs/assets/browser-test-matrix.tr.svg" alt="Tarayıcı doğrulama matrisi — paket, doğal tarayıcı davranışı ve canlı kabul" width="900">
+</div>
+
+Her yayınlanan paketi kesin kaynak koduna ve test kanıtına bağlarız. Otomatik kontrolleri, gerçek tarayıcı kurulumunu ve canlı YouTube sayfasındaki işlevsel davranışı ayrı değerlendiririz; derleme ya da kurulum tek başına tam uyumluluk testi değildir.
+
+| Doğrulama katmanı | Kapsam | Kanıt |
+|---|---|---|
+| **Otomatik regresyon** | Manifest, modül davranışı, ayar yönetimi, temizleme, Chrome ve Firefox derlemeleri | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) |
+| **Gerçek Chrome yaşam döngüsü** | Önceki paketler, temiz kurulum, elle geliştirme sürümü değiştirme, araç çubuğu, tercihler ve klavye | [Gerçek Chrome kabulü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) |
+| **Gerçek Firefox yaşam döngüsü** | Geçici değiştirme, temiz profil, ayarlar ve özgün görünümü geri yükleme | [Kabul kayıtları](./docs/ACCEPTANCE.tr.md) |
+| **BrowserStack bulut uyumluluğu** | Belirli işletim sistemi, tarayıcı, eklenti sürümü ve gerçek işlevsel kontroller | **İşlevsel doğrulama bekliyor** |
+| **Canlı YouTube kabulü** | Oynatma, oturum gerektiren özellikler, gerçek servis ve eş koşullu performans | [35 açık senaryo](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
+
+### BrowserStack ile planlanan testler
+
+[BrowserStack](https://www.browserstack.com/), farklı tarayıcılarda uyumluluk kontrolü için gerçek tarayıcı ortamları sağlar. Bu sonuçları GitHub CI ve yerel gerçek tarayıcı testlerinden ayrı tutarız.
+
+[BrowserStack](https://www.browserstack.com/) ile YouTube Master Hub'ın tarayıcı uyumluluğunu daha geniş bir ortamda sınamak için sabırsızlanıyoruz. Açık kaynak projemizin test altyapısına yönelik erişim süreci devam ediyor. İşlevsel BrowserStack testleri tamamlandığında sonuçları aşağıdaki kapsamda, sürüm ve test kanıtıyla paylaşacağız.
+
+| Planlanan kontrol | Doğrulamak istediğimiz davranış |
+|---|---|
+| **Tarayıcı ve kurulum** | İlgili Chrome/Firefox sürümünde doğru Manifest V3 paketinin çalışması |
+| **Panel ve klavye** | Araç çubuğu, Ctrl+Alt+Y, görünür panel ve doğal odak |
+| **Modül geçişleri** | Güvenli görünür bir özelliğin açılması, gerçek değişim ve kapatınca geri alma |
+| **Ayar yaşam döngüsü** | Yenileme, tercihler ve uygun test ortamında SPA geçişi |
+
+BrowserStack sonuçları henüz işlevsel olarak doğrulanmadı. Açık kaynak programı veya sponsorluk onaylanmış sayılmaz; BrowserStack kapsamı GitHub CI ve yerel gerçek tarayıcı testlerinden ayrı raporlanacak.
+
+### Teknik kaynaklar
 
 | Belge | İçerik |
 |---|---|
-| [Development](./docs/DEVELOPMENT.tr.md) | Testler ve geliştirme |
-| [Roadmap](./docs/ROADMAP.tr.md) | Açık işler ve öncelikler |
-| [Release](./docs/RELEASE.tr.md) | Yayın kriterleri |
-| [Changelog](./CHANGELOG.tr.md) | Sürüm geçmişi |
+| [Kabul matrisi](./docs/ACCEPTANCE.tr.md) | Tarayıcı bazında kanıt ve kalan canlı kontroller |
+| [Geliştirme](./docs/DEVELOPMENT.tr.md) | Testler ve geliştirme |
+| [Yol haritası](./docs/ROADMAP.tr.md) | Açık işler ve öncelikler |
+| [Yayın](./docs/RELEASE.tr.md) | Yayın kriterleri |
+| [Değişiklik kaydı](./CHANGELOG.tr.md) | Sürüm geçmişi |
 | [Kaynakların konumu](./docs/SOURCES.tr.md) | Bağımsız betiklerin bulunduğu depo |
-| [Feature workflow](./docs/FEATURE-WORKFLOW.tr.md) | Özellik taşıma süreci |
+| [Özellik taşıma süreci](./docs/FEATURE-WORKFLOW.tr.md) | Özellik geliştirme ve geçiş |
 
 
 <a id="catalog"></a>
@@ -366,6 +398,14 @@ Bu bağlantılar rehberin dilini değiştirir. Türkçe belgeleri kitaplıkta `.
 Hata bildirirken tarayıcı sürümünü, eklenti sürümünü, ilgili modülü, yeniden üretme adımlarını ve varsa kişisel bilgilerden arındırılmış konsol hatasını paylaşın.
 
 [Hata bildir / öneri gönder](https://github.com/efem360/YouTube-Master-Hub/issues)
+
+### Teşekkürler ve test ekosistemi
+
+YouTube Master Hub'ın gelişimine katkı sunan, sorun bildiren ve daha iyi bir deneyim için geri bildirim veren herkese teşekkür ediyoruz.
+
+| Destek ve katkı | Durum |
+|---|---|
+| **[BrowserStack](https://www.browserstack.com/)** | Planlanan gerçek tarayıcı test altyapısı. Açık kaynak programı sürecindeki yönlendirmeleri için teşekkür ediyoruz; testlere başlamak için sabırsızlanıyoruz. Erişim ve işlevsel doğrulama henüz tamamlanmadı. |
 
 ## Lisans ve geliştirici
 

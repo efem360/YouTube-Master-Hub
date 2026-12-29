@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="152" viewBox="0 0 1000 152" role="img" aria-labelledby="title desc">
+  <title id="title">YouTube Master Hub — Tarayıcı doğrulaması</title>
+  <desc id="desc">Test kapsamı: paket bütünlüğü, gerçek tarayıcı davranışı ve canlı kabul. Her kanıt düzeyi ayrı kayda alınır.</desc>
+  <rect width="1000" height="152" rx="18" fill="#111827"/>
+  <rect x="1" y="1" width="998" height="150" rx="17" fill="none" stroke="#374151"/>
+  <rect x="22" y="22" width="72" height="72" rx="16" fill="#1f2937"/>
+  <rect x="38" y="39" width="40" height="33" rx="6" stroke="#f9fafb" stroke-width="2.5" fill="none"/>
+  <path d="M38 48h40M48 57l5 5 11-11" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="44" cy="44" r="1.5" fill="#fb7185"/>
+  <circle cx="50" cy="44" r="1.5" fill="#fbbf24"/>
+  <text x="112" y="37" fill="#2dd4bf" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2.2">KALİTE · UYUMLULUK · REGRESYON</text>
+  <text x="111" y="71" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="29" font-weight="700">Tarayıcı doğrulama matrisi</text>
+  <text x="112" y="91" fill="#9ca3af" font-family="Segoe UI, Arial, sans-serif" font-size="12.5">Her sonuç kesin sürüm ve test kapsamına bağlanır.</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-weight="650" font-size="12">
+    <rect x="22" y="108" width="305" height="28" rx="7" fill="#1f2937"/>
+    <circle cx="39" cy="122" r="4" fill="#2dd4bf"/>
+    <text x="51" y="126" fill="#e5e7eb">01 · PAKET VE OTOMATİK TESTLER</text>
+    <rect x="337" y="108" width="305" height="28" rx="7" fill="#1f2937"/>
+    <circle cx="354" cy="122" r="4" fill="#60a5fa"/>
+    <text x="366" y="126" fill="#e5e7eb">02 · GERÇEK TARAYICI DÖNGÜSÜ</text>
+    <rect x="652" y="108" width="326" height="28" rx="7" fill="#1f2937"/>
+    <circle cx="669" cy="122" r="4" fill="#fbbf24"/>
+    <text x="681" y="126" fill="#e5e7eb">03 · CANLI KABUL</text>
+  </g>
+  <path d="M923 17h41v41" stroke="#e11d48" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>
