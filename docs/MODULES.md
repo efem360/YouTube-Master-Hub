@@ -6,7 +6,7 @@
 
 ## dev.57 regression checks in PR #30
 
-[PR #30](https://github.com/efem360/YouTube-Master-Hub/pull/30) contains fixes for issues #22–#28 and three additional regressions reproduced in local Chromium with simulated YouTube markup.
+[PR #30](https://github.com/efem360/YouTube-Master-Hub/pull/30) contains fixes for issues #22–#28 and the additional regressions listed below.
 
 | Module | Verified behavior |
 |---|---|
@@ -27,7 +27,7 @@
 
 The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
 
-Live acceptance is pending. The Cloud connection to desktop and mobile YouTube returned HTTP 403. The consolidated matrix tracks account, media playback, and third-party integration scenarios that still require a live session. [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+The last code revision checked was `b67c532`. All 271 automated tests passed, both extension packages built, and GitHub CI passed. The Cloud YouTube connection still returned HTTP 403 on December 29, 2026. The first pending live check is picture-in-picture before enabling the module, after enabling it, during video navigation, and after disabling it. The rest of the checklist remains open. [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
 ## dev.54–dev.56 extracted modules
 

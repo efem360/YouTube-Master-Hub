@@ -2,7 +2,7 @@
 
 **Last reconciled:** 2026-12-12. This document defines current priorities and open work. Historical release details belong in CHANGELOG.md.
 
-The dev.57 fix branch has local regression results for 21 module scenarios. The live verification matrix remains open while Cloud access to YouTube returns HTTP 403. [Module verification](MODULES.md#dev57-regression-checks-in-pr-30) · [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+PR #30 has 271 passing automated tests and successful Chrome and Firefox builds at `b67c532`. The live checklist remains open because Cloud access to YouTube returned HTTP 403. [Module verification](MODULES.md#dev57-regression-checks-in-pr-30) · [Issue #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
 ## Current baseline — dev.57 on main
 

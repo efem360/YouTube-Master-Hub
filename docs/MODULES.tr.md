@@ -4,7 +4,7 @@
 
 ## PR #30 kapsamındaki dev.57 regresyon kontrolleri
 
-[PR #30](https://github.com/efem360/YouTube-Master-Hub/pull/30), #22–#28 numaralı sorunların düzeltmelerini ve yerel Chromium’da temsili YouTube sayfa yapısıyla yeniden üretilen üç ek hatanın düzeltmesini içeriyor.
+[PR #30](https://github.com/efem360/YouTube-Master-Hub/pull/30), #22–#28 numaralı sorunların ve aşağıda listelenen ek hataların düzeltmelerini içeriyor.
 
 | Modül | Doğrulanan davranış |
 |---|---|
@@ -25,7 +25,7 @@
 
 Yerelde ayrıca Katıl, sesli arama, beğenmeme, indirme ve topluluk gönderisi görünürlüğü, dört avatar biçimi, kompakt izleme düzeni, üst çubuğun klavye odağı, yorum gizleme, eski yorum ve yükleme görünümleri, izleyici modu, gökkuşağı ilerleme çubuğu ve temsili dil ile bölge tercihleri kontrol edildi.
 
-Canlı doğrulama bekliyor. Cloud’dan masaüstü ve mobil YouTube’a bağlantı HTTP 403 döndürdü. Canlı oturum gerektiren hesap, video oynatma ve üçüncü taraf entegrasyon senaryoları tek listede izleniyor. [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+Son doğrulanan kod sürümü `b67c532`. 271 otomatik test geçti, iki eklenti paketi derlendi ve GitHub doğrulaması başarılı oldu. 29 Aralık 2026'da Cloud’dan YouTube bağlantısı yine HTTP 403 döndürdü. Sıradaki ilk canlı kontrol, resim içinde resmin modülü açmadan önce, açtıktan sonra, başka videoya geçildiğinde ve modül kapatıldığında sınanması. Kalan maddeler takip listesinde açık. [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
 ## Eski YouTube Arayüzü — güncel temel (dev.57)
 
