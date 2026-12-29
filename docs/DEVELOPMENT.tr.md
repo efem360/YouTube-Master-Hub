@@ -172,7 +172,7 @@ CI sonucu gerçek YouTube davranışını veya fan/CPU tüketimini kanıtlamaz. 
 
 ## 0.1.0-dev.8 kabul testi
 
-- PiP açıkken video ayrı PiP penceresine alınamamalı; oynatma sekmede sürmeli.
+- PiP engelleme modülü açıkken sitenin desteklenen PiP düğmesi ve video API’si video için ayrı PiP penceresi açmamalı; oynatma sekmede sürmeli. Tarayıcının kendi elle açma komutları ayrı test edilmeli ve kullanılabilir kalabileceği belirtilmeli.
 - PiP kapatılınca önceki PiP davranışı geri gelmeli.
 - Dil değişince YouTube arayüz dili güncellenmeli; PREF içindeki diğer alanlar korunmalı.
 - Ülke değişince bölgesel YouTube sonuçları değişmeli; IP/hesap ülkesi değişmediği doğrulanmalı.

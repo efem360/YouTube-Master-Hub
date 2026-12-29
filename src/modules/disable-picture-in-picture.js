@@ -69,9 +69,9 @@
       style = null;
       for (const video of previous.keys()) restore(video);
     }
-    return {id:"disable-picture-in-picture",label:"Videonun Ayrı Pencerede Açılmasını Engelle",category:"Oynatıcı",introducedInVersion:"0.1.0-dev.18",isNew:true,
-      description:"Videonun YouTube sekmesinden ayrılıp küçük, ayrı bir pencerede açılmasını engeller.",
-      details: "Video yalnızca YouTube sekmesinde oynatılır; başka pencerede küçük bir oynatıcı açılmaz.",
+    return {id:"disable-picture-in-picture",label:"YouTube Oynatıcısında Ayrı Pencereyi Engelle",category:"Oynatıcı",introducedInVersion:"0.1.0-dev.18",isNew:true,
+      description:"YouTube oynatıcısının ayrı PiP penceresi açmasını engeller; tarayıcının kendi PiP menüsü kullanılabilir kalabilir.",
+      details: "Videonun desteklenen PiP özelliğini devre dışı bırakır ve YouTube’un PiP düğmesini gizler. Oynatma sekmede sürer. Tarayıcının kendi sağ tık menüsü gibi kullanıcıya ait PiP komutları bu kısıtlamayı geçersiz kılabilir; örneğin Firefox’ta ayrı pencere elle açılabilir.",
       defaultEnabled:false,start,stop};
   }
   globalThis.YTMH.createDisablePictureInPictureModule=createDisablePictureInPictureModule;

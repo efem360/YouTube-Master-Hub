@@ -8,7 +8,7 @@
 
 | Modül | Doğrulanan davranış |
 |---|---|
-| Resim içinde resmi engelle | Modül durdurulduktan sonra yeniden kullanılan video öğesinde özgün PiP ayarı geri yükleniyor. Chromium 156’da oynatılan gerçek video, tarayıcının PiP API’siyle modül açılmadan önce ayrı pencerede açıldı ve modül açılınca kapandı. Video öğesi değiştiğinde ve PiP özniteliği sıfırlandığında engel sürdü. Modül kapanınca PiP yeniden açıldı. Test yerel video sayfasında yapıldı. Cloud bağlantısı HTTP 403 döndürdüğü için YouTube menüsü kontrolü açık. |
+| Resim içinde resmi engelle | Modül durdurulduktan sonra yeniden kullanılan video öğesinde özgün PiP ayarı geri yükleniyor. Chromium 156’da oynatılan gerçek video, tarayıcının PiP API’siyle modül açılmadan önce ayrı pencerede açıldı ve modül açılınca kapandı. Video öğesi değiştiğinde ve PiP özniteliği sıfırlandığında engel sürdü. Modül kapanınca PiP yeniden açıldı. Test yerel video sayfasında yapıldı. YouTube menüsü kontrolü açık. Main `0de1950` sürümünde Chromium 158.0.8127.0 ve Firefox 162.0.2 ile yerel üretilmiş sessiz videoda desteklenen video PiP API’si, engelleme, kesintisiz oynatma, video değişimi/SPA ve geri yükleme doğrulandı. Firefox’un tarayıcıya ait sağ tık menüsü etkin kaldı ve video özelliği devre dışıyken bile ayrı PiP penceresi açtı; kullanıcının bu tarayıcı komutu site API’sinin kapsamı dışındadır. Chromium tarayıcı menüsü ve canlı YouTube oynatma doğrulanmadı. |
 | Sekmeli izleme düzeni | Sayfa yenilenmeden başka videoya geçildiğinde sekmede yalnızca yeni yorum dizisi kalıyor. Modül kapatılınca yeni yorum dizisi özgün konumuna dönüyor. |
 | Yan yorum sütunu | YouTube aynı sütunları yeniden kullandığında yeni yorum dizisi eskisinin yerini alıyor. Pencere genişliği değişimleri ve güncelleme sıradayken modülü durdurma da kontrol edildi. |
 | Shorts otomatik geçiş | Etkin bir oynatıcı varken arka planda biten Shorts geçişi tetiklemiyor. Elle video değiştirildiğinde önceki videonun bekleyen geçişi uygulanmıyor. İki kontrol de temsili oynatıcıyla otomatik testte geçti. Chromium’daki yerel 0,6 saniyelik videoda, tarayıcının döngüsü %98 kontrolüne denk gelmedi ve bitiş olayını engelledi. Modül izlediği videoda döngüyü geçici olarak kapatıyor ve video değişince veya modül kapanınca eski döngü ayarını geri yüklüyor. Video bitimi, döngülü klip ve otomatik geçiş beklerken Aşağı Ok ile gezinme yerel sayfada başarıyla doğrulandı. |
@@ -130,7 +130,7 @@ Güncel içerik girişinde 38 modül kayıtlıdır. Aşağıdaki tablo önceki �
 | Küçük Kenar Önerilenler | Kompakt izleme sayfası öneri düzeni | Kodda mevcut; canlı regresyon kabulü gerekli |
 | Premium Tarzı Logo | YouTube Premium tarzı logo görünümü | Kodda mevcut |
 | Gökkuşağı Teması | Sayfa tema stilleri | Kodda mevcut |
-| Resim İçinde Resmi Engelle | Desteklenen PiP başlatma yollarını engeller | Kodda mevcut; tarayıcı kabulü gerekli |
+| Resim İçinde Resmi Engelle | Desteklenen video/site PiP başlatma yollarını engeller; tarayıcının elle açma komutu kullanılabilir kalabilir | Yerel Chromium/Firefox video API’si doğrulandı; canlı YouTube ve Chromium tarayıcı menüsü kabulü açık |
 | YouTube Dilini Değiştir | YouTube arayüz dili tercihini değiştirir | Kodda mevcut; çerez/dil kabulü gerekli |
 | YouTube Bölgesini Değiştir | YouTube bölge tercihini değiştirir | Kodda mevcut; IP veya hesap ülkesini değiştirmez |
 | İzleyici Modu | Seçili içerik üretici/yükleme/Studio girişlerini ve tanımlı rotaları yönetir | Kodda mevcut; hesap güvenliği sınırı değildir |
