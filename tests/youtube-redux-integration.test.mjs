@@ -424,3 +424,39 @@ test("Redux accepts legacy whole-number grid settings and falls back for invalid
   await module.setSetting("gridItems", "5");
   assert.equal(saved.gridItems, 5);
 });
+
+test("Redux search Shorts filter follows current card identity without hiding ordinary shelves", async () => {
+  const source = await read("src/modules/youtube-redux.js");
+  const start=source.indexOf("hideShorts: `");
+  const end=source.indexOf("`",start+"hideShorts: `".length);
+  const css=source.slice(start,end);
+  assert.ok(css.includes('ytd-search ytd-video-renderer:has(#thumbnail[href*="/shorts/"])'));
+  assert.ok(css.includes('grid-shelf-view-model:has(a[href*="/shorts/"]):not(:has(a[href*="/watch?"]))'));
+  assert.doesNotMatch(css,/grid-shelf-view-model\s*,/);
+  assert.doesNotMatch(source,/function hideShortsInSearch\(|waitForElement\([^\n]*hideShortsInSearch/);
+});
+
+test("Redux ambient observer restores owned background and disconnects across light theme and watch route replacement", async()=>{
+  const vm = await import("node:vm");
+  const source=await read("src/modules/youtube-redux.js");
+  const start=source.indexOf("function adjustAmbient() {"),end=source.indexOf("\nfunction main()",start);
+  let value="rgb(24, 24, 24)",priority="important",dark=true;
+  const root={hasAttribute:()=>dark,style:{getPropertyValue:()=>value,getPropertyPriority:()=>priority,setProperty(_key,v,p=""){value=v;priority=p},removeProperty(){value="";priority=""}}};
+  let node={isConnected:true,children:false,hasChildNodes(){return this.children}};
+  const observers=[];
+  class MutationObserver {
+    constructor(callback){this.callback=callback;this.disconnected=false;observers.push(this)}
+    observe(){}
+    disconnect(){this.disconnected=true}
+  }
+  const context=vm.createContext({document:{documentElement:root,querySelector:()=>node},MutationObserver});
+  vm.runInContext("let cinematicsObserver=null;let intervalsArray=[];"+source.slice(start,end)+"\nglobalThis.adjust=adjustAmbient;globalThis.cleanup=()=>{while(intervalsArray.length) intervalsArray.pop()()};",context);
+  context.adjust();node.children=true;observers[0].callback();assert.equal(value,"transparent");
+  dark=false;observers[0].callback();assert.equal(value,"rgb(24, 24, 24)");assert.equal(priority,"important");
+  dark=true;observers[0].callback();assert.equal(value,"transparent");
+  context.cleanup();assert.equal(observers[0].disconnected,true);assert.equal(value,"rgb(24, 24, 24)");
+  node={isConnected:true,children:true,hasChildNodes(){return this.children}};
+  context.adjust();assert.equal(observers.length,2);assert.equal(value,"transparent");
+  node.children=false;observers[1].callback();assert.equal(value,"rgb(24, 24, 24)");
+  context.cleanup();
+});
