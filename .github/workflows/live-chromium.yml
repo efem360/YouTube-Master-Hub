@@ -1,0 +1,41 @@
+name: Issue 29 live Chromium
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/live-chromium.yml'
+      - 'tests/live/chromium.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue29-live-chromium-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build unpacked Chrome extension
+        run: npm run build:chrome
+      - name: Install pinned browser test dependency
+        run: npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.66.1
+      - name: Install Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run logged-out YouTube probes
+        run: node tests/live/chromium.mjs
+      - name: Upload evidence even if blocked or failed
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: issue29-chromium-${{ github.sha }}
+          path: artifacts/issue29-live-chromium.json
+          if-no-files-found: warn
+          retention-days: 7
