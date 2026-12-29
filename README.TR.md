@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./icons/panel-active-128.png" width="112" alt="YouTube Master Hub">
+<img src="./docs/assets/readme/hero.tr.svg" width="1040" alt="YouTube Master Hub — YouTube’u kendi izleme tarzına uyarla. Kavramsal kontrol çizimi.">
 
-# ✦ efem360 YouTube Master Hub
+# efem360 YouTube Master Hub
 
 [English](./README.md) · [Türkçe](./README.TR.md)
 
@@ -31,10 +31,13 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 
 ## 🚀 Hemen başlayın
 
-| 🦊 Firefox | 🌐 Chrome |
-|---|---|
-| [**Firefox 0.1.2'yi mağazadan yükleyin**](https://addons.mozilla.org/addon/youtube-master-hub/) ve izinleri inceleyin. Node.js gerekmez. | [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin. |
-| [Resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) · Firefox 140+ | Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür. |
+**🦊 Firefox — resmî mağaza**\
+[**Firefox 0.1.2'yi mağazadan yükleyin**](https://addons.mozilla.org/addon/youtube-master-hub/) ve izinleri inceleyin. Node.js gerekmez.\
+[Resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) · Firefox 140+
+
+**🌐 Chrome — GitHub geliştirme ön sürümü**\
+[**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
+Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
 
 1. YouTube'u açın ve araç çubuğundaki eklenti simgesine tıklayın veya **Ctrl+Alt+Y** tuşlarına basın.
 2. **Özellikler** sekmesinde bir kategori seçip ihtiyaç duyduğunuz modülleri etkinleştirin.
@@ -47,10 +50,18 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 ## 🎨 Deneyiminizi kişiselleştirin
 
 <table>
-<tr><td width="50%" valign="top"><h3>🎬 Oynatma</h3><p>Videonun hızını 0,5–5× arasında ayarlayın. Shorts geçişi ve desteklenen PiP girişlerini kendi tercihinize göre yönetin.</p></td><td width="50%" valign="top"><h3>🖌️ Görünüm</h3><p>Klasik YouTube logosu, favicon, gökkuşağı teması, duvar kâğıdı, avatar ve düğme görünümleri.</p></td></tr>
-<tr><td valign="top"><h3>📺 Abonelikler</h3><p>Kanalları vurgulayın, görünen abonelikleri tarayın ve TXT olarak dışa aktarın. Geçerli yerel listenizden önerileri filtreleyin; kapsam kısmi.</p></td><td valign="top"><h3>🚦 İçerik filtreleri</h3><p>İsterseniz Shorts, üyelere özel içerik, topluluk gönderileri ve seçili tanıtımları gizleyin. Kanal engel ve izin listelerinizi yönetin.</p></td></tr>
-<tr><td valign="top"><h3>💬 Yorumlar ve düzen</h3><p>Yorumları gizleyin veya videonun yanına taşıyın; altı düzen önizlemesi ve kompakt öneriler arasından seçin.</p></td><td valign="top"><h3>🌍 Dil ve orijinal içerik</h3><p>Arayüz dilini ve bölge tercihini düzenleyin. Anti-Translate ile desteklenen başlık, açıklama, bölüm, kapak ve ses seçeneklerini kontrol edin; canlı kabul devam ediyor.</p></td></tr>
-<tr><td valign="top"><h3>🤝 Topluluk servisleri</h3><p>Return YouTube Dislike tahmini sayıları, SponsorBlock bölüm verileri ve DeArrow alternatif başlık/kapakları isteğe bağlıdır.</p></td><td valign="top"><h3>⚙️ Kontrol sizde</h3><p>Modülleri tek tek açıp kapatın, sekmeler arası eşitleme ve yerel ayar yedeklerini kullanın.</p></td></tr>
+<tr><td width="50%" valign="top"><img src="./docs/assets/readme/playback.svg" width="48" height="48" alt="">
+<h3>01 · Oynatma</h3><p>Videonun hızını 0,5–5× arasında ayarlayın. Shorts geçişi ve desteklenen PiP girişlerini kendi tercihinize göre yönetin.</p></td><td width="50%" valign="top"><img src="./docs/assets/readme/appearance.svg" width="48" height="48" alt="">
+<h3>02 · Görünüm</h3><p>Klasik YouTube logosu, favicon, gökkuşağı teması, duvar kâğıdı, avatar ve düğme görünümleri.</p></td></tr>
+<tr><td valign="top"><img src="./docs/assets/readme/subscriptions.svg" width="48" height="48" alt="">
+<h3>03 · Abonelikler</h3><p>Kanalları vurgulayın, görünen abonelikleri tarayın ve TXT olarak dışa aktarın. Geçerli yerel listenizden önerileri filtreleyin; kapsam kısmi.</p></td><td valign="top"><img src="./docs/assets/readme/filters.svg" width="48" height="48" alt="">
+<h3>04 · İçerik filtreleri</h3><p>İsterseniz Shorts, üyelere özel içerik, topluluk gönderileri ve seçili tanıtımları gizleyin. Kanal engel ve izin listelerinizi yönetin.</p></td></tr>
+<tr><td valign="top"><img src="./docs/assets/readme/layout.svg" width="48" height="48" alt="">
+<h3>05 · Yorumlar ve düzen</h3><p>Yorumları gizleyin veya videonun yanına taşıyın; altı düzen önizlemesi ve kompakt öneriler arasından seçin.</p></td><td valign="top"><img src="./docs/assets/readme/language.svg" width="48" height="48" alt="">
+<h3>06 · Dil ve orijinal içerik</h3><p>Arayüz dilini ve bölge tercihini düzenleyin. Anti-Translate ile desteklenen başlık, açıklama, bölüm, kapak ve ses seçeneklerini kontrol edin; canlı kabul devam ediyor.</p></td></tr>
+<tr><td valign="top"><img src="./docs/assets/readme/community.svg" width="48" height="48" alt="">
+<h3>07 · Topluluk servisleri</h3><p>Return YouTube Dislike tahmini sayıları, SponsorBlock bölüm verileri ve DeArrow alternatif başlık/kapakları isteğe bağlıdır.</p></td><td valign="top"><img src="./docs/assets/readme/controls.svg" width="48" height="48" alt="">
+<h3>08 · Kontrol sizde</h3><p>Modülleri tek tek açıp kapatın, sekmeler arası eşitleme ve yerel ayar yedeklerini kullanın.</p></td></tr>
 </table>
 
 **Not:** Tüm reklamları engelleme veya YouTube Premium özelliklerini ücretsiz açma iddiası yoktur. Otomatik beğeni etkinleştirildiğinde gerçek hesap etkileşimi oluşturur. Aboneliğe bağlı filtreler geçerli, boş olmayan yerel liste gerektirir.
@@ -69,24 +80,19 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 
 0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekilmiş tarihsel referans görselleridir; güncel sürümle birebir aynı olduğu iddia edilmez. Görüntüye tıklayarak tam boy açabilirsin.
 
+<div align="center">
+  <a href="./docs/screenshots/panel-overview.png"><img src="./docs/screenshots/panel-overview.png" width="420" alt="Panel genel görünümü — Özellikler ve oynatma kontrolleri"></a>
+  <p><strong>Panel genel görünümü — Özellikler ve oynatma kontrolleri</strong></p>
+</div>
+
 <table>
-<tbody>
 <tr>
-<td width="33%" valign="top">
-<a href="./docs/screenshots/panel-overview.png"><img src="./docs/screenshots/panel-overview.png" width="290" alt="Özellikler paneli ve açık oynatıcı kategorisi"></a>
-<p><strong>Özellikler paneli ve açık oynatıcı kategorisi</strong></p>
-</td>
-<td width="33%" valign="top">
-<a href="./docs/screenshots/playback-module.png"><img src="./docs/screenshots/playback-module.png" width="290" alt="Sabitlenmiş ve etkin hız kontrol modülü"></a>
-<p><strong>Sabitlenmiş ve etkin hız kontrol modülü</strong></p>
-</td>
-<td width="33%" valign="top">
-<a href="./docs/screenshots/settings-and-backup.png"><img src="./docs/screenshots/settings-and-backup.png" width="290" alt="Diğer sekmesi ve ayar yedekleme seçenekleri"></a>
-<p><strong>Diğer sekmesi ve ayar yedekleme seçenekleri</strong></p>
-</td>
+<td width="50%" valign="top" align="center"><a href="./docs/screenshots/playback-module.png"><img src="./docs/screenshots/playback-module.png" width="340" alt="Oynatma hızı — sabitlenen modül"></a><p><strong>Oynatma hızı — sabitlenen modül</strong></p></td>
+<td width="50%" valign="top" align="center"><a href="./docs/screenshots/settings-and-backup.png"><img src="./docs/screenshots/settings-and-backup.png" width="340" alt="Ayarlar ve yedekleme — Diğer sekmesi"></a><p><strong>Ayarlar ve yedekleme — Diğer sekmesi</strong></p></td>
 </tr>
-</tbody>
 </table>
+
+*Bir ekran görüntüsüne tıklayarak orijinal tam çözünürlüklü görseli aç.*
 
 ## Gizlilik ve kullanıcı kontrolü
 
@@ -108,7 +114,8 @@ Ayarlar tarayıcının yerel eklenti deposunda tutulur. Projenin kendi analitik 
 |---|---|
 | Firefox **0.1.2** | [Herkese açık Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî kayıt](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
 | GitHub **0.1.2-dev.30** | [Geliştirme ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [518 otomatik test](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) ve [gerçek Chrome kurulum testi](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) geçti; gerçek geçici Firefox kurulumu da geçti. |
-| Güncel kaynak adayı **0.1.2-dev.31** | [Geliştirme PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; [521 otomatik test ve iki derleme](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52634770107) geçti; gerçek Firefox 162 geçici değiştirme ve temiz kurulum da geçti. |
+| Önceki geliştirme **0.1.2-dev.31** | [Geliştirme PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; [521 otomatik test ve iki derleme](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52635376093) geçti; gerçek Firefox 162 geçici değiştirme ve temiz kurulum da geçti. |
+| Güncel kaynak adayı **0.1.2-dev.32** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; 528/528 yerel test ve iki derleme geçti. [Dar kapsamlı yanıt okuyucu regresyonu #103](https://github.com/efem360/YouTube-Master-Hub/issues/103) kontrollü gerçek tarayıcı testlerini geçti; gerçek kurulum ve hosted CI bekliyor. |
 
 **Gerçek YouTube kontrolü:** Dev.31 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Ayrı bir çalışmada modül kapatılınca özgün doğal görsel birebir geri geldi, tüm modül işaretleri ve kontrolleri kaldırıldı. Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı. Aynı geliştirme paketinde klasik logo ve sesli arama düğmesi, oturumsuz Firefox masaüstü ve dar görünümde değiştirildi ve geri alındı.
 
@@ -124,6 +131,10 @@ BrowserStack işlevsel testi veya sponsorluk henüz doğrulanmadı; sonuçları 
 <a id="library"></a>
 
 ## 📚 Belgeler ve geliştirici kitaplığı
+
+**Teknoloji altyapısı:** Eklenti **JavaScript** ile çalışır; HTML/CSS arayüz şablonlarının içinde kullanılır. Rust ve Python, çekirdek tarayıcı çalışma zamanında değil, ayrı deney ve test araçlarında kullanılır.
+
+<sub>GitHub dil dağılımı anlık görüntüsü: JavaScript %98,96 · Rust %0,60 · Python %0,42 · HTML %0,02. Gömülü CSS ayrı bir dil olarak ölçülmez.</sub>
 
 | Kullanıcılar | Geliştiriciler |
 |---|---|
