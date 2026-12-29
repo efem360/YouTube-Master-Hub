@@ -385,7 +385,7 @@ test("Shorts auto-skip ignores a preloaded reel and cancels expiry after a manua
     isConnected: true, duration: 10, currentTime: 10, currentSrc: "previous"
   });
   const current = Object.assign(new EventTarget(), {
-    isConnected: true, duration: 10, currentTime: 0, currentSrc: "current"
+    isConnected: true, duration: 10, currentTime: 0, currentSrc: "current", loop: true
   });
   const location = { pathname: "/shorts/current" };
   const document = Object.assign(new EventTarget(), {
@@ -419,6 +419,7 @@ test("Shorts auto-skip ignores a preloaded reel and cancels expiry after a manua
 
   module.start();
   assert.equal(pending.size, 0, "the finished background reel must be ignored");
+  assert.equal(current.loop, false, "native looping must not suppress the ended event");
 
   current.currentTime = 10;
   current.dispatchEvent(new Event("timeupdate"));
@@ -431,6 +432,7 @@ test("Shorts auto-skip ignores a preloaded reel and cancels expiry after a manua
   expireTimer();
   assert.equal(clicks, 1, "the active reel can still advance");
   module.stop();
+  assert.equal(current.loop, true, "stopping restores the original loop setting");
   assert.equal(pending.size, 0);
 });
 

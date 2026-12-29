@@ -15,6 +15,7 @@
     let enabled = false;
     let delay = DEFAULT_DELAY;
     let video = null;
+    let previousLoop = false;
     let playerRoot = null;
     let advanceTimer = null;
     let bindRetryTimer = null;
@@ -254,6 +255,7 @@
         video.removeEventListener("durationchange", metadataHandler);
         video.removeEventListener("emptied", mediaResetHandler);
         video.removeEventListener("loadstart", mediaResetHandler);
+        if (previousLoop) video.loop = true;
       }
       video = null;
       mediaKey = "";
@@ -286,6 +288,8 @@
       }
       unbindVideo();
       video = candidate;
+      previousLoop = video.loop === true;
+      if (previousLoop) video.loop = false;
       timeUpdateHandler = checkProgress;
       endedHandler = scheduleAdvance;
       metadataHandler = () => {
