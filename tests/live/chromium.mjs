@@ -146,30 +146,104 @@ try {
     const masthead = first.locator("#masthead-container");
     if (!(await masthead.count())) blocked("masthead hover/focus/mobile", "masthead not available on logged-out page");
     else await check("masthead hover/focus 1280px and 390px plus restore", async () => {
-      const opacity=()=>masthead.evaluate(node=>getComputedStyle(node).opacity);
-      const original=await opacity();
-      try {
-        await first.mouse.move(1240,700);
+      // Inspect the real hit target and focus state, rather than assuming that
+      // a broad container's center or first descendant is interactable.
+      const inspect=()=>masthead.evaluate(node=>{
+        const box=node.getBoundingClientRect();
+        const style=getComputedStyle(node);
+        return {
+          opacity:style.opacity,
+          hovered:node.matches(":hover"),
+          focused:node.matches(":focus-within"),
+          activeTag:document.activeElement?.tagName || null,
+          enabledStyle:!!document.querySelector("#ytmh-hide-masthead-style"),
+          pointerEvents:style.pointerEvents,
+          rect:{x:Math.round(box.x),y:Math.round(box.y),width:Math.round(box.width),height:Math.round(box.height)},
+          viewport:{width:innerWidth,height:innerHeight}
+        };
+      });
+      const choosePoint=inside=>masthead.evaluate((node,inside)=>{
+        const box=node.getBoundingClientRect();
+        const visible=rect=>rect.width>0&&rect.height>0&&rect.right>0&&rect.bottom>0&&rect.left<innerWidth&&rect.top<innerHeight;
+        const rects=inside
+          ? [...node.querySelectorAll("button,input,a[href],[tabindex]")].map(el=>el.getBoundingClientRect()).filter(visible).concat([box])
+          : [{left:0,top:0,right:innerWidth,bottom:innerHeight,width:innerWidth,height:innerHeight}];
+        for(const rect of rects){
+          const left=Math.max(0,rect.left), right=Math.min(innerWidth-1,rect.right);
+          const top=Math.max(0,rect.top), bottom=Math.min(innerHeight-1,rect.bottom);
+          if(right<=left||bottom<=top)continue;
+          for(const fy of (inside?[.5,.2,.8]:[.85,.65,.5,.25]))for(const fx of [.5,.15,.85]){
+            const x=Math.round(left+(right-left)*fx), y=Math.round(top+(bottom-top)*fy);
+            const hit=document.elementFromPoint(x,y);
+            if(hit && (node===hit||node.contains(hit))===inside)return {x,y,hitTag:hit.tagName};
+          }
+        }
+        return null;
+      },inside);
+      const focusRealControl=()=>masthead.evaluate(node=>{
+        for(const el of node.querySelectorAll("button:not([disabled]), input:not([disabled]), a[href], [tabindex]")){
+          if(el.tabIndex<0||el.getAttribute("aria-hidden")==="true"||el.closest("[inert],[hidden]"))continue;
+          const rect=el.getBoundingClientRect(), style=getComputedStyle(el);
+          if(rect.width<=0||rect.height<=0||style.visibility==="hidden"||style.display==="none")continue;
+          if(rect.right<=0||rect.bottom<=0||rect.left>=innerWidth||rect.top>=innerHeight)continue;
+          el.focus({preventScroll:true});
+          if(node.matches(":focus-within"))return el.tagName;
+        }
+        return null;
+      });
+      const blur=()=>first.evaluate(()=>document.activeElement?.blur());
+      const original=(await inspect()).opacity;
+      const stages=[];
+      const stage=async(name,action,predicate)=>{
+        try{
+          const input=await action();
+          const result=await waitFor(inspect,predicate);
+          const evidence={name,...result,input:input??null};
+          stages.push(evidence);
+          console.log("MASTHEAD_STAGE",JSON.stringify(evidence));
+          return result;
+        }catch(error){
+          const observed=await inspect().catch(()=>null);
+          throw new Error(name+": "+String(error.message||error)+"; observed "+JSON.stringify(observed));
+        }
+      };
+      const move=async inside=>{
+        const point=await choosePoint(inside);
+        assert.ok(point,"No "+(inside?"masthead":"non-masthead")+" hit-testable point in the visible viewport");
+        await first.mouse.move(point.x,point.y);
+        return point;
+      };
+      let failure;
+      try{
+        await blur();
+        await move(false);
         await set({"module.hide-masthead.enabled":true});
-        await waitFor(opacity,s=>s==="0");
-        await masthead.hover();
-        await waitFor(opacity,s=>s==="1");
-        await first.mouse.move(1240,700);
-        const target = masthead.locator("button:not([disabled]), input, a[href]").first();
-        if (!(await target.count())) throw new Error("No actual masthead keyboard-focus target");
-        await target.focus();
-        await waitFor(opacity,s=>s==="1");
-        await target.evaluate(e=>e.blur());
-        await waitFor(opacity,s=>s==="0");
-        await first.setViewportSize({width:390,height:720});
-        await first.mouse.move(380,700);
-        await waitFor(opacity,s=>s==="0");
-      } finally {
+        for(const width of [1280,390]){
+          await first.setViewportSize({width,height:width===1280?800:720});
+          await stage(width+"px hidden initially",async()=>{
+            await blur(); return move(false);
+          },s=>s.enabledStyle&&!s.hovered&&!s.focused&&s.opacity==="0");
+          await stage(width+"px pointer hover",()=>move(true),s=>s.enabledStyle&&s.hovered&&s.opacity==="1");
+          await stage(width+"px pointer departed",()=>move(false),s=>s.enabledStyle&&!s.hovered&&!s.focused&&s.opacity==="0");
+          await stage(width+"px focus real masthead descendant",async()=>{
+            const focusedTag=await focusRealControl();
+            assert.ok(focusedTag,"No visible and actually focusable control in masthead");
+            return {focusedTag};
+          },s=>s.enabledStyle&&!s.hovered&&s.focused&&s.opacity==="1");
+          await stage(width+"px focus cleared",blur,s=>s.enabledStyle&&!s.hovered&&!s.focused&&s.opacity==="0");
+        }
+      }catch(error){failure=error;}
+      finally {
         await set({"module.hide-masthead.enabled":false});
         await first.setViewportSize({width:1280,height:800});
+        await blur();
+        await move(false).catch(()=>{});
       }
-      await waitFor(opacity,s=>s===original);
-      return {original,restored:await opacity(),viewports:[1280,390]};
+      try{
+        await stage("disable restores original opacity",async()=>{},s=>!s.enabledStyle&&s.opacity===original);
+      }catch(error){if(!failure)failure=error;}
+      if(failure)throw failure;
+      return {original,restored:(await inspect()).opacity,stages};
     });
     const favicon = () => first.locator('link[rel~="icon"]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute("href")));
     const icons = await favicon();
