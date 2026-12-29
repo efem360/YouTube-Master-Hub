@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+const variants=[["subscriptions-only-feed.js","createSubscriptionsOnlyModule"],["subscribed-channel-highlighter.js","createSubscribedChannelModule"]];
+for(const [file,factory] of variants)test(file+" rebinds late replacement root and cleans both subscriptions",async()=>{
+  const makeRoot=()=>({contains:()=>true,querySelectorAll:()=>[]});
+  const documentElement=makeRoot(),old=makeRoot(),replacement=makeRoot();let activeRoot=old;
+  const subscriptions=new Set();const timers=new Map();let timerId=0;
+  const document=Object.assign(new EventTarget(),{documentElement,head:{append(){}},body:old,querySelector:()=>activeRoot,querySelectorAll:()=>[],getElementById:()=>null,createElement:()=>({})});
+  const context=vm.createContext({YTMH:{DOMMutationBus:{subscribe(options){subscriptions.add(options);return ()=>subscriptions.delete(options)}}},YTMH_SUBSCRIPTIONS_ENABLED:true,YTMH_SUBSCRIPTIONS_READY:true,document,window:new EventTarget(),URL,location:{pathname:"/",origin:"https://www.youtube.com"},setTimeout(fn){timers.set(++timerId,fn);return timerId},clearTimeout(id){timers.delete(id)}});
+  vm.runInContext(await readFile(new URL("../src/modules/"+file,import.meta.url),"utf8"),context);
+  const mod=context.YTMH[factory]({get:async()=>[{handle:"/@known",name:"Known"}]});
+  await mod.start();assert.equal(subscriptions.size,2);
+  const watcher=[...subscriptions].find(x=>x.root===documentElement);
+  assert.ok(watcher);assert.ok([...subscriptions].find(x=>x.root===old));
+  document.dispatchEvent(new Event("yt-navigate-finish"));
+  activeRoot=replacement;watcher.callback({node:replacement});
+  assert.equal(subscriptions.size,2);assert.ok([...subscriptions].find(x=>x.root===replacement));assert.ok(![...subscriptions].find(x=>x.root===old));
+  await mod.stop();assert.equal(subscriptions.size,0);assert.equal(timers.size,0);
+});

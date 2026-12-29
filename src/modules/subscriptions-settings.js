@@ -9,6 +9,7 @@
     let enabled = false;
     let running = false;
     let cancelled = false;
+    let discardScan = false;
     let badge = null;
     let navigationHandler = null;
     let pendingTimer = null;
@@ -36,20 +37,29 @@
       return null;
     }
 
-    async function loadRecords() {
+    async function loadRecords(preserveDiscovered = false) {
       const saved = await storage.get(STORAGE_KEY, []);
-      records.clear();
+      if (preserveDiscovered && discardScan) return;
+      if (!preserveDiscovered) records.clear();
       if (Array.isArray(saved)) for (const item of saved) {
         if (!item || typeof item !== "object") continue;
         const id = typeof item.id === "string" && CHANNEL_ID.test(item.id) ? item.id : "";
         const handle = typeof item.handle === "string" && /^\/@[^/]+$/.test(item.handle) ? item.handle.toLowerCase() : "";
         if (!id && !handle) continue;
-        const key = id || handle;
-        records.set(key, {
-          id, handle,
-          name: typeof item.name === "string" ? item.name.slice(0, 160) : "",
-          updatedAt: Number(item.updatedAt) || 0
-        });
+        const existing = preserveDiscovered ? Array.from(records.entries()).find(([, value]) =>
+          (id && value.id === id) || (handle && value.handle === handle && (!id || !value.id))) : null;
+        const previous = existing?.[1];
+        const incomingTime = Number(item.updatedAt) || 0;
+        const incomingName = typeof item.name === "string" ? item.name.slice(0, 160) : "";
+        const merged = {
+          id: id || previous?.id || "",
+          handle: handle || previous?.handle || "",
+          name: previous && previous.updatedAt > incomingTime ? previous.name || incomingName : incomingName || previous?.name || "",
+          updatedAt: Math.max(incomingTime, previous?.updatedAt || 0)
+        };
+        const key = merged.id || merged.handle;
+        if (existing && existing[0] !== key) records.delete(existing[0]);
+        records.set(key, merged);
       }
       publishState();
     }
@@ -90,6 +100,10 @@
     }
 
     async function saveRecords() {
+      // Another tab may have saved discoveries since the latest notification.
+      // Never throw away channels already seen during this incomplete scan.
+      await loadRecords(true);
+      if (discardScan) return;
       await storage.set(STORAGE_KEY, Array.from(records.values()));
       publishState();
       document.dispatchEvent(new CustomEvent("ytmh-subscriptions-updated", { detail: { count: records.size } }));
@@ -114,6 +128,7 @@
       }
       running = true;
       cancelled = false;
+      discardScan = false;
       const initialScrollY = window.scrollY;
       window.scrollTo(0, 0);
       showBadge("Abonelikler taranıyor… " + records.size + " kayıt");
@@ -123,6 +138,10 @@
       try {
         await sleep(300);
         while (!cancelled && ticks < 240 && stableChecks < 5) {
+          if (!location.pathname.startsWith("/feed/channels")) {
+            cancelled = true;
+            break;
+          }
           ticks++;
           collectRendered();
           const renderedCount = document.querySelectorAll("ytd-channel-renderer, ytd-grid-channel-renderer").length;
@@ -146,7 +165,7 @@
           else stableChecks = 0;
           previousHeight = nextHeight;
         }
-        await saveRecords();
+        if (!discardScan) await saveRecords();
         await storage.set("subscriptions.autoSyncPending", false);
         if (enabled) {
           showBadge(cancelled ? "Tarama durduruldu · " + records.size + " kayıt" : "Tarama tamamlandı · " + records.size + " kayıt");
@@ -249,7 +268,14 @@
       storageKeys: [STORAGE_KEY],
       onStorageChange: async changes => {
         if (!enabled || !changes?.[STORAGE_KEY]) return;
-        await loadRecords();
+        const incoming = changes[STORAGE_KEY].newValue;
+        // An explicit clear/import of an empty list is not an incomplete scan.
+        // Stop this scan and do not resurrect its discarded discoveries.
+        if (running && Array.isArray(incoming) && incoming.length === 0) {
+          discardScan = true;
+          cancelled = true;
+          records.clear();
+        } else await loadRecords(running && !discardScan);
         publishState();
         document.dispatchEvent(new CustomEvent("ytmh-subscriptions-updated", { detail: { count: records.size } }));
       },

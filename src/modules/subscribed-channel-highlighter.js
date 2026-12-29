@@ -12,6 +12,7 @@
     let byHandle = new Set();
     let byName = new Set();
     let unsubscribeMutations = null;
+    let unsubscribeRoots = null;
     let navigationHandler = null;
     let scanTimer = null;
     let enabled = false;
@@ -214,7 +215,7 @@
     function observe() {
       unsubscribeMutations?.();
       unsubscribeMutations = null;
-      const root = document.querySelector("#page-manager") || document.body;
+      root = document.querySelector("#page-manager") || document.body;
       if (!root) return;
       unsubscribeMutations = globalThis.YTMH.DOMMutationBus.subscribe({
         root,
@@ -242,6 +243,18 @@
       enabled = true;
       await loadRecords();
       injectStyle();
+      // The SPA may replace its page manager after firing navigation events.
+      // Keep a lightweight root-arrival listener separate from card mutations.
+      if (document.documentElement) unsubscribeRoots = globalThis.YTMH.DOMMutationBus.subscribe({
+        root: document.documentElement, selector: "#page-manager",
+        deep: true, includeAncestors: false,
+        callback: () => {
+          if (!enabled || (document.querySelector("#page-manager") || document.body) === root) return;
+          clearMarks();
+          observe();
+          scheduleScan();
+        }
+      });
       observe();
       navigationHandler = onNavigate;
       document.addEventListener("yt-navigate-finish", navigationHandler);
@@ -257,6 +270,8 @@
     async function stop() {
       if (!enabled) return;
       enabled = false;
+      unsubscribeRoots?.();
+      unsubscribeRoots = null;
       unsubscribeMutations?.();
       unsubscribeMutations = null;
       root = null;
