@@ -38,9 +38,10 @@
       let url;
       try { url = new URL(href, location.origin); } catch { return null; }
       if (url.origin !== location.origin) return null;
-      const path = url.pathname;
-      const id = path.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})\/?$/);
-      const handle = path.match(/^\/@([^/]+)\/?$/);
+      let path;
+      try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
+      const id = path.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})(?:\/|$)/);
+      const handle = path.match(/^\/@([^/]+)(?:\/|$)/);
       if (id) return { id: id[1], handle: "" };
       if (handle) return { id: "", handle: "/@" + handle[1].toLowerCase() };
       return null;

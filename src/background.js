@@ -682,6 +682,9 @@
     try {
       const panelState = await extensionApi.tabs.sendMessage(tabId, { type: "YTMH_GET_PANEL_STATE" });
       if (panelState && typeof panelState.visible === "boolean") {
+        // A response from this extension's YouTube-only content script is
+        // authoritative even when Chrome omits tab.url for privacy.
+        tabSupported.set(tabId, true);
         tabVisibility.set(tabId, panelState.visible);
         if (typeof panelState.tabToken === "string") tabTokens.set(tabId, panelState.tabToken);
       }
@@ -855,6 +858,8 @@
     if (message?.type !== "YTMH_PANEL_STATE") return;
     const tabId = sender?.tab?.id;
     if (tabId == null) return;
+    // The reporting content script is itself proof of a supported tab.
+    tabSupported.set(tabId, true);
     tabVisibility.set(tabId, message.visible === true);
     if (typeof message.tabToken === "string") tabTokens.set(tabId, message.tabToken);
     if (typeof message.active === "boolean") hubActive = message.active;

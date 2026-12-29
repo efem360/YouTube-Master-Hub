@@ -33,8 +33,8 @@
       if (url.origin !== location.origin) return null;
       let path;
       try { path = decodeURIComponent(url.pathname); } catch { path = url.pathname; }
-      const idMatch = path.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})\/?$/);
-      const handleMatch = path.match(/^\/@([^/]+)\/?$/);
+      const idMatch = path.match(/^\/channel\/(UC[a-zA-Z0-9_-]{22})(?:\/|$)/);
+      const handleMatch = path.match(/^\/@([^/]+)(?:\/|$)/);
       if (idMatch) return { id: idMatch[1], handle: "" };
       if (handleMatch) return { id: "", handle: "/@" + handleMatch[1].toLowerCase() };
       return null;
