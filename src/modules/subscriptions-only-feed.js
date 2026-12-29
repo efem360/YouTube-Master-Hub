@@ -20,6 +20,8 @@
     let handles = new Set();
     let names = new Set();
     let unsubscribeMutations = null;
+    let unsubscribeRoots = null;
+    let observedRoot = null;
     let navigationHandler = null;
     let subscriptionsUpdatedHandler = null;
     let pageNavigationHandler = null;
@@ -134,6 +136,7 @@
       unsubscribeMutations?.();
       unsubscribeMutations = null;
       const root = pageRoot();
+      observedRoot = root;
       if (!root) return;
       unsubscribeMutations = globalThis.YTMH.DOMMutationBus.subscribe({
         root,
@@ -160,6 +163,18 @@
       }
       enabled = true;
       injectStyle();
+      // YouTube can swap the actual page/recommendation root after its
+      // navigation event. Watch only root arrivals, not every card globally.
+      if (document.documentElement) unsubscribeRoots = globalThis.YTMH.DOMMutationBus.subscribe({
+        root: document.documentElement, selector: "#page-manager, #secondary, #related",
+        deep: true, includeAncestors: false,
+        callback: () => {
+          if (!enabled || pageRoot() === observedRoot) return;
+          restoreHidden();
+          observe();
+          scheduleScan();
+        }
+      });
       observe();
       subscriptionsUpdatedHandler = async () => { await loadSubscriptions(); scheduleScan(); };
       document.addEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
@@ -177,6 +192,9 @@
     async function stop() {
       if (!enabled) return;
       enabled = false;
+      unsubscribeRoots?.();
+      unsubscribeRoots = null;
+      observedRoot = null;
       unsubscribeMutations?.();
       unsubscribeMutations = null;
       if (subscriptionsUpdatedHandler) document.removeEventListener("ytmh-subscriptions-updated", subscriptionsUpdatedHandler);
