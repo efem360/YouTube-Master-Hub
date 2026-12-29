@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./icons/panel-active-128.png" width="112" alt="YouTube Master Hub">
+<img src="./docs/assets/readme/hero.en.svg" width="1040" alt="YouTube Master Hub — Make YouTube fit the way you watch. Conceptual control illustration.">
 
-# ✦ efem360 YouTube Master Hub
+# efem360 YouTube Master Hub
 
 [English](./README.md) · [Türkçe](./README.TR.md)
 
@@ -31,10 +31,13 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 
 ## 🚀 Get started
 
-| 🦊 Firefox | 🌐 Chrome |
-|---|---|
-| [**Install Firefox 0.1.2 from Mozilla**](https://addons.mozilla.org/addon/youtube-master-hub/) and review its permissions. No Node.js required. | Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest. |
-| [Official signed XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) · Firefox 140+ | Chrome store publication is not verified; this is a GitHub development prerelease. |
+**🦊 Firefox — official store**\
+[**Install Firefox 0.1.2 from Mozilla**](https://addons.mozilla.org/addon/youtube-master-hub/) and review its permissions. No Node.js required.\
+[Official signed XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) · Firefox 140+
+
+**🌐 Chrome — GitHub development prerelease**\
+Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest.\
+Chrome store publication is not verified; this is a GitHub development prerelease.
 
 1. Open YouTube and select the extension toolbar icon, or press **Ctrl+Alt+Y**.
 2. Open a category in **Features** and enable the modules you want.
@@ -47,10 +50,18 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 ## 🎨 Make it your own
 
 <table>
-<tr><td width="50%" valign="top"><h3>🎬 Playback</h3><p>Adjust speed from 0.5× to 5×. Control Shorts advancement and supported picture-in-picture entry points.</p></td><td width="50%" valign="top"><h3>🖌️ Appearance</h3><p>Choose classic YouTube logos, favicons, rainbow styling, custom wallpaper, avatars and button appearance.</p></td></tr>
-<tr><td valign="top"><h3>📺 Subscriptions</h3><p>Highlight channels, scan visible subscriptions and export TXT. Filter recommendations using your valid local list; coverage is partial.</p></td><td valign="top"><h3>🚦 Content filters</h3><p>Hide Shorts, members-only content, community posts and selected promotions. Manage your local channel blocklist and allowlist.</p></td></tr>
-<tr><td valign="top"><h3>💬 Comments and layout</h3><p>Hide comments or place them beside the video, with six layout previews and compact recommendations.</p></td><td valign="top"><h3>🌍 Language and original content</h3><p>Change interface language and region preference. Anti-Translate offers supported title, description, chapter, thumbnail and audio options; live acceptance continues.</p></td></tr>
-<tr><td valign="top"><h3>🤝 Community services</h3><p>Optional estimated Return YouTube Dislike counts, SponsorBlock segments and DeArrow alternative titles and thumbnails.</p></td><td valign="top"><h3>⚙️ Your controls</h3><p>Switch modules on or off individually, synchronize settings across tabs and keep local settings backups.</p></td></tr>
+<tr><td width="50%" valign="top"><img src="./docs/assets/readme/playback.svg" width="48" height="48" alt="">
+<h3>01 · Playback</h3><p>Adjust speed from 0.5× to 5×. Control Shorts advancement and supported picture-in-picture entry points.</p></td><td width="50%" valign="top"><img src="./docs/assets/readme/appearance.svg" width="48" height="48" alt="">
+<h3>02 · Appearance</h3><p>Choose classic YouTube logos, favicons, rainbow styling, custom wallpaper, avatars and button appearance.</p></td></tr>
+<tr><td valign="top"><img src="./docs/assets/readme/subscriptions.svg" width="48" height="48" alt="">
+<h3>03 · Subscriptions</h3><p>Highlight channels, scan visible subscriptions and export TXT. Filter recommendations using your valid local list; coverage is partial.</p></td><td valign="top"><img src="./docs/assets/readme/filters.svg" width="48" height="48" alt="">
+<h3>04 · Content filters</h3><p>Hide Shorts, members-only content, community posts and selected promotions. Manage your local channel blocklist and allowlist.</p></td></tr>
+<tr><td valign="top"><img src="./docs/assets/readme/layout.svg" width="48" height="48" alt="">
+<h3>05 · Comments and layout</h3><p>Hide comments or place them beside the video, with six layout previews and compact recommendations.</p></td><td valign="top"><img src="./docs/assets/readme/language.svg" width="48" height="48" alt="">
+<h3>06 · Language and original content</h3><p>Change interface language and region preference. Anti-Translate offers supported title, description, chapter, thumbnail and audio options; live acceptance continues.</p></td></tr>
+<tr><td valign="top"><img src="./docs/assets/readme/community.svg" width="48" height="48" alt="">
+<h3>07 · Community services</h3><p>Optional estimated Return YouTube Dislike counts, SponsorBlock segments and DeArrow alternative titles and thumbnails.</p></td><td valign="top"><img src="./docs/assets/readme/controls.svg" width="48" height="48" alt="">
+<h3>08 · Your controls</h3><p>Switch modules on or off individually, synchronize settings across tabs and keep local settings backups.</p></td></tr>
 </table>
 
 **Note:** We do not claim comprehensive ad blocking or free access to paid YouTube Premium features. Automatic Like creates a real account interaction when enabled. Subscription-dependent filters require a valid, non-empty local list.
@@ -69,24 +80,19 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 
 Historical reference images captured from the 0.1.0-dev.57 source on a local Chromium test page; they are not claimed to match the current build exactly. Select an image to open it at full size.
 
+<div align="center">
+  <a href="./docs/screenshots/panel-overview.png"><img src="./docs/screenshots/panel-overview.png" width="420" alt="Panel overview — Features and playback controls"></a>
+  <p><strong>Panel overview — Features and playback controls</strong></p>
+</div>
+
 <table>
-<tbody>
 <tr>
-<td width="33%" valign="top">
-<a href="./docs/screenshots/panel-overview.png"><img src="./docs/screenshots/panel-overview.png" width="290" alt="Features panel with the Playback category expanded"></a>
-<p><strong>Features panel with the Playback category expanded</strong></p>
-</td>
-<td width="33%" valign="top">
-<a href="./docs/screenshots/playback-module.png"><img src="./docs/screenshots/playback-module.png" width="290" alt="Pinned and enabled playback speed module"></a>
-<p><strong>Pinned and enabled playback speed module</strong></p>
-</td>
-<td width="33%" valign="top">
-<a href="./docs/screenshots/settings-and-backup.png"><img src="./docs/screenshots/settings-and-backup.png" width="290" alt="Other tab with the settings backup section expanded"></a>
-<p><strong>Other tab with the settings backup section expanded</strong></p>
-</td>
+<td width="50%" valign="top" align="center"><a href="./docs/screenshots/playback-module.png"><img src="./docs/screenshots/playback-module.png" width="340" alt="Playback speed — pinned module"></a><p><strong>Playback speed — pinned module</strong></p></td>
+<td width="50%" valign="top" align="center"><a href="./docs/screenshots/settings-and-backup.png"><img src="./docs/screenshots/settings-and-backup.png" width="340" alt="Settings and backup — Other tab"></a><p><strong>Settings and backup — Other tab</strong></p></td>
 </tr>
-</tbody>
 </table>
+
+*Select a screenshot to open the original, full-resolution image.*
 
 ## Privacy and user control
 
@@ -124,6 +130,10 @@ Functional BrowserStack testing and sponsorship are not yet verified. We'll repo
 <a id="library"></a>
 
 ## 📚 Guides and developer library
+
+**Technology stack:** **JavaScript** powers the extension; HTML/CSS are used in its embedded interface templates. Rust and Python are used in isolated experiments and test tooling, not the browser runtime.
+
+<sub>GitHub language snapshot: JavaScript 98.96% · Rust 0.60% · Python 0.42% · HTML 0.02%. Embedded CSS is not a standalone detected language.</sub>
 
 | For users | For developers |
 |---|---|
