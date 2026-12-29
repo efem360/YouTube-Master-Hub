@@ -8,6 +8,8 @@
       this.states = new Map();
       this.listeners = new Set();
       this.pendingStates = new Map();
+      this.pendingTargets = new Map();
+      this.externalSyncTail = Promise.resolve();
       this.suspended = false;
     }
 
@@ -105,59 +107,99 @@
     async setEnabled(id, enabled, options = {}) {
       const module = this.modules.get(id);
       if (!module) throw new Error(`Unknown module: ${id}`);
+      // Serialize overlapping operations for this module. Storage events can
+      // arrive while a start/stop is still awaiting asynchronous setup.
+      if (this.pendingStates.has(id)) {
+        await this.pendingStates.get(id);
+        return this.setEnabled(id, enabled, options);
+      }
       const next = Boolean(enabled);
       const previous = this.isEnabled(id);
       if (previous === next) return;
+      if (next && module.requiresModule) {
+        const parent = module.requiresModule;
+        // A child cannot start against a parent that is already stopping.
+        // Waiting for a disabling parent here would deadlock its cascade.
+        if (this.pendingTargets.get(parent) === false || (!this.isEnabled(parent) && !this.pendingStates.has(parent))) {
+          const error = new Error(module.disabledReason || "Önce gerekli ana özelliği etkinleştirin.");
+          error.code = "YTMH_PREREQUISITE_REQUIRED";
+          throw error;
+        }
+        if (this.pendingStates.has(parent)) {
+          await this.pendingStates.get(parent);
+          return this.setEnabled(id, enabled, options);
+        }
+      }
       if (next && typeof module.canEnable === "function" && !module.canEnable()) {
         const error = new Error(module.disabledReason || "Önce gerekli ayarları ve verileri hazırlayın.");
         error.code = "YTMH_PREREQUISITE_REQUIRED";
         throw error;
       }
-      if (!next) {
-        for (const dependent of this.modules.values()) {
-          if (dependent.requiresModule === id && this.isEnabled(dependent.id)) {
-            await this.setEnabled(dependent.id, false, options);
-          }
-        }
-      }
 
       const key = `module.${id}.enabled`;
-      this.pendingStates.set(id, next);
-      if (options.persist !== false) {
-        try { await this.storage.set(key, next); }
-        catch (error) { this.pendingStates.delete(id); throw error; }
-      }
+      let finishPending;
+      const completion = new Promise(resolve => { finishPending = resolve; });
+      // Reserve this transition before any dependent operations await.
+      this.pendingStates.set(id, completion);
+      this.pendingTargets.set(id, next);
 
       try {
-        if (!this.suspended) {
-          if (next) await module.start();
-          else await module.stop();
-        }
-        this.states.set(id, next);
-        this.emit(id, next);
-      } catch (error) {
-        this.states.set(id, previous);
-        if (options.persist !== false) {
-          try { await this.storage.set(key, previous); } catch (storageError) {
-            console.error("[YTMH] unable to roll back module setting:", storageError);
+        if (!next) {
+          for (const dependent of this.modules.values()) {
+            if (dependent.requiresModule === id) {
+              // A child may have entered start() before the parent was
+              // reserved; wait for completion, then stop any active child.
+              while (this.pendingStates.has(dependent.id)) await this.pendingStates.get(dependent.id);
+              if (this.isEnabled(dependent.id)) await this.setEnabled(dependent.id, false, options);
+            }
           }
         }
-        this.emit(id, previous, error);
-        console.error(`[YTMH] module lifecycle failed: ${id}`, error);
-        throw error;
+        if (options.persist !== false) await this.storage.set(key, next);
+
+        try {
+          if (!this.suspended) {
+            if (next) await module.start();
+            else await module.stop();
+          }
+          this.states.set(id, next);
+          this.emit(id, next);
+        } catch (error) {
+          this.states.set(id, previous);
+          if (options.persist !== false) {
+            try { await this.storage.set(key, previous); } catch (storageError) {
+              console.error("[YTMH] unable to roll back module setting:", storageError);
+            }
+          }
+          this.emit(id, previous, error);
+          console.error(`[YTMH] module lifecycle failed: ${id}`, error);
+          throw error;
+        }
       } finally {
+        this.pendingTargets.delete(id);
         this.pendingStates.delete(id);
+        finishPending();
       }
     }
 
     async syncExternalChanges(changes = {}) {
+      const work = this.externalSyncTail.then(() => this.applyExternalChanges(changes));
+      this.externalSyncTail = work.catch(() => {});
+      return work;
+    }
+
+    async applyExternalChanges(changes) {
       const entries = Object.entries(changes || {});
       for (const [key, change] of entries) {
         const match = key.match(/^module\.(.+)\.enabled$/);
         if (!match) continue;
         const id = match[1];
-        if (!this.modules.has(id) || this.pendingStates.has(id)) continue;
-        const next = change?.newValue === true;
+        const module = this.modules.get(id);
+        if (!module) continue;
+        // Do not discard a newer cross-tab change during a pending local or
+        // external transition. Wait, then reconcile the actual persisted value
+        // instead of replaying an older event payload.
+        while (this.pendingStates.has(id)) await this.pendingStates.get(id);
+        const next = await this.storage.get(key, Boolean(module.defaultEnabled)) === true;
         if (this.isEnabled(id) !== next) {
           try { await this.setEnabled(id, next, { persist: false }); }
           catch (error) { console.error("[YTMH] external module state sync failed:", id, error); }
