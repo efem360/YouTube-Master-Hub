@@ -489,3 +489,34 @@ test("DeArrow discards a late thumbnail result after the card changes video", as
   assert.equal(title.textContent, "New video");
   assert.equal(title.dataset.ytmhDeArrowApplied, undefined);
 });
+
+test("default logo favicon follows YouTube updates and restores a detached overridden icon", async () => {
+  let href = "/first.ico";
+  const link = {
+    isConnected: true,
+    getAttribute: () => href,
+    setAttribute: (_, value) => { href = value; }
+  };
+  const document = Object.assign(new EventTarget(), {
+    querySelector: () => null,
+    querySelectorAll: selector => selector.startsWith("link") ? [link] : [],
+    createElement: () => ({ isConnected: true, remove() {} }),
+    head: { append() {} }
+  });
+  const sandbox = {
+    YTMH: {}, document, console,
+    MutationObserver: class { observe() {} disconnect() {} },
+    chrome: { runtime: { getURL: path => "chrome-extension://test/" + path } }
+  };
+  vm.runInNewContext(await read("src/modules/youtube-logo-style.js"), sandbox);
+  const module = sandbox.YTMH.createYouTubeLogoStyleModule({ set: async () => {} });
+  module.start();
+  href = "/second.ico";
+  document.dispatchEvent(new Event("yt-page-data-updated"));
+  assert.equal(href, "/second.ico");
+  await module.setSetting("favicon", "1");
+  assert.match(href, /favicon1\.ico$/);
+  link.isConnected = false;
+  module.stop();
+  assert.equal(href, "/second.ico");
+});

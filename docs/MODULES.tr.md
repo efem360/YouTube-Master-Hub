@@ -19,6 +19,9 @@
 | Anti-Translate | Aynı videoda yinelenen güncellemeler elle seçilen ses kanalını koruyor. Sonraki videoda özgün ses tercihi yeniden uygulanıyor. |
 | SponsorBlock | Başlangıç ve bitişi aynı olan önemli anlar işaret olarak kabul ediliyor. Sıfır uzunluklu atlama bölümleri reddediliyor ve video değişince eski işaretler kaldırılıyor. |
 | DeArrow | Kart güncellenmeden önce küçük resim seçiminin tamamlanması bekleniyor. Gezinme veya kartın yeniden kullanılması videoyu değiştirmişse geç gelen yanıt uygulanmıyor. |
+| YouTube Reklam Koruması | Koruma kapatılınca akış stili ve yerel sayfa filtresi ayarı kaldırılıyor. Ağ kurallarından geç gelen yanıt güncel durumu değiştirmiyor. |
+| YouTube Logo Değiştir | Varsayılan sekme simgesi YouTube güncellemelerini izliyor. Modül kapatılınca sayfadan ayrılmış öğelerin de özgün sekme simgesi ve Premium öncesi logosu geri yükleniyor. |
+| Eski YouTube Arayüzü | Satır başına video sayısı, eski ayarlarda metin olarak saklanan sayılar dahil, 1–10 arasındaki tam sayıları kabul ediyor. Geçersiz kayıtlı değerlerde varsayılan altı sütun kullanılıyor. |
 
 Yerelde ayrıca Katıl, sesli arama, beğenmeme, indirme ve topluluk gönderisi görünürlüğü, dört avatar biçimi, kompakt izleme düzeni, üst çubuğun klavye odağı, yorum gizleme, eski yorum ve yükleme görünümleri, izleyici modu, gökkuşağı ilerleme çubuğu ve temsili dil ile bölge tercihleri kontrol edildi.
 

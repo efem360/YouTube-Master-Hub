@@ -464,3 +464,40 @@ test("first upgrade restores the video ad filter and network rules exactly once"
   assert.equal(stored.get("youtubeAdBlock.videoAds"), false, "later user changes must not be overwritten");
   assert.equal(writes.length, writeCount, "migration must run only once");
 });
+
+test("ad protection ignores stale network errors after it is stopped", async () => {
+  const requests = [];
+  const messages = [];
+  const window = Object.assign(new EventTarget(), {
+    localStorage: new Map(),
+    postMessage: message => messages.push(message)
+  });
+  window.localStorage.setItem = window.localStorage.set.bind(window.localStorage);
+  window.localStorage.removeItem = window.localStorage.delete.bind(window.localStorage);
+  const style = { isConnected: false, remove() { this.isConnected = false; } };
+  const document = Object.assign(new EventTarget(), {
+    head: { append(element) { element.isConnected = true; } },
+    createElement: () => style
+  });
+  const sandbox = {
+    YTMH: {}, document, window, CustomEvent,
+    location: { origin: "https://www.youtube.com", pathname: "/" },
+    chrome: { runtime: { id: "test", sendMessage: message => new Promise(resolve => requests.push({ message, resolve })) } }
+  };
+  vm.runInNewContext(await read("src/modules/hide-feed-ads.js"), sandbox);
+  const module = sandbox.YTMH.createHideFeedAdsModule({ get: async (_, fallback) => fallback });
+  let status;
+  document.addEventListener("ytmh-adblock-stats", event => { status = event.detail; });
+  await module.start();
+  assert.equal(style.isConnected, true);
+  module.stop();
+  assert.equal(style.isConnected, false);
+  assert.equal(messages.filter(message => message.__ytmhAdResponseFilter).at(-1).enabled, false);
+  assert.equal(window.localStorage.size, 0);
+  assert.equal(requests[1].message.enabled, false);
+  assert.equal(status.networkFilter, "Ağ filtresi: kapalı");
+  requests[1].resolve({ ok: true, enabled: false });
+  requests[0].resolve({ ok: false, error: "outdated error" });
+  await new Promise(setImmediate);
+  assert.equal(status.networkError, "");
+});

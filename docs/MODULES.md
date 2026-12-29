@@ -21,6 +21,9 @@
 | Anti-Translate | Manual audio selection is preserved through repeated updates on the same video. The original-track preference applies again on the next video. |
 | SponsorBlock | Equal start and end times are accepted for point-of-interest markers. Zero-length skip segments are still rejected, and old markers are cleared when the video changes. |
 | DeArrow | Branding waits for thumbnail selection before changing the card. A late response is discarded if navigation or card reuse changes the video. |
+| YouTube Ad Protection | Disabling protection removes its feed styles and local page-filter configuration. A late network-rule reply cannot overwrite the current status. |
+| YouTube Logo Style | The default favicon follows YouTube updates. Disabling the module restores the favicon and Premium logo on detached elements too. |
+| Old YouTube Interface | The grid column count accepts whole numbers from 1 to 10, including numeric strings from older settings. An invalid saved count falls back to six. |
 
 The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
 
