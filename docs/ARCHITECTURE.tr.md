@@ -30,6 +30,8 @@ YouTube Master Hub, YouTube arayüzüne eklenen bağımsız özellikleri tek, k�
 - **Module manager:** Etkinleştirme, devre dışı bırakma, başlangıç durumunu geri yükleme ve hata izolasyonunu yönetir.
 - **Feature modules:** Tek bir sorumluluğa sahip, bağımsız başlatılıp durdurulabilen özelliklerdir.
 - **Storage adapter:** Tarayıcının yerel eklenti depolamasını kullanır; Tampermonkey GM API'lerine bağımlı değildir.
+
+Yedek içe aktarmada yeni değerler yazıldıktan sonra eski anahtarlar silinemiyorsa önceki değerler geri yüklenmeye, yalnız içe aktarmayla gelen anahtarlar kaldırılmaya çalışılır. Diğer sekmelerin sonradan yaptığı değişiklikleri korumak için güncel depolama değerleri karşılaştırılır. Tarayıcı depolaması bu işlemler arasında atomik işlem garantisi vermez; geri alma tamamlanamazsa ayrı bir uyarı gösterilir.
 - **Build layer:** Ortak kaynak kodunu Chrome ve Firefox için ayrı manifestlerle paketler.
 
 ## Eski YouTube Arayüzü entegrasyon sınırı — dev.53

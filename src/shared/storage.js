@@ -65,10 +65,36 @@
       clean[key] = value;
     }
     try {
-      const current = await area.get(null);
+      const current = (await area.get(null)) || {};
       await area.set(clean);
-      const obsolete = Object.keys(current || {}).filter(key => !Object.prototype.hasOwnProperty.call(clean, key));
-      if (obsolete.length) await area.remove(obsolete);
+      const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+      const obsolete = Object.keys(current).filter(key => !has(clean, key));
+      try {
+        if (obsolete.length) await area.remove(obsolete);
+      } catch (error) {
+        // Browser storage has no multi-operation transaction. Restore only keys
+        // still holding this import's values; preserve other tabs' later changes.
+        // If a removal partially succeeded, restore the missing old keys too.
+        try {
+          const latest = (await area.get(null)) || {};
+          const restore = Object.create(null);
+          const discard = [];
+          for (const key of Object.keys(clean)) {
+            if (!has(latest, key) || JSON.stringify(latest[key]) !== JSON.stringify(clean[key])) continue;
+            if (has(current, key)) restore[key] = current[key];
+            else discard.push(key);
+          }
+          for (const key of obsolete) {
+            if (!has(latest, key)) restore[key] = current[key];
+          }
+          if (Object.keys(restore).length) await area.set(restore);
+          if (discard.length) await area.remove(discard);
+        } catch (rollbackError) {
+          const normalized = normalizeError(rollbackError);
+          throw new Error("Ayarlar içe aktarılamadı ve önceki ayarların tamamı geri alınamadı. Ayarları kontrol edin. " + String(normalized?.message || normalized));
+        }
+        throw error;
+      }
     } catch (error) { throw normalizeError(error); }
   }
 

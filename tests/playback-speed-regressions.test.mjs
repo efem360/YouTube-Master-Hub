@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const source = await readFile(new URL("../src/modules/playback-speed.js", import.meta.url), "utf8");
 
-function fixture() {
+function fixture(storage = { async get() { return 2; }, async set() {} }) {
   const mutations = [];
   const observers = new Set();
   const frames = new Map();
@@ -98,7 +98,6 @@ function fixture() {
     clearTimeout(id) { timers.delete(id); },
   });
   vm.runInContext(source, context);
-  const storage = { async get() { return 2; }, async set() {} };
   const module = context.YTMH.createPlaybackSpeedModule(storage);
   return { module, initial, container, makePlayer, Element, document, flushMutations,
     finishNavigation() {
@@ -187,5 +186,62 @@ test("playback speed restores a vanished player even before a replacement render
   f.initial.player.remove(); f.flushMutations();
   assert.equal(f.initial.video.playbackRate, 1.25);
   assert.equal(f.initial.controls.find(element => element.id === "ytmh-playback-speed"), null);
+  await f.module.stop();
+});
+
+const speedLabel = f => f.document.querySelector("#ytmh-playback-speed [data-speed-value]")?.textContent;
+const clickPlus = f => f.document.getElementById("ytmh-playback-speed").find(e => e.attributes["aria-label"] === "Increase speed by 0.5x").click();
+const flushPromises = () => new Promise(setImmediate);
+
+test("rejected latest speed persistence restores last confirmed native rate and label", async () => {
+  const f = fixture({ get: async () => 2, set: async () => { throw new Error("fixture failure"); } });
+  await f.module.start(); f.flushMutations();
+  clickPlus(f); assert.equal(f.initial.video.playbackRate, 2);
+  await flushPromises();
+  assert.equal(f.initial.video.playbackRate, 1.5); assert.equal(speedLabel(f), "1.5x");
+  await f.module.stop(); assert.equal(f.initial.video.playbackRate, 1);
+});
+
+test("late failed persistence cannot roll back a newer cross-tab update and replacement player", async () => {
+  let reject;
+  const f = fixture({get:async()=>2,set:()=>new Promise((_resolve,r)=>reject=r)});
+  await f.module.start(); f.flushMutations(); clickPlus(f); await flushPromises();
+  const next=f.makePlayer(); f.initial.player.remove();f.container.append(next.player);
+  f.module.onStorageChange({"playbackSpeed.index":{newValue:5}});f.flushMutations();
+  reject(new Error("old write rejected"));await flushPromises();
+  assert.equal(f.initial.video.playbackRate,1);assert.equal(next.video.playbackRate,3);assert.equal(speedLabel(f),"3.0x");
+  await f.module.stop();assert.equal(next.video.playbackRate,1);
+});
+
+test("cross-tab speed update wins over stale initial storage read", async () => {
+  let resolve;
+  const f=fixture({get:()=>new Promise(r=>resolve=r),set:async()=>{}});
+  const start=f.module.start();
+  f.module.onStorageChange({"playbackSpeed.index":{newValue:4}});
+  resolve(2);await start;f.flushMutations();
+  assert.equal(f.initial.video.playbackRate,2.5);assert.equal(speedLabel(f),"2.5x");
+  await f.module.stop();
+});
+
+test("old startup read cannot overwrite a restarted module's next speed click",async()=>{
+  const resolvers=[];const f=fixture({get:()=>new Promise(r=>resolvers.push(r)),set:async()=>{}});
+  const first=f.module.start();await f.module.stop();const second=f.module.start();
+  resolvers[1](4);await second;f.flushMutations();assert.equal(speedLabel(f),"2.5x");
+  resolvers[0](2);await first;clickPlus(f);assert.equal(f.initial.video.playbackRate,3);assert.equal(speedLabel(f),"3.0x");
+  await f.module.stop();assert.equal(f.initial.video.playbackRate,1);assert.equal(f.document.getElementById("ytmh-playback-speed"),null);
+});
+
+test("rapid local clicks remain optimistic through earlier own storage echoes and writes persist in order", async()=>{
+  const writes=[];const f=fixture({get:async()=>2,set:(_key,value)=>new Promise((resolve,reject)=>writes.push({value,resolve,reject}))});
+  await f.module.start();f.flushMutations();clickPlus(f);clickPlus(f);await flushPromises();
+  assert.equal(f.initial.video.playbackRate,2.5);
+  assert.deepEqual(writes.map(x=>x.value),[3]);
+  f.module.onStorageChange({"playbackSpeed.index":{newValue:3}});
+  assert.equal(speedLabel(f),"2.5x");clickPlus(f);assert.equal(speedLabel(f),"3.0x");
+  writes[0].resolve();await flushPromises();assert.deepEqual(writes.map(x=>x.value),[3,4]);
+  f.module.onStorageChange({"playbackSpeed.index":{newValue:4}});assert.equal(speedLabel(f),"3.0x");
+  writes[1].resolve();await flushPromises();assert.deepEqual(writes.map(x=>x.value),[3,4,5]);
+  writes[2].reject(Error("latest write failed"));await flushPromises();
+  assert.equal(speedLabel(f),"2.5x");assert.equal(f.initial.video.playbackRate,2.5);
   await f.module.stop();
 });

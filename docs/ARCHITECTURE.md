@@ -31,6 +31,8 @@ YouTube Master Hub combines independent YouTube UI features in a small, modular 
 - **Module manager:** Handles activation, deactivation, persisted state, prerequisites and lifecycle error isolation.
 - **Feature modules:** Each module has a focused responsibility and reversible start/stop lifecycle.
 - **Storage adapter:** Uses browser extension storage rather than Tampermonkey GM APIs.
+
+When a backup import writes new values but fails to remove obsolete keys, the storage adapter attempts to restore the prior values and remove import-only keys. It checks the latest stored values so it does not knowingly overwrite later changes from another tab. Browser storage provides no transaction across these operations; the import reports an error, including an explicit warning if rollback itself cannot finish.
 - **Build layer:** Packages shared code with separate Chrome and Firefox manifests.
 
 ## Module contract
