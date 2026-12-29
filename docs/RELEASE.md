@@ -1,6 +1,24 @@
 # Versioning and Release Process
 
-> **Current baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated by [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) passed static checks, all tests and Chrome/Firefox builds. Live YouTube acceptance is tracked separately.
+> **0.1.2 maintenance package:** release preparation from `main` at `da51ce4` (PR #58). [Main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52550648177) passed 398 tests and both builds. The live checklist [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) retains 34 open checks; clean upgrade, remaining live playback/account checks and comparative performance profiling must not be described as complete.
+
+## Reproducible maintenance-package build
+
+Use the exact release commit on Linux with Node.js 22.x (CI toolchain). No project dependencies, bundling, minification or external build downloads are required.
+
+```sh
+npm run check
+npm test
+npm run build:chrome
+npm run build:firefox
+(cd dist/chrome && zip -r ../../YouTube-Master-Hub-0.1.2-chrome.zip .)
+(cd dist/firefox && zip -r ../../YouTube-Master-Hub-0.1.2-firefox.zip .)
+sha256sum YouTube-Master-Hub-0.1.2-*.zip
+```
+
+After the release commit is tagged, make the review source archive from that exact revision: `git archive --format=zip --prefix=YouTube-Master-Hub-0.1.2/ -o YouTube-Master-Hub-0.1.2-source.zip v0.1.2`. It contains the readable source, manifests, build script and these instructions. The Firefox package has `manifest.json` at its archive root, whereas the source archive has the repository source tree. Submit the Firefox extension package and source archive separately if AMO requests source. See [Mozilla's source submission instructions](https://extensionworkshop.com/documentation/publish/source-code-submission/). Do not tag, publish or submit an unverified or differently built package.
+
+A numeric store version does not waive the remaining live acceptance gates below. Record any owner-directed maintenance release with its limitations explicitly.
 
 ## Semantic versioning
 

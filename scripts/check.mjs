@@ -7,6 +7,19 @@ const expectedVersion = packageJson.version.split("-")[0];
 const manifestFiles = ["manifest.chrome.json", "manifest.firefox.json"];
 const errors = [];
 
+const entry = await readFile(path.join(root, "src/content/entry.js"), "utf8");
+const panel = await readFile(path.join(root, "src/content/panel.js"), "utf8");
+if (entry.match(/const BUILD_VERSION = "([^"]+)"/)?.[1] !== packageJson.version) {
+  errors.push("src/content/entry.js: BUILD_VERSION must match package.json");
+}
+if (panel.match(/version = "([^"]+)"/)?.[1] !== packageJson.version) {
+  errors.push("src/content/panel.js: default version must match package.json");
+}
+for (const filename of ["CHANGELOG.md", "CHANGELOG.tr.md"]) {
+  const log = await readFile(path.join(root, filename), "utf8");
+  if (!log.includes(`## ${packageJson.version}`)) errors.push(`${filename}: missing current version heading`);
+}
+
 const requiredDataTypes = new Set([
   "authenticationInfo", "bookmarksInfo", "browsingActivity",
   "financialAndPaymentInfo", "healthInfo", "locationInfo",

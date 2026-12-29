@@ -42,8 +42,22 @@
   }
 
   async function recoverStaleContentScript(tab) {
-    if (tab?.id == null || tab.status !== "complete" || tabSupported.get(tab.id) === false) return false;
+    if (tab?.id == null || tab.status !== "complete" || tabSupported.get(tab.id) !== true) return false;
     try {
+      // Without tabs/activeTab permission a missing URL is not proof of
+      // YouTube. A prior supported response can also become stale while a
+      // toolbar request is pending. Confirm the CURRENT document before
+      // refreshing it; never discard unrelated unsaved page state.
+      const current = await extensionApi.tabs.get(tab.id);
+      const currentUrl = typeof current?.url === "string" ? current.url : "";
+      if (!isSupportedTabUrl(currentUrl)) {
+        if (currentUrl) tabSupported.set(tab.id, false);
+        else tabSupported.delete(tab.id);
+        tabVisibility.set(tab.id, false);
+        tabTokens.delete(tab.id);
+        return false;
+      }
+      if (current.status !== "complete") return false;
       tabTokens.delete(tab.id);
       tabVisibility.set(tab.id, false);
       await extensionApi.tabs.reload(tab.id);
@@ -124,7 +138,7 @@
     // YouTube tab, so normal navigation is not interrupted.
     if (!fallbackAcknowledged) {
       const recovered = await recoverStaleContentScript(tab);
-      if (!recovered) {
+      if (!recovered && tabSupported.get(tab.id) === true) {
         console.warn("[YTMH] toolbar toggle could not be delivered; content script did not acknowledge the request.", tab.id);
       }
     }
@@ -547,10 +561,10 @@
       return { ok: false, error: "Unauthorized request origin." };
     }
     const videoId = message?.videoId;
-    const timestamp = Number(message?.timestamp);
+    const timestamp = message?.timestamp;
     const title = typeof message?.title === "string" ? message.title.trim() : "";
     if (typeof videoId !== "string" || !VIDEO_ID_PATTERN.test(videoId) ||
-        !Number.isFinite(timestamp) || timestamp < 0 || timestamp > 86400 ||
+        typeof timestamp !== "number" || !Number.isFinite(timestamp) || timestamp < 0 || timestamp > 86400 ||
         title.length > 200) {
       return { ok: false, error: "Invalid DeArrow thumbnail request." };
     }
@@ -579,7 +593,8 @@
       }
       const contentType = response.headers.get("content-type") || "";
       if (!/^image\//i.test(contentType)) return { ok: false, error: "DeArrow returned a non-image response." };
-      const returnedTimestamp = Number(response.headers.get("x-timestamp"));
+      const timestampHeader = response.headers.get("x-timestamp");
+      const returnedTimestamp = typeof timestampHeader === "string" && timestampHeader.trim() ? Number(timestampHeader) : Number.NaN;
       if (!Number.isFinite(returnedTimestamp) || Math.abs(returnedTimestamp - timestamp) > 0.05) {
         return { ok: false, error: "DeArrow returned an image for a different timestamp." };
       }
@@ -687,7 +702,7 @@
   function stateForTab(tabId) {
     // The content script only runs on www.youtube.com and m.youtube.com.
     // Other tabs must not look like an active-but-closed YouTube panel.
-    if (tabSupported.get(tabId) === false) return "passive";
+    if (tabSupported.get(tabId) !== true) return "passive";
     const visible = tabVisibility.get(tabId) === true;
     return hubActive ? (visible ? "visible" : "active") : "passive";
   }

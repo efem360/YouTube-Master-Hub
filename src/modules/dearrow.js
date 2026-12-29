@@ -70,6 +70,8 @@
     let observedRoot = null;
     let frame = null;
     let navigationHandler = null;
+    let activeRoute = "";
+    const preferenceRevisions = new Map();
     const cache = new Map();
     const pending = new Map();
     const tracked = new Set();
@@ -166,24 +168,32 @@
     }
 
     function parseDuration(value) {
-      const parts = String(value || "").match(/\d+/g)?.map(Number) || [];
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 1) return parts[0];
-      return 0;
+      const text = String(value || "").trim();
+      if (!/^\d+(?::[0-5]\d){1,2}$/.test(text)) return 0;
+      const parts = text.split(":").map(Number);
+      return parts.reduce((duration, part) => duration * 60 + part, 0);
     }
 
-    function getDuration(branding, card) {
+    function getDuration(branding, card, id) {
       const apiDuration = Number(branding?.videoDuration);
       if (Number.isFinite(apiDuration) && apiDuration > 0) return apiDuration;
-      const pageDuration = Number(window.ytInitialPlayerResponse?.videoDetails?.lengthSeconds);
-      if (Number.isFinite(pageDuration) && pageDuration > 0) return pageDuration;
-      const activeVideo = card?.querySelector?.("video") || document.querySelector("#movie_player video");
-      if (Number.isFinite(activeVideo?.duration) && activeVideo.duration > 0) return activeVideo.duration;
       const durationElement = card?.querySelector?.(
-        "ytd-thumbnail-overlay-time-status-renderer #text, .yt-badge-shape--thumbnail-duration .yt-badge-shape__text, .badge-shape-wiz--thumbnail-duration .badge-shape-wiz__text, .yt-badge-shape--thumbnail-duration, .badge-shape-wiz--thumbnail-duration, .badge-shape-wiz__text, .yt-badge-shape__text, .ytd-thumbnail-overlay-time-status-renderer"
+        "ytd-thumbnail-overlay-time-status-renderer #text, .yt-badge-shape--thumbnail-duration .yt-badge-shape__text, .badge-shape-wiz--thumbnail-duration .badge-shape-wiz__text, .yt-badge-shape--thumbnail-duration, .badge-shape-wiz--thumbnail-duration, ytd-thumbnail-overlay-time-status-renderer"
       );
-      return parseDuration(durationElement?.textContent || "");
+      const cardDuration = parseDuration(durationElement?.textContent || "");
+      if (cardDuration > 0) return cardDuration;
+      const activeVideo = card?.querySelector?.("video");
+      if (getCardVideoId(card) === id && Number.isFinite(activeVideo?.duration) && activeVideo.duration > 0) return activeVideo.duration;
+      // Watch-page data belongs only to the video whose identity can be
+      // confirmed; never borrow the playing video's duration for feed cards.
+      if (location.pathname !== "/watch" || getVideoIdFromHref(location.href) !== id) return 0;
+      const details = window.ytInitialPlayerResponse?.videoDetails;
+      const pageDuration = Number(details?.lengthSeconds);
+      if (details?.videoId === id && Number.isFinite(pageDuration) && pageDuration > 0) return pageDuration;
+      const watch = document.querySelector("ytd-watch-flexy[video-id]");
+      const playerVideo = document.querySelector("#movie_player video");
+      if (watch?.getAttribute("video-id") === id && Number.isFinite(playerVideo?.duration) && playerVideo.duration > 0) return playerVideo.duration;
+      return 0;
     }
 
     function aleaRandom(seed) {
@@ -280,11 +290,16 @@
     async function getTimestamp(branding, card, id) {
       const thumb = accepted(branding?.thumbnails);
       if (thumb?.original) return null;
-      if (thumb && thumb.timestamp != null && Number.isFinite(Number(thumb.timestamp)) && Number(thumb.timestamp) >= 0) {
-        return Number(thumb.timestamp);
+      if (thumb) {
+        const timestamp = thumb.timestamp;
+        const apiDuration = Number(branding?.videoDuration);
+        if (typeof timestamp === "number" && Number.isFinite(timestamp) && timestamp >= 0 && timestamp <= 86400 &&
+            (!Number.isFinite(apiDuration) || apiDuration <= 0 || timestamp < apiDuration)) return timestamp;
+        // Do not request an invalid community frame or silently substitute it.
+        return null;
       }
       if (fallback !== "random") return null;
-      const duration = getDuration(branding, card);
+      const duration = getDuration(branding, card, id);
       if (!Number.isFinite(duration) || duration <= 1) return null;
       const apiRandomTime = branding?.randomTime == null ? Number.NaN : Number(branding.randomTime);
       const randomTime = Number.isFinite(apiRandomTime) && apiRandomTime >= 0 && apiRandomTime <= 1
@@ -294,12 +309,20 @@
       return await avoidSponsorSegments(id, duration, candidate);
     }
 
-    function makeThumbnailUrl(id, timestamp, title = "") {
+    function makeThumbnailUrl(id, timestamp, title = "", card = null) {
       const isCurrentWatchVideo = location.pathname === "/watch" &&
         getVideoIdFromHref(location.href) === id;
       const video = document.querySelector("#movie_player video");
-      const isLivestream = !!document.querySelector("#movie_player .ytp-live, ytd-watch-flexy[is-live]") ||
-        (!!video && video.readyState > 0 && video.duration === Infinity);
+      const watchIdentity = document.querySelector("ytd-watch-flexy[video-id]")?.getAttribute("video-id");
+      const pageIdentity = window.ytInitialPlayerResponse?.videoDetails?.videoId;
+      const watchIsLive = isCurrentWatchVideo &&
+        (watchIdentity ? watchIdentity === id : pageIdentity === id) &&
+        (!!document.querySelector("#movie_player .ytp-live, ytd-watch-flexy[is-live]") ||
+          (!!video && video.readyState > 0 && video.duration === Infinity));
+      const cardIsLive = !!card?.querySelector?.(
+        'ytd-thumbnail-overlay-time-status-renderer[overlay-style="LIVE"], .yt-badge-shape--live, .badge-shape-wiz--live'
+      );
+      const isLivestream = watchIsLive || cardIsLive;
       const params = new URLSearchParams({
         videoID: id,
         time: String(timestamp),
@@ -461,10 +484,11 @@
               record.button.title = "Önerilen görsel henüz hazır değil; videodan alınan kare gösteriliyor.";
             }
           } else {
-            record.originalShown = true;
+            // A failed image does not mean the user chose the original title.
+            // Keep the title toggle in community mode until explicitly clicked.
             restoreOriginalThumbnail(imageElement, record);
             if (record.button) {
-              record.button.title = "Önerilen görsel alınamadı; YouTube'un kendi görseli gösteriliyor.";
+              updateOriginalToggle(record.button, record);
             }
           }
         }
@@ -476,16 +500,28 @@
       }
     }
 
+    function updateOriginalToggle(button, record) {
+      button.textContent = record.originalShown ? "↷" : "↶";
+      button.setAttribute("aria-pressed", String(record.originalShown));
+      button.style.color = record.originalShown ? "#aabbd3" : "#ff7187";
+      button.style.background = record.originalShown ? "rgba(148,163,184,.10)" : "rgba(255,70,98,.13)";
+      button.style.borderColor = record.originalShown ? "rgba(148,163,184,.24)" : "rgba(255,86,111,.38)";
+      const label = record.originalShown
+        ? "DeArrow: topluluk başlığı ve küçük resmini göster"
+        : "DeArrow: orijinal başlık ve küçük resmini göster";
+      button.title = record.customUnavailable && !record.originalShown
+        ? "Önerilen görsel alınamadı; " + label : label;
+      button.setAttribute("aria-label", label);
+    }
+
     function addOriginalToggle(parent, item, titleLink = null) {
       const { record } = item;
       if (!parent || record.button?.isConnected) return;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "ytmh-dearrow-original";
-      button.textContent = "↶";
-      button.title = "Özgün başlığı ve görseli göster";
-      button.setAttribute("aria-label", button.title);
       button.style.cssText = "display:inline-grid;place-items:center;width:17px;height:17px;min-width:17px;margin-inline-start:4px;padding:0;border:1px solid rgba(255,86,111,.38);border-radius:50%;background:rgba(255,70,98,.13);color:#ff7187;font:700 12px/1 Arial,sans-serif;opacity:.96;cursor:pointer;vertical-align:middle;";
+      updateOriginalToggle(button, record);
       button.addEventListener("click", event => {
         event.preventDefault();
         event.stopPropagation();
@@ -499,16 +535,7 @@
           if (record.originalShown) restoreOriginalThumbnail(imageElement, record);
           else setCommunityThumbnail(imageElement, record);
         }
-        button.textContent = record.originalShown ? "↷" : "↶";
-        button.setAttribute("aria-pressed", String(record.originalShown));
-        button.style.color = record.originalShown ? "#aabbd3" : "#ff7187";
-        button.style.background = record.originalShown ? "rgba(148,163,184,.10)" : "rgba(255,70,98,.13)";
-        button.style.borderColor = record.originalShown ? "rgba(148,163,184,.24)" : "rgba(255,86,111,.38)";
-        button.title = record.customUnavailable
-          ? "DeArrow: özgün küçük resim kullanılıyor; topluluk görseli yüklenemedi"
-          : record.originalShown
-            ? "DeArrow: topluluk başlığı ve küçük resmini göster"
-            : "DeArrow: orijinal başlık ve küçük resmini göster";
+        updateOriginalToggle(button, record);
       });
       if (titleLink?.isConnected && typeof titleLink.insertAdjacentElement === "function") titleLink.insertAdjacentElement("afterend", button);
       else parent.append(button);
@@ -551,7 +578,9 @@
       try {
         branding = await fetchBranding(id);
         if (!branding || !isCurrent()) return;
-        timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
+        // Forced watch roots are title-only; #columns can contain unrelated
+        // recommendation thumbnails, which each have their own card identity.
+        timestamp = replaceThumbnails && !forcedId ? await getTimestamp(branding, card, id) : null;
         if (!isCurrent()) return;
       } finally {
         if (cardRequests.get(card) === request) cardRequests.delete(card);
@@ -561,7 +590,7 @@
           card.querySelector("#title h1, h1.ytd-watch-metadata")
         : findCardTitle(card);
       // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
-      const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
+      const imageElement = forcedId ? null : (card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR));
       const previousItem = trackedByCard.get(card);
       if (previousItem && imageElement && previousItem.imageElement === imageElement &&
           previousItem.record.customObjectUrl &&
@@ -594,7 +623,7 @@
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
         record.originalImageAttribute = record.originalImage;
-        record.customImage = makeThumbnailUrl(id, timestamp, title?.title || "");
+        record.customImage = makeThumbnailUrl(id, timestamp, title?.title || "", card);
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
           imageElement.dataset.ytmhDeArrowApplied = id;
@@ -963,36 +992,47 @@
       for (const item of tracked) restoreCard(item);
     }
 
+    const preferenceKeys = {
+      titles: "dearrow.replaceTitles", thumbnails: "dearrow.replaceThumbnails",
+      fallback: "dearrow.fallback", submissionEnabled: "dearrow.submissionEnabled"
+    };
+    const nextRevision = key => {
+      const revision = (preferenceRevisions.get(key) || 0) + 1;
+      preferenceRevisions.set(key, revision);
+      return revision;
+    };
+    function commitPreference(key, value) {
+      if (key === "titles") replaceTitles = value === "on";
+      else if (key === "thumbnails") replaceThumbnails = value === "on";
+      else if (key === "fallback") fallback = value;
+      const setting = settings.find(item => item.key === key);
+      if (setting) setting.value = value;
+    }
+
     async function loadSettings() {
-      const sub=settings.find(x=>x.key==="submissionEnabled");if(sub)sub.value=await storage.get("dearrow.submissionEnabled",false)===true?"on":"off";
-      replaceTitles = await storage.get("dearrow.replaceTitles", true) !== false;
-      replaceThumbnails = await storage.get("dearrow.replaceThumbnails", true) !== false;
-      fallback = await storage.get("dearrow.fallback", "random");
-      if (!["random", "original"].includes(fallback)) fallback = "random";
-      settings[0].value = replaceTitles ? "on" : "off";
-      settings[1].value = replaceThumbnails ? "on" : "off";
-      settings[2].value = fallback;
+      const defaults = { titles: true, thumbnails: true, fallback: "random", submissionEnabled: false };
+      await Promise.all(Object.keys(preferenceKeys).map(async key => {
+        const revision = nextRevision(key);
+        const saved = await storage.get(preferenceKeys[key], defaults[key]);
+        if (revision !== preferenceRevisions.get(key)) return;
+        const value = key === "fallback" ? (["random", "original"].includes(saved) ? saved : "random") :
+          key === "submissionEnabled" ? (saved === true ? "on" : "off") : (saved !== false ? "on" : "off");
+        commitPreference(key, value);
+      }));
     }
 
     async function setSetting(key, value) {
-      if(key==="submissionEnabled"&&["on","off"].includes(value)){await storage.set("dearrow.submissionEnabled",value==="on");const sub=settings.find(x=>x.key===key);if(sub)sub.value=value;if(value==="off")removeSubmissionControls();return;}
-      if (key === "titles" || key === "thumbnails") {
-        if (!["on", "off"].includes(value)) throw new Error("Geçersiz ayar.");
-        if (key === "titles") {
-          replaceTitles = value === "on";
-          await storage.set("dearrow.replaceTitles", replaceTitles);
-          settings[0].value = value;
-        } else {
-          replaceThumbnails = value === "on";
-          await storage.set("dearrow.replaceThumbnails", replaceThumbnails);
-          settings[1].value = value;
-        }
-      } else if (key === "fallback" && ["random", "original"].includes(value)) {
-        fallback = value;
-        settings[2].value = value;
-        await storage.set("dearrow.fallback", value);
-      } else {
-        throw new Error("Bilinmeyen ayar.");
+      if (!Object.hasOwn(preferenceKeys, key) ||
+          !(key === "fallback" ? ["random", "original"] : ["on", "off"]).includes(value)) {
+        throw new Error("Bilinmeyen veya geçersiz ayar.");
+      }
+      const revision = nextRevision(key);
+      await storage.set(preferenceKeys[key], key === "fallback" ? value : value === "on");
+      if (revision !== preferenceRevisions.get(key)) return;
+      commitPreference(key, value);
+      if (key === "submissionEnabled") {
+        if (value === "off") removeSubmissionControls();
+        return;
       }
       if (enabled) {
         restoreAll();
@@ -1001,16 +1041,32 @@
       }
     }
 
+    function currentRouteKey() {
+      const videoId = getVideoIdFromHref(location.href);
+      // Watch time and playlist query changes do not change the actual video.
+      if (videoId && (location.pathname === "/watch" || /^\/(?:shorts|live|embed)\//.test(location.pathname))) {
+        return location.pathname + ":" + videoId;
+      }
+      return location.pathname + location.search;
+    }
+
     function onNavigation() {
       if (!enabled) return;
-      restoreAll();
-      removeSubmissionControls();
+      const nextRoute = currentRouteKey();
+      // Same-document data/locale updates are frequent. Preserve an explicit
+      // original-view selection and only reset ownership on a new route.
+      if (nextRoute !== activeRoute) {
+        activeRoute = nextRoute;
+        restoreAll();
+        removeSubmissionControls();
+      }
       scanPage();
     }
 
     function start() {
       if (enabled) return;
       enabled = true;
+      activeRoute = currentRouteKey();
       navigationHandler = onNavigation;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       document.addEventListener("yt-page-data-updated", navigationHandler);
@@ -1020,6 +1076,7 @@
     function stop() {
       if (!enabled) return;
       enabled = false;
+      activeRoute = "";
       document.removeEventListener("yt-navigate-finish", navigationHandler);
       document.removeEventListener("yt-page-data-updated", navigationHandler);
       navigationHandler = null;
