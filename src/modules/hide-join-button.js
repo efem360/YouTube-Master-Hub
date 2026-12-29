@@ -20,7 +20,10 @@
       style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent = `
-        #sponsor-button.ytd-video-owner-renderer {
+        #sponsor-button.ytd-video-owner-renderer,
+        ytd-watch-metadata #sponsor-button,
+        ytd-c4-tabbed-header-renderer #sponsor-button,
+        yt-page-header-renderer #sponsor-button {
           display: none !important;
         }
       `;
