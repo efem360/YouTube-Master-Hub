@@ -1,0 +1,196 @@
+name: Publish verified 0.1.2-dev.30 prerelease
+on:
+  push:
+    branches: [release/publish-0.1.2-dev.30]
+    paths: ['.github/workflows/publish-0.1.2-dev.30.yml']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-youtube-master-hub-v0.1.2-dev.30
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.ref == 'refs/heads/release/publish-0.1.2-dev.30'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_REPO: efem360/YouTube-Master-Hub
+      RELEASE_COMMIT: 97b7c5d73ff71cfb38de38f1768eafc7d091dc18254618dd07053e960569b4b1
+      RELEASE_TREE: 61d4b57fec578d6b5a61ec3fb97a4a8d3f085f2c49a589b70e37aee4875e6932
+      NATIVE_RUN_ID: "52618933758"
+      NATIVE_RUN_HEAD: cd44e74f3e7ed8f4113e6761f90293e3efa53ed7c782defbdb791fa6d14c5ead
+      NATIVE_TEST_COMMIT: a20473018a77f0afbe3bfa2d05aa997763ecde6f10979f68a8d695ed67f2b347
+      FIREFOX_GATE_APPROVED_TREE: 61d4b57fec578d6b5a61ec3fb97a4a8d3f085f2c49a589b70e37aee4875e6932
+      RELEASE_TAG: v0.1.2-dev.30
+      RELEASE_VERSION: 0.1.2-dev.30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Verify exact merged source and mandatory native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for sha in "$RELEASE_COMMIT" "$RELEASE_TREE" "$NATIVE_RUN_HEAD" "$NATIVE_TEST_COMMIT" "$FIREFOX_GATE_APPROVED_TREE"; do
+            [[ "$sha" =~ ^[0-9a-f]{64}$ ]]
+          done
+          [[ "$NATIVE_RUN_ID" =~ ^[0-9]+$ ]]
+          test "$FIREFOX_GATE_APPROVED_TREE" = "$RELEASE_TREE"
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_COMMIT"
+          git checkout --detach "$RELEASE_COMMIT"
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" = "$RELEASE_TREE"
+          test "$(node -p 'require("./package.json").version')" = "$RELEASE_VERSION"
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GH_REPO/commits/$NATIVE_TEST_COMMIT" --jq .commit.tree.sha)" = "$RELEASE_TREE"
+          native_run="$RUNNER_TEMP/dev30-native-run.json"
+          gh api "repos/$GH_REPO/actions/runs/$NATIVE_RUN_ID" > "$native_run"
+          jq -e --arg head "$NATIVE_RUN_HEAD" --arg repo "$GH_REPO" '
+            .head_sha == $head and .repository.full_name == $repo and
+            .head_repository.full_name == $repo and .status == "completed" and
+            .conclusion == "success" and .name == "Native Chromium install and upgrade" and
+            (.path | split("@")[0]) == ".github/workflows/native-chromium-install.yml"
+          ' "$native_run" >/dev/null
+          native_dir="$RUNNER_TEMP/dev30-native-proof"
+          mkdir "$native_dir"
+          gh run download "$NATIVE_RUN_ID" --name "native-chromium-install-$NATIVE_TEST_COMMIT" --dir "$native_dir"
+          jq -e --arg commit "$NATIVE_TEST_COMMIT" --arg display "$RELEASE_VERSION" '
+            .commit == $commit and .candidateVersion == "0.1.2" and .candidateVersionName == $display and
+            .candidateMigrationMode == "same-numeric-manual-unpacked-replacement" and
+            (.chromium | type == "string" and test("Chrome|Chromium")) and
+            (.results | all(.[]; .status == "PASS")) and
+            ([.results[].scenario] | sort) == ([
+              "approved prior package content",
+              "published 0.1.2 archive and extracted contents",
+              "candidate manifest version and unchanged permission declarations",
+              "0.1.1 actual native install, panel and defaults",
+              "0.1.1 actual storage preferences after reload",
+              "same native extension ID/profile after newer package upgrade",
+              "upgraded module can be switched off and cleanup persists",
+              "0.1.2 actual native install, panel opens and Escape closes; focused shortcut close NOT_RUN",
+              "0.1.2 actual preferences persisted after reload, Escape closure",
+              "0.1.2 to candidate (same-numeric-manual-unpacked-replacement), same ID/profile, persistence and focused shortcut",
+              "0.1.2 to candidate (same-numeric-manual-unpacked-replacement), module disabled and restored",
+              "new candidate clean native profile and defaults",
+              "clean candidate module enabled",
+              "clean candidate module disabled and restored"
+            ] | sort) and
+            .candidatePackageTree.sha256 == "72281ce2cab8c3df84c95627a9d84a50e984116ee7fa6ac06396dfe4ed823460"
+          ' "$native_dir/native-chromium-install.json" >/dev/null
+      - name: Build and verify reproducible packages and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          test "$(git rev-parse HEAD^{tree})" = "$RELEASE_TREE"
+          npm run build | tee "$RUNNER_TEMP/dev30-build.log"
+          grep -Ex '(#|ℹ) tests 518' "$RUNNER_TEMP/dev30-build.log"
+          grep -Ex '(#|ℹ) pass 518' "$RUNNER_TEMP/dev30-build.log"
+          grep -Ex '(#|ℹ) fail 0' "$RUNNER_TEMP/dev30-build.log"
+          git diff --exit-code
+          assets="$RUNNER_TEMP/ytmh-dev30-assets"
+          mkdir "$assets"
+          for browser in chrome firefox; do
+            package="$assets/youtube-master-hub-$browser-$RELEASE_VERSION.zip"
+            cmp LICENSE "dist/$browser/LICENSE"
+            cmp THIRD-PARTY-NOTICES.md "dist/$browser/THIRD-PARTY-NOTICES.md"
+            (cd "dist/$browser" && zip -qr "$package" .)
+            unzip -tq "$package"
+            test "$(unzip -p "$package" manifest.json | jq -r .version)" = 0.1.2
+            test "$(unzip -p "$package" manifest.json | jq -r '.version_name // ""')" = "$(if [ "$browser" = chrome ]; then printf '%s' "$RELEASE_VERSION"; fi)"
+            unzip -p "$package" LICENSE | cmp LICENSE -
+            unzip -p "$package" THIRD-PARTY-NOTICES.md | cmp THIRD-PARTY-NOTICES.md -
+            unpack="$RUNNER_TEMP/dev30-unpack-$browser"
+            mkdir "$unpack"
+            unzip -q "$package" -d "$unpack"
+            diff -qr "dist/$browser" "$unpack"
+          done
+          git archive --format=zip --prefix="YouTube-Master-Hub-$RELEASE_VERSION/" \
+            -o "$assets/youtube-master-hub-source-$RELEASE_VERSION.zip" "$RELEASE_COMMIT"
+          unzip -tq "$assets/youtube-master-hub-source-$RELEASE_VERSION.zip"
+          src="$RUNNER_TEMP/dev30-source-rebuild"
+          mkdir "$src"
+          unzip -q "$assets/youtube-master-hub-source-$RELEASE_VERSION.zip" -d "$src"
+          src="$src/YouTube-Master-Hub-$RELEASE_VERSION"
+          (cd "$src" && npm run build:chrome && npm run build:firefox)
+          diff -qr dist/chrome "$src/dist/chrome"
+          diff -qr dist/firefox "$src/dist/firefox"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path('dist/chrome')
+          files = sorted((p for p in root.rglob('*') if p.is_file()), key=lambda p: p.relative_to(root).as_posix())
+          h = hashlib.sha256()
+          for p in files:
+              h.update(p.relative_to(root).as_posix().encode() + b'\0')
+              h.update(hashlib.sha256(p.read_bytes()).digest())
+          proof = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'dev30-native-proof/native-chromium-install.json').read_text())
+          assert proof['candidatePackageTree'] == {'files': len(files), 'sha256': h.hexdigest()}
+          PY
+          (
+            cd "$assets"
+            sha256sum -- *.zip > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+      - name: Create draft, verify uploaded bytes, then publish unique prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RELEASE_TAG" = v0.1.2-dev.30
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_COMMIT"
+          assets="$RUNNER_TEMP/ytmh-dev30-assets"
+          # API/list calls must succeed; an API failure is NOT proof of absence.
+          existing_release="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name == "v0.1.2-dev.30") | .id')"
+          test -z "$existing_release"
+          existing_tag="$(git ls-remote --tags "https://github.com/$GH_REPO.git" "refs/tags/$RELEASE_TAG")"
+          test -z "$existing_tag"
+          legacy_tag="$(git ls-remote --tags "https://github.com/$GH_REPO.git" refs/tags/v0.1.2 'refs/tags/v0.1.2^{}')"
+          test -n "$legacy_tag"
+          notes="$RUNNER_TEMP/dev30-release-notes.md"
+          cat > "$notes" <<'NOTES'
+          Cumulative 0.1.2-dev.30 development prerelease. Browser package numeric manifest version is 0.1.2; Chrome display version is 0.1.2-dev.30.
+
+          Includes the validated local development corrections through Dev30. Chrome and Firefox clean-profile and package replacement gates use controlled fixtures; real-world #29 coverage and the reported intermittent DeArrow cover issue remain open where not verified.
+
+          Assets: Chrome unpacked ZIP, Firefox extension ZIP, exact source ZIP, and SHA256SUMS.txt. Historical v0.1.2 is unchanged. This prerelease does not publish to either browser store.
+          NOTES
+          printf '\nExact merged source: `%s`\n' "$RELEASE_COMMIT" >> "$notes"
+          gh release create "$RELEASE_TAG" "$assets"/*.zip "$assets/SHA256SUMS.txt" \
+            --target "$RELEASE_COMMIT" --draft --prerelease --latest=false \
+            --title 'YouTube Master Hub 0.1.2-dev.30 — Development prerelease' --notes-file "$notes"
+          # Any failed upload/check holds the release in draft; never clobber or auto-delete.
+          gh release view "$RELEASE_TAG" --json tagName,isDraft,isPrerelease,targetCommitish,assets > "$RUNNER_TEMP/dev30-draft.json"
+          jq -e --arg tag "$RELEASE_TAG" --arg sha "$RELEASE_COMMIT" '
+            .tagName == $tag and .isDraft and .isPrerelease and .targetCommitish == $sha and
+            (.assets | length == 4 and all(.[]; .state == "uploaded"))
+          ' "$RUNNER_TEMP/dev30-draft.json" >/dev/null
+          verify="$RUNNER_TEMP/dev30-upload-verification"
+          mkdir "$verify"
+          gh release download "$RELEASE_TAG" --pattern '*.zip' --pattern 'SHA256SUMS.txt' --dir "$verify"
+          diff -qr "$assets" "$verify"
+          (cd "$verify" && sha256sum -c SHA256SUMS.txt)
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$RELEASE_COMMIT"
+          # The new draft must still be the expected release; no existing conflicting tag.
+          existing_tag="$(git ls-remote --tags "https://github.com/$GH_REPO.git" "refs/tags/$RELEASE_TAG")"
+          test -z "$existing_tag"
+          gh release edit "$RELEASE_TAG" --draft=false --prerelease --latest=false
+          gh release view "$RELEASE_TAG" --json url,tagName,isDraft,isPrerelease,targetCommitish,assets > "$RUNNER_TEMP/dev30-published.json"
+          jq -e --arg tag "$RELEASE_TAG" --arg sha "$RELEASE_COMMIT" '
+            .tagName == $tag and (.isDraft | not) and .isPrerelease and .targetCommitish == $sha and
+            (.assets | length == 4 and all(.[]; .state == "uploaded"))
+          ' "$RUNNER_TEMP/dev30-published.json" >/dev/null
+          new_tag="$(git ls-remote --tags "https://github.com/$GH_REPO.git" "refs/tags/$RELEASE_TAG" "refs/tags/$RELEASE_TAG^{}")"
+          resolved="$(printf '%s\n' "$new_tag" | awk '/\^\{\}$/ {print $1; found=1} END {if (!found) exit 1}' || true)"
+          if [ -z "$resolved" ]; then resolved="$(printf '%s\n' "$new_tag" | awk '{print $1}')"; fi
+          test "$resolved" = "$RELEASE_COMMIT"
+          test "$(git ls-remote --tags "https://github.com/$GH_REPO.git" refs/tags/v0.1.2 'refs/tags/v0.1.2^{}')" = "$legacy_tag"
+          jq '{url,tagName,isDraft,isPrerelease,assets:[.assets[]|{name,size}]}' "$RUNNER_TEMP/dev30-published.json"
