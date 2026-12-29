@@ -1,10 +1,10 @@
 # Proje Yol Haritası
 
-**Son eşitleme:** 2026-12-12. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
+**Son eşitleme:** 2026-12-29. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-PR #30’un `b67c532` sürümünde 271 otomatik test geçti ve Chrome ile Firefox paketleri derlendi. Cloud’dan YouTube erişimi HTTP 403 döndürdüğü için canlı doğrulama listesi açık. [Modül doğrulaması](MODULES.tr.md#pr-30-kapsamındaki-dev57-regresyon-kontrolleri) · [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+[PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57) sonrasında main `fc3ee7f` üzerinde 383 otomatik test geçti, Chrome ve Firefox paketleri derlendi ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). PR #30 sonuçları ve Cloud HTTP 403 kaydı tarihsel bağlamdır. Sonraki oturumsuz canlı ve kontrollü tarayıcı sonuçları #29’da kayıtlıdır; hesap ve oynatma kontrolleri dahil 34 kabul kutusu açık kalmaktadır. [Modül doğrulaması](MODULES.tr.md#pr-30-kapsamındaki-dev57-regresyon-kontrolleri) · [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
-## Güncel temel — dev.56 / main
+## Güncel temel — dev.57 / main
 
 dev.53–dev.56 geliştirme zinciri [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) ile `main` dalında birleştirildi. CI [#48901941905](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48901941905) başarılıdır. Tek aktif geliştirme tabanı `main`; eski geliştirme PR'ları kapalıdır.
 
@@ -32,8 +32,8 @@ Canlı kabul ve kalan işler:
 4. Redux kategorileri ve tüm modül kontrol kartlarında açıklama okunabilirliğini, dar panelde taşma olmadan test et.
 5. SPA geçişlerinde observer/timer sayılarının artmadığını performans tanılamasıyla doğrula.
 
-- Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Testleri statik kaynak kontrolleridir; Chrome/Firefox canlı kabulü beklemektedir.
-- dev.21 toolbar/import işaretleri kullanıcı testinde başarısızdı; sonraki kod düzeltmelerinden sonra tekrar kabul edildiğine dair kanıt yoktur.
+- Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Bu tarihsel kayıtta kontroller statikti. Daha sonra [PR #37](https://github.com/efem360/YouTube-Master-Hub/pull/37) ile sayfa verisi köprüsü kontrollü gerçek Chromium ve Firefox’ta, başlık geri yüklemesi oturumsuz Firefox’ta doğrulandı. Canlı dublajlı oynatma kabulü hâlâ açıktır.
+- dev.21 araç çubuğu ve içe aktarma işaretleri tarihsel kullanıcı testinde başarısızdı. Sonraki tarayıcı regresyonları ve oturumsuz testler #29’da kayıtlıdır; kullanıcının yeniden kabulü kayıtlı değildir.
 - Açık işler bu yol haritasında izlenir. Sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde kayıtlıdır.
 Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olarak korunur.
 

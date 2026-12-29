@@ -119,3 +119,11 @@ See [Version History](../CHANGELOG.md) for the complete version ledger.
 Panel pin and reorder actions update the interface immediately, but writes to `panel.pinnedModules` run in click order. The last pending action reads the authoritative stored value, rolls the interface back on failure, and reports the result. This is ordered within one panel, not an atomic multi-tab transaction. DeArrow checks thumbnail request, card, image, video identity and display mode ownership again after an asynchronous service response and before writing the image; stopping or recycling the record cancels pending image listeners and releases its temporary object URL.
 
 The tabbed watch layout restores a native replacement inside its panel through the existing placeholder rather than reviving a detached prior DOM node. Deferred live-chat source maintains per-root observer and collapse ownership and preserves native manual expansion; it is still not registered.
+
+## Service cache invalidation and layout settings
+
+A successful DeArrow submission or vote invalidates the affected video's pending branding lookup as well as its cached value. The background request's identity guards its response, cache write and cleanup; the content module likewise ignores invalidated callers and clears pending lookups on stop. Other video identities remain independent. Invalidating a lookup does not automatically retry a community write.
+
+The comments-side grid and watch-area visibility commit a setting only after a successful storage write; a newer settings load supersedes a delayed completion. Stopping during layout startup invalidates that startup, and restoring moved comments selects the current native renderer rather than a detached predecessor. These are local lifecycle guarantees, not storage transactions across arbitrary simultaneous writers.
+
+A diagnostic cross-tab probe reports an unknown tab count and unknown timings when another probe replaces or clears it. Timing runs from immediately before the storage write until the receiving tab completes settings synchronization; it is not event-only latency or CPU utilization.

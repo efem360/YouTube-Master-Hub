@@ -131,6 +131,11 @@
       return /extension context invalidated|context invalidated/i.test(String(error?.message || error || ""));
     }
 
+    function invalidateBranding(id) {
+      cache.delete(id);
+      pending.delete(id);
+    }
+
     function fetchBranding(id) {
       const cached = cache.get(id);
       if (cached && Date.now() - cached.time < 1800000) return Promise.resolve(cached.data);
@@ -138,10 +143,10 @@
       const runtime = getRuntime();
       if (!runtime) return Promise.resolve(null);
       const request = enqueueRequest(() => {
-        if (!enabled) return null;
+        if (!enabled || pending.get(id) !== request) return null;
         return runtime.sendMessage({ type: MESSAGE, videoId: id });
       }).then(response => {
-          if (!response?.ok || response.videoId !== id || !response.branding) return null;
+          if (pending.get(id) !== request || !response?.ok || response.videoId !== id || !response.branding) return null;
           cache.set(id, { time: Date.now(), data: response.branding });
           if (cache.size > 500) cache.delete(cache.keys().next().value);
           return response.branding;
@@ -150,7 +155,7 @@
           if (!isInvalidExtensionContext(error)) console.debug("[YTMH] DeArrow lookup failed:", error);
           return null;
         })
-        .finally(() => pending.delete(id));
+        .finally(() => { if (pending.get(id) === request) pending.delete(id); });
       pending.set(id, request);
       return request;
     }
@@ -754,7 +759,7 @@
           });
           if (!response?.ok) throw new Error(response?.error || "Öneri gönderilemedi.");
           status.textContent = "Öneri gönderildi.";
-          cache.delete(videoId);
+          invalidateBranding(videoId);
           restoreAll();
           scanPage();
         } catch (error) {
@@ -777,7 +782,7 @@
           });
           if (!response?.ok) throw new Error(response?.error || "Başlık oyu gönderilemedi.");
           status.textContent = downvote ? "Başlık olumsuz değerlendirildi." : "Başlık olumlu değerlendirildi.";
-          cache.delete(videoId);
+          invalidateBranding(videoId);
           restoreAll();
           scanPage();
         } catch (error) { status.textContent = error?.message || "Başlık oyu gönderilemedi."; }
@@ -797,7 +802,7 @@
           });
           if (!response?.ok) throw new Error(response?.error || "Görsel değerlendirmesi gönderilemedi.");
           status.textContent = downvote ? "Görsel olumsuz değerlendirildi." : "Görsel olumlu değerlendirildi.";
-          cache.delete(videoId);
+          invalidateBranding(videoId);
           restoreAll();
           scanPage();
         } catch (error) { status.textContent = error?.message || "Görsel değerlendirmesi gönderilemedi."; }
@@ -840,7 +845,7 @@
           });
           if (!response?.ok) throw new Error(response?.error || "Video değerlendirmesi gönderilemedi.");
           status.textContent = downvote ? "Video olumsuz değerlendirildi." : "Video olumlu değerlendirildi.";
-          cache.delete(videoId);
+          invalidateBranding(videoId);
           restoreAll();
           scanPage();
         } catch (error) {
@@ -1022,6 +1027,7 @@
       observer = null;
       observedRoot = null;
       clearQueuedRequests();
+      pending.clear();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       pendingRoots.clear();

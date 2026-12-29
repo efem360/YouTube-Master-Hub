@@ -17,6 +17,9 @@
     let current = null;
     let order = DEFAULT_ORDER;
     let scanQueued = false;
+    let settingsRevision = 0;
+    let lifecycle = 0;
+    let enabled = false;
 
     const isRemoved = name => document.documentElement?.classList.contains("ytmh-" + name + "-remove") === true;
 
@@ -37,7 +40,10 @@
 
     function restoreComments({ discard = false } = {}) {
       if (!current) return;
-      const { comments, placeholder, wrapper } = current;
+      const { placeholder, wrapper } = current;
+      // The framework may replace the moved renderer inside our wrapper.
+      // Restore its current native child, not a detached retired renderer.
+      const comments = wrapper?.querySelector("ytd-comments") || null;
       if (!discard && placeholder?.parentNode && comments) {
         placeholder.parentNode.insertBefore(comments, placeholder);
       }
@@ -61,6 +67,9 @@
       }
       const replacement = columns.querySelector("#primary ytd-comments");
       const sameColumns = current?.columns === columns;
+      if (sameColumns && !replacement && current.wrapper?.isConnected) {
+        current.comments = current.wrapper.querySelector("ytd-comments");
+      }
       if (sameColumns && !replacement && (!current.comments || (current.comments.isConnected && current.wrapper?.isConnected))) {
         applyOrder();
         return;
@@ -99,10 +108,23 @@
     async function start() {
       if (document.documentElement.classList.contains("ytmh-youtube-redux-active")) throw new Error("Video, Yorumlar, Öneriler Konumunu Değiştir, Eski YouTube Arayüzü ile aynı anda kullanılamaz. Önce Eski YouTube Arayüzü modülünü kapatın.");
       if (document.documentElement.classList.contains("ytmh-tabbed-watch-layout-enabled")) throw new Error("Yorumları Video Yanına Taşı, Sekmeli Görünüm ile aynı anda kullanılamaz.");
-      if (style?.isConnected) return;
+      if (enabled) return;
+      enabled = true;
+      const generation = ++lifecycle;
+      const revision = settingsRevision;
+      let saved;
+      try {
+        saved = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;
+      } catch (error) {
+        if (generation === lifecycle) enabled = false;
+        throw error;
+      }
+      if (!enabled || generation !== lifecycle) return;
+      if (revision === settingsRevision) {
+        order = ORDER_OPTIONS.some(option => option.value === saved) ? saved : DEFAULT_ORDER;
+        module.settings[0].value = order;
+      }
       document.documentElement.classList.add("ytmh-comments-side-active");
-      order = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;
-      if (!ORDER_OPTIONS.some(option => option.value === order)) order = DEFAULT_ORDER;
       style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent = `
@@ -246,14 +268,18 @@
       if (key !== "order" || !ORDER_OPTIONS.some(option => option.value === value)) {
         throw new Error("Geçersiz video/yorum/öneri sıralaması.");
       }
+      const revision = ++settingsRevision;
+      await storage?.set("commentsSide.order", value);
+      if (revision !== settingsRevision) return;
       order = value;
-      await storage?.set("commentsSide.order", order);
       applyOrder();
       const setting = module.settings.find(item => item.key === "order");
       if (setting) setting.value = order;
     }
 
     function stop() {
+      enabled = false;
+      lifecycle++;
       document.documentElement.classList.remove("ytmh-comments-side-active");
       observer?.disconnect();
       observer = null;
@@ -283,8 +309,10 @@
         options: ORDER_OPTIONS
       }],
       loadSettings: async () => {
-        order = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;
-        if (!ORDER_OPTIONS.some(option => option.value === order)) order = DEFAULT_ORDER;
+        const revision = ++settingsRevision;
+        const saved = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;
+        if (revision !== settingsRevision) return;
+        order = ORDER_OPTIONS.some(option => option.value === saved) ? saved : DEFAULT_ORDER;
         module.settings[0].value = order;
       },
       setSetting,

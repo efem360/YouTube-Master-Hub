@@ -13,6 +13,35 @@
     return copy;
   }
 
+  function summarizeSyncProbe(all, id, startedAt) {
+    const measurement = "Yoklama depolamaya yazılmadan hemen önceki andan sekmedeki ModuleManager.syncExternalChanges tamamlanana kadar (uçtan uca).";
+    const current = all?.["diagnostics.syncProbe"];
+    if (current?.id !== id || current.startedAt !== startedAt) {
+      // A toolbar recovery or another diagnostics run can overwrite the
+      // shared probe and per-tab acknowledgement slots. Zero would be a
+      // misleading assertion that no tab responded.
+      return {
+        status: "superseded",
+        respondingYouTubeTabs: null, minMs: null, averageMs: null, maxMs: null,
+        measurement,
+        note: "Yoklama başka bir ölçüm veya araç çubuğu işlemiyle değiştirildi ya da temizlendi. Sekme sayısı ve gecikme güvenilir değil; yeniden ölçün."
+      };
+    }
+    const acknowledgements = Object.entries(all || {})
+      .filter(([key, value]) => key.startsWith("diagnostics.syncAck.") && value?.id === id && Number.isFinite(value.receivedAt))
+      .map(([, value]) => value.receivedAt - startedAt)
+      .filter(value => value >= 0);
+    return {
+      status: "available",
+      respondingYouTubeTabs: acknowledgements.length,
+      minMs: acknowledgements.length ? Math.min(...acknowledgements) : null,
+      averageMs: acknowledgements.length
+        ? Math.round(acknowledgements.reduce((sum, value) => sum + value, 0) / acknowledgements.length * 10) / 10 : null,
+      maxMs: acknowledgements.length ? Math.max(...acknowledgements) : null,
+      measurement
+    };
+  }
+
   function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.0-dev.57", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
@@ -724,6 +753,8 @@
     diagnosticsButton.addEventListener("click", async () => {
       diagnosticsButton.disabled = true;
       diagnosticsCopyButton.disabled = true;
+      diagnosticsCopyButton.textContent = "Raporu kopyala";
+      lastDiagnosticsReport = "";
       diagnosticsButton.textContent = "10 saniye ölçülüyor…";
       diagnosticsOutput.textContent = "Ölçüm başladı. Bu sırada YouTube sekmesini görünür tutun ve normal kullanımınıza devam edin.";
       try {
@@ -734,12 +765,6 @@
         if (!performanceReport) throw new Error("Performans ölçüm modülü yüklenmemiş.");
         await new Promise(resolve => setTimeout(resolve, 150));
         const all = await storage.getAll();
-        const acknowledgements = Object.entries(all || {})
-          .filter(([key, value]) => key.startsWith("diagnostics.syncAck.") && value?.id === id && Number.isFinite(value.receivedAt))
-          .map(([, value]) => Math.max(0, value.receivedAt - startedAt));
-        const average = acknowledgements.length
-          ? Math.round(acknowledgements.reduce((sum, value) => sum + value, 0) / acknowledgements.length * 10) / 10
-          : null;
         const report = {
           reportFormat: "YTMH-Diagnostics-v1",
           extensionVersion: version,
@@ -755,13 +780,7 @@
             visibilityState: document.visibilityState
           },
           performance: performanceReport,
-          crossTabSettingsSync: {
-            respondingYouTubeTabs: acknowledgements.length,
-            minMs: acknowledgements.length ? Math.min(...acknowledgements) : null,
-            averageMs: average,
-            maxMs: acknowledgements.length ? Math.max(...acknowledgements) : null,
-            measurement: "storage.onChanged alımından ModuleManager.syncExternalChanges tamamlanmasına kadar."
-          },
+          crossTabSettingsSync: summarizeSyncProbe(all, id, startedAt),
           interpretation: [
             "CPU kullanım yüzdesi WebExtensions tarafından güvenilir ve taşınabilir biçimde sunulmadığı için raporlanmaz.",
             "Timer gecikmesi ve kare aralıkları ana iş parçacığı tepkiselliğinin göstergesidir; CPU yüzdesi değildir.",
