@@ -218,7 +218,7 @@ The catalog groups the 40 module files in the repository by function. File prese
 |---|---|
 | [`playback-speed.js`](./src/modules/playback-speed.js) | Adjust playback speed from 0.5× to 5×. |
 | [`shorts-auto-skip.js`](./src/modules/shorts-auto-skip.js) | Advance Shorts near completion. |
-| [`disable-picture-in-picture.js`](./src/modules/disable-picture-in-picture.js) | Disable supported PiP entry paths. |
+| [`disable-picture-in-picture.js`](./src/modules/disable-picture-in-picture.js) | Block supported video/website PiP entry paths; manual browser controls may still open PiP. |
 | [`disable-autoplay.js`](./src/modules/disable-autoplay.js) | Autoplay-related controls; verify registration before use. |
 | [`auto-like-at-progress.js`](./src/modules/auto-like-at-progress.js) | Optional real like at a configured watch percentage. |
 

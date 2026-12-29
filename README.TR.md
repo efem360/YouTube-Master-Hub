@@ -218,7 +218,7 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 |---|---|
 | [`playback-speed.js`](./src/modules/playback-speed.js) | Oynatma hızını 0,5×–5× arasında ayarlar. |
 | [`shorts-auto-skip.js`](./src/modules/shorts-auto-skip.js) | Shorts bitimine yakın sonraki videoya geçer. |
-| [`disable-picture-in-picture.js`](./src/modules/disable-picture-in-picture.js) | Desteklenen resim içinde resim yollarını kapatır. |
+| [`disable-picture-in-picture.js`](./src/modules/disable-picture-in-picture.js) | Videonun ve sitenin desteklenen PiP yollarını engeller; tarayıcının elle açma komutları çalışmaya devam edebilir. |
 | [`disable-autoplay.js`](./src/modules/disable-autoplay.js) | Otomatik oynatma kontrolleri; kullanım öncesi kayıt durumunu doğrulayın. |
 | [`auto-like-at-progress.js`](./src/modules/auto-like-at-progress.js) | Belirlenen izleme yüzdesinde isteğe bağlı gerçek beğeni. |
 

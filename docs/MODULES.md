@@ -10,7 +10,7 @@
 
 | Module | Verified behavior |
 |---|---|
-| Disable picture-in-picture | When a detached video is reused after the module is stopped, its original PiP setting is restored. In Chromium 156, a real playing video using the native PiP API opened before activation, closed on activation, and stayed blocked after the video element was replaced and its PiP attribute was reset. PiP reopened after disabling the module. The test used a local video fixture. The YouTube menu check remains open because the Cloud connection returned HTTP 403. |
+| Disable picture-in-picture | When a detached video is reused after the module is stopped, its original PiP setting is restored. In Chromium 156, a real playing video using the native PiP API opened before activation, closed on activation, and stayed blocked after the video element was replaced and its PiP attribute was reset. PiP reopened after disabling the module. The test used a local video fixture. The YouTube menu check remains open. At main `0de1950`, Chromium 158.0.8127.0 and Firefox 162.0.2 confirmed native video PiP entry, blocking, ongoing playback, replacement/SPA navigation and restoration using a local generated silent video. Firefox’s browser-owned context menu remained available and opened a separate PiP window even while the video property was disabled; this manual browser override is outside the website API. Chromium browser-menu behavior and live YouTube playback were not verified. |
 | Tabbed watch layout | After SPA navigation replaces comments, the tab shows only the new thread. Disabling the module restores the new thread to its original location. |
 | Comments on the side | A new thread replaces the old one when YouTube reuses the columns. Responsive layout changes and stopping while an update is queued were also checked. |
 | Shorts auto-skip | A finished background reel does not trigger a skip when an active reel is present. A pending skip from a previous video is ignored after manual navigation. Both checks passed in an automated simulated player. A local Chromium run with a 0.6-second video reproduced native looping missing the 98% sample and suppressing the end event. The module now suspends native looping while it watches a video and restores the original loop setting when it detaches. Playback end, a loop-enabled clip and Arrow Down navigation during a pending skip all passed in the local fixture. |
@@ -124,7 +124,7 @@ The current content entry registers 38 modules. The table below retains the hist
 | Small Side Recommendations | Compact watch-page recommendation layout | Implemented in code; live regression acceptance required |
 | Premium-style Logo | YouTube Premium-style logo presentation | Implemented in code |
 | Rainbow Theme | Page theme styling | Implemented in code |
-| Disable Picture-in-Picture | Blocks supported PiP entry paths | Implemented in code; browser-specific acceptance required |
+| Disable Picture-in-Picture | Blocks supported video/website PiP entry paths; manual browser PiP may remain available | Local Chromium/Firefox video API verified; live YouTube and Chromium browser menu acceptance remain open |
 | YouTube Language | Changes YouTube interface language preference | Implemented in code; cookie/locale acceptance required |
 | YouTube Region | Changes YouTube region preference | Implemented in code; does not change IP or account country |
 | Viewer Mode | Hides selected creator/upload/Studio entry points and handles configured routes | Implemented in code; not an account security boundary |

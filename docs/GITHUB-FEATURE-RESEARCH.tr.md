@@ -212,7 +212,7 @@ Mağaza benimsenme sinyalleri için güncel genel taramada SponsorBlock yaklaş�
 ### Önceki kullanıcı talimatları — uygulama durumu
 
 - **Her sürümde 1–4 yeni kullanıcı işlevi:** dev.27 bu şartı karşılamadı. dev.28'e bir yeni işlev eklendi: Sponsor ve Segment Atlayıcı. Yeni sürümde bu sınır korunacak; bir sürümde 4'ten fazla yeni kullanıcı işlevi duyurulmayacak.
-- **PiP / arka plan davranışı:** mevcut `disable-picture-in-picture` modülü PiP penceresini engeller; arka planda oynatma izni veya YouTube Premium kısıtlarını aşma işlevi değildir. Bu ayrım kullanıcı arayüzünde açık tutulmalı.
+- **PiP / arka plan davranışı:** mevcut `disable-picture-in-picture` modülü sitenin desteklenen PiP yollarını engeller (tarayıcının kendi elle açma komutları çalışabilir); arka planda oynatma izni veya YouTube Premium kısıtlarını aşma işlevi değildir. Bu ayrım kullanıcı arayüzünde açık tutulmalı.
 - **YouTube dili ve ülke seçimi:** `youtube-language` ve `youtube-region` modülleri mevcut.
 - **İzleyici Modu:** `viewer-mode` modülü mevcut; Studio/Yükle/Oluştur girişlerini gizler ve bu sayfalara doğrudan gezinmeyi ana sayfaya yönlendirir.
 - **Kaynak JS'ler:** özgün/sağlanan userscript'ler `sources/` altında saklanır; WebExtension modülleri `src/modules/` altında tutulur. Kaynak ile adaptör ayrımı korunur.

@@ -82,7 +82,7 @@ Bağımsız Tampermonkey betikleri [Tampermonkey-Scripts / YouTube](https://gith
 
 Panel, seçili özellik nesnesinin `settings` tanımlarını ayrıntı alanında select olarak gösterir. Ayar yazımı `ModuleManager.configure` üzerinden ilgili modülün `setSetting` metoduna aktarılır.
 
-PiP engelleme modülü video öğesi özelliğini ve PiP düğmesi stilini değiştirir; video akışını durdurmaz. Dil/bölge modülleri PREF çerezindeki hl/gl değerlerini değiştirip sayfayı yeniden yükler. İzleyici Modu hedefli DOM gözlemi ve istemci tarafı rota denetimi kullanır.
+PiP engelleme modülü video öğesi özelliğini ve PiP düğmesi stilini değiştirir; video akışını durdurmaz. Tarayıcının kendi kullanıcı komutlarını değiştirmez; Firefox gibi tarayıcılarda sağ tık menüsüyle elle açılan PiP penceresi site API’sini geçersiz kılabilir. Dil/bölge modülleri PREF çerezindeki hl/gl değerlerini değiştirip sayfayı yeniden yükler. İzleyici Modu hedefli DOM gözlemi ve istemci tarafı rota denetimi kullanır.
 
 Canlı sohbet ve otomatik oynatma modülleri kaynak kodunda tutulur ancak aktif manifestten çıkarılır.
 
