@@ -482,8 +482,7 @@
       record.button = button;
     }
 
-    async function applyToCard(card, forcedId = "") {
-      if (!enabled || !card?.isConnected) return;
+    function getCardVideoId(card) {
       const thumbnail = card.querySelector("yt-thumbnail-view-model, ytd-thumbnail, yt-content-preview-image-view-model, ytm-shorts-lockup-view-model");
       const thumbnailImage = card.querySelector(IMAGE_SELECTOR);
       const link = card.matches?.("a[href]") ? card :
@@ -492,13 +491,28 @@
         thumbnailImage?.closest?.("a[href]") ||
         thumbnail?.parentElement?.closest?.("a[href]") ||
         card.querySelector(TITLE_SELECTOR)?.closest?.("a[href]");
-      const id = forcedId || getVideoIdFromHref(link?.href || "");
-      if (!id || card.dataset.ytmhDeArrowPending === id) return;
-      card.dataset.ytmhDeArrowPending = id;
-      const branding = await fetchBranding(id);
-      if (!enabled || !card.isConnected || card.dataset.ytmhDeArrowPending !== id) return;
-      delete card.dataset.ytmhDeArrowPending;
-      if (!branding) return;
+      return getVideoIdFromHref(link?.href || "");
+    }
+
+    let cardRequests = new WeakMap();
+
+    async function applyToCard(card, forcedId = "") {
+      if (!enabled || !card?.isConnected) return;
+      const id = forcedId || getCardVideoId(card);
+      if (!id || cardRequests.get(card)?.id === id) return;
+      const request = { id };
+      cardRequests.set(card, request);
+      const isCurrent = () => enabled && card.isConnected && cardRequests.get(card) === request &&
+        (forcedId ? getVideoIdFromHref(location.href) === id : getCardVideoId(card) === id);
+      let branding, timestamp;
+      try {
+        branding = await fetchBranding(id);
+        if (!branding || !isCurrent()) return;
+        timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
+        if (!isCurrent()) return;
+      } finally {
+        if (cardRequests.get(card) === request) cardRequests.delete(card);
+      }
       const titleElement = card.matches?.(TITLE_SELECTOR) ? card : card.querySelector(TITLE_SELECTOR);
       // Re-query after the asynchronous branding lookup: YouTube often inserts or lazy-loads the thumbnail while the API request is pending.
       const imageElement = card.matches?.(IMAGE_SELECTOR) ? card : card.querySelector(IMAGE_SELECTOR);
@@ -523,7 +537,6 @@
         changed = true;
       }
 
-      const timestamp = replaceThumbnails ? await getTimestamp(branding, card, id) : null;
       if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
         record.originalSrcset = imageElement.getAttribute("srcset") || "";
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
@@ -823,6 +836,7 @@
     }
 
     function restoreAll() {
+      cardRequests = new WeakMap();
       for (const item of tracked) {
         const { card, titleElement, imageElement, record } = item;
         if (titleElement?.isConnected && record.originalTitle !== null) { titleElement.textContent = record.originalTitle; delete titleElement.dataset.ytmhDeArrowApplied; delete titleElement.dataset.ytmhDeArrowOriginal; }
@@ -835,7 +849,6 @@
         record.button?.remove();
         if (card?.isConnected) {
           delete card.dataset.ytmhDeArrowId;
-          delete card.dataset.ytmhDeArrowPending;
         }
       }
       tracked.clear();

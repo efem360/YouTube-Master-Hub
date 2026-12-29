@@ -16,6 +16,9 @@
 | Duvarkağıdı | Modül etkinken görsel silinince arka plan stili hemen kaldırılıyor. Sıradaki sayfa geçişi güncellemesi duvarkağıdını geri getirmiyor. Temsili sayfada doğrulandı. |
 | Abonelik taraması ve TXT dışa aktarma | Kaydırma beklemesi sırasında tarama durdurulursa o ana kadar toplanan kanallar kaydediliyor ve ilk kaydırma konumuna dönülüyor. Tarama dışında dışa aktarma son kayıtlı listeyi okuyor. Otomatik testte dosya adı ve UTF-8 BOM doğrulandı. |
 | Abone olunan kanalları belirginleştirme | Kanal kimliği veya kullanıcı adı varsa eşleşme buna göre yapılıyor. Yeniden kullanılan bağlantılardaki eski vurgu siliniyor ve aynı görünen ada sahip farklı kanallar vurgulanmıyor. Temsili kartlarla doğrulandı. |
+| Anti-Translate | Aynı videoda yinelenen güncellemeler elle seçilen ses kanalını koruyor. Sonraki videoda özgün ses tercihi yeniden uygulanıyor. |
+| SponsorBlock | Başlangıç ve bitişi aynı olan önemli anlar işaret olarak kabul ediliyor. Sıfır uzunluklu atlama bölümleri reddediliyor ve video değişince eski işaretler kaldırılıyor. |
+| DeArrow | Kart güncellenmeden önce küçük resim seçiminin tamamlanması bekleniyor. Gezinme veya kartın yeniden kullanılması videoyu değiştirmişse geç gelen yanıt uygulanmıyor. |
 
 Yerelde ayrıca Katıl, sesli arama, beğenmeme, indirme ve topluluk gönderisi görünürlüğü, dört avatar biçimi, kompakt izleme düzeni, üst çubuğun klavye odağı, yorum gizleme, eski yorum ve yükleme görünümleri, izleyici modu, gökkuşağı ilerleme çubuğu ve temsili dil ile bölge tercihleri kontrol edildi.
 

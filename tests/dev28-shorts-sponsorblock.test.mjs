@@ -433,3 +433,59 @@ test("Shorts auto-skip ignores a preloaded reel and cancels expiry after a manua
   module.stop();
   assert.equal(pending.size, 0);
 });
+
+test("SponsorBlock retains zero-length highlights as markers and rejects zero-length skips", async () => {
+  const source = (await read("src/modules/sponsorblock.js")).replace(
+    "    async function syncVideo()",
+    "    globalThis.fetchSegmentsForTest = fetchSegments;\n    async function syncVideo()"
+  );
+  const sandbox = {
+    YTMH: {},
+    chrome: { runtime: { id: "test", sendMessage: async ({ videoId }) => ({
+      ok: true, videoId, segments: [
+        { UUID: "highlight", segment: [5, 5], actionType: "poi", category: "poi_highlight" },
+        { UUID: "invalid", segment: [6, 6], actionType: "skip", category: "sponsor" }
+      ]
+    }) } }
+  };
+  vm.runInNewContext(source, sandbox);
+  sandbox.YTMH.createSponsorBlockModule({});
+  const segments = await sandbox.fetchSegmentsForTest("video");
+  assert.equal(segments.length, 1);
+  assert.equal(segments[0].id, "highlight");
+  assert.equal(segments[0].end, 5.2);
+});
+
+test("DeArrow discards a late thumbnail result after the card changes video", async () => {
+  const source = (await read("src/modules/dearrow.js")).replace(
+    "    function collectCards(root)",
+    `    globalThis.applyCardForTest = card => {
+      enabled = true;
+      fetchBranding = async () => ({ titles: [{ title: "Suggestion", votes: 1 }] });
+      getTimestamp = () => globalThis.delayedTimestamp;
+      return applyToCard(card);
+    };
+    function collectCards(root)`
+  );
+  let complete;
+  const delayedTimestamp = new Promise(resolve => { complete = resolve; });
+  const sandbox = { YTMH: {}, delayedTimestamp, URL, location: { origin: "https://www.youtube.com" } };
+  vm.runInNewContext(source, sandbox);
+  sandbox.YTMH.createDeArrowModule({});
+  const title = { textContent: "Original", dataset: {} };
+  const card = {
+    href: "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+    dataset: {}, isConnected: true,
+    matches: selector => selector === "a[href]",
+    querySelector: selector => selector.includes("#video-title") ? title : null
+  };
+  const lookup = sandbox.applyCardForTest(card);
+  await new Promise(setImmediate);
+  assert.equal(title.textContent, "Original");
+  card.href = "https://www.youtube.com/watch?v=bbbbbbbbbbb";
+  title.textContent = "New video";
+  complete(null);
+  await lookup;
+  assert.equal(title.textContent, "New video");
+  assert.equal(title.dataset.ytmhDeArrowApplied, undefined);
+});

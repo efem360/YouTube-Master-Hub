@@ -699,12 +699,13 @@
           Number.isFinite(item.segment[0]) &&
           (Number.isFinite(item.segment[1]) || ["full", "poi", "chapter"].includes(item.actionType)) &&
           item.segment[0] >= 0 &&
-          (Number.isFinite(item.segment[1]) ? item.segment[1] > item.segment[0] : true) &&
+          (Number.isFinite(item.segment[1]) ? item.segment[1] > item.segment[0] ||
+            (item.actionType === "poi" && item.segment[1] === item.segment[0]) : true) &&
           typeof item.UUID === "string"
         ).map(item => {
           const actionType = ["skip", "mute", "full", "poi", "chapter"].includes(item.actionType) ? item.actionType : "skip";
           const start = item.segment[0];
-          const end = Number.isFinite(item.segment[1])
+          const end = actionType === "poi" ? start + 0.2 : Number.isFinite(item.segment[1])
             ? item.segment[1]
             : actionType === "full" ? Number.MAX_SAFE_INTEGER : start + 0.2;
           return { id: item.UUID, start, end, category: typeof item.category === "string" ? item.category : "sponsor", actionType };
@@ -736,6 +737,7 @@
         segments = [];
         skipped.clear();
         removeNotice();
+        removePreviewbar();
         const token = requestToken;
         try {
           const result = await fetchSegments(id);

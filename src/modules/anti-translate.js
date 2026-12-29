@@ -94,6 +94,7 @@
     }
 
     let audioState = null;
+    let manualAudio = null;
     let audioGeneration = 0;
     let audioPendingKey = "";
 
@@ -200,7 +201,7 @@
       const player = getAudioPlayer();
       if (!id || !player || typeof player.getAvailableAudioTracks !== "function" ||
           typeof player.getAudioTrack !== "function" || typeof player.setAudioTrack !== "function") return;
-      if (audioPendingKey === id) return;
+      if (audioPendingKey === id || (manualAudio?.id === id && manualAudio.player === player)) return;
       const generation = audioGeneration;
       audioPendingKey = id;
       try {
@@ -216,6 +217,7 @@
         if (!current || generation !== audioGeneration || videoId() !== id) return;
         if (audioState && (audioState.player !== player || audioState.videoId !== id)) audioState = null;
         if (audioState && current.id !== audioState.appliedTrackId) {
+          manualAudio = { id, player };
           audioState = null;
           return;
         }
@@ -374,7 +376,7 @@
       }
       const previous = preferences[key];
       preferences[key] = value === "on";
-      if (key === "audio") { audioGeneration++; audioPendingKey = ""; }
+      if (key === "audio") { audioGeneration++; audioPendingKey = ""; manualAudio = null; }
       const setting = settings.find(item => item.key === key);
       if (setting) setting.value = value;
       try {
@@ -392,6 +394,7 @@
     function start() {
       if (!routeHandler) {
         routeHandler = async () => {
+          if (manualAudio?.id !== videoId()) manualAudio = null;
           audioGeneration++;
           audioPendingKey = "";
           await restoreAll();
@@ -407,6 +410,7 @@
     async function stop() {
       if (routeHandler) document.removeEventListener("yt-navigate-finish", routeHandler);
       routeHandler = null;
+      manualAudio = null;
       audioGeneration++;
       audioPendingKey = "";
       disconnectObservers();
