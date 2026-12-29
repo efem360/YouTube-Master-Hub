@@ -97,10 +97,11 @@
       removeProgressMarker();
     }
 
-    function bindVideo() {
+    function bindVideo(event) {
       if (!enabled) return;
       const nextId = getVideoId();
       const nextVideo = document.querySelector("#movie_player video, #shorts-player video, video.html5-main-video");
+      if (event?.type === "loadedmetadata" && event.target !== nextVideo) return;
       videoId = nextId;
       if (!nextVideo) {
         unbindVideo();
@@ -151,6 +152,7 @@
       navigationHandler = bindVideo;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       document.addEventListener("yt-page-data-updated", navigationHandler);
+      document.addEventListener("loadedmetadata", navigationHandler, true);
       bindVideo();
       addProgressMarker();
     }
@@ -160,6 +162,7 @@
       enabled = false;
       document.removeEventListener("yt-navigate-finish", navigationHandler);
       document.removeEventListener("yt-page-data-updated", navigationHandler);
+      document.removeEventListener("loadedmetadata", navigationHandler, true);
       navigationHandler = null;
       unbindVideo();
       videoId = "";

@@ -150,8 +150,9 @@ test("automatic like waits for an enabled button and never counts a stale video 
     closest: () => null,
     click: () => clicks++
   };
+  let playerVideo = null;
   const document = Object.assign(new EventTarget(), {
-    querySelector: selector => selector.startsWith("#movie_player") ? video : null,
+    querySelector: selector => selector.startsWith("#movie_player") ? playerVideo : null,
     querySelectorAll: () => [button]
   });
   const saved = new Map();
@@ -162,6 +163,10 @@ test("automatic like waits for an enabled button and never counts a stale video 
   });
 
   module.start();
+  playerVideo = video;
+  const loaded = new Event("loadedmetadata");
+  Object.defineProperty(loaded, "target", { value: video });
+  document.dispatchEvent(loaded);
   video.dispatchEvent(new Event("timeupdate"));
   assert.equal(clicks, 0);
   video.currentTime = 50;
