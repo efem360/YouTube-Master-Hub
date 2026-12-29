@@ -1,90 +1,83 @@
+from hashlib import sha256
 from pathlib import Path
-import re
 from tempfile import TemporaryDirectory
-from playwright.sync_api import sync_playwright, TimeoutError, expect
+from playwright.sync_api import sync_playwright, TimeoutError
 
 extension = str(Path("dist/chrome").resolve())
+snapshot = """selector => {
+  const root = document.querySelector(selector);
+  if (!root) return {ids: [], branded: [], content: false};
+  const ids = new Set();
+  const branded = new Set();
+  for (const link of root.querySelectorAll('a[href]')) {
+    const url = new URL(link.href);
+    const id = url.searchParams.get('v') || url.pathname.match(/^\/shorts\/([^/]+)/)?.[1];
+    if (/^[\w-]{11}$/.test(id || '')) ids.add(id);
+  }
+  for (const node of root.querySelectorAll('[data-ytmh-de-arrow-applied]')) {
+    branded.add(node.dataset.ytmhDeArrowApplied);
+  }
+  return {ids: [...ids], branded: [...branded], content: true};
+}"""
 with TemporaryDirectory() as profile, sync_playwright() as pw:
-    browser = pw.chromium.launch_persistent_context(
-        profile, channel="chromium", headless=True,
+    context = pw.chromium.launch_persistent_context(
+        profile, channel="chromium", headless=True, viewport={"width": 1440, "height": 900},
         args=[f"--disable-extensions-except={extension}", f"--load-extension={extension}"],
     )
-    worker = browser.service_workers[0] if browser.service_workers else browser.wait_for_event("serviceworker")
-    print("Master Hub:", worker.evaluate("chrome.runtime.getManifest().name"), flush=True)
-    for route in ("/", "/watch?v=jNQXAC9IVRw", "/shorts/"):
-        page = browser.new_page()
+    worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker")
+    worker.evaluate("""() => chrome.storage.local.set({
+       "module.dearrow.enabled": true,
+       "dearrow.replaceTitles": true,
+       "dearrow.replaceThumbnails": true
+    })""")
+    requests = set()
+    def observe(request):
+        if 'sponsor.ajay.app/api/branding/' in request.url:
+            requests.add(request.url.split('/api/branding/')[1].split('?')[0])
+    worker.evaluate("""() => {
+      globalThis.fixtureRequests = [];
+      const original = globalThis.fetch;
+      globalThis.fetch = (...args) => {
+        const url = String(args[0]);
+        if (url.startsWith('https://sponsor.ajay.app/api/branding/')) fixtureRequests.push(url);
+        return original(...args);
+      };
+    }""")
+    context.on("request", observe)
+    for label, route, selector in (
+        ("home", "/", "ytd-browse[page-subtype=home], ytd-rich-grid-renderer"),
+        ("watch recommendations", "/watch?v=jNQXAC9IVRw", "#related, #secondary"),
+    ):
+        page = context.new_page()
         try:
             response = page.goto("https://www.youtube.com" + route, wait_until="domcontentloaded", timeout=25000)
-            try:
-                page.locator("#ytmh-panel-host").wait_for(state="attached", timeout=10000)
-            except TimeoutError:
-                pass
-            result = page.evaluate("""() => ({
-              host: !!document.querySelector('#ytmh-panel-host'),
-              videos: document.querySelectorAll('video').length,
-              title: document.title,
-              status: window.ytInitialPlayerResponse?.playabilityStatus?.status,
-              reason: window.ytInitialPlayerResponse?.playabilityStatus?.reason,
-              consent: !!document.querySelector('ytd-consent-bump-v2-lightbox'),
-              text: document.querySelector('#error-screen, .ytp-error, ytd-enforcement-message-view-model')?.textContent?.trim().slice(0,200)
-            })""")
-            print(route, response.status if response else None, page.url, result, flush=True)
-            if route.startswith("/watch"):
-                video = page.locator("#movie_player video").first
-                if video.count():
-                    after = video.evaluate("""async el => {
-                      let error;
-                      try { await Promise.race([el.play(), new Promise(resolve => setTimeout(resolve, 4000))]); }
-                      catch (e) { error = e.name; }
-                      return {currentTime: el.currentTime, duration: el.duration, readyState: el.readyState, error};
-                    }""")
-                    print("Playback:", after, flush=True)
+            page.locator("#ytmh-panel-host").wait_for(state="attached", timeout=10000)
+            page.wait_for_timeout(6000)
+            initial = page.evaluate(snapshot, selector)
+            all_ids = set(initial["ids"])
+            new_ids = set()
+            branded = set()
+            print(label, "initial", response.status, "region", initial["content"],
+                  "cards", len(all_ids), "branded", len(initial["branded"]), flush=True)
+            for step in range(1, 6):
+                page.mouse.move(1100, 760)
+                page.mouse.wheel(0, 1350)
+                page.wait_for_timeout(2300)
+                current = page.evaluate(snapshot, selector)
+                added = set(current["ids"]) - all_ids
+                all_ids.update(added)
+                new_ids.update(added)
+                branded.update(current["branded"])
+                print(label, "scroll", step, "new", len(added), "total", len(all_ids),
+                      "new branded", len(branded & new_ids), flush=True)
+            worker_urls = worker.evaluate("globalThis.fixtureRequests")
+            requests.update(url.split('/api/branding/')[1].split('?')[0] for url in worker_urls)
+            checked = sum(sha256(id.encode()).hexdigest()[:4] in requests for id in new_ids)
+            print(label, "RESULT", "new cards", len(new_ids), "new lookups", checked,
+                  "new branded", len(branded & new_ids), "brand requests", len(requests),
+                  "playability", page.evaluate("window.ytInitialPlayerResponse?.playabilityStatus?.status || null"),
+                  "body", page.locator("body").inner_text()[:220].replace("\n", " "), flush=True)
         except TimeoutError as error:
-            print(route, "timeout", str(error).splitlines()[0], flush=True)
+            print(label, "timeout", str(error).splitlines()[0], flush=True)
         finally:
             page.close()
-    first = browser.new_page()
-    second = browser.new_page()
-    for tab in (first, second):
-        tab.goto("https://www.youtube.com/", wait_until="domcontentloaded")
-        tab.locator("#masthead-container").wait_for(state="attached")
-    first.set_viewport_size({"width": 390, "height": 800})
-    second.set_viewport_size({"width": 1280, "height": 800})
-
-    def set_preferences(values):
-        worker.evaluate("(values) => chrome.storage.local.set(values)", values)
-
-    def check(name, check_case):
-        try:
-            check_case()
-            print("LIVE PASS:", name, flush=True)
-        except (AssertionError, TimeoutError) as error:
-            print("LIVE UNVERIFIED:", name, str(error).splitlines()[0] if str(error) else "", flush=True)
-
-    def masthead_sync():
-        set_preferences({"module.hide-masthead.enabled": True})
-        for tab in (first, second):
-            tab.locator("#ytmh-hide-masthead-style").wait_for(state="attached")
-            tab.mouse.move(50, 300)
-            expect(tab.locator("#masthead-container")).to_have_css("opacity", "0", timeout=5000)
-        first.locator("#masthead-container").hover(position={"x": 20, "y": 20})
-        expect(first.locator("#masthead-container")).to_have_css("opacity", "1", timeout=5000)
-        first.mouse.move(50, 300)
-        first.evaluate("document.querySelector('#masthead-container a[href]').focus()")
-        expect(first.locator("#masthead-container")).to_have_css("opacity", "1", timeout=5000)
-        set_preferences({"module.hide-masthead.enabled": False})
-        for tab in (first, second):
-            tab.locator("#ytmh-hide-masthead-style").wait_for(state="detached")
-
-    def favicon_restore():
-        first.locator('link[rel~="icon"]').first.wait_for(state="attached")
-        original = first.locator('link[rel~="icon"]').first.get_attribute("href")
-        set_preferences({"module.youtube-logo-style.enabled": True, "module.youtube-logo-style.favicon": "1"})
-        first.reload(wait_until="domcontentloaded")
-        expect(first.locator('link[rel~="icon"]').first).to_have_attribute("href", re.compile(r"favicon1\.ico$"), timeout=5000)
-        set_preferences({"module.youtube-logo-style.enabled": False})
-        expect(first.locator('link[rel~="icon"]').first).to_have_attribute("href", original, timeout=5000)
-        assert first.locator('link[rel~="icon"]').first.get_attribute("href") == original, "original favicon did not return"
-
-    check("Masthead mouse, keyboard focus, narrow and wide pages, cross-tab synchronization and teardown", masthead_sync)
-    check("Favicon replace, reload and restore", favicon_restore)
