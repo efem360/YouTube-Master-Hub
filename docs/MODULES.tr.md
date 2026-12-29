@@ -25,7 +25,7 @@
 | İzleme Alanı Gizle-Kaldır ve Sekmeli Görünüm | Chromium’da yorumlar veya öneriler sekmesi gizlenip kaldırıldığında diğer sekmelerin içeriği korunuyor. Sekmeli Görünüm etkinse video sayfası dışında da yan yorum sütunu açılamıyor. |
 | Topluluk Gönderilerini Gizle | Chromium’da karma akış bölümündeki topluluk gönderisi gizlenirken normal video görünür kaldı. Yalnızca gönderi içeren bölüm gizlendi ve modül kapatılınca içerik geri geldi. |
 | İzleyici Modu | Doğrudan YouTube Studio bağlantıları ve etiketi sonradan yüklenen gezinme satırları gizleniyor. Satır normal gezinme için yeniden kullanılırsa veya modül kapatılırsa görünürlük geri geliyor. Chromium’da doğrulandı. |
-| Dil ve ülke | Yerel Chromium sayfasında iki tercihin değiştirilip geri alınması sınandı. İlgisiz PREF çerez alanı ve adres parametresi sayfa yenilendikten sonra korundu. Canlı YouTube uygulaması henüz doğrulanmadı. |
+| Dil ve ülke | Kontrollü gerçek Chromium/Firefox motorlarında panelden dil ve ülkeyi bağımsız etkinleştirme/geri alma, yenileme ve sonradan elle değiştirilen PREF tercihini koruma sınandı; ilgisiz çerez alanları ve adres parametreleri korundu. Firefox fikstüründe eklenti depolama API’si taklit edildi; canlı YouTube sunucu davranışı ve oturumlu kabul bu ölçümün dışındadır. |
 
 Yerelde ayrıca Katıl, sesli arama, beğenmeme, indirme ve topluluk gönderisi görünürlüğü, dört avatar biçimi, kompakt izleme düzeni, üst çubuğun klavye odağı, yorum gizleme, eski yorum ve yükleme görünümleri, izleyici modu, gökkuşağı ilerleme çubuğu ve temsili dil ile bölge tercihleri kontrol edildi.
 
