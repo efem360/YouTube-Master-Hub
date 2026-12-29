@@ -41,6 +41,7 @@
       options.attributeFilter = nextFilter;
     }
     state.observer.observe(state.root, options);
+    state.configured = true;
   }
 
   function addCandidate(subscription, candidate, record, type, seen) {

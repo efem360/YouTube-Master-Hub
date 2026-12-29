@@ -14,7 +14,7 @@ A source header is evidence to inspect, not conclusive proof of ownership or lic
 
 ## Identified third-party code
 
-- `src/modules/anti-translate.js`: the audio-track parsing/default-flag strategy is identified in the source as adapted from YouTube-Enhancer, Copyright (c) 2023 Nathaniel Farley, MIT. The MIT notice is in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) and is copied into built packages.
+- `src/modules/anti-translate.js`, `src/page/anti-translate-bridge.js`: the audio-track parsing/default-flag strategy is identified in the source as adapted from YouTube-Enhancer, Copyright (c) 2023 Nathaniel Farley, MIT. The MIT notice is in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) and is copied into built packages.
 - `sources/efem360 YouTube Yaş Sınırı Atlama.js` and the duplicate body in `sources/efem360 YouTube Sekmeli Görünüm.js`: Simple YouTube Age Restriction Bypass, MIT. Archived only; not in the extension build.
 - `sources/efem360 YouTube Yapay Zeka İçerik Filtresi.js`: identifies itself as a Slopout fork of Weedout for YouTube; MIT attribution must be retained. Archived only.
 - `sources/incoming/efem360 YouTube Kullanıcı Engelleyici.js`: references GM4 Polyfill, MIT, through an external `@require`. Archived only; the polyfill is not bundled by this build.

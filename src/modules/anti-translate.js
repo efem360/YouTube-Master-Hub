@@ -20,6 +20,12 @@
     let routeHandler = null;
     let original = null;
     let applying = false;
+    let enabled = false;
+    let metadataGeneration = 0;
+    let metadataPending = null;
+    let metadataRetryId = "";
+    let metadataRetryAt = 0;
+    let routeVideoId = "";
     const originalMarkup = new WeakMap();
     const originalChapterText = new WeakMap();
     const originalImageAttributes = new WeakMap();
@@ -109,6 +115,29 @@
     }));
 
     function response() { try { return window.ytInitialPlayerResponse || null; } catch { return null; } }
+    function requestPage(operation, id, fields = {}) {
+      if (!/^[A-Za-z0-9_-]{11}$/.test(id) || typeof window.postMessage !== "function") return Promise.resolve(null);
+      const requestId = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      return new Promise(resolve => {
+        const finish = value => {
+          clearTimeout(timeout);
+          window.removeEventListener("message", receive);
+          resolve(value);
+        };
+        const receive = event => {
+          if (event.source !== window || event.origin !== location.origin) return;
+          const message = event.data;
+          if (message?.__ytmhAntiTranslateResponse !== true || message.requestId !== requestId || message.videoId !== id) return;
+          finish(message.data && typeof message.data === "object" ? message.data : null);
+        };
+        const timeout = setTimeout(() => finish(null), 1200);
+        window.addEventListener("message", receive);
+        try {
+          window.postMessage({ __ytmhAntiTranslateRequest: true, operation, requestId, videoId: id,
+            ...(operation === "selectAudio" ? { trackId: fields.trackId, expectedTrackId: fields.expectedTrackId } : {}) }, location.origin);
+        } catch { finish(null); }
+      });
+    }
     function videoId() {
       try {
         const url = new URL(location.href);
@@ -152,17 +181,55 @@
       };
     }
 
+    function isThumbnailUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" && (url.hostname === "ytimg.com" || url.hostname.endsWith(".ytimg.com") || url.hostname === "img.youtube.com");
+      } catch { return false; }
+    }
+
+    function requestMetadata(id) {
+      if (metadataPending?.id === id || (metadataRetryId === id && Date.now() < metadataRetryAt)) return;
+      metadataRetryId = id;
+      metadataRetryAt = Date.now() + 500;
+      const pending = { id, generation: metadataGeneration };
+      metadataPending = pending;
+      void requestPage("metadata", id).then(data => {
+        if (metadataPending !== pending || pending.generation !== metadataGeneration || !enabled || videoId() !== id ||
+            data?.videoId !== id || typeof data.title !== "string" || data.title.length > 10000 ||
+            typeof data.description !== "string" || data.description.length > 200000 ||
+            !Array.isArray(data.thumbnails) || !Array.isArray(data.chapters)) return;
+        const thumbnails = data.thumbnails.slice(0, 32).filter(item => typeof item?.url === "string" && isThumbnailUrl(item.url));
+        const chapters = data.chapters.slice(0, 1000).filter(item => typeof item?.title === "string" && item.title.length <= 4000 && Number.isFinite(item.start) && item.start >= 0).sort((a, b) => a.start - b.start);
+        original = { videoId: id, title: data.title, description: data.description, thumbnails, chapters };
+        apply();
+      }).finally(() => { if (metadataPending === pending) metadataPending = null; });
+    }
+
     function findTitle() {
-      return document.querySelector("ytd-watch-metadata h1 yt-formatted-string, ytd-watch-metadata h1, #above-the-fold h1 yt-formatted-string, #above-the-fold h1");
+      // Prefer the text renderer; a selector list alone returns the earlier
+      // ancestor in document order and can destroy YouTube's custom element.
+      return document.querySelector("ytd-watch-metadata h1 yt-formatted-string, #above-the-fold h1 yt-formatted-string") ||
+        document.querySelector("ytd-watch-metadata h1, #above-the-fold h1");
     }
     function findDescription() {
-      return document.querySelector("ytd-watch-metadata #description-inline-expander yt-attributed-string, ytd-watch-metadata #description-inline-expander, #description yt-attributed-string, #description");
+      return document.querySelector("ytd-watch-metadata #description-inline-expander yt-attributed-string, #description yt-attributed-string") ||
+        document.querySelector("ytd-watch-metadata #description-inline-expander, #description");
     }
 
     function applyText(element, value, key) {
       if (!element || !value) return;
-      if ((element.textContent || "").trim() === value.trim()) return;
-      if (!originalMarkup.has(element)) originalMarkup.set(element, element.innerHTML);
+      const current = element.textContent || "";
+      if (current.trim() === value.trim()) return;
+      const previous = originalMarkup.get(element);
+      // Retain actual child nodes (including native handlers), not innerHTML.
+      // If YouTube updates a recycled element, its newest markup becomes the
+      // rollback value instead of overwriting it with the previous video's text.
+      if (!previous || previous.videoId !== videoId() || current !== previous.applied) {
+        originalMarkup.set(element, { children: [...element.childNodes], applied: value, videoId: videoId() });
+      } else {
+        previous.applied = value;
+      }
       applying = true;
       try {
         element.textContent = value;
@@ -177,16 +244,19 @@
       const image = document.querySelector("ytd-watch-flexy #thumbnail img, ytd-watch-flexy #player-container img.ytp-cued-thumbnail-overlay-image");
       if (!image) return;
       const candidates = original.thumbnails
-        .filter(item => typeof item?.url === "string" && /^https:\/\//i.test(item.url))
+        .filter(item => typeof item?.url === "string" && isThumbnailUrl(item.url))
         .sort((a, b) => (Number(b.width) || 0) - (Number(a.width) || 0));
       const source = candidates[0]?.url;
-      if (!source || image.getAttribute("src") === source) return;
-      if (!originalImageAttributes.has(image)) {
-        originalImageAttributes.set(image, {
-          src: image.getAttribute("src"),
-          srcset: image.getAttribute("srcset"),
-          sizes: image.getAttribute("sizes")
-        });
+      if (!source) return;
+      const src = image.getAttribute("src"), srcset = image.getAttribute("srcset"), sizes = image.getAttribute("sizes");
+      const previous = originalImageAttributes.get(image);
+      if (src === source && srcset === null && sizes === null) return;
+      if (!previous || previous.videoId !== videoId() || src !== previous.appliedSource) {
+        originalImageAttributes.set(image, { src: image.getAttribute("src"), srcset: image.getAttribute("srcset"), sizes: image.getAttribute("sizes"), appliedSource: source, videoId: videoId() });
+      } else {
+        if (srcset !== null) previous.srcset = srcset;
+        if (sizes !== null) previous.sizes = sizes;
+        previous.appliedSource = source;
       }
       image.setAttribute("src", source);
       image.removeAttribute("srcset");
@@ -199,22 +269,28 @@
       if (!preferences.audio) return;
       const id = videoId();
       const player = getAudioPlayer();
-      if (!id || !player || typeof player.getAvailableAudioTracks !== "function" ||
-          typeof player.getAudioTrack !== "function" || typeof player.setAudioTrack !== "function") return;
+      if (!id || !player) return;
+      const useBridge = typeof player.getAvailableAudioTracks !== "function" ||
+        typeof player.getAudioTrack !== "function" || typeof player.setAudioTrack !== "function";
       if (audioPendingKey === id || (manualAudio?.id === id && manualAudio.player === player)) return;
       const generation = audioGeneration;
       audioPendingKey = id;
       try {
-        if (typeof player.getVideoData === "function") {
-          const data = await player.getVideoData();
-          if (data?.video_id && data.video_id !== id) return;
+        let current, target;
+        if (useBridge) {
+          const data = await requestPage("audioState", id);
+          current = data?.current;
+          target = data?.target;
+        } else {
+          if (typeof player.getVideoData === "function") {
+            const data = await player.getVideoData();
+            if (data?.video_id && data.video_id !== id) return;
+          }
+          const tracks = await player.getAvailableAudioTracks();
+          target = findOriginalAudioTrack(tracks);
+          current = parseAudioTrack(await player.getAudioTrack());
         }
-        const tracks = await player.getAvailableAudioTracks();
-        if (generation !== audioGeneration || !preferences.audio || videoId() !== id || getAudioPlayer() !== player) return;
-        const target = findOriginalAudioTrack(tracks);
-        if (!target) return;
-        const current = parseAudioTrack(await player.getAudioTrack());
-        if (!current || generation !== audioGeneration || videoId() !== id) return;
+        if (!target?.id || !current?.id || generation !== audioGeneration || !preferences.audio || videoId() !== id || getAudioPlayer() !== player) return;
         if (audioState && (audioState.player !== player || audioState.videoId !== id)) audioState = null;
         if (audioState && current.id !== audioState.appliedTrackId) {
           manualAudio = { id, player };
@@ -222,27 +298,42 @@
           return;
         }
         if (current.id === target.id) return;
-        if (!audioState) audioState = { player, videoId: id, originalTrack: current.track, appliedTrackId: "" };
-        await player.setAudioTrack(target.track);
+        if (!audioState) audioState = { player, videoId: id, originalTrack: useBridge ? current.id : current.track, bridge: useBridge, appliedTrackId: target.id };
+        const state = audioState;
+        if (useBridge) {
+          const result = await requestPage("selectAudio", id, { trackId: target.id, expectedTrackId: current.id });
+          if (result?.applied !== true) {
+            if (audioState === state) audioState = null;
+            if (result?.applied === false) manualAudio = { id, player };
+            return;
+          }
+        } else await player.setAudioTrack(target.track);
         if (generation !== audioGeneration || videoId() !== id || getAudioPlayer() !== player) {
-          audioState = null;
+          // If disabling raced a selection already in progress, restore only if
+          // the extension-applied track is still selected on this same video.
+          if (videoId() === id && getAudioPlayer() === player) await restoreAudioState(state);
+          if (audioState === state) audioState = null;
           return;
         }
-        audioState.appliedTrackId = target.id;
+        state.appliedTrackId = target.id;
       } catch (error) {
         console.debug("[YTMH] original audio track selection unavailable:", error);
       } finally {
-        if (audioPendingKey === id) audioPendingKey = "";
+        if (audioPendingKey === id && generation === audioGeneration) audioPendingKey = "";
       }
     }
 
     function apply() {
-      if (!hasActiveOption()) return;
+      if (!enabled || !hasActiveOption()) return;
       const id = videoId();
       if (!id) return;
       if (preferences.audio) void applyAudio();
+      if (!preferences.title && !preferences.description && !preferences.chapters && !preferences.thumbnail) return;
       if (!original || original.videoId !== id) original = snapshot();
-      if (!original || original.videoId !== id) return;
+      if (!original || original.videoId !== id) {
+        requestMetadata(id);
+        return;
+      }
       if (preferences.title) applyText(findTitle(), original.title, "title");
       if (preferences.description) applyText(findDescription(), original.description, "description");
       if (preferences.chapters && original.chapters.length) {
@@ -250,13 +341,15 @@
         const chapter = original.chapters.filter(item => item.start <= currentTime).at(-1);
         const target = document.querySelector(".ytp-chapter-title-content");
         if (chapter && target && target.textContent.trim() !== chapter.title) {
-          if (!originalChapterText.has(target)) originalChapterText.set(target, target.textContent);
+          const previousChapter = originalChapterText.get(target);
+          if (!previousChapter || previousChapter.videoId !== id || target.textContent !== previousChapter.applied) {
+            originalChapterText.set(target, { text: target.textContent, applied: chapter.title, videoId: id });
+          } else previousChapter.applied = chapter.title;
           target.textContent = chapter.title;
           target.setAttribute("data-ytmh-anti-translate", "chapter");
         }
       }
       applyThumbnail();
-      applyAudio();
     }
 
     function scheduleApply() {
@@ -266,8 +359,9 @@
 
     function restoreText(key) {
       for (const element of document.querySelectorAll("[data-ytmh-anti-translate=\"" + key + "\"]")) {
-        if (originalMarkup.has(element)) {
-          element.innerHTML = originalMarkup.get(element);
+        const previous = originalMarkup.get(element);
+        if (previous) {
+          if (element.textContent?.trim() === previous.applied.trim()) element.replaceChildren(...previous.children);
           originalMarkup.delete(element);
         }
         element.removeAttribute("data-ytmh-anti-translate");
@@ -276,8 +370,9 @@
 
     function restoreChapters() {
       for (const element of document.querySelectorAll("[data-ytmh-anti-translate=\"chapter\"]")) {
-        if (originalChapterText.has(element)) {
-          element.textContent = originalChapterText.get(element);
+        const previous = originalChapterText.get(element);
+        if (previous) {
+          if (element.textContent === previous.applied) element.textContent = previous.text;
           originalChapterText.delete(element);
         }
         element.removeAttribute("data-ytmh-anti-translate");
@@ -288,9 +383,14 @@
       for (const image of document.querySelectorAll("img[data-ytmh-anti-translate=\"thumbnail\"]")) {
         const attributes = originalImageAttributes.get(image);
         if (attributes) {
-          for (const [name, value] of Object.entries(attributes)) {
-            if (value === null) image.removeAttribute(name);
-            else image.setAttribute(name, value);
+          if (image.getAttribute("src") === attributes.appliedSource) {
+            for (const name of ["src", "srcset", "sizes"]) {
+              // Do not undo a newer responsive-image attribute supplied by YouTube.
+              if (name !== "src" && image.getAttribute(name) !== null) continue;
+              const value = attributes[name];
+              if (value === null) image.removeAttribute(name);
+              else image.setAttribute(name, value);
+            }
           }
           originalImageAttributes.delete(image);
         }
@@ -299,16 +399,22 @@
     }
 
 
+    async function restoreAudioState(state) {
+      if (!state || videoId() !== state.videoId || getAudioPlayer() !== state.player || !state.appliedTrackId) return;
+      try {
+        if (state.bridge) {
+          await requestPage("selectAudio", state.videoId, { trackId: state.originalTrack, expectedTrackId: state.appliedTrackId });
+        } else {
+          const current = parseAudioTrack(await state.player.getAudioTrack());
+          if (current?.id === state.appliedTrackId) await state.player.setAudioTrack(state.originalTrack);
+        }
+      } catch {}
+    }
+
     async function restoreAudio() {
       const state = audioState;
       audioState = null;
-      if (!state || videoId() !== state.videoId || getAudioPlayer() !== state.player) return;
-      try {
-        const current = parseAudioTrack(await state.player.getAudioTrack());
-        if (current?.id === state.appliedTrackId && state.appliedTrackId) {
-          await state.player.setAudioTrack(state.originalTrack);
-        }
-      } catch {}
+      await restoreAudioState(state);
     }
 
     function restoreType(key) {
@@ -339,7 +445,8 @@
         observer?.disconnect();
         observedRoot = root;
         observer = new MutationObserver(() => { if (!applying) scheduleApply(); });
-        observer.observe(root, { childList: true, subtree: true });
+        observer.observe(root, { childList: true, subtree: true, characterData: true,
+          attributes: true, attributeFilter: ["src", "srcset", "sizes"] });
         return;
       }
       if (!rootObserver && document.documentElement) {
@@ -351,6 +458,7 @@
     }
 
     function syncLifecycle() {
+      if (!enabled) return;
       if (!hasActiveOption() || !videoId()) {
         disconnectObservers();
         if (timer !== null) clearTimeout(timer);
@@ -358,6 +466,8 @@
         if (!hasActiveOption()) {
           restoreAll();
           original = null;
+          metadataGeneration++;
+          metadataPending = null;
         }
         return;
       }
@@ -387,29 +497,62 @@
         throw error;
       }
       if (!preferences[key]) await restoreType(key);
-      else if (key !== "audio") original = snapshot();
+      else if (key !== "audio") {
+        const direct = snapshot();
+        if (direct) original = direct;
+      }
       syncLifecycle();
     }
 
     function start() {
+      enabled = true;
+      routeVideoId = videoId();
       if (!routeHandler) {
-        routeHandler = async () => {
-          if (manualAudio?.id !== videoId()) manualAudio = null;
+        routeHandler = async event => {
+          const nextId = videoId();
+          // Late player data and same-video SPA events should re-evaluate without
+          // erasing a manual track selection or rolling back current DOM content.
+          if (nextId === routeVideoId) {
+            if (event.type === "yt-page-data-updated" && original?.videoId !== nextId) {
+              // A real page-data event is stronger evidence than the debounce
+              // window used for ambient DOM mutations. Re-read once.
+              metadataRetryId = "";
+            }
+            syncLifecycle();
+            return;
+          }
+          routeVideoId = nextId;
+          if (manualAudio?.id !== nextId) manualAudio = null;
           audioGeneration++;
           audioPendingKey = "";
-          await restoreAll();
-          original = null;
+          const generation = ++metadataGeneration;
+          metadataPending = null;
+          metadataRetryId = "";
           disconnectObservers();
+          await restoreAll();
+          if (!enabled || generation !== metadataGeneration) return;
+          original = null;
           syncLifecycle();
         };
         document.addEventListener("yt-navigate-finish", routeHandler);
+        document.addEventListener("yt-page-data-updated", routeHandler);
+        document.addEventListener("yt-player-updated", routeHandler);
       }
       syncLifecycle();
     }
 
     async function stop() {
-      if (routeHandler) document.removeEventListener("yt-navigate-finish", routeHandler);
+      enabled = false;
+      metadataGeneration++;
+      metadataPending = null;
+      if (routeHandler) {
+        document.removeEventListener("yt-navigate-finish", routeHandler);
+        document.removeEventListener("yt-page-data-updated", routeHandler);
+        document.removeEventListener("yt-player-updated", routeHandler);
+      }
       routeHandler = null;
+      routeVideoId = "";
+      metadataRetryId = "";
       manualAudio = null;
       audioGeneration++;
       audioPendingKey = "";

@@ -13,7 +13,7 @@ Kaynak başlığı incelenmesi gereken bir delildir; tek başına sahiplik veya 
 
 ## Tespit edilen üçüncü taraf kodları
 
-- `src/modules/anti-translate.js`: ses parçası ayrıştırma/varsayılan işaret stratejisinin YouTube-Enhancer projesinden uyarlandığı belirtiliyor. Copyright (c) 2023 Nathaniel Farley, MIT. MIT bildirimi [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) içindedir ve derlenen paketlere kopyalanır.
+- `src/modules/anti-translate.js`, `src/page/anti-translate-bridge.js`: ses parçası ayrıştırma/varsayılan işaret stratejisinin YouTube-Enhancer projesinden uyarlandığı belirtiliyor. Copyright (c) 2023 Nathaniel Farley, MIT. MIT bildirimi [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) içindedir ve derlenen paketlere kopyalanır.
 - `sources/efem360 YouTube Yaş Sınırı Atlama.js` ve aynı gövdeyi içeren `sources/efem360 YouTube Sekmeli Görünüm.js`: Simple YouTube Age Restriction Bypass, MIT. Yalnızca arşivdedir; derlemeye girmez.
 - `sources/efem360 YouTube Yapay Zeka İçerik Filtresi.js`: kendisini Weedout for YouTube tabanlı Slopout fork'u olarak tanımlar; MIT atfı korunmalıdır. Yalnızca arşivdedir.
 - `sources/incoming/efem360 YouTube Kullanıcı Engelleyici.js`: MIT lisanslı GM4 Polyfill harici `@require` bağımlılığı içerir. Yalnızca arşivdedir; polyfill derlemeye dahil değildir.
