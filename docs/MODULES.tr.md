@@ -246,3 +246,11 @@ Dev.19–dev.41 ekleme, kaldırma, erteleme ve geri alma kayıtları [CHANGELOG.
 ## YouTube Redux — entegrasyon dalı dev.45
 
 `feature/youtube-redux-integration` dalında `omnidevZero/YouTubeRedux` 3.12.0 sürümü bağımsız `youtube-redux` modülü olarak entegre edilmektedir. Kaynak ayarları panelde 78 kontrolle sunulur; yapılandırma `youtubeRedux.settings` anahtarında saklanır. Özgün kaynakta kalıcı SPA zamanlayıcısı ve anonim olay dinleyicileri için stop/cleanup API'si bulunmadığından ayar kaydetme ve modül kapatma YouTube sekmesini yeniler. Harici RYD uyumluluğu varsayılan kapalıdır. Bu entegrasyon dalı henüz ana dala alınmış veya canlı YouTube'da kabul edilmiş değildir.
+
+
+## Ek kontrollü regresyon kontrolleri — 29 Aralık 2026
+
+- **DeArrow:** Yerel doğal görseller ve geciktirilmiş temsili servis yanıtıyla durdurma, özgün görseli elle seçme ve kartın yeniden kullanılması sonrasında üç eski yanıt hatası üretildi. Chromium ve Firefox düzeltme sonrası üçünde de geçti; yeni kartın geçerli görseli yüklendi, doğru özgün görsel geri geldi. Harici yazım veya oturumlu YouTube kabulü yapılmadı.
+- **Panel sabitleme:** Başarısız depolama yazımı yanlış sabitlenmiş görünümü bırakıyor; geciken çakışan yazımlar son seçimi kaybedebiliyordu. Kontrollü Chromium ve Firefox panelinde hatalı değişiklik geri alınıyor, hata gösteriliyor ve iki hızlı seçim korunuyor. Depolama yanıtları temsili; sekmeler arası atomiklik iddia edilmiyor.
+- **Sekmeli izleme düzeni:** 640 piksel genişlikte taşınan sekmenin içindeki öneri veya yorum öğesi doğal olarak değiştiğinde seçili sekme görünür kalıyor; modül kapatılınca kopmuş eski öğe değil son doğal öğe geri taşınıyor. Kontrollü Chromium ve Firefox testleri.
+- **Ertelenen canlı sohbet kaynağı:** Elle açma eşzamanlı sayfa verisi olayında korunuyor, geç gelen izleme kökü değişiminde eski sohbet geri alınıp yenisi izleniyor, durdurmada modülün gerçekleştirdiği daraltma geri alınıyor. Kontrollü Chromium ve Firefox motorlarında etkin sekmeli görünümle birlikte sınandı; canlı sohbet modülü iki manifestte de ve giriş noktasında da kayıtlı değil.

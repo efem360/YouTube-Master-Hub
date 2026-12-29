@@ -222,3 +222,11 @@ These are source-to-module mappings and static findings. The dev.22 CI validates
 - **Delivery parity:** no matching raw input under `sources/incoming/` or standalone userscript exists in the current source inventory. Source provenance and dual-delivery status remain open.
 
 See [CHANGELOG.md](../CHANGELOG.md) for the dev.19–dev.41 additions, removals, deferrals and reversions.
+
+
+## Additional controlled regression checks — 29 December 2026
+
+- **DeArrow:** Native local images and a deferred mock response reproduced three stale writes after stop, manual original-image selection and card reuse. Chromium and Firefox passed all three after the fix, and the replacement card still loaded its valid image and restored the correct original. No external write or signed-in YouTube check was performed.
+- **Panel pins:** A rejected storage write previously left a false pinned state; overlapping delayed writes could lose a later pin. Controlled Chromium and Firefox panels now roll failed changes back with a visible error and preserve both rapid selections. Storage is simulated; no global multi-tab atomicity is claimed.
+- **Tabbed watch layout:** At 640px, if native related or comment content is replaced inside a moved tab, the selected tab stays visible and disabling restores the latest native nodes, not detached earlier ones. Controlled Chromium and Firefox fixtures.
+- **Deferred live chat source:** Manual expansion survives a synchronous page-data event, a late full watch-root replacement restores the old chat and binds the new one, and stopping restores a module-owned collapse. Verified in controlled native Chromium and Firefox alongside the active tab layout; the chat module remains unregistered in both manifests and the entry point.
