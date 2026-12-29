@@ -25,6 +25,9 @@
 | YouTube Logo Style | The default favicon follows YouTube updates. Disabling the module restores the favicon and Premium logo on detached elements too. |
 | Old YouTube Interface | The grid column count accepts whole numbers from 1 to 10, including numeric strings from older settings. An invalid saved count falls back to six. |
 | Watch area visibility and tabbed layout | In Chromium, hiding or removing the comments or recommendations tabs leaves the other tab contents intact. Side comments rejects activation when the tabbed layout is enabled, including outside watch pages. |
+| Hide community posts | In Chromium, a mixed feed section kept its ordinary video visible while its post was hidden. A post-only section was hidden and disabling the module restored the content. |
+| Viewer Mode | Direct YouTube Studio links and navigation rows that gain their labels after rendering are hidden. Reusing a row for ordinary navigation or disabling the module restores its visibility. Verified in Chromium. |
+| Language and country | A local Chromium page verified that changing and restoring each preference preserved the unrelated PREF cookie field and URL parameter across reloads. Live application by YouTube remains open. |
 
 The other locally checked scenarios covered Join, voice search, dislike, download and community post visibility, four avatar shapes, compact watch layout, masthead focus, comment hiding, legacy comment and upload appearances, viewer mode, the rainbow progress bar, and simulated language and region preferences.
 
