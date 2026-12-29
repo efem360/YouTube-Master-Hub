@@ -15,6 +15,7 @@
     let enabled = false;
     let delay = DEFAULT_DELAY;
     let video = null;
+    let previousLoop = false;
     let playerRoot = null;
     let advanceTimer = null;
     let bindRetryTimer = null;
@@ -107,8 +108,12 @@
       if (!enabled || !isShortsPage() || advancing || advanceTimer ||
           !video || advancedMediaKey === getMediaKey()) return;
       const wait = Math.max(0, Math.min(1000, Number(delay) || 0));
+      const scheduledVideo = video;
+      const scheduledMediaKey = getMediaKey();
       advanceTimer = setTimeout(() => {
         advanceTimer = null;
+        if (!scheduledVideo.isConnected || scheduledVideo !== findVideo() ||
+            scheduledMediaKey !== getMediaKey()) return;
         advance();
       }, wait);
     }
@@ -250,6 +255,7 @@
         video.removeEventListener("durationchange", metadataHandler);
         video.removeEventListener("emptied", mediaResetHandler);
         video.removeEventListener("loadstart", mediaResetHandler);
+        if (previousLoop) video.loop = true;
       }
       video = null;
       mediaKey = "";
@@ -257,6 +263,10 @@
     }
 
     function findVideo() {
+      const activeVideo = document.querySelector(
+        "ytd-reel-video-renderer[is-active] video, ytd-reel-video-renderer[active] video"
+      );
+      if (activeVideo) return activeVideo;
       return document.querySelector("#shorts-player video, ytd-shorts video, ytd-reel-video-renderer video");
     }
 
@@ -278,6 +288,8 @@
       }
       unbindVideo();
       video = candidate;
+      previousLoop = video.loop === true;
+      if (previousLoop) video.loop = false;
       timeUpdateHandler = checkProgress;
       endedHandler = scheduleAdvance;
       metadataHandler = () => {

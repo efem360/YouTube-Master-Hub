@@ -1,23 +1,73 @@
 (() => {
   "use strict";
   function createDisablePictureInPictureModule() {
-    let observer=null,style=null; const previous=new Map();
+    let observer = null;
+    let style = null;
+    const previous = new Map();
+
     function apply(video) {
-      if (!(video instanceof HTMLVideoElement)||previous.has(video)) return;
-      previous.set(video,{property:video.disablePictureInPicture,attribute:video.hasAttribute("disablepictureinpicture")});
-      video.disablePictureInPicture=true; video.setAttribute("disablepictureinpicture","");
+      if (!(video instanceof HTMLVideoElement) || previous.has(video)) return;
+      previous.set(video, {
+        property: video.disablePictureInPicture,
+        attribute: video.getAttribute("disablepictureinpicture")
+      });
+      video.disablePictureInPicture = true;
+      video.setAttribute("disablepictureinpicture", "");
     }
-    function scan(root){if(root instanceof HTMLVideoElement)apply(root);root.querySelectorAll?.("video").forEach(apply);}
-    function start(){
-      style=document.createElement("style");style.id="ytmh-disable-pip-style";style.textContent=".ytp-pip-button{display:none!important}";(document.head||document.documentElement).append(style);
-      scan(document);observer=new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1)scan(n);});
-      observer.observe(document.documentElement,{childList:true,subtree:true});
-      const v=document.pictureInPictureElement;if(v)document.exitPictureInPicture?.().catch(()=>{});
+
+    function restore(video) {
+      const state = previous.get(video);
+      if (!state) return;
+      video.disablePictureInPicture = state.property;
+      if (state.attribute === null) video.removeAttribute("disablepictureinpicture");
+      else video.setAttribute("disablepictureinpicture", state.attribute);
+      previous.delete(video);
     }
-    function stop(){
-      observer?.disconnect();observer=null;style?.remove();style=null;
-      for(const [v,s] of previous){if(!v.isConnected)continue;v.disablePictureInPicture=s.property;if(s.attribute)v.setAttribute("disablepictureinpicture","");else v.removeAttribute("disablepictureinpicture");}
-      previous.clear();
+
+    function visitVideos(root, visit) {
+      if (root instanceof HTMLVideoElement) visit(root);
+      root.querySelectorAll?.("video").forEach(visit);
+    }
+
+    function start() {
+      if (observer) return;
+      style = document.createElement("style");
+      style.id = "ytmh-disable-pip-style";
+      style.textContent = ".ytp-pip-button{display:none!important}";
+      (document.head || document.documentElement).append(style);
+      visitVideos(document, apply);
+      observer = new MutationObserver(records => {
+        for (const record of records) {
+          if (record.type === "attributes") {
+            const video = record.target;
+            if (video.isConnected && previous.has(video) && !video.hasAttribute("disablepictureinpicture")) {
+              video.setAttribute("disablepictureinpicture", "");
+            }
+            continue;
+          }
+          for (const node of record.removedNodes) {
+            visitVideos(node, video => { if (!video.isConnected) restore(video); });
+          }
+          for (const node of record.addedNodes) {
+            visitVideos(node, video => { if (video.isConnected) apply(video); });
+          }
+        }
+      });
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["disablepictureinpicture"]
+      });
+      if (document.pictureInPictureElement) document.exitPictureInPicture?.().catch(() => {});
+    }
+
+    function stop() {
+      observer?.disconnect();
+      observer = null;
+      style?.remove();
+      style = null;
+      for (const video of previous.keys()) restore(video);
     }
     return {id:"disable-picture-in-picture",label:"Videonun Ayrı Pencerede Açılmasını Engelle",category:"Oynatıcı",introducedInVersion:"0.1.0-dev.18",isNew:true,
       description:"Videonun YouTube sekmesinden ayrılıp küçük, ayrı bir pencerede açılmasını engeller.",

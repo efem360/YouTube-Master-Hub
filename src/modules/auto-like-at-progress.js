@@ -51,11 +51,12 @@
         "ytd-segmented-like-dislike-button-renderer #like-button button",
         "#top-level-buttons-computed ytd-like-button-renderer button",
         "button[aria-label*='like this video' i]",
-        "button[aria-label*='beğen' i]"
+        "button[aria-label*='bu videoyu beğen' i]"
       ].join(","));
       return [...candidates].find(button => {
         const label = button.getAttribute("aria-label") || "";
-        return !/dislike|beğenmeme/i.test(label) &&
+        return !button.disabled && button.getAttribute("aria-disabled") !== "true" &&
+          !/dislike|beğenmeme/i.test(label) &&
           !button.closest("#segmented-dislike-button, dislike-button-view-model, ytd-dislike-button-renderer");
       }) || null;
     }
@@ -68,7 +69,7 @@
     }
 
     async function performLike() {
-      if (!enabled || !videoId || handledVideoIds.has(videoId)) return;
+      if (!enabled || !videoId || videoId !== getVideoId() || handledVideoIds.has(videoId)) return;
       const button = findLikeButton();
       if (!button) return;
       handledVideoIds.add(videoId);
@@ -96,15 +97,17 @@
       removeProgressMarker();
     }
 
-    function bindVideo() {
+    function bindVideo(event) {
       if (!enabled) return;
       const nextId = getVideoId();
       const nextVideo = document.querySelector("#movie_player video, #shorts-player video, video.html5-main-video");
-      if (nextId !== videoId) {
-        videoId = nextId;
-
+      if (event?.type === "loadedmetadata" && event.target !== nextVideo) return;
+      videoId = nextId;
+      if (!nextVideo) {
+        unbindVideo();
+        return;
       }
-      if (!nextVideo || nextVideo === video) {
+      if (nextVideo === video) {
         checkProgress();
         return;
       }
@@ -149,6 +152,7 @@
       navigationHandler = bindVideo;
       document.addEventListener("yt-navigate-finish", navigationHandler);
       document.addEventListener("yt-page-data-updated", navigationHandler);
+      document.addEventListener("loadedmetadata", navigationHandler, true);
       bindVideo();
       addProgressMarker();
     }
@@ -158,6 +162,7 @@
       enabled = false;
       document.removeEventListener("yt-navigate-finish", navigationHandler);
       document.removeEventListener("yt-page-data-updated", navigationHandler);
+      document.removeEventListener("loadedmetadata", navigationHandler, true);
       navigationHandler = null;
       unbindVideo();
       videoId = "";

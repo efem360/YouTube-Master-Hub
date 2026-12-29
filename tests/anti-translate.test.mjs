@@ -85,3 +85,38 @@ test("Anti-Translate supports Shorts audio players and passes complete track obj
   assert.match(source, /getVideoData\(\)/);
   assert.match(source, /audioGeneration/);
 });
+
+test("Anti-Translate keeps the manually selected audio through repeated updates", async () => {
+  const vm = await import("node:vm");
+  const source = (await read("src/modules/anti-translate.js")).replace(
+    "    function apply()",
+    "    globalThis.applyAudioForTest = applyAudio;\n    function apply()"
+  );
+  const dubbed = { id: "dub", name: "Dubbed", isDefault: false, isAutoDubbed: true };
+  const original = { id: "original", name: "Japanese", isDefault: true, isAutoDubbed: false };
+  let track = dubbed;
+  let changes = 0;
+  const player = {
+    getAvailableAudioTracks: () => [dubbed, original],
+    getAudioTrack: () => track,
+    setAudioTrack(value) { track = value; changes++; }
+  };
+  const sandbox = {
+    YTMH: {}, URL, console,
+    document: { getElementById: () => player },
+    location: { href: "https://www.youtube.com/watch?v=one", pathname: "/watch" }
+  };
+  vm.runInNewContext(source, sandbox);
+  const module = sandbox.YTMH.createAntiTranslateModule({ get: async () => ({ audio: true }) });
+  await module.loadSettings();
+  await sandbox.applyAudioForTest();
+  assert.equal(track, original);
+  track = dubbed;
+  await sandbox.applyAudioForTest();
+  await sandbox.applyAudioForTest();
+  assert.equal(track, dubbed);
+  assert.equal(changes, 1);
+  sandbox.location.href = "https://www.youtube.com/watch?v=two";
+  await sandbox.applyAudioForTest();
+  assert.equal(track, original);
+});

@@ -9,6 +9,8 @@
       style.id = STYLE_ID;
       style.textContent = `
         ytd-reel-shelf-renderer,
+        yt-shorts-lockup-view-model,
+        ytm-shorts-lockup-view-model,
         ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
         ytd-rich-section-renderer:has(a[href^="/shorts/"]),
         ytd-rich-item-renderer:has(a[href^="/shorts/"]),

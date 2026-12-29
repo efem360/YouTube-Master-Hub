@@ -147,8 +147,7 @@
 
     function isSubscribed(link) {
       const identity = parseChannelUrl(link.getAttribute("href"));
-      if (identity && ((identity.id && byId.has(identity.id)) ||
-        (identity.handle && byHandle.has(identity.handle)))) return true;
+      if (identity) return byId.has(identity.id) || byHandle.has(identity.handle);
       const nameNode = link.closest("ytd-channel-name, #channel-name, .yt-lockup-metadata-view-model__metadata") ||
         link.parentElement?.closest("ytd-video-meta-block, #meta, ytd-channel-renderer");
       const name = normalizeName(nameNode?.textContent || "");
@@ -164,7 +163,7 @@
     function processLink(link, pageRoot) {
       if (!link?.isConnected || !pageRoot.contains(link)) return;
       if (link.closest("ytd-guide-renderer, #guide, #sections, ytd-mini-guide-renderer, #masthead")) return;
-      const matched = isSubscribed(link);
+      const matched = link.matches('a[href*="/channel/"], a[href*="/@"]') && isSubscribed(link);
       if (matched) link.setAttribute(MARKER, "1");
       else if (link.hasAttribute(MARKER)) link.removeAttribute(MARKER);
     }
@@ -192,7 +191,7 @@
       }
 
       const pageRoot = document.querySelector("#page-manager") || document.body;
-      const linkSelector = 'a[href*="/channel/"], a[href*="/@"]';
+      const linkSelector = 'a[data-ytmh-subscribed], a[href*="/channel/"], a[href*="/@"]';
       const link = node.matches(linkSelector) ? node : node.closest(linkSelector);
       if (link) processLink(link, pageRoot);
     }
@@ -219,7 +218,7 @@
       if (!root) return;
       unsubscribeMutations = globalThis.YTMH.DOMMutationBus.subscribe({
         root,
-        selector: 'ytd-channel-renderer, ytd-grid-channel-renderer, a[href*="/channel/"], a[href*="/@"]',
+        selector: 'ytd-channel-renderer, ytd-grid-channel-renderer, a[data-ytmh-subscribed], a[href*="/channel/"], a[href*="/@"]',
         attributes: ["href", "channel-id", "data-channel-id"],
         deep: true,
         callback: ({ node }) => processMutationNode(node)

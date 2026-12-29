@@ -20,6 +20,7 @@
     let playerResponsesFiltered = 0;
     let shortsResponsesFiltered = 0;
     let pageFilterStatus = null;
+    let networkRulesRequest = 0;
     let networkRulesActive = false;
     let networkRulesError = "";
     let statsHandler = null;
@@ -41,6 +42,7 @@
     }
 
     async function sendNetworkRules(enabled) {
+      const request = ++networkRulesRequest;
       const runtime = getRuntime();
       if (!runtime) {
         networkRulesActive = false;
@@ -54,9 +56,11 @@
           enabled: enabled === true,
           network: enabled === true && networkRules
         });
+        if (request !== networkRulesRequest) return;
         networkRulesActive = result?.ok === true && result.enabled === true && Number(result.rules) > 0;
         networkRulesError = result?.ok === false ? (result.error || "Dinamik ağ kuralları etkinleştirilemedi.") : "";
       } catch (error) {
+        if (request !== networkRulesRequest) return;
         networkRulesActive = false;
         networkRulesError = error?.message || "Uzantı arka plan bağlantısı yok";
         console.debug("[YTMH] reklam ağ filtresi bağlantısı yok:", error);
@@ -347,6 +351,7 @@
         window.removeEventListener("popstate", navigationHandler);
       }
       navigationHandler = null;
+      publishStats();
     }
 
     async function setSetting(key, value) {

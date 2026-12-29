@@ -136,6 +136,10 @@
           showBadge("Abonelikler taranıyor… " + records.size + " kanal");
           window.scrollTo(0, height);
           await sleep(650);
+          if (cancelled || !location.pathname.startsWith("/feed/channels")) {
+            cancelled = true;
+            break;
+          }
           collectRendered();
           const nextHeight = scroller?.scrollHeight || 0;
           if (nextHeight === previousHeight && nextHeight === height) stableChecks++;
@@ -164,7 +168,7 @@
     }
 
     async function exportTxt() {
-      if (!records.size) await loadRecords();
+      if (!running) await loadRecords();
       if (!records.size) throw new Error("İndirilecek abonelik kaydı yok. Önce Tümünü Tara işlemini tamamlayın.");
       const lines = [
         "# YouTube Master Hub — Abone Kanal Listesi",

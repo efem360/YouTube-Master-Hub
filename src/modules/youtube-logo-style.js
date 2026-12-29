@@ -96,7 +96,6 @@
 
     function restorePremiumLogos() {
       for (const [svg, original] of originalLogos) {
-        if (!svg.isConnected) continue;
         for (const [name, value] of [["width", original.width], ["height", original.height], ["viewBox", original.viewBox]]) {
           if (value === null) svg.removeAttribute(name);
           else svg.setAttribute(name, value);
@@ -106,7 +105,6 @@
         else svg.setAttribute("data-ytmh-premium-logo", original.premiumMarker);
       }
       for (const [logo, original] of originalLogoFlags) {
-        if (!logo.isConnected) continue;
         if (original.hadRed) logo.setAttribute("is-red-logo", original.redValue ?? "");
         else logo.removeAttribute("is-red-logo");
       }
@@ -244,17 +242,22 @@
         console.warn("[YouTube Master Hub] Sekme simgesi yüklenemedi; logo değişimi devam ediyor.", error);
         return;
       }
-      const links = [...document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"]')];
-      for (const link of links) {
-        if (!originalFavicons.has(link)) originalFavicons.set(link, link.getAttribute("href"));
-        const current = link.getAttribute("href");
-        if (target && current !== target) link.setAttribute("href", target);
-        if (!target && originalFavicons.has(link)) {
-          const original = originalFavicons.get(link);
-          if (original === null) link.removeAttribute("href");
-          else if (current !== original) link.setAttribute("href", original);
-        }
+      if (!target) {
+        restoreFavicons();
+        return;
       }
+      for (const link of document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"]')) {
+        if (!originalFavicons.has(link)) originalFavicons.set(link, link.getAttribute("href"));
+        if (link.getAttribute("href") !== target) link.setAttribute("href", target);
+      }
+    }
+
+    function restoreFavicons() {
+      for (const [link, original] of originalFavicons) {
+        if (original === null) link.removeAttribute("href");
+        else link.setAttribute("href", original);
+      }
+      originalFavicons.clear();
     }
 
     function observe() {
@@ -322,12 +325,7 @@
       document.removeEventListener("yt-page-data-updated", refresh);
       style?.remove();
       style = null;
-      for (const [link, original] of originalFavicons) {
-        if (!link.isConnected) continue;
-        if (original === null) link.removeAttribute("href");
-        else link.setAttribute("href", original);
-      }
-      originalFavicons.clear();
+      restoreFavicons();
       restorePremiumLogos();
     }
 

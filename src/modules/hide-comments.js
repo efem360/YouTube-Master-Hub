@@ -59,13 +59,17 @@
           :root.ytmh-video-remove ytd-watch-flexy #columns #primary,
           :root.ytmh-comments-remove ytd-watch-flexy #columns #ytmh-comments-column,
           :root.ytmh-comments-remove ytd-watch-flexy #columns #primary ytd-comments,
-          :root.ytmh-recommendations-remove ytd-watch-flexy #columns #secondary {
+          :root.ytmh-comments-remove #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="comments"],
+          :root.ytmh-recommendations-remove #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="related"],
+          :root.ytmh-recommendations-remove:not(.ytmh-tabbed-watch-layout-active) ytd-watch-flexy #columns #secondary {
             display: none !important;
           }
           :root.ytmh-video-hide ytd-watch-flexy #columns #primary,
           :root.ytmh-comments-hide ytd-watch-flexy #columns #ytmh-comments-column,
           :root.ytmh-comments-hide ytd-watch-flexy #columns #primary ytd-comments,
-          :root.ytmh-recommendations-hide ytd-watch-flexy #columns #secondary {
+          :root.ytmh-comments-hide #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="comments"],
+          :root.ytmh-recommendations-hide #ytmh-tabbed-watch-layout [data-ytmh-tab-panel="related"],
+          :root.ytmh-recommendations-hide:not(.ytmh-tabbed-watch-layout-active) ytd-watch-flexy #columns #secondary {
             visibility: hidden !important;
             pointer-events: none !important;
           }

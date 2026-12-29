@@ -139,14 +139,29 @@
       globalThis.YTMH.createHideCommunityPostsModule(),
       globalThis.YTMH.createHideFeedAdsModule(storage)
     ];
+    const [importedVersion, importBadgeRelease] = await Promise.all([
+      storage.get("panel.settingsSourceVersion", null),
+      storage.get("panel.importBadgeRelease", null)
+    ]);
+    const compareVersions = globalThis.YTMH.compareVersions;
+    const hasImportDifference = importBadgeRelease === BUILD_VERSION &&
+      compareVersions(importedVersion, BUILD_VERSION) === -1;
     const isCurrentRelease = value => typeof value === "string" && value === BUILD_VERSION;
+    const wasAddedAfterBackup = value => {
+      const fromCurrent = compareVersions(value, BUILD_VERSION);
+      return compareVersions(value, importedVersion) === 1 && (fromCurrent === -1 || fromCurrent === 0);
+    };
     for (const module of modules) {
       module.isNew = isCurrentRelease(module.introducedInVersion) ||
         isCurrentRelease(module.highlightedInVersion);
+      if (hasImportDifference) module.isNew = wasAddedAfterBackup(module.introducedInVersion);
       for (const setting of module.settings || []) {
         setting.isNew = module.isNew ||
           isCurrentRelease(setting.introducedInVersion) ||
           isCurrentRelease(setting.highlightedInVersion);
+        if (hasImportDifference) {
+          setting.isNew = module.isNew || wasAddedAfterBackup(setting.introducedInVersion);
+        }
       }
     }
     const handlePanelVisibility = visible => notifyToolbarState(visible);

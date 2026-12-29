@@ -131,17 +131,20 @@
       if (observer) observer.disconnect();
       observer = null;
       const player = document.querySelector("#movie_player, .html5-video-player, ytd-watch-flexy");
-      if (!player) return;
       observer = new MutationObserver(() => {
         if (mutationFrame) return;
         mutationFrame = requestAnimationFrame(() => {
           mutationFrame = 0;
           if (!enabled) return;
+          if (!player) {
+            if (!document.querySelector("#movie_player, .html5-video-player, ytd-watch-flexy")) return;
+            observePlayer();
+          }
           inject();
           watchVideo(currentVideo());
         });
       });
-      observer.observe(player, { childList: true, subtree: true });
+      observer.observe(player || document.documentElement, { childList: true, subtree: true });
     }
 
     async function start() {
@@ -149,6 +152,7 @@
       enabled = true;
       injectStyle();
       const saved = await storage.get("playbackSpeed.index", DEFAULT_INDEX);
+      if (!enabled) return;
       index = Number.isInteger(saved) ? Math.max(0, Math.min(SPEEDS.length - 1, saved)) : DEFAULT_INDEX;
       observePlayer();
       navigationHandler = () => {

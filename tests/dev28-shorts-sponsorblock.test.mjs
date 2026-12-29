@@ -378,3 +378,147 @@ test("SponsorBlock segment IDs do not depend exclusively on shared identity star
   assert.match(source, /submissionSegmentUUID = ""/);
   new vm.Script(source);
 });
+
+test("Shorts auto-skip ignores a preloaded reel and cancels expiry after a manual transition", async () => {
+  const source = await read("src/modules/shorts-auto-skip.js");
+  const previous = Object.assign(new EventTarget(), {
+    isConnected: true, duration: 10, currentTime: 10, currentSrc: "previous"
+  });
+  const current = Object.assign(new EventTarget(), {
+    isConnected: true, duration: 10, currentTime: 0, currentSrc: "current", loop: true
+  });
+  const location = { pathname: "/shorts/current" };
+  const document = Object.assign(new EventTarget(), {
+    querySelector(selector) {
+      if (selector.includes("[is-active]")) return current;
+      if (selector.startsWith("#shorts-player video")) return previous;
+      if (selector.startsWith("#navigation-button-down")) return next;
+      return null;
+    },
+    querySelectorAll: () => []
+  });
+  let clicks = 0;
+  const next = { getAttribute: () => null, click: () => clicks++ };
+  const pending = new Map();
+  let timerId = 0;
+  const context = vm.createContext({
+    YTMH: {}, document, location,
+    setTimeout(callback) {
+      pending.set(++timerId, callback);
+      return timerId;
+    },
+    clearTimeout: id => pending.delete(id)
+  });
+  vm.runInContext(source, context);
+  const module = context.YTMH.createShortsAutoSkipModule({});
+  const expireTimer = () => {
+    const [id, callback] = pending.entries().next().value;
+    pending.delete(id);
+    callback();
+  };
+
+  module.start();
+  assert.equal(pending.size, 0, "the finished background reel must be ignored");
+  assert.equal(current.loop, false, "native looping must not suppress the ended event");
+
+  current.currentTime = 10;
+  current.dispatchEvent(new Event("timeupdate"));
+  assert.equal(pending.size, 1);
+  location.pathname = "/shorts/manual-next";
+  expireTimer();
+  assert.equal(clicks, 0, "a stale timer must not skip the newly selected reel");
+
+  current.dispatchEvent(new Event("timeupdate"));
+  expireTimer();
+  assert.equal(clicks, 1, "the active reel can still advance");
+  module.stop();
+  assert.equal(current.loop, true, "stopping restores the original loop setting");
+  assert.equal(pending.size, 0);
+});
+
+test("SponsorBlock retains zero-length highlights as markers and rejects zero-length skips", async () => {
+  const source = (await read("src/modules/sponsorblock.js")).replace(
+    "    async function syncVideo()",
+    "    globalThis.fetchSegmentsForTest = fetchSegments;\n    async function syncVideo()"
+  );
+  const sandbox = {
+    YTMH: {},
+    chrome: { runtime: { id: "test", sendMessage: async ({ videoId }) => ({
+      ok: true, videoId, segments: [
+        { UUID: "highlight", segment: [5, 5], actionType: "poi", category: "poi_highlight" },
+        { UUID: "invalid", segment: [6, 6], actionType: "skip", category: "sponsor" }
+      ]
+    }) } }
+  };
+  vm.runInNewContext(source, sandbox);
+  sandbox.YTMH.createSponsorBlockModule({});
+  const segments = await sandbox.fetchSegmentsForTest("video");
+  assert.equal(segments.length, 1);
+  assert.equal(segments[0].id, "highlight");
+  assert.equal(segments[0].end, 5.2);
+});
+
+test("DeArrow discards a late thumbnail result after the card changes video", async () => {
+  const source = (await read("src/modules/dearrow.js")).replace(
+    "    function collectCards(root)",
+    `    globalThis.applyCardForTest = card => {
+      enabled = true;
+      fetchBranding = async () => ({ titles: [{ title: "Suggestion", votes: 1 }] });
+      getTimestamp = () => globalThis.delayedTimestamp;
+      return applyToCard(card);
+    };
+    function collectCards(root)`
+  );
+  let complete;
+  const delayedTimestamp = new Promise(resolve => { complete = resolve; });
+  const sandbox = { YTMH: {}, delayedTimestamp, URL, location: { origin: "https://www.youtube.com" } };
+  vm.runInNewContext(source, sandbox);
+  sandbox.YTMH.createDeArrowModule({});
+  const title = { textContent: "Original", dataset: {} };
+  const card = {
+    href: "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+    dataset: {}, isConnected: true,
+    matches: selector => selector === "a[href]",
+    querySelector: selector => selector.includes("#video-title") ? title : null
+  };
+  const lookup = sandbox.applyCardForTest(card);
+  await new Promise(setImmediate);
+  assert.equal(title.textContent, "Original");
+  card.href = "https://www.youtube.com/watch?v=bbbbbbbbbbb";
+  title.textContent = "New video";
+  complete(null);
+  await lookup;
+  assert.equal(title.textContent, "New video");
+  assert.equal(title.dataset.ytmhDeArrowApplied, undefined);
+});
+
+test("default logo favicon follows YouTube updates and restores a detached overridden icon", async () => {
+  let href = "/first.ico";
+  const link = {
+    isConnected: true,
+    getAttribute: () => href,
+    setAttribute: (_, value) => { href = value; }
+  };
+  const document = Object.assign(new EventTarget(), {
+    querySelector: () => null,
+    querySelectorAll: selector => selector.startsWith("link") ? [link] : [],
+    createElement: () => ({ isConnected: true, remove() {} }),
+    head: { append() {} }
+  });
+  const sandbox = {
+    YTMH: {}, document, console,
+    MutationObserver: class { observe() {} disconnect() {} },
+    chrome: { runtime: { getURL: path => "chrome-extension://test/" + path } }
+  };
+  vm.runInNewContext(await read("src/modules/youtube-logo-style.js"), sandbox);
+  const module = sandbox.YTMH.createYouTubeLogoStyleModule({ set: async () => {} });
+  module.start();
+  href = "/second.ico";
+  document.dispatchEvent(new Event("yt-page-data-updated"));
+  assert.equal(href, "/second.ico");
+  await module.setSetting("favicon", "1");
+  assert.match(href, /favicon1\.ico$/);
+  link.isConnected = false;
+  module.stop();
+  assert.equal(href, "/second.ico");
+});

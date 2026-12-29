@@ -8,8 +8,9 @@
       style = document.createElement("style");
       style.id = STYLE_ID;
       style.textContent = `
-        ytd-rich-section-renderer:has(ytd-post-renderer),
-        ytd-rich-section-renderer:has(ytd-backstage-post-thread-renderer),
+        ytd-rich-section-renderer:has(ytd-post-renderer):not(:has(ytd-rich-grid-media, ytd-video-renderer, yt-lockup-view-model)),
+        ytd-rich-section-renderer:has(ytd-backstage-post-thread-renderer):not(:has(ytd-rich-grid-media, ytd-video-renderer, yt-lockup-view-model)),
+        ytd-rich-section-renderer ytd-post-renderer,
         ytd-backstage-post-thread-renderer,
         ytm-pivot-bar-item-renderer[tab-identifier="FEsubscriptions"] + ytm-section-list-renderer ytm-post-renderer {
           display: none !important;

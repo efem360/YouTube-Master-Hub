@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
@@ -86,4 +87,17 @@ test("development version and changelog are aligned", async () => {
   assert.ok(entry.includes('BUILD_VERSION = "0.1.0-dev.57"'));
   assert.ok(panel.includes('version = "0.1.0-dev.57"'));
   assert.ok(log.includes("## 0.1.0-dev.57"));
+});
+
+
+test("backup comparisons order development versions numerically and reject unknown metadata", async () => {
+  const context = {};
+  runInNewContext(await read("src/shared/runtime.js"), context);
+  const { compareVersions } = context.YTMH;
+  assert.equal(compareVersions("0.1.0-dev.9", "0.1.0-dev.10"), -1);
+  assert.equal(compareVersions("0.1.0-dev.57", "0.1.0"), -1);
+  assert.equal(compareVersions("0.2.0-dev.1", "0.1.0"), 1);
+  assert.equal(compareVersions("0.1.0-dev.57", "0.1.0-dev.57"), 0);
+  assert.equal(compareVersions(undefined, "0.1.0-dev.57"), null);
+  assert.equal(compareVersions("unknown", "0.1.0-dev.57"), null);
 });

@@ -405,3 +405,22 @@ test("Redux temporary polling intervals are registered for SPA cleanup", async (
     assert.ok(source.includes("intervalsArray.push(() => clearInterval(" + name + "))"), "untracked Redux interval: " + name);
   }
 });
+
+test("Redux accepts legacy whole-number grid settings and falls back for invalid column counts", async () => {
+  const vm = await import("node:vm");
+  const sandbox = { YTMH: {} };
+  vm.runInNewContext(await read("src/modules/youtube-redux.js"), sandbox);
+  let saved = { gridItems: 3.5 };
+  const module = sandbox.YTMH.createYouTubeReduxModule({
+    get: async () => saved, set: async (_, value) => { saved = value; }
+  });
+  const gridSetting = module.settings.find(item => item.key === "gridItems");
+  await module.loadSettings();
+  assert.equal(gridSetting.value, "6");
+  await assert.rejects(module.setSetting("gridItems", "4.5"), /tam sayı/);
+  saved = { gridItems: "4" };
+  await module.loadSettings();
+  assert.equal(gridSetting.value, "4");
+  await module.setSetting("gridItems", "5");
+  assert.equal(saved.gridItems, 5);
+});

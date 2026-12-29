@@ -507,9 +507,11 @@
       try {
         const parsed = JSON.parse(await file.text());
         let importedSettings;
+        let importedVersion;
         if (parsed && parsed.format === "youtube-master-hub-settings" && parsed.schemaVersion === 1 &&
             parsed.settings && typeof parsed.settings === "object" && !Array.isArray(parsed.settings)) {
           importedSettings = parsed.settings;
+          importedVersion = parsed.appVersion;
         } else if (parsed && typeof parsed === "object" && !Array.isArray(parsed) &&
                    !("format" in parsed) && !("settings" in parsed)) {
           importedSettings = parsed;
@@ -523,6 +525,11 @@
         delete replacement["panel.importBadgePending"];
         delete replacement["panel.importBadgeOpened"];
         delete replacement["panel.importBadgeSource"];
+        delete replacement["panel.importBadgeRelease"];
+        if (globalThis.YTMH.compareVersions(importedVersion, version) === -1) {
+          replacement["panel.settingsSourceVersion"] = importedVersion;
+          replacement["panel.importBadgeRelease"] = version;
+        }
         await storage.replaceAll(replacement);
         setStatus("Ayarlar içe aktarıldı. Yeni ayarların tamamını uygulamak için sekme yenilenecek.");
         location.reload();

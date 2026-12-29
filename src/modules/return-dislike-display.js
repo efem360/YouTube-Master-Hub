@@ -14,6 +14,7 @@
     let anchorTimer = null;
     let anchorAttempts = 0;
     let requestToken = 0;
+    let retryTimer = null;
     let buttonObserver = null;
     let observedButtonRoot = null;
     let observerFrame = null;
@@ -185,7 +186,7 @@
       }, 250);
     }
 
-    async function loadCount(id) {
+    async function loadCount(id, allowRetry = true) {
       const cached = cache.get(id);
       if (cached && Date.now() - cached.time < 900000) {
         if (enabled && getVideoId() === id) show(formatCount(cached.dislikes));
@@ -213,11 +214,18 @@
         cache.set(id, { dislikes: response.dislikes, time: Date.now() });
         if (cache.size > 200) cache.delete(cache.keys().next().value);
         show(formatCount(response.dislikes));
+        badge?.removeAttribute("title");
       } catch (error) {
         if (token === requestToken && enabled && getVideoId() === id) {
           show("—");
           const title = "Beğenmeme sayısı alınamadı: " + (error?.message || "API hatası");
           if (badge) badge.title = title;
+          if (allowRetry) {
+            retryTimer = setTimeout(() => {
+              retryTimer = null;
+              if (token === requestToken && enabled && getVideoId() === id) void loadCount(id, false);
+            }, 1000);
+          }
         }
       }
     }
@@ -226,6 +234,8 @@
       if (!enabled) return;
       const id = getVideoId();
       if (!id) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
         requestToken++;
         if (anchorTimer !== null) clearTimeout(anchorTimer);
         if (observerFrame !== null) cancelAnimationFrame(observerFrame);
@@ -242,10 +252,15 @@
       }
 
       if (id !== currentId) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
         currentId = id;
         requestToken++;
         lastCount = "…";
-        if (badge) badge.textContent = lastCount;
+        if (badge) {
+          badge.textContent = lastCount;
+          badge.removeAttribute("title");
+        }
         anchorAttempts = 0;
         if (anchorTimer !== null) clearTimeout(anchorTimer);
         anchorTimer = null;
@@ -294,6 +309,8 @@
       document.removeEventListener("yt-page-data-fetched", schedule, true);
       window.removeEventListener("popstate", schedule, true);
       if (scheduleTimer !== null) clearTimeout(scheduleTimer);
+      clearTimeout(retryTimer);
+      retryTimer = null;
       if (anchorTimer !== null) clearTimeout(anchorTimer);
       if (observerFrame !== null) cancelAnimationFrame(observerFrame);
       buttonObserver?.disconnect();

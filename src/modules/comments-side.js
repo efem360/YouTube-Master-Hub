@@ -35,13 +35,13 @@
       current.columns.style.setProperty("--ytmh-grid-template-columns", tracks.length ? tracks.join(" ") : "minmax(0, 1fr)");
     };
 
-    function restoreComments() {
+    function restoreComments({ discard = false } = {}) {
       if (!current) return;
       const { comments, placeholder, wrapper } = current;
-      if (placeholder?.parentNode && comments) {
+      if (!discard && placeholder?.parentNode && comments) {
         placeholder.parentNode.insertBefore(comments, placeholder);
-        placeholder.remove();
       }
+      placeholder?.remove();
       wrapper?.remove();
       current?.columns?.style.removeProperty("--ytmh-grid-template-areas");
       current?.columns?.style.removeProperty("--ytmh-grid-template-columns");
@@ -49,6 +49,7 @@
     }
 
     function syncLayout() {
+      if (!style?.isConnected) return;
       if (window.innerWidth < 1280) {
         restoreComments();
         return;
@@ -58,11 +59,13 @@
         restoreComments();
         return;
       }
-      if (current && current.columns === columns && current.comments?.isConnected && current.wrapper?.isConnected) {
+      const replacement = columns.querySelector("#primary ytd-comments");
+      const sameColumns = current?.columns === columns;
+      if (sameColumns && !replacement && current.comments?.isConnected && current.wrapper?.isConnected) {
         applyOrder();
         return;
       }
-      restoreComments();
+      restoreComments({ discard: sameColumns && Boolean(replacement) });
       const comments = columns.querySelector("#primary ytd-comments");
       const primary = columns.querySelector("#primary");
       if (!comments || !primary || !comments.parentNode) return;
@@ -89,7 +92,7 @@
 
     async function start() {
       if (document.documentElement.classList.contains("ytmh-youtube-redux-active")) throw new Error("Video, Yorumlar, Öneriler Konumunu Değiştir, Eski YouTube Arayüzü ile aynı anda kullanılamaz. Önce Eski YouTube Arayüzü modülünü kapatın.");
-      if (document.documentElement.classList.contains("ytmh-tabbed-watch-layout-active")) throw new Error("Yorumları Video Yanına Taşı, Sekmeli Görünüm ile aynı anda kullanılamaz.");
+      if (document.documentElement.classList.contains("ytmh-tabbed-watch-layout-enabled")) throw new Error("Yorumları Video Yanına Taşı, Sekmeli Görünüm ile aynı anda kullanılamaz.");
       if (style?.isConnected) return;
       document.documentElement.classList.add("ytmh-comments-side-active");
       order = await storage?.get("commentsSide.order", DEFAULT_ORDER) || DEFAULT_ORDER;

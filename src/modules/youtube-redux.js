@@ -167,6 +167,15 @@
     hideThanks: "Video sayfasındaki içerik üreticisine Teşekkür et düğmesini gizler."
   };
 
+  function validGridItems(value) {
+    return Number.isInteger(value) && value >= 1 && value <= 10;
+  }
+
+  function normalizeGridItems(value) {
+    const count = Number(value);
+    return validGridItems(count) ? count : REDUX_DEFAULTS.gridItems;
+  }
+
   function createYouTubeReduxModule(storage) {
     let current = { ...REDUX_DEFAULTS };
     let running = false;
@@ -185,6 +194,7 @@
     async function loadSettings() {
       const saved = await storage.get("youtubeRedux.settings", {});
       current = { ...REDUX_DEFAULTS, ...(saved && typeof saved === "object" ? saved : {}) };
+      current.gridItems = normalizeGridItems(current.gridItems);
       refreshSettings();
     }
     async function setSetting(key, value) {
@@ -196,7 +206,7 @@
       } else if (typeof REDUX_DEFAULTS[key] === "number") {
         next = Number(value);
         if (!Number.isFinite(next)) throw new Error("Sayısal ayar geçersiz.");
-        if (key === "gridItems" && (next < 1 || next > 10)) throw new Error("Satır başına video sayısı 1–10 aralığında olmalı.");
+        if (key === "gridItems" && !validGridItems(next)) throw new Error("Satır başına video sayısı 1–10 arasında tam sayı olmalı.");
         if (key === "smallPlayerWidth" && (next < 320 || next > 1920)) throw new Error("Oynatıcı genişliği 320–1920 px aralığında olmalı.");
       } else {
         next = String(value);
@@ -266,6 +276,7 @@
         ? storedSettings
         : {})
     };
+    normalizedSettings.gridItems = normalizeGridItems(normalizedSettings.gridItems);
     // Ownership moved to the standalone hide-join-button module.
     // Keep the legacy key for migration, but never let the bundled Redux runtime apply it.
     normalizedSettings.hideJoinButton = false;

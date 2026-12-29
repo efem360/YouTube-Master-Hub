@@ -14,7 +14,28 @@
     function clearBlockedMarks(){document.querySelectorAll("["+BLOCKED+"]").forEach(x=>x.removeAttribute(BLOCKED));}
     function clearMarks(){clearBlockedMarks();document.querySelectorAll("."+ADD).forEach(x=>x.remove());}
     function addButton(renderer,userEl,name,handle,channelId){if(!config.showButtons){renderer.querySelectorAll("."+ADD).forEach(x=>x.remove());return;}if(!userEl||renderer.querySelector("."+ADD))return;const value=channelId||handle||name;const displayName=name||(handle?"@"+handle:channelId);const b=document.createElement("button");b.type="button";b.className=ADD;b.textContent="×";b.title="Bu kanalı karalisteye ekle";b.setAttribute("aria-label",displayName+" kanalını karalisteye ekle");b.style.cssText="display:inline-grid;place-items:center;width:18px;height:18px;margin-inline-end:5px;border:0;border-radius:50%;background:#b3261e;color:#fff;font:700 13px/1 Arial;cursor:pointer;vertical-align:middle;";b.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();if(!config.blacklist.some(x=>x.toLocaleLowerCase("tr-TR")===value.toLocaleLowerCase("tr-TR"))){config.blacklist.push(value);void persist();scanNode(renderer);}});userEl.parentNode?.insertBefore(b,userEl);}
-    function scanNode(node){if(!(node instanceof Element)||node.closest("#"+STYLE_ID)||node.matches("."+ADD))return;const comment=node.matches("ytd-comment-thread-renderer,ytd-comment-view-model,yt-comment-view-model,ytd-comment-renderer");const isShort=node.matches("ytd-reel-item-renderer,ytm-shorts-lockup-view-model,yt-shorts-lockup-view-model")||Boolean(node.querySelector('a[href^="/shorts/"]'));if(comment&&!config.hideComments){node.removeAttribute(BLOCKED);return;}const userEl=node.matches("a[href^='/@'],a[href^='/channel/']")?node:node.querySelector("a[href^='/@'],a[href^='/channel/']")||node.querySelector(USERS);const name=getUser(node);const handle=(userEl?.getAttribute("href")||"").match(/^\/@([^/?#]+)/)?.[1]||"";const channelId=getChannelId(node,userEl);if(!name&&!handle&&!channelId)return;if(userEl)addButton(node,userEl,name,handle,channelId);node.toggleAttribute(BLOCKED,!config.paused&&matches(name,handle,channelId)&&(!isShort||config.hideShorts));}
+    function scanNode(node) {
+      if (!(node instanceof Element) || node.closest("#" + STYLE_ID) || node.matches("." + ADD)) return;
+      const comment = node.matches("ytd-comment-thread-renderer,ytd-comment-view-model,yt-comment-view-model,ytd-comment-renderer");
+      const isShort = node.matches("ytd-reel-item-renderer,ytm-shorts-lockup-view-model,yt-shorts-lockup-view-model") ||
+        Boolean(node.querySelector('a[href^="/shorts/"]'));
+      if (comment && !config.hideComments) {
+        node.removeAttribute(BLOCKED);
+        return;
+      }
+      const userLink = "a[href^='/@'],a[href^='/channel/']";
+      const userEl = node.matches(userLink) ? node : node.querySelector(userLink) || node.querySelector(USERS);
+      const name = getUser(node);
+      const handle = (userEl?.getAttribute("href") || "").match(/^\/@([^/?#]+)/)?.[1] || "";
+      const channelId = getChannelId(node, userEl);
+      if (!name && !handle && !channelId) {
+        node.removeAttribute(BLOCKED);
+        node.querySelectorAll("." + ADD).forEach(button => button.remove());
+        return;
+      }
+      if (userEl) addButton(node, userEl, name, handle, channelId);
+      node.toggleAttribute(BLOCKED, !config.paused && matches(name, handle, channelId) && (!isShort || config.hideShorts));
+    }
     function scan(){if(!enabled||config.paused)return;document.querySelectorAll(RENDERERS).forEach(scanNode);if((config.includeOwner||config.pauseVideo)&&location.pathname==="/watch"){const owner=document.querySelector("#owner #upload-info #channel-name,#owner #channel-name"),video=document.querySelector("#movie_player video,video.html5-main-video"),name=owner?.textContent?.trim()||"",id=new URL(location.href).searchParams.get("v")||"";if(video&&matches(name)&&id!==lastVideo){lastVideo=id;if(config.pauseVideo){video.pause();try{video.currentTime=0;}catch{}}}else if(!matches(name))lastVideo="";}}
     function scanAdded(root){if(!enabled||config.paused||!(root instanceof Element))return;const candidates=new Set();const ancestor=root.closest?.(RENDERERS);if(ancestor)candidates.add(ancestor);if(root.matches?.(RENDERERS))candidates.add(root);for(const item of root.querySelectorAll?.(RENDERERS)||[])candidates.add(item);for(const item of candidates)scanNode(item);}
     function schedule(){if(!enabled||config.paused||scanTimer!==null)return;scanTimer=setTimeout(()=>{scanTimer=null;scan();},config.scanDelay);}
@@ -22,7 +43,35 @@
     async function persist(){await storage.set("blacklist.manager",config);settings[0].value=JSON.parse(JSON.stringify(config));}
     async function loadSettings(){config=normalize(await storage.get("blacklist.manager",DEFAULTS));settings[0].value=JSON.parse(JSON.stringify(config));}
     async function setSetting(key,value){if(key!=="manager"||!value||typeof value!=="object"||Array.isArray(value))throw new Error("Karaliste ayarları geçersiz.");config=normalize(value);await persist();if(enabled){renderStyle();if(config.paused)clearBlockedMarks();else scan();}}
-    function start(){if(enabled)return;enabled=true;renderStyle();scan();observer=new MutationObserver(records=>{for(const record of records){if(record.type==="attributes"){const target=record.target;if(target instanceof Element&&!target.matches("."+ADD)&&!target.closest("#"+STYLE_ID))scanAdded(target);continue;}if(record.target?.closest?.("."+ADD))continue;for(const node of record.addedNodes){if(node.nodeType===Node.ELEMENT_NODE&&!node.matches("."+ADD)&&!node.closest("#"+STYLE_ID))scanAdded(node);}}});if(document.body)observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["href","channel-id","data-channel-id"]});document.addEventListener("yt-navigate-finish",schedule);document.addEventListener("yt-page-data-updated",schedule);}
+    function start() {
+      if (enabled) return;
+      enabled = true;
+      renderStyle();
+      scan();
+      observer = new MutationObserver(records => {
+        for (const record of records) {
+          const target = record.target;
+          if (target.closest?.("." + ADD)) continue;
+          if (record.type === "attributes") {
+            scanAdded(target);
+            continue;
+          }
+          const reusedCard = target.closest?.(RENDERERS);
+          if (!config.paused && reusedCard && [...record.removedNodes].some(node => !node.matches?.("." + ADD))) {
+            scanNode(reusedCard);
+          }
+          for (const node of record.addedNodes) {
+            if (node instanceof Element && !node.matches("." + ADD) && !node.closest("#" + STYLE_ID)) scanAdded(node);
+          }
+        }
+      });
+      if (document.body) observer.observe(document.body, {
+        childList: true, subtree: true, attributes: true,
+        attributeFilter: ["href", "channel-id", "data-channel-id"]
+      });
+      document.addEventListener("yt-navigate-finish", schedule);
+      document.addEventListener("yt-page-data-updated", schedule);
+    }
     function stop(){enabled=false;observer?.disconnect();observer=null;document.removeEventListener("yt-navigate-finish",schedule);document.removeEventListener("yt-page-data-updated",schedule);if(scanTimer!==null)clearTimeout(scanTimer);scanTimer=null;clearMarks();style?.remove();style=null;lastVideo="";}
     const settings=[{key:"manager",label:"Karaliste ve engelleme seçenekleri",type:"blacklist-manager",introducedInVersion:"0.1.0-dev.22",value:{...config}}];
     return {id:"blacklist-manager",storageKeys:["blacklist.manager"],label:"Karaliste Oluştur",category:"İçerik kontrolü",introducedInVersion:"0.1.0-dev.22",description:"Belirlediğin kanalları ve yorumcuları gizler; izin verilenler listesi, hızlı ekleme ve Shorts kontrolü sunar.",details:"Kanal adı veya @kullanıcı adıyla kişi ekleyebilirsin. Adın yalnızca bir bölümünü eşleştirmek için başına * koy. İzin verilenler listesine eklediklerin gizlenmez. Video ve yorum kartlarındaki × düğmesiyle hızlıca engelleme yapabilirsin. Yorumları, kanal videolarını ve Shorts içeriklerini ayrı ayrı gizleyebilir; istersen engellediğin kanalın doğrudan bağlantıyla açılan videosunu da durdurabilirsin.",defaultEnabled:false,settings,loadSettings,setSetting,start,stop};

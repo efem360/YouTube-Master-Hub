@@ -56,7 +56,7 @@ test("tabbed layout restores moved DOM nodes and is mutually exclusive with comm
   const comments = await read("src/modules/comments-side.js");
   assert.ok(source.includes("restoreAll()"));
   assert.ok(source.includes("ytmh-comments-side-active"));
-  assert.ok(comments.includes("ytmh-tabbed-watch-layout-active"));
+  assert.ok(comments.includes("ytmh-tabbed-watch-layout-enabled"));
   assert.ok(panel.includes('setting.type === "tabbed-layout"'));
   assert.ok(panel.includes("tabbed-preview"));
 });
@@ -142,7 +142,7 @@ test("content-control and view categories are ordered in the panel", async () =>
 test("blacklist matches channel handles and does not globally hide Shorts", async () => {
   const source = await read("src/modules/blacklist-manager.js");
   assert.ok(source.includes('matches(name,handle="",channelId="")'));
-  assert.ok(source.includes('matches(name,handle,channelId)&&(!isShort||config.hideShorts)'));
+  assert.ok(source.replace(/\s+/g, "").includes('matches(name,handle,channelId)&&(!isShort||config.hideShorts)'));
   assert.ok(!source.includes("ytd-reel-shelf-renderer,ytd-rich-section-renderer"));
   assert.ok(panel.includes("Karalistedeki kanalların Shorts'larını gizle"));
 });
@@ -184,4 +184,35 @@ test("Blacklist module is grouped under content control and the empty privacy ca
   const panel = await read("src/content/panel.js");
   assert.match(blacklist, /category:"İçerik kontrolü"/);
   assert.doesNotMatch(panel, /"Güvenlik ve Gizlilik"/);
+});
+
+test("clearing an active wallpaper removes its stylesheet and SPA navigation keeps it removed", async () => {
+  const classes = new Set();
+  const style = { isConnected: false, remove() { this.isConnected = false; } };
+  const document = Object.assign(new EventTarget(), {
+    documentElement: { classList: { add: value => classes.add(value), remove: value => classes.delete(value) } },
+    head: { append(element) { element.isConnected = true; } },
+    createElement: () => style
+  });
+  const window = new EventTarget();
+  let scheduledApply;
+  const context = vm.createContext({
+    YTMH: {}, document, window,
+    requestAnimationFrame(callback) { scheduledApply = callback; return 1; }
+  });
+  vm.runInContext(await read("src/modules/custom-wallpaper.js"), context);
+  const image = "data:image/png;base64,AA==";
+  const module = context.YTMH.createCustomWallpaperModule({
+    get: async () => image, set: async () => {}
+  });
+
+  await module.loadSettings();
+  module.start();
+  assert.equal(style.isConnected, true);
+  document.dispatchEvent(new Event("yt-navigate-finish"));
+  await module.setSetting("imageDataUrl", "");
+  scheduledApply();
+  assert.equal(style.isConnected, false);
+  assert.equal(classes.size, 0);
+  assert.equal(module.canEnable(), false);
 });
