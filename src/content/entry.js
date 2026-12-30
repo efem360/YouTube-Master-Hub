@@ -133,6 +133,7 @@
       globalThis.YTMH.createSquareOwnAvatarModule(storage),
       globalThis.YTMH.createSquareSearchAvatarsModule(storage),
       globalThis.YTMH.createSquareCommentAvatarsModule(storage),
+      globalThis.YTMH.createCommentChannelNamesModule(),
       globalThis.YTMH.createHideDislikeButtonModule(storage),
       globalThis.YTMH.createHideDownloadButtonModule(storage),
       globalThis.YTMH.createHideVoiceSearchModule(storage),

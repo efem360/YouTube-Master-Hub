@@ -61,6 +61,7 @@
         "src/modules/hide-join-button.js",
         "src/modules/square-subscriber-avatars.js",
         "src/modules/square-comment-avatars.js",
+        "src/modules/comment-channel-names.js",
         "src/modules/hide-voice-search.js",
         "src/modules/youtube-logo-style.js",
         "src/modules/hide-download-button.js",

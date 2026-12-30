@@ -64,6 +64,8 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 <h3>08 · Your controls</h3><p>Switch modules on or off individually, synchronize settings across tabs and keep local settings backups.</p></td></tr>
 </table>
 
+**Comment author names (source build).** Enable **Yorumlarda Kanal Adlarını Göster** under Appearance to show public channel names on supported YouTube comments and replies. The module looks up the author’s channel page on YouTube. If the lookup fails, the handle stays visible. Switching the module off restores handles.
+
 **Note:** We do not claim comprehensive ad blocking or free access to paid YouTube Premium features. Automatic Like creates a real account interaction when enabled. Subscription-dependent filters require a valid, non-empty local list.
 
 [All features and verification status](./docs/MODULES.md) · [Detailed source catalog](./docs/SOURCE-CATALOG.md)
