@@ -11,8 +11,8 @@
 **Oynatma · Görünüm · Abonelikler · İçerik filtreleri**
 
 [![Firefox 0.1.2 — yayında](https://img.shields.io/badge/Firefox-0.1.2%20Yay%C4%B1nda-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-![Microsoft Edge 0.1.2 — incelemede](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20%C4%B0ncelemede-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)
-![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)
+[![Microsoft Edge 0.1.2 — incelemede](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20%C4%B0ncelemede-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)](#installation)
+[![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 
 [**Mağaza durumu**](#installation) · [**Chrome için geliştirici paketi**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Özellikler**](#modules) · [**Yardım**](#troubleshooting)
