@@ -22,10 +22,10 @@ test("DeArrow captures a newly loaded native image only for its own unprocessed 
   const calls = [];
   let queueClears = 0;
   const context = {
-    enabled: true, replaceThumbnails: true, observer:null, observedRoot:null, CARD_SELECTOR:"card",
+    enabled: true, replaceThumbnails: true, observer:null, observedRoot:null, boundaryObserver:null, observedAncestors:[], CARD_SELECTOR:"card",
     document:{querySelector:()=>root, removeEventListener(){}},
     MutationObserver:class { observe(){} disconnect(){} },
-    findCardImage:owner=>owner===card?active:null,
+    findCardImage:owner=>owner===card?active:null, cleanupRemovedCards(){}, tracked:new Set(),
     scheduleNodes:nodes=>calls.push(nodes[0]),
     navigationHandler:null,activeRoute:"",clearQueuedRequests(){},pending:new Map(),frame:null,pendingRoots:new Set(),
     restoreAll(){},thumbnailRequestQueue:{clear(){queueClears++;}},removeSubmissionControls(){}
