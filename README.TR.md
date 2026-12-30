@@ -64,6 +64,8 @@ Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
 <h3>08 · Kontrol sizde</h3><p>Modülleri tek tek açıp kapatın, sekmeler arası eşitleme ve yerel ayar yedeklerini kullanın.</p></td></tr>
 </table>
 
+**Yorumlarda kanal adları (kaynaktan derlenen sürüm).** Görünüm ve kişiselleştirme bölümünde **Yorumlarda Kanal Adlarını Göster** seçeneğini açın. Modül, desteklenen YouTube yorumlarında ve yanıtlarında yazarın herkese açık kanal adını YouTube kanal sayfasından alır. Ad bulunamazsa kullanıcı adı görünmeye devam eder. Seçeneği kapattığınızda kullanıcı adları geri gelir.
+
 **Not:** Tüm reklamları engelleme veya YouTube Premium özelliklerini ücretsiz açma iddiası yoktur. Otomatik beğeni etkinleştirildiğinde gerçek hesap etkileşimi oluşturur. Aboneliğe bağlı filtreler geçerli, boş olmayan yerel liste gerektirir.
 
 [Tüm özellikler ve doğrulama durumları](./docs/MODULES.tr.md) · [Ayrıntılı kaynak kataloğu](./docs/SOURCE-CATALOG.tr.md)
