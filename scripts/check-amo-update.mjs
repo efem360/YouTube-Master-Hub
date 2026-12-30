@@ -1,11 +1,9 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { isStable } from "./store-release.mjs";
+import { isStable, compareNumericVersions } from "./store-release.mjs";
 export function verifyAmoUpdate(data,version) {
   if(data?.guid!=="youtube-master-hub@efem360.github.io" || !isStable(version) || !isStable(data.current_version?.version||"")) throw Error("Existing AMO listing/versions not verified.");
-  const a=version.split(".").map(Number),b=data.current_version.version.split(".").map(Number);
-  const delta=a.map((n,i)=>n-b[i]).find(n=>n!==0);
-  if(!(delta>0)) throw Error("AMO version is not newer than current public version; stop.");
+  if(compareNumericVersions(version,data.current_version.version)<=0) throw Error("AMO version is not newer than current public version; stop.");
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
   try {

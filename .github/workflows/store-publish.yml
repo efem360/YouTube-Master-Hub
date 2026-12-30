@@ -146,15 +146,24 @@ jobs:
           git archive --format=zip --output="$RUNNER_TEMP/source.zip" HEAD
           cmp store-artifacts/source.zip "$RUNNER_TEMP/source.zip"
           node scripts/store-release.mjs gate
+      - name: Check freshly reviewed Edge dashboard state without credentials
+        env:
+          EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+          EDGE_APPROVED_STATE: ${{ vars.EDGE_APPROVED_STATE }}
+          STORE_APPROVED_TAG: ${{ vars.STORE_APPROVED_TAG }}
+          STORE_APPROVED_SHA: ${{ vars.STORE_APPROVED_SHA }}
+          STORE_GATE_PASSED: 'true'
+        run: node scripts/publish-edge.mjs preflight
       - name: Submit Edge update for certification (no automatic retry)
         env:
           EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+          EDGE_APPROVED_STATE: ${{ vars.EDGE_APPROVED_STATE }}
           EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
           EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
           STORE_APPROVED_TAG: ${{ vars.STORE_APPROVED_TAG }}
           STORE_APPROVED_SHA: ${{ vars.STORE_APPROVED_SHA }}
           STORE_GATE_PASSED: 'true'
-        run: node scripts/publish-edge.mjs
+        run: node scripts/publish-edge.mjs publish
   verify-amo-credentials:
     needs: packages
     if: github.event_name == 'workflow_dispatch' && inputs.verify_amo_credentials == true && github.ref == 'refs/heads/main' && github.repository == 'efem360/YouTube-Master-Hub' && github.run_attempt == 1

@@ -5,9 +5,17 @@ import { join } from "node:path";
 
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const shaPattern = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
-export const isStable = version => stable.test(version);
+export const isStable = version => typeof version==="string" && stable.test(version);
+const numericVersion=/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:\.(0|[1-9]\d*))?$/;
+export function compareNumericVersions(a,b) {
+  if(typeof a!=="string" || typeof b!=="string" || !numericVersion.test(a) || !numericVersion.test(b)) throw Error("Invalid numeric browser version.");
+  const parts=v=>v.split(".").map(x=>BigInt(x));
+  const x=parts(a),y=parts(b);
+  for(let i=0;i<4;i++){const l=x[i]??0n,r=y[i]??0n;if(l!==r)return l>r?1:-1;}
+  return 0;
+}
 export function assertRelease({event, tag, version, sha, approvedTag, approvedSha, attempt, existingRelease, developmentCount, checked, unchecked, acceptanceClosed, ciSuccess, ancestor, firstDelivery}) {
-  if (event !== "release" || attempt !== "1" || !isStable(version) || tag !== "v"+version || tag === "v0.1.2" ||
+  if (event !== "release" || attempt !== "1" || !isStable(version) || tag !== "v"+version || compareNumericVersions(version,"0.1.2")<=0 ||
       !shaPattern.test(sha) || approvedSha !== sha || approvedTag !== tag ||
       existingRelease?.tag_name !== tag || existingRelease.draft !== false || existingRelease.prerelease !== false ||
       developmentCount < 10 || checked < 37 || unchecked !== 0 || !acceptanceClosed || !ciSuccess || !ancestor || !firstDelivery)
