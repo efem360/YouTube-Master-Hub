@@ -76,6 +76,18 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 
 [Panel preview on Firefox Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · In the **Features** tab, select a category to expand its settings. Use the star to pin frequently used controls.
 
+### Current promotional previews
+
+These feature previews use the extension's established interface and illustrate its controls, not a new store release. Click any image to enlarge it.
+
+<div align="center">
+  <a href="./docs/assets/Large-Promotional-1400x560.png"><img src="./docs/assets/Large-Promotional-1400x560.png" width="760" alt="YouTube Master Hub promotional overview"></a>
+</div>
+
+<table><tr><td align="center" width="50%"><a href="./docs/screenshots/05-Playback-Detail.png"><img src="./docs/screenshots/05-Playback-Detail.png" width="400" alt="Playback control feature preview"></a><p><strong>Playback controls</strong></p></td><td align="center" width="50%"><a href="./docs/screenshots/06-Settings-Detail.png"><img src="./docs/screenshots/06-Settings-Detail.png" width="400" alt="Settings and backup feature preview"></a><p><strong>Personal settings</strong></p></td></tr></table>
+
+[Compact promotional artwork](./docs/assets/Small-Promotional-440x280.png)
+
 ### Panel screenshots — dev.57 reference
 
 Historical reference images captured from the 0.1.0-dev.57 source on a local Chromium test page; they are not claimed to match the current build exactly. Select an image to open it at full size.

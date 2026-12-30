@@ -76,6 +76,18 @@ Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
 
 [Firefox mağazasındaki panel görünümü](https://addons.mozilla.org/addon/youtube-master-hub/) · **Özellikler** sekmesinde bir bölüm başlığına tıklayarak ayarlarını açın. Sık kullandığınız özellikleri yıldız simgesiyle sabitleyin.
 
+### Güncel tanıtım görselleri
+
+Bu görseller eklentinin mevcut arayüzünden hazırlanmıştır; yeni bir mağaza sürümünün yayımlandığı anlamına gelmez. Tam boy görmek için görsele tıklayın.
+
+<div align="center">
+  <a href="./docs/assets/Large-Promotional-1400x560.png"><img src="./docs/assets/Large-Promotional-1400x560.png" width="760" alt="YouTube Master Hub tanıtım görseli"></a>
+</div>
+
+<table><tr><td align="center" width="50%"><a href="./docs/screenshots/05-Playback-Detail.png"><img src="./docs/screenshots/05-Playback-Detail.png" width="400" alt="Oynatma kontrolü özellik görünümü"></a><p><strong>Oynatma kontrolleri</strong></p></td><td align="center" width="50%"><a href="./docs/screenshots/06-Settings-Detail.png"><img src="./docs/screenshots/06-Settings-Detail.png" width="400" alt="Ayarlar ve yedekleme özellik görünümü"></a><p><strong>Kişisel ayarlar</strong></p></td></tr></table>
+
+[Kompakt tanıtım görseli](./docs/assets/Small-Promotional-440x280.png)
+
 ### Panel ekran görüntüleri — dev.57 referansı
 
 0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekilmiş tarihsel referans görselleridir; güncel sürümle birebir aynı olduğu iddia edilmez. Görüntüye tıklayarak tam boy açabilirsin.
