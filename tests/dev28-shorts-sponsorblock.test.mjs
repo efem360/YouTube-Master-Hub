@@ -267,7 +267,8 @@ test("SponsorBlock supports category correction votes in addition to upvotes and
   const source = await read("src/modules/sponsorblock.js");
   const background = await read("src/background.js");
   assert.match(source, /categoryVote\.textContent = "Düzelt"/);
-  assert.match(source, /voteSegmentAction\(voteSegment, null, categorySelect\.value\)/);
+  assert.match(source, /submitVote\(categoryVote, null, categorySelect\.value\)/);
+  assert.match(source, /voteSegmentAction\(voteSegment, vote, category, noticeVideoId, isCurrentVote\)/);
   assert.match(background, /validCategoryVote/);
   assert.match(background, /queryValues\.category = category/);
   new vm.Script(source);
