@@ -27,7 +27,7 @@ test("DeArrow captures a newly loaded native image only for its own unprocessed 
     MutationObserver:class { observe(){} disconnect(){} },
     findCardImage:owner=>owner===card?active:null, cleanupRemovedCards(){}, tracked:new Set(),
     scheduleNodes:nodes=>calls.push(nodes[0]),
-    navigationHandler:null,activeRoute:"",clearQueuedRequests(){},pending:new Map(),frame:null,pendingRoots:new Set(),
+    navigationHandler:null,activeRoute:"",clearQueuedRequests(){},pending:new Map(),sponsorSegmentPending:new Map(),frame:null,pendingRoots:new Set(),
     restoreAll(){},thumbnailRequestQueue:{clear(){queueClears++;}},removeSubmissionControls(){}
   };
   vm.runInNewContext(source.slice(source.indexOf("    function onNativeThumbnailLoad("),source.indexOf("    function restoreOwnedTitle("))+

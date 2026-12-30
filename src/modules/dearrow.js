@@ -335,35 +335,48 @@
     }
 
     const sponsorSegmentCache = new Map();
+    const sponsorSegmentPending = new Map();
+
+    function fetchSponsorRanges(videoId, duration) {
+      const cacheKey = videoId + ":" + Math.round(duration);
+      if (sponsorSegmentCache.has(cacheKey)) return Promise.resolve(sponsorSegmentCache.get(cacheKey));
+      if (sponsorSegmentPending.has(cacheKey)) return sponsorSegmentPending.get(cacheKey);
+      const runtime = getRuntime();
+      if (!runtime || !enabled) return Promise.resolve(null);
+      const isCurrent = () => enabled && sponsorSegmentPending.get(cacheKey) === request;
+      // Concurrent fallback cards must use one segment reply, not race to
+      // cache different outcomes. Queued/active departed-route work cannot
+      // dispatch or publish ranges into the current route's cache.
+      const request = Promise.resolve().then(async () => {
+        if (!isCurrent()) return null;
+        const response = await enqueueRequest(() => {
+          if (!isCurrent()) return null;
+          return runtime.sendMessage({
+            type: "YTMH_SPONSORBLOCK_FETCH",
+            videoId,
+            categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
+            actionTypes: ["skip"]
+          });
+        });
+        if (!isCurrent() || !response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return null;
+        const ranges = response.segments
+          .filter(item => item?.actionType === "skip" && Array.isArray(item.segment) &&
+            Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) && item.segment[1] > item.segment[0])
+          .map(item => [Math.max(0, item.segment[0] - 1), Math.min(duration, item.segment[1] + 1)])
+          .sort((a, b) => a[0] - b[0]);
+        sponsorSegmentCache.set(cacheKey, ranges);
+        if (sponsorSegmentCache.size > 200) sponsorSegmentCache.delete(sponsorSegmentCache.keys().next().value);
+        return ranges;
+      }).catch(() => null).finally(() => {
+        if (sponsorSegmentPending.get(cacheKey) === request) sponsorSegmentPending.delete(cacheKey);
+      });
+      sponsorSegmentPending.set(cacheKey, request);
+      return request;
+    }
 
     async function avoidSponsorSegments(videoId, duration, candidate) {
-      const cacheKey = videoId + ":" + Math.round(duration);
-      let ranges = sponsorSegmentCache.get(cacheKey);
-      if (!ranges) {
-        const runtime = getRuntime();
-        if (!runtime) return candidate;
-        try {
-          const response = await enqueueRequest(() => {
-            if (!enabled) return null;
-            return runtime.sendMessage({
-              type: "YTMH_SPONSORBLOCK_FETCH",
-              videoId,
-              categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
-              actionTypes: ["skip"]
-            });
-          });
-          if (!response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return candidate;
-          ranges = response.segments
-            .filter(item => item?.actionType === "skip" && Array.isArray(item.segment) &&
-              Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) && item.segment[1] > item.segment[0])
-            .map(item => [Math.max(0, item.segment[0] - 1), Math.min(duration, item.segment[1] + 1)])
-            .sort((a, b) => a[0] - b[0]);
-          sponsorSegmentCache.set(cacheKey, ranges);
-          if (sponsorSegmentCache.size > 200) sponsorSegmentCache.delete(sponsorSegmentCache.keys().next().value);
-        } catch {
-          return candidate;
-        }
-      }
+      const ranges = await fetchSponsorRanges(videoId, duration);
+      if (!ranges) return candidate;
       if (!ranges.some(([start, end]) => candidate >= start && candidate <= end)) return candidate;
       const gaps = [];
       let cursor = 2;
@@ -1546,6 +1559,7 @@
       if (nextRoute !== activeRoute) {
         activeRoute = nextRoute;
         pending.clear(); // Cancel deferred branding retries for the departed route.
+        sponsorSegmentPending.clear();
         restoreAll();
         removeSubmissionControls();
       }
@@ -1576,6 +1590,7 @@
       observedAncestors = [];
       observedRoot?.removeEventListener("load", onNativeThumbnailLoad, true);
       observedRoot = null;
+      sponsorSegmentPending.clear();
       clearQueuedRequests();
       pending.clear();
       if (frame !== null) cancelAnimationFrame(frame);

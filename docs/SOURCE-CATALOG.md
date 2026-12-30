@@ -238,7 +238,7 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
 | Source manifest version | 0.1.2 (local build) |
 | Published development package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
-| Next development | [0.1.2-dev.37 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
+| Next development | [0.1.2-dev.38 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
 
