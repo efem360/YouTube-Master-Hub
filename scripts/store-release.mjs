@@ -10,8 +10,8 @@ export function assertRelease({event, tag, version, sha, approvedTag, approvedSh
   if (event !== "release" || attempt !== "1" || !isStable(version) || tag !== "v"+version || tag === "v0.1.2" ||
       !shaPattern.test(sha) || approvedSha !== sha || approvedTag !== tag ||
       existingRelease?.tag_name !== tag || existingRelease.draft !== false || existingRelease.prerelease !== false ||
-      developmentCount < 10 || checked < 35 || unchecked !== 0 || !acceptanceClosed || !ciSuccess || !ancestor || !firstDelivery)
-    throw Error("Store release blocked: stable tag, first attempt, exact owner approval, >=10 dev versions, closed live acceptance and exact main CI are required.");
+      developmentCount < 10 || checked < 37 || unchecked !== 0 || !acceptanceClosed || !ciSuccess || !ancestor || !firstDelivery)
+    throw Error("Store release blocked: stable tag, first attempt, exact owner approval, >=10 dev versions, closed 37-item live acceptance and exact main CI are required.");
 }
 export function validatePackages(version, chrome, firefox, license, notices, chromeLicense, firefoxLicense, chromeNotices, firefoxNotices) {
   if (!chrome || !firefox || chrome.version !== version.split("-")[0] || firefox.version !== version.split("-")[0] ||
