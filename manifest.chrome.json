@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Master Hub",
   "version": "0.1.2",
-  "version_name": "0.1.2-dev.39",
+  "version_name": "0.1.2-dev.40",
   "description": "A modular YouTube control center for Chrome and Firefox.",
   "icons": {
     "16": "icons/panel-active-16.png",

@@ -21,7 +21,7 @@ function fixture({startWithoutRoot=false,bodyFallback=false}={}){
   const record={videoId:card.id,originalTitle:'native',customTitle:'community',originalImage:'native-image',originalSrcset:'native-set',customImage:'https://example.invalid/?time=3',customObjectUrl:'blob:owned',pendingObjectUrl:'',fallbackImageUrl:'',thumbnailRequestId:1,button:{remove(){this.removed=true;}}};
   const item={card,titleElement:title,imageElement:image,record};
   const tracked=new Set(startWithoutRoot?[]:[item]);const trackedByCard=new WeakMap(startWithoutRoot?[]:[[card,item]]),cardRequests=new WeakMap(startWithoutRoot?[]:[[card,{}]]);
-  const context={enabled:true,replaceThumbnails:true,observer:null,observedRoot:null,boundaryObserver:null,observedAncestors:[],CARD_SELECTOR:'card',document:doc,
+  const context={enabled:true,replaceThumbnails:true,fallback:'original',observer:null,observedRoot:null,boundaryObserver:null,observedAncestors:[],CARD_SELECTOR:'card',document:doc,
     MutationObserver:class {constructor(fn){this.fn=fn;this.targets=new Map();observers.push(this);}observe(target,options){this.targets.set(target,options);}disconnect(){this.targets.clear();}},
     Node:{ELEMENT_NODE:1},tracked,trackedByCard,cardRequests,findCardImage:c=>c===card?image:c.image,getCardVideoId:c=>c.id,URL:{revokeObjectURL:v=>revoked.push(v)},
     collectCards:n=>n.cards||[],scheduleNodes:nodes=>scheduled.push(...nodes),scanPage(){scanRoots.push(root||doc.body);context.api.attachObserver();},

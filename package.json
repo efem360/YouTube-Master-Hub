@@ -1,6 +1,6 @@
 {
   "name": "youtube-master-hub",
-  "version": "0.1.2-dev.39",
+  "version": "0.1.2-dev.40",
   "private": true,
   "description": "A modular YouTube control center for Chrome and Firefox.",
   "type": "module",

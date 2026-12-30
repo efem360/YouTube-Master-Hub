@@ -271,12 +271,12 @@
       return parts.reduce((duration, part) => duration * 60 + part, 0);
     }
 
+    const DURATION_SELECTOR = "ytd-thumbnail-overlay-time-status-renderer #text, .yt-badge-shape--thumbnail-duration .yt-badge-shape__text, .badge-shape-wiz--thumbnail-duration .badge-shape-wiz__text, .yt-badge-shape--thumbnail-duration, .badge-shape-wiz--thumbnail-duration, ytd-thumbnail-overlay-time-status-renderer";
+
     function getDuration(branding, card, id) {
       const apiDuration = Number(branding?.videoDuration);
       if (Number.isFinite(apiDuration) && apiDuration > 0) return apiDuration;
-      const durationElement = card?.querySelector?.(
-        "ytd-thumbnail-overlay-time-status-renderer #text, .yt-badge-shape--thumbnail-duration .yt-badge-shape__text, .badge-shape-wiz--thumbnail-duration .badge-shape-wiz__text, .yt-badge-shape--thumbnail-duration, .badge-shape-wiz--thumbnail-duration, ytd-thumbnail-overlay-time-status-renderer"
-      );
+      const durationElement = card?.querySelector?.(DURATION_SELECTOR);
       const cardDuration = parseDuration(durationElement?.textContent || "");
       if (cardDuration > 0) return cardDuration;
       const activeVideo = card?.querySelector?.("video");
@@ -1392,6 +1392,15 @@
           if (record.type === "attributes" && record.target.closest(CARD_SELECTOR)) added.push(record.target);
           if (record.type === "characterData" || record.type === "childList") {
             const parent = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+            // A feed card can render its duration after the initial branding
+            // lookup through a text-only hydration. Random fallback needs that
+            // duration; revisit only the owning card with no existing cover.
+            if (replaceThumbnails && fallback === "random") {
+              const durationNode = parent?.closest?.(DURATION_SELECTOR);
+              const durationCard = durationNode?.closest?.(CARD_SELECTOR);
+              if (durationCard && parseDuration(durationNode.textContent) > 1 &&
+                  !trackedByCard.get(durationCard)?.record.originalImage) added.push(durationCard);
+            }
             // The watch title may be a nested yt-formatted-string and has no
             // video-card ancestor. Check the actual tracked title node instead
             // of guessing it from the list of clickable card-title selectors.
