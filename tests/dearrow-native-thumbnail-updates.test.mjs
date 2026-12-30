@@ -18,7 +18,7 @@ function fixture(){
   const trackedByCard=new Map([[card,{imageElement:image,record}]]),revoked=[],requests=[];
   let sequence=0;
   const URLMock=class extends URL{static createObjectURL(){return "blob:new"+ ++sequence;}static revokeObjectURL(url){revoked.push(url);}};
-  const context={enabled:true,trackedByCard,getCardVideoId:()=>card.id,getVideoIdFromHref:()=>card.id,location:{href:"https://example.invalid/watch?v=aaaaaaaaaaa"},getRuntime:()=>({sendMessage:message=>new Promise(resolve=>requests.push({message,resolve}))}),URL:URLMock,AbortController,Blob,Uint8Array,atob,console,setTimeout:fn=>{queueMicrotask(fn);return 1;},clearTimeout};
+  const context={enabled:true,trackedByCard,getCardVideoId:()=>card.id,getVideoIdFromHref:()=>card.id,location:{href:"https://example.invalid/watch?v=aaaaaaaaaaa"},getRuntime:()=>({sendMessage:message=>new Promise(resolve=>requests.push({message,resolve}))}),URL:URLMock,AbortController,Blob,Uint8Array,atob,console,setTimeout:(fn,ms)=>{if(ms!==10000)queueMicrotask(fn);return 1;},clearTimeout};
   vm.runInNewContext(helpers+"\nthis.api={rememberNativeThumbnail,restoreOriginalThumbnail,clearThumbnailMarkers,setCommunityThumbnail};",context);
   return {image,record,context,requests,revoked,api:context.api,respond:r=>r.resolve({ok:true,status:200,contentType:"image/png",timestamp:3,base64:"AA=="})};
 }
