@@ -13,7 +13,7 @@
 [![Firefox 0.1.2](https://img.shields.io/badge/Firefox-0.1.2-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 
-[**🦊 Firefox'a ekle**](https://addons.mozilla.org/addon/youtube-master-hub/) · [**Chrome için indir**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Özellikler**](#modules) · [**Yardım**](#troubleshooting)
+[**🦊 Firefox'a ekle**](https://addons.mozilla.org/addon/youtube-master-hub/) · [**Chrome / Edge için indir**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Özellikler**](#modules) · [**Yardım**](#troubleshooting)
 
 [Kurulum](#installation) · [Ekran görüntüleri](#screenshots) · [Gizlilik](./PRIVACY.tr.md) · [Geliştirici kitaplığı](#library)
 
@@ -38,6 +38,10 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 **🌐 Chrome — GitHub geliştirme ön sürümü**\
 [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
 Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
+
+**Microsoft Edge (masaüstü)** — aynı Chromium paketinin çalışması beklenir. Chrome paketinin ZIP dosyasını açın, `edge://extensions` adresinde geliştirici modunu açıp Paketlenmemiş öğe yükle seçeneğini kullanın. [Microsoft kurulum rehberi](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). Gerçek Edge kabul testi bekliyor; Edge Add-ons mağazasında yayın iddiamız yok.
+
+**Android / Kiwi Browser (tarihsel, deneysel)** — 31 Aralık 2026 tarihinde bir kullanıcı Kiwi üzerinden eklentiyi kurabildiğini bildirdi. Tarayıcı/paket sürümleri ve işlevler bağımsız doğrulanmadı. [Kiwi bakımı](https://github.com/kiwibrowser/src.next) Ocak 2025 sonrası sona erdi; güncel ve güvenli gezinme için Kiwi’yi önermiyoruz. Genel Android, Chrome Android veya Edge Android uyumluluğu iddiası değildir.
 
 1. YouTube'u açın ve araç çubuğundaki eklenti simgesine tıklayın veya **Ctrl+Alt+Y** tuşlarına basın.
 2. **Özellikler** sekmesinde bir kategori seçip ihtiyaç duyduğunuz modülleri etkinleştirin.

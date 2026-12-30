@@ -78,6 +78,13 @@ Historical evidence, not a current check: **Hide Masthead** passed Chrome and Fi
 | 34 | Live-page performance and console | K: Controlled measurement, observer scope and cleanup; no full live comparison. Dev.41 #113/#114 controlled route scope and icon serialization; no new live performance metrics. | Matched home/watch/search/Shorts CPU/heap, long tasks, console and cleanup. |
 | 35 | Hide Masthead | L: Historical two-browser acceptance retained. Dev.30 live Firefox 162 desktop 1280×56: pointer away opacity 0, hover 1, exit 0 passed. Masthead focus did not occur in 30 Tab steps (B); narrow layout and final restoration not tested. K: Dev.39 #111 controlled head/HTML replacement, owned style clone and stop restoration/non-owned preservation passed; no new native keyboard or rendering proof. | Current two-browser keyboard, narrow layout, pointer and full restoration. Partial pointer result does not close the box. |
 
+## Additional browser acceptance gates (pending)
+
+These are separate platform checks, not changes to the 35 numbered live feature items.
+
+- [ ] Current desktop Microsoft Edge: install the exact unpacked Chromium package in a fresh profile; verify startup, toolbar, keyboard, panel, settings persistence, navigation, module enable/disable and restoration. No native Edge run or Edge Add-ons publication has been verified.
+- [ ] Android mobile compatibility: record exact browser/extension versions, touch panel, navigation, settings and native restoration in an approved maintained environment. A Kiwi installation was user-reported on 31 December 2026 only; functionality is unverified. Kiwi is [no longer maintained after January 2025](https://github.com/kiwibrowser/src.next) and is not recommended for ongoing secure browsing. No general Android browser support is claimed.
+
 ## Tracked defects
 
 **Closed original defects:** [#22](https://github.com/efem360/YouTube-Master-Hub/issues/22), [#23](https://github.com/efem360/YouTube-Master-Hub/issues/23), [#24](https://github.com/efem360/YouTube-Master-Hub/issues/24), [#25](https://github.com/efem360/YouTube-Master-Hub/issues/25), [#26](https://github.com/efem360/YouTube-Master-Hub/issues/26), [#27](https://github.com/efem360/YouTube-Master-Hub/issues/27), [#28](https://github.com/efem360/YouTube-Master-Hub/issues/28). PR [#30](https://github.com/efem360/YouTube-Master-Hub/pull/30) and [#31](https://github.com/efem360/YouTube-Master-Hub/pull/31) merged; all seven original local reproductions were retested, and 63/63 focused dev.28 regression tests passed. This does not close live #29 items.

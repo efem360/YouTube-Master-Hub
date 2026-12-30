@@ -13,7 +13,7 @@
 [![Firefox 0.1.2](https://img.shields.io/badge/Firefox-0.1.2-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 
-[**🦊 Add to Firefox**](https://addons.mozilla.org/addon/youtube-master-hub/) · [**Download for Chrome**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Features**](#modules) · [**Help**](#troubleshooting)
+[**🦊 Add to Firefox**](https://addons.mozilla.org/addon/youtube-master-hub/) · [**Download for Chrome / Edge**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Features**](#modules) · [**Help**](#troubleshooting)
 
 [Installation](#installation) · [Screenshots](#screenshots) · [Privacy](./PRIVACY.md) · [Developer library](#library)
 
@@ -38,6 +38,10 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 **🌐 Chrome — GitHub development prerelease**\
 Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest.\
 Chrome store publication is not verified; this is a GitHub development prerelease.
+
+**Microsoft Edge (desktop)** — the same Chromium package is expected to work. Extract the Chrome ZIP, open `edge://extensions`, enable Developer mode and select Load unpacked. [Microsoft installation guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). Native Edge acceptance is pending; no Edge Add-ons publication is claimed.
+
+**Android / Kiwi Browser (historical, experimental)** — a user reported installing the extension on Kiwi on 31 December 2026; the browser/package versions and functionality are not independently verified. [Kiwi has ended maintenance](https://github.com/kiwibrowser/src.next) after January 2025, so we do not recommend it for ongoing secure browsing. This is not a general Android, Chrome Android or Edge Android compatibility claim.
 
 1. Open YouTube and select the extension toolbar icon, or press **Ctrl+Alt+Y**.
 2. Open a category in **Features** and enable the modules you want.

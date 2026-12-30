@@ -78,6 +78,13 @@ Tarihsel kanıt, güncel işaret değil: **Üst Barı Gizle** canlı Chrome ve F
 | 34 | Gerçek sayfa performansı ve tarayıcı konsolu | K: Kontrollü ölçüm, observer kapsamı ve temizleme; tam canlı karşılaştırma yok. Dev.41 #113/#114 kontrollü rota kapsamı ve ikon sırası; yeni canlı performans ölçümü yok. | Eş koşullarda home/watch/search/Shorts CPU/heap, uzun görevler, console ve cleanup. |
 | 35 | Üst Barı Gizle | L: Geçmiş iki tarayıcılı kabul korunur. Dev.30 gerçek Firefox 162 masaüstü 1280×56: fare uzaklaşınca opacity 0, üstüne gelince 1, ayrılınca 0 geçti. 30 Tab ile üst bar odağına ulaşılamadı (B); dar görünüm ve final geri alma denenmedi. K: Dev.39 #111 kontrollü head/HTML değişimi, sahip olunan stil klonu ve kapatma/yabancı stil korunması geçti; yeni gerçek klavye/ekran kanıtı yok. | Güncel iki tarayıcıda klavye, dar ekran, fare ve tam geri alma. Kısmi fare sonucu kutuyu kapatmaz. |
 
+## Ek tarayıcı kabul kapıları (bekliyor)
+
+Bunlar 35 numaralı canlı özellik maddesinden ayrı platform kontrolleridir.
+
+- [ ] Güncel masaüstü Microsoft Edge: temiz profilde birebir Chromium paketini paketlenmemiş olarak kur; başlangıç, araç çubuğu, klavye, panel, ayar kalıcılığı, gezinme, modül açma/kapatma ve doğal geri alma. Gerçek Edge testi veya Edge Add-ons yayını doğrulanmadı.
+- [ ] Android mobil uyumluluğu: onaylı, bakımı süren ortamda tarayıcı/eklenti sürümlerini, dokunmatik paneli, gezinmeyi, ayarları ve doğal geri almayı doğrula. 31 Aralık 2026 Kiwi kurulum bildirimi yalnız kullanıcı beyanıdır; işlevler doğrulanmadı. Kiwi’nin [bakımı Ocak 2025 sonrası sona erdi](https://github.com/kiwibrowser/src.next); güvenli güncel gezinme için önerilmez. Genel Android tarayıcı desteği iddiası yok.
+
 ## İzlenen hata kayıtları
 
 **Kapatılan özgün hatalar:** [#22](https://github.com/efem360/YouTube-Master-Hub/issues/22), [#23](https://github.com/efem360/YouTube-Master-Hub/issues/23), [#24](https://github.com/efem360/YouTube-Master-Hub/issues/24), [#25](https://github.com/efem360/YouTube-Master-Hub/issues/25), [#26](https://github.com/efem360/YouTube-Master-Hub/issues/26), [#27](https://github.com/efem360/YouTube-Master-Hub/issues/27), [#28](https://github.com/efem360/YouTube-Master-Hub/issues/28). PR [#30](https://github.com/efem360/YouTube-Master-Hub/pull/30) ve [#31](https://github.com/efem360/YouTube-Master-Hub/pull/31) birleştirildi; yedi yerel özgün regresyon yeniden sınandı ve dev.28 odaklı 63/63 test geçti. Bu, #29'un canlı maddelerini kapatmaz.

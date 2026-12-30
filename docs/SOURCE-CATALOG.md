@@ -147,7 +147,7 @@ This repository contains the runtime code for YouTube Master Hub and its develop
 
 ### Development installation from source
 
-Requirements: Node.js 20+, npm and a current Chrome or Firefox browser.
+Requirements: Node.js 20+, npm and a current Chrome or Firefox browser. Desktop Edge is an additional, not-yet-verified Chromium target.
 
 ```bash
 git clone https://github.com/efem360/YouTube-Master-Hub.git
@@ -164,6 +164,10 @@ npm run build:firefox
 1. Open `chrome://extensions`.
 2. Enable Developer mode.
 3. Choose Load unpacked and select `dist/chrome/`.
+
+### Microsoft Edge (desktop, acceptance pending)
+
+Use the same `dist/chrome/` package, enable Developer mode in `edge://extensions`, and choose Load unpacked; see [Microsoft’s sideloading guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). The Chromium Manifest V3 service worker and current action, runtime, storage, tabs and declarativeNetRequest APIs are listed in [Microsoft’s supported APIs](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/api-support); the manifest has no `update_url` field. This is source compatibility evidence, not native Edge acceptance or Edge Add-ons publication.
 
 ### Firefox
 
@@ -242,6 +246,8 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 | Next development | [0.1.2-dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
+| Microsoft Edge (desktop) | Same Chromium package expected compatible; native acceptance pending; no Edge Add-ons publication claim |
+| Android / Kiwi Browser (historical) | User-reported installation on 31 December 2026; versions and functionality unverified; [maintenance ended after January 2025](https://github.com/kiwibrowser/src.next). Not recommended for secure ongoing browsing; no general Android compatibility claim. |
 
 The store release and GitHub development version may differ. Consult the store listing for its current version and compatibility.
 

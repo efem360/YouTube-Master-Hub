@@ -147,7 +147,7 @@ Bu depoda yalnızca YouTube Master Hub'ın çalışma kodu ve geliştirme/doğru
 
 ### Kaynaktan geliştirme kurulumu
 
-Gereksinimler: Node.js 20+, npm ve güncel Chrome veya Firefox.
+Gereksinimler: Node.js 20+, npm ve güncel Chrome veya Firefox. Masaüstü Edge ayrıca beklenen, henüz gerçek tarayıcıda doğrulanmamış Chromium hedefidir.
 
 ```bash
 git clone https://github.com/efem360/YouTube-Master-Hub.git
@@ -164,6 +164,10 @@ npm run build:firefox
 1. `chrome://extensions` adresini açın.
 2. Geliştirici modunu etkinleştirin.
 3. Paketlenmemiş öğe yükle seçeneğiyle `dist/chrome/` klasörünü seçin.
+
+### Microsoft Edge (masaüstü, kabul bekliyor)
+
+Aynı `dist/chrome/` paketini kullanın; `edge://extensions` adresinde geliştirici modunu açıp Paketlenmemiş öğe yükle seçeneğini kullanın. [Microsoft kurulum rehberi](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). Chromium Manifest V3 service worker ve mevcut action, runtime, storage, tabs ve declarativeNetRequest API’leri [Microsoft’un destek listesinde](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/api-support) yer alıyor; manifestte `update_url` alanı yok. Bu kaynak uyumluluğu kanıtıdır, gerçek Edge kabulü veya Edge Add-ons yayını değildir.
 
 ### Firefox
 
@@ -242,6 +246,8 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 | Sonraki geliştirme | [0.1.2-dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — açık; yayın değil |
 | Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
 | Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
+| Microsoft Edge (masaüstü) | Aynı Chromium paketiyle uyumluluk bekleniyor; gerçek kabul bekliyor; Edge Add-ons yayın iddiası yok |
+| Android / Kiwi Browser (tarihsel) | 31 Aralık 2026 kullanıcı kurulum bildirimi; sürümler ve işlevler doğrulanmadı; [bakım Ocak 2025 sonrası sona erdi](https://github.com/kiwibrowser/src.next). Güvenli, güncel gezinme için önerilmez; genel Android uyumluluğu iddiası değil. |
 
 Mağazadaki sürüm ve GitHub geliştirme sürümü aynı olmak zorunda değildir. Mağazanın güncel sürüm ve uyumluluk bilgisini kendi sayfasından kontrol edin.
 
