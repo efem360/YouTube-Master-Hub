@@ -1,5 +1,7 @@
 # Architecture and Project Structure
 
+**Dev.35 DeArrow thumbnail queue:** independent three-request native image work per content-module instance, user request then visible-at-enqueue priority and FIFO within tiers; current-owner checks and abort remove waiting work. Already dispatched work holds its slot to reply/timeout. No cross-tab limit is claimed. Existing decoded cache and branding queue remain independent. [Development evidence](DEVELOPMENT.md).
+
 Current lifecycle approach: native DOM ownership and bounded observation, current identity checks, serialized preference writes and verified values, and restoration of detached elements/styles/markers. Failed blacklist or DeArrow preference drafts do not become active state; browser storage is not transactional. These are locally verified corrections; the [acceptance matrix](ACCEPTANCE.md) tracks live status separately.
 
 > **Historical baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.

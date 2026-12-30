@@ -1,5 +1,7 @@
 # Mimari ve Proje Yapısı
 
+**Dev.35 DeArrow küçük resim kuyruğu:** içerik modülü örneği başına bağımsız üç doğal görsel isteği; kullanıcı seçimi, sonra kuyruğa alınırken görünür kart önceliği, aynı öncelikte geliş sırası; güncel sahiplik kontrolü ve abort bekleyen işi kaldırır. Gönderilmiş iş yanıt/zaman aşımına kadar slot tutar. Sekmeler arası sınır iddia edilmez. Mevcut decoded cache ve branding kuyruğu bağımsızdır. [Geliştirme kanıtı](DEVELOPMENT.tr.md).
+
 Güncel yaşam döngüsü yaklaşımı: doğal DOM sahipliği ve sınırlı gözlem, güncel kimlik doğrulaması, tercihlerde seri kayıt ve doğrulanmış değer, ayrılan öğe/stil/işaretlerin geri alınması. Karaliste veya DeArrow ayar yazımında başarısız taslak etkin duruma uygulanmaz; tarayıcı depolama API'si işlemsel değildir. Bunlar yerel doğrulanan güncellemeler; [kabul matrisi](ACCEPTANCE.tr.md) canlı durumu ayrı gösterir.
 
 > **Tarihsel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) başarılı. Otomatik kontroller ve Chrome/Firefox derlemeleri geçti; canlı YouTube kabulü ayrıca doğrulanmalıdır.
