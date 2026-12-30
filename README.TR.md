@@ -10,10 +10,12 @@
 
 **Oynatma · Görünüm · Abonelikler · İçerik filtreleri**
 
-[![Firefox 0.1.2](https://img.shields.io/badge/Firefox-0.1.2-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Firefox 0.1.2 — yayında](https://img.shields.io/badge/Firefox-0.1.2%20Yay%C4%B1nda-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+![Microsoft Edge 0.1.2 — incelemede](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20%C4%B0ncelemede-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)
+![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 
-[**🦊 Firefox'a ekle**](https://addons.mozilla.org/addon/youtube-master-hub/) · [**Chrome için indir**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Özellikler**](#modules) · [**Yardım**](#troubleshooting)
+[**Mağaza durumu**](#installation) · [**Chrome için geliştirici paketi**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Özellikler**](#modules) · [**Yardım**](#troubleshooting)
 
 [Kurulum](#installation) · [Ekran görüntüleri](#screenshots) · [Gizlilik](./PRIVACY.tr.md) · [Geliştirici kitaplığı](#library)
 
@@ -31,9 +33,11 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 
 ## 🚀 Hemen başlayın
 
-**🦊 Firefox — resmî mağaza**\
-[**Firefox 0.1.2'yi mağazadan yükleyin**](https://addons.mozilla.org/addon/youtube-master-hub/) ve izinleri inceleyin. Node.js gerekmez.\
-[Resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) · Firefox 140+
+<table>
+<tr><td align="center" width="33%"><strong>🦊 Firefox Add-ons</strong><br>0.1.2 · Yayında<br><a href="https://addons.mozilla.org/addon/youtube-master-hub/">Mağazadan yükle</a><br>Firefox 140+</td><td align="center" width="33%"><strong>🌐 Microsoft Edge Add-ons</strong><br>0.1.2 · İncelemede<br>Mağaza onayından sonra kurulum bağlantısı eklenecek.</td><td align="center" width="33%"><strong>⭕ Opera Add-ons</strong><br>0.1.2 · İncelemede<br>Mağaza onayından sonra kurulum bağlantısı eklenecek.</td></tr>
+</table>
+
+Üç mağaza aynı proje için ayrı yayın kanallarıdır. İnceleme durumu güncel mağaza sonucunu belirtir; henüz yayımlanmayan paketler için kurulum bağlantısı gösterilmez. [Firefox resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
 **🌐 Chrome — GitHub geliştirme ön sürümü**\
 [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
