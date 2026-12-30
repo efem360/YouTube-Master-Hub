@@ -118,11 +118,11 @@ Settings are kept in browser-local extension storage. The project operates no an
 
 **Actual YouTube check:** Dev.31 Firefox 162.0.2 switched the same visible DeArrow cover between community and original pixels on four physical clicks in signed-out search. Final restoration after disabling was not verified; Chrome and other surfaces remain open. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and [35 live acceptance items](https://github.com/efem360/YouTube-Master-Hub/issues/29) therefore remain open. No playback, votes, contributions or account actions were performed.
 
-### Planned BrowserStack testing
+### BrowserStack testing
 
-We're excited to get started with [BrowserStack](https://www.browserstack.com/) as we expand real-browser compatibility testing across Chrome and Firefox. Open-source access is still being arranged. We plan to verify installation, panel and keyboard behavior, module transitions, settings persistence and navigation.
+This project is tested with BrowserStack.
 
-Functional BrowserStack testing and sponsorship are not yet verified. We'll report its evidence separately from existing local and GitHub testing.
+During the [BrowserStack](https://www.browserstack.com/) trial, the maintainer reported a successful Firefox extension installation. The trial ended before functional testing could be completed. We plan full Chrome and Firefox functional testing, including panel and keyboard behavior, module transitions, settings persistence and navigation, once open-source sponsorship access is available. Sponsorship and completed functional verification are not yet confirmed; results will be reported separately from existing local and GitHub testing.
 
 [Acceptance matrix](./docs/ACCEPTANCE.md) · [Roadmap](./docs/ROADMAP.md) · [Version history](./CHANGELOG.md)
 
@@ -182,7 +182,7 @@ Thank you to everyone who contributes ideas, reports defects and helps make YouT
 
 | Support and contribution | Status |
 |---|---|
-| **[BrowserStack](https://www.browserstack.com/)** | Planned real-browser testing platform. We appreciate the guidance during our open-source program enquiry and are excited to get started. Access and functional verification are not yet complete. |
+| **[BrowserStack](https://www.browserstack.com/)** | Firefox extension installation was reported during the trial; functional tests and open-source sponsorship access remain pending. We appreciate the guidance and look forward to continuing. |
 
 ## License and developer
 
