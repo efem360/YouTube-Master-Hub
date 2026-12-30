@@ -50,7 +50,8 @@ test("masthead visibility follows hover and keyboard focus", async () => {
   const source = await read("src/modules/hide-masthead.js");
   assert.match(source, /#masthead-container \{ opacity:0/);
   assert.match(source, /:hover, #masthead-container:focus-within/);
-  assert.match(source, /document\.getElementById\(STYLE_ID\)\?\.remove/);
+  assert.match(source, /style\.remove\(\)/);
+  assert.doesNotMatch(source, /document\.getElementById\(STYLE_ID\)\?\.remove/);
 });
 
 test("Shorts auto skip is event-driven, configurable and limited to Shorts pages", async () => {

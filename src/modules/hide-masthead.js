@@ -4,23 +4,67 @@
   const STYLE_ID = "ytmh-hide-masthead-style";
 
   function createHideMastheadModule() {
-    let style = null;
+    let style = null, styleGuard = null, styleRoot = null, styleTarget = null;
+    const ownerAttribute = "data-ytmh-masthead-style-owner";
+    const ownerSelector = 'style[' + ownerAttribute + '="' + STYLE_ID + '"]';
+
+    function removeCopies(root) {
+      for (const copy of root?.querySelectorAll?.(ownerSelector) || []) {
+        if (copy !== style) copy.remove();
+      }
+    }
+
+    function cleanRetiredRoots(records) {
+      for (const record of records || []) for (const node of record.removedNodes) {
+        if (node.nodeName === "HEAD" || node.nodeName === "HTML") removeCopies(node);
+      }
+    }
+
+    function syncStyle(records) {
+      if (!style) return;
+      cleanRetiredRoots(records);
+      const root = document.documentElement;
+      const target = document.head || root;
+      if (!target) return;
+      const hasCopy = records?.some(record => [...record.addedNodes].some(node =>
+        node !== style && node.getAttribute?.(ownerAttribute) === STYLE_ID));
+      if (styleRoot === root && styleTarget === target && style.parentNode === target && !hasCopy) return;
+      removeCopies(root || target);
+      if (style.parentNode !== target) target.append(style);
+      if (styleGuard && (styleRoot !== root || styleTarget !== target)) {
+        styleGuard.disconnect();
+        styleRoot = root;
+        styleTarget = target;
+        // Direct scopes only: document root, head replacement and owned CSS.
+        styleGuard.observe(document, { childList: true });
+        styleGuard.observe(root, { childList: true });
+        if (target !== root) styleGuard.observe(target, { childList: true });
+      }
+    }
 
     function start() {
-      if (style?.isConnected) return;
+      if (style) return;
       style = document.createElement("style");
       style.id = STYLE_ID;
+      style.setAttribute(ownerAttribute, STYLE_ID);
       style.textContent = [
         "#masthead-container { opacity:0; transition:opacity .1s ease; }",
         "#masthead-container:hover, #masthead-container:focus-within { opacity:1; }"
       ].join("\n");
-      (document.head || document.documentElement).append(style);
+      if (typeof MutationObserver === "function") styleGuard = new MutationObserver(syncStyle);
+      // Observe the document even if a documentElement is not yet available.
+      styleGuard?.observe(document, { childList: true });
+      syncStyle();
     }
 
     function stop() {
-      style?.remove();
+      if (!style) return;
+      cleanRetiredRoots(styleGuard?.takeRecords?.());
+      removeCopies(document.documentElement || document.head);
+      styleGuard?.disconnect();
+      styleGuard = styleRoot = styleTarget = null;
+      style.remove();
       style = null;
-      document.getElementById(STYLE_ID)?.remove();
     }
 
     return {
