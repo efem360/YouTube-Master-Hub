@@ -120,6 +120,8 @@ Settings are kept in browser-local extension storage. The project operates no an
 
 ### BrowserStack testing
 
+<a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=200&amp;v=4" alt="BrowserStack" width="42" height="42"></a>
+
 This project is tested with BrowserStack.
 
 During the [BrowserStack](https://www.browserstack.com/) trial, the maintainer reported a successful Firefox extension installation. The trial ended before functional testing could be completed. We plan full Chrome and Firefox functional testing, including panel and keyboard behavior, module transitions, settings persistence and navigation, once open-source sponsorship access is available. Sponsorship and completed functional verification are not yet confirmed; results will be reported separately from existing local and GitHub testing.
