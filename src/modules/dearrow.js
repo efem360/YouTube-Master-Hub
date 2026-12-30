@@ -255,7 +255,11 @@
 
     function accepted(items) {
       if (!Array.isArray(items)) return null;
-      return items.find(item => item && (item.locked || Number(item.votes) >= 0)) || null;
+      // The service ranks submissions; the first result determines the
+      // community choice. A rejected highest-ranked entry must not expose a
+      // lower-ranked suggestion or bypass the configured original fallback.
+      const first = items[0];
+      return first && (first.locked || Number(first.votes) >= 0) ? first : null;
     }
 
     function parseDuration(value) {

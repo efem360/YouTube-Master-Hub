@@ -238,7 +238,7 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 | GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
 | Kaynak manifest sürümü | 0.1.2 (yerel yapı) |
 | Yayımlanan geliştirme paketi | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
-| Sonraki geliştirme | [0.1.2-dev.32 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — açık; yayın değil |
+| Sonraki geliştirme | [0.1.2-dev.33 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — açık; yayın değil |
 | Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
 | Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
 
