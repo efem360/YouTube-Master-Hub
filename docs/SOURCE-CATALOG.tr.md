@@ -8,7 +8,7 @@ Bu belge, README’deki teknik kaynak kataloğunu ve geliştirici başvuru bilgi
 
 ## Ayrıntılı modül ve kaynak kodu kataloğu
 
-Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. Dosyanın bulunması mağaza sürümünde etkin olduğu veya canlı testten geçtiği anlamına gelmez. Özellikle disable-autoplay ve hide-live-chat mevcut manifest listesinde kayıtlı değildir.
+Aşağıdaki katalog depodaki 41 modül dosyasını işlevlerine göre gruplar. Dosyanın bulunması mağaza sürümünde etkin olduğu veya canlı testten geçtiği anlamına gelmez. Özellikle disable-autoplay ve hide-live-chat mevcut manifest listesinde kayıtlı değildir.
 
 ### Oynatma
 
@@ -61,6 +61,7 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | [`legacy-upload-icon.js`](../src/modules/legacy-upload-icon.js) | Eski oluşturma simgesini geri getirir. |
 | [`legacy-comment-view.js`](../src/modules/legacy-comment-view.js) | Eski yorum görünümünü geri getirir. |
 | [`square-comment-avatars.js`](../src/modules/square-comment-avatars.js) | Yorum avatarlarını kare yapar. |
+| [`comment-channel-names.js`](../src/modules/comment-channel-names.js) | Desteklenen yorumlarda isteğe bağlı herkese açık YouTube kanal adı; gerçek kimlik çıkarımı yoktur. |
 | [`square-own-avatar.js`](../src/modules/square-own-avatar.js) | Hesap avatarını kare yapar. |
 | [`square-search-avatars.js`](../src/modules/square-search-avatars.js) | Arama avatarlarını kare yapar. |
 | [`square-subscriber-avatars.js`](../src/modules/square-subscriber-avatars.js) | Abone kanal avatarlarını kare yapar. |
@@ -238,7 +239,7 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 | GitHub | [Güncel kaynak](https://github.com/efem360/YouTube-Master-Hub) |
 | Kaynak manifest sürümü | 0.1.2 (yerel yapı) |
 | Yayımlanan geliştirme paketi | [0.1.2-dev.30 (GitHub ön sürümü)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
-| Sonraki geliştirme | [0.1.2-dev.40 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — açık; yayın değil |
+| Sonraki geliştirme | [0.1.2-dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — açık; yayın değil |
 | Firefox gereksinimi | Kaynak manifestinde Firefox 140+ |
 | Chrome | Kaynaktan paketlenmemiş kurulum; mağaza yayını doğrulanmadı |
 

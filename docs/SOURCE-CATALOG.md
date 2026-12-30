@@ -8,7 +8,7 @@ This document preserves the detailed former README source catalog and developer 
 
 ## Detailed module and source code catalog
 
-The catalog groups the 40 module files in the repository by function. File presence does not prove activation in the store release or live acceptance. In particular, disable-autoplay and hide-live-chat are not registered in the current manifest list.
+The catalog groups the 41 module files in the repository by function. File presence does not prove activation in the store release or live acceptance. In particular, disable-autoplay and hide-live-chat are not registered in the current manifest list.
 
 ### Playback
 
@@ -61,6 +61,7 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`legacy-upload-icon.js`](../src/modules/legacy-upload-icon.js) | Restore legacy Create icon. |
 | [`legacy-comment-view.js`](../src/modules/legacy-comment-view.js) | Restore legacy comment styling. |
 | [`square-comment-avatars.js`](../src/modules/square-comment-avatars.js) | Square comment avatars. |
+| [`comment-channel-names.js`](../src/modules/comment-channel-names.js) | Optional public YouTube channel display names in supported comments; no real-identity inference. |
 | [`square-own-avatar.js`](../src/modules/square-own-avatar.js) | Square own account avatar. |
 | [`square-search-avatars.js`](../src/modules/square-search-avatars.js) | Square search avatars. |
 | [`square-subscriber-avatars.js`](../src/modules/square-subscriber-avatars.js) | Square subscribed-channel avatars. |
@@ -238,7 +239,7 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
 | Source manifest version | 0.1.2 (local build) |
 | Published development package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
-| Next development | [0.1.2-dev.40 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
+| Next development | [0.1.2-dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
 

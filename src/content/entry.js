@@ -2,7 +2,7 @@
   "use strict";
   if (globalThis.__YTMH_INITIALIZED__) return;
   globalThis.__YTMH_INITIALIZED__ = true;
-  const BUILD_VERSION = "0.1.2-dev.40";
+  const BUILD_VERSION = "0.1.2-dev.41";
   globalThis.YTMH.version = BUILD_VERSION;
   const storage = globalThis.YTMH.storage;
   const extensionApi = globalThis.browser || globalThis.chrome;
@@ -133,6 +133,7 @@
       globalThis.YTMH.createSquareOwnAvatarModule(storage),
       globalThis.YTMH.createSquareSearchAvatarsModule(storage),
       globalThis.YTMH.createSquareCommentAvatarsModule(storage),
+      globalThis.YTMH.createCommentChannelNamesModule(),
       globalThis.YTMH.createHideDislikeButtonModule(storage),
       globalThis.YTMH.createHideDownloadButtonModule(storage),
       globalThis.YTMH.createHideVoiceSearchModule(storage),
