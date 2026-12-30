@@ -7,12 +7,22 @@ on:
       - 'scripts/publish-edge.mjs'
       - 'scripts/check-amo-update.mjs'
       - 'scripts/verify-amo-credentials.mjs'
+      - 'scripts/prepare-opera-handoff.mjs'
+      - 'scripts/verify-opera-access.mjs'
+      - 'tests/opera-probe.test.mjs'
+      - 'tests/opera-handoff.test.mjs'
+      - 'docs/OPERA-DELIVERY.md'
       - 'tests/store-release.test.mjs'
       - 'docs/STORE-PUBLISHING.md'
   workflow_dispatch:
     inputs:
       verify_amo_credentials:
         description: 'One-time read-only AMO author access probe (reviewed main only)'
+        required: false
+        default: false
+        type: boolean
+      verify_opera_access:
+        description: 'Optional authorized Opera read-only access proof; no publication'
         required: false
         default: false
         type: boolean
@@ -39,9 +49,11 @@ jobs:
       - run: npm run build:chrome
       - run: npm run build:firefox
       - run: node scripts/store-release.mjs build
+      - run: node scripts/prepare-opera-handoff.mjs prepare
       - name: Read back every archive
         run: |
           (cd store-artifacts && sha256sum -c SHA256SUMS)
+          cmp store-artifacts/chrome.zip store-artifacts/opera-candidate.zip
           mkdir -p "$RUNNER_TEMP/store-rebuild"
           unzip -q store-artifacts/source.zip -d "$RUNNER_TEMP/store-rebuild"
           (cd "$RUNNER_TEMP/store-rebuild" && npm run build:chrome && npm run build:firefox)
@@ -192,3 +204,92 @@ jobs:
           AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: node scripts/verify-amo-credentials.mjs verify
+
+  verify-opera-access:
+    needs: packages
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.ref_protected == true && inputs.verify_opera_access == true && github.run_attempt == 1 && vars.OPERA_PROBE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: opera-probe
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Verify exact protected main and separate authorization without credentials
+        env:
+          OPERA_PROBE_ENABLED: ${{ vars.OPERA_PROBE_ENABLED }}
+          OPERA_PROBE_REQUESTED: ${{ inputs.verify_opera_access }}
+          OPERA_PROBE_APPROVED_SHA: ${{ vars.OPERA_PROBE_APPROVED_SHA }}
+          OPERA_PROBE_SERVICE_AUTHORIZATION: ${{ vars.OPERA_PROBE_SERVICE_AUTHORIZATION }}
+        run: node scripts/verify-opera-access.mjs gate
+      - name: One read-only authorized package GET (no store mutation)
+        env:
+          OPERA_PROBE_ENABLED: ${{ vars.OPERA_PROBE_ENABLED }}
+          OPERA_PROBE_REQUESTED: ${{ inputs.verify_opera_access }}
+          OPERA_PROBE_APPROVED_SHA: ${{ vars.OPERA_PROBE_APPROVED_SHA }}
+          OPERA_PROBE_SERVICE_AUTHORIZATION: ${{ vars.OPERA_PROBE_SERVICE_AUTHORIZATION }}
+          OPERA_SESSION_ID: ${{ secrets.OPERA_SESSION_ID }}
+        run: node scripts/verify-opera-access.mjs verify
+
+  opera-assisted-handoff:
+    needs: packages
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.event_name == 'release' && github.event.release.prerelease == false && github.event.release.draft == false && github.ref_type == 'tag' && github.ref_protected == true && github.run_attempt == 1 && vars.OPERA_HANDOFF_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: opera-store
+    permissions:
+      contents: read
+      actions: read
+      issues: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: store-preflight-${{ github.sha }}
+          path: store-artifacts
+      - name: Confirm exact approved stable release and artifact parity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STORE_APPROVED_SHA: ${{ vars.STORE_APPROVED_SHA }}
+          STORE_APPROVED_TAG: ${{ vars.STORE_APPROVED_TAG }}
+          STORE_RELEASE_CONFIRMATION: ${{ vars.STORE_RELEASE_CONFIRMATION }}
+        run: |
+          (cd store-artifacts && sha256sum -c SHA256SUMS)
+          npm run build:chrome
+          npm run build:firefox
+          for target in chrome firefox; do
+            unzip -q "store-artifacts/$target.zip" -d "$RUNNER_TEMP/package-$target"
+            diff -qr "dist/$target" "$RUNNER_TEMP/package-$target"
+          done
+          cmp store-artifacts/chrome.zip store-artifacts/opera-candidate.zip
+          git archive --format=zip --output="$RUNNER_TEMP/source.zip" HEAD
+          cmp store-artifacts/source.zip "$RUNNER_TEMP/source.zip"
+          node scripts/store-release.mjs gate
+      - name: Prepare owner-assisted handoff (no Opera connection or upload)
+        env:
+          OPERA_HANDOFF_ENABLED: ${{ vars.OPERA_HANDOFF_ENABLED }}
+          OPERA_APPROVED_STATE: ${{ vars.OPERA_APPROVED_STATE }}
+          STORE_APPROVED_TAG: ${{ vars.STORE_APPROVED_TAG }}
+          STORE_APPROVED_SHA: ${{ vars.STORE_APPROVED_SHA }}
+          STORE_GATE_PASSED: 'true'
+        run: |
+          node scripts/prepare-opera-handoff.mjs handoff
+          (cd opera-handoff && sha256sum -c SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: opera-assisted-handoff-${{ github.sha }}
+          path: opera-handoff/
+          if-no-files-found: error
+          retention-days: 7
