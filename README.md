@@ -11,8 +11,8 @@
 **Playback · Appearance · Subscriptions · Content filters**
 
 [![Firefox 0.1.2 — available](https://img.shields.io/badge/Firefox-0.1.2%20Available-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-![Microsoft Edge 0.1.2 — in review](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20In%20review-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)
-![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)
+[![Microsoft Edge 0.1.2 — in review](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20In%20review-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)](#installation)
+[![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 
 [**Browser stores**](#installation) · [**Chrome development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Features**](#modules) · [**Help**](#troubleshooting)
