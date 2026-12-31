@@ -19,6 +19,9 @@
 
 [![Kurulum](./docs/assets/readme/nav-installation.tr.svg)](#installation) [![Ekran görüntüleri](./docs/assets/readme/nav-screenshots.tr.svg)](#screenshots) [![Gizlilik](./docs/assets/readme/nav-privacy.tr.svg)](./PRIVACY.tr.md) [![Geliştirici kitaplığı](./docs/assets/readme/nav-library.tr.svg)](#library)
 
+
+[![Hata bildir](./docs/assets/readme/nav-bug.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BHata%5D%20&body=Taray%C4%B1c%C4%B1%20ve%20eklenti%20s%C3%BCr%C3%BCm%C3%BC%0A%0AEtkilenen%20mod%C3%BCl%20ve%20sayfa%0A%0ASorunu%20yeniden%20olu%C5%9Fturma%20ad%C4%B1mlar%C4%B1%0A%0ABeklenen%20sonu%C3%A7%0A%0AGer%C3%A7ekle%C5%9Fen%20sonu%C3%A7%0A%0AKi%C5%9Fisel%20verileri%20%C3%A7%C4%B1kar%C4%B1n.%20G%C3%BCvenlik%20a%C3%A7%C4%B1klar%C4%B1%20i%C3%A7in%20SECURITY.md%20dosyas%C4%B1n%C4%B1%20izleyin.) [![Özellik öner](./docs/assets/readme/nav-feature.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5B%C3%96neri%5D%20&body=Hangi%20sorunu%20ya%C5%9F%C4%B1yorsunuz%3F%0A%0A%C3%96nerdi%C4%9Finiz%20davran%C4%B1%C5%9F%0A%0A%C3%96rnek%20kullan%C4%B1m%0A%0AVarsa%20alternatifler) [![Projeye yıldız ver](./docs/assets/readme/nav-star.tr.svg)](https://github.com/efem360/YouTube-Master-Hub)
+
 </div>
 
 ---
@@ -33,15 +36,25 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 
 ## 🚀 Hemen başlayın
 
-<table>
-<tr><td align="center" width="33%"><strong>🦊 Firefox Add-ons</strong><br>0.1.2 · Yayında<br><a href="https://addons.mozilla.org/addon/youtube-master-hub/">Mağazadan yükle</a><br>Firefox 140+</td><td align="center" width="33%"><strong>🌐 Microsoft Edge Add-ons</strong><br>0.1.2 · İncelemede<br>Mağaza onayından sonra kurulum bağlantısı eklenecek.</td><td align="center" width="33%"><strong>⭕ Opera Add-ons</strong><br>0.1.2 · İncelemede<br>Mağaza onayından sonra kurulum bağlantısı eklenecek.</td></tr>
-</table>
+<div align="center">
+<img src="./docs/assets/readme/browser-availability.tr.svg" width="900" alt="Firefox 0.1.2 yayında; Edge ve Opera 0.1.2 incelemede; Chrome Dev.30 GitHub ön sürümü">
+</div>
+
+| Tarayıcı | Kurulum ve yayın durumu |
+|---|---|
+| 🦊 **Firefox 140+** | [Mağazadan yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 yayında |
+| **Microsoft Edge** · **Opera** | 0.1.2 incelemede; ilgili mağaza onaylarından sonra kurulum bağlantıları eklenecek. |
+| **Chrome** | [GitHub geliştirme ön sürümü Dev.30](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Mağaza yayını doğrulanmadı. |
 
 Üç mağaza aynı proje için ayrı yayın kanallarıdır. İnceleme durumu güncel mağaza sonucunu belirtir; henüz yayımlanmayan paketler için kurulum bağlantısı gösterilmez. [Firefox resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
 **🌐 Chrome — GitHub geliştirme ön sürümü**\
 [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
 Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
+
+<table>
+<tr><td align="center" width="33%"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt=""><br><strong>Tek panel</strong><br>İstediğiniz aracı açın.</td><td align="center" width="33%"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt=""><br><strong>Hızlı erişim</strong><br>Favorilerinizi sabitleyin.</td><td align="center" width="33%"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt=""><br><strong>Size ait ayarlar</strong><br>Yerel yedeklerinizi saklayın.</td></tr>
+</table>
 
 1. YouTube'u açın ve araç çubuğundaki eklenti simgesine tıklayın veya **Ctrl+Alt+Y** tuşlarına basın.
 2. **Özellikler** sekmesinde bir kategori seçip ihtiyaç duyduğunuz modülleri etkinleştirin.
@@ -92,7 +105,8 @@ Bu görseller eklentinin mevcut arayüzünden hazırlanmıştır; yeni bir mağa
 
 [Kompakt tanıtım görseli](./docs/assets/Small-Promotional-440x280.png)
 
-### Panel ekran görüntüleri — dev.57 referansı
+<details>
+<summary><strong>Panel ekran görüntüleri — dev.57 referansı</strong></summary>
 
 0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekilmiş tarihsel referans görselleridir; güncel sürümle birebir aynı olduğu iddia edilmez. Görüntüye tıklayarak tam boy açabilirsin.
 
@@ -109,6 +123,8 @@ Bu görseller eklentinin mevcut arayüzünden hazırlanmıştır; yeni bir mağa
 </table>
 
 *Bir ekran görüntüsüne tıklayarak orijinal tam çözünürlüklü görseli aç.*
+
+</details>
 
 ## Gizlilik ve kullanıcı kontrolü
 

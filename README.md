@@ -19,6 +19,9 @@
 
 [![Installation](./docs/assets/readme/nav-installation.en.svg)](#installation) [![Screenshots](./docs/assets/readme/nav-screenshots.en.svg)](#screenshots) [![Privacy](./docs/assets/readme/nav-privacy.en.svg)](./PRIVACY.md) [![Developer library](./docs/assets/readme/nav-library.en.svg)](#library)
 
+
+[![Report a bug](./docs/assets/readme/nav-bug.en.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BBug%5D%20&body=Browser%20and%20extension%20versions%0A%0AAffected%20module%20and%20page%0A%0ASteps%20to%20reproduce%0A%0AExpected%20result%0A%0AActual%20result%0A%0ARemove%20private%20data.%20Follow%20SECURITY.md%20for%20security%20reports.) [![Request a feature](./docs/assets/readme/nav-feature.en.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BFeature%5D%20&body=What%20problem%20are%20you%20trying%20to%20solve%3F%0A%0ASuggested%20behavior%0A%0AExample%20use%20case%0A%0AAlternatives%20considered) [![Star the project](./docs/assets/readme/nav-star.en.svg)](https://github.com/efem360/YouTube-Master-Hub)
+
 </div>
 
 ---
@@ -33,15 +36,25 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 
 ## 🚀 Get started
 
-<table>
-<tr><td align="center" width="33%"><strong>🦊 Firefox Add-ons</strong><br>0.1.2 · Available<br><a href="https://addons.mozilla.org/addon/youtube-master-hub/">Install from store</a><br>Firefox 140+</td><td align="center" width="33%"><strong>🌐 Microsoft Edge Add-ons</strong><br>0.1.2 · In review<br>Install link will be added after store approval.</td><td align="center" width="33%"><strong>⭕ Opera Add-ons</strong><br>0.1.2 · In review<br>Install link will be added after store approval.</td></tr>
-</table>
+<div align="center">
+<img src="./docs/assets/readme/browser-availability.en.svg" width="900" alt="Firefox 0.1.2 available; Edge and Opera 0.1.2 in review; Chrome Dev.30 GitHub prerelease">
+</div>
+
+| Browser | Installation and release status |
+|---|---|
+| 🦊 **Firefox 140+** | [Install from the store](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 available |
+| **Microsoft Edge** · **Opera** | 0.1.2 in review; installation links will be added after the respective store approvals. |
+| **Chrome** | [GitHub Dev.30 development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Store publication not verified. |
 
 All three stores are distribution channels for the same project. Review status reflects the current store state; install links are not shown for unpublished packages. [Official signed Firefox XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
 **🌐 Chrome — GitHub development prerelease**\
 Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest.\
 Chrome store publication is not verified; this is a GitHub development prerelease.
+
+<table>
+<tr><td align="center" width="33%"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt=""><br><strong>One panel</strong><br>Enable only what you need.</td><td align="center" width="33%"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt=""><br><strong>Quick access</strong><br>Pin your favorite tools.</td><td align="center" width="33%"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt=""><br><strong>Your settings</strong><br>Keep local backups.</td></tr>
+</table>
 
 1. Open YouTube and select the extension toolbar icon, or press **Ctrl+Alt+Y**.
 2. Open a category in **Features** and enable the modules you want.
@@ -92,7 +105,8 @@ These feature previews use the extension's established interface and illustrate 
 
 [Compact promotional artwork](./docs/assets/Small-Promotional-440x280.png)
 
-### Panel screenshots — dev.57 reference
+<details>
+<summary><strong>Panel screenshots — dev.57 reference</strong></summary>
 
 Historical reference images captured from the 0.1.0-dev.57 source on a local Chromium test page; they are not claimed to match the current build exactly. Select an image to open it at full size.
 
@@ -109,6 +123,8 @@ Historical reference images captured from the 0.1.0-dev.57 source on a local Chr
 </table>
 
 *Select a screenshot to open the original, full-resolution image.*
+
+</details>
 
 ## Privacy and user control
 
