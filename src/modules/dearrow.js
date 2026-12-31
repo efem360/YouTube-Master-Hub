@@ -539,7 +539,64 @@
       return false;
     }
 
-    async function setCommunityThumbnail(imageElement, record) {
+    function createThumbnailRequestQueue(limit = 3) {
+      const waiting = [];
+      let active = 0;
+      function removeWaiting(job) {
+        const index = waiting.indexOf(job);
+        if (index >= 0) waiting.splice(index, 1);
+        job.signal.removeEventListener("abort", job.onAbort);
+      }
+      function pump() {
+        while (active < limit && waiting.length) {
+          let index = 0;
+          for (let i = 1; i < waiting.length; i++) {
+            if (waiting[i].priority > waiting[index].priority) index = i;
+          }
+          const job = waiting[index];
+          removeWaiting(job);
+          if (job.signal.aborted || !job.isCurrent()) { job.resolve(null); continue; }
+          active++;
+          try {
+            // Start immediately when a slot exists; in-flight runtime requests
+            // hold their slot until reply/timeout even if their owner retires.
+            Promise.resolve(job.operation()).then(job.resolve, job.reject).finally(() => {
+              active--;
+              pump();
+            });
+          } catch (error) {
+            active--;
+            job.reject(error);
+          }
+        }
+      }
+      return {
+        enqueue(operation, signal, isCurrent, priority = 0) {
+          if (signal.aborted || !isCurrent()) return Promise.resolve(null);
+          return new Promise((resolve, reject) => {
+            const job = { operation, signal, isCurrent, priority, resolve, reject, onAbort: null };
+            job.onAbort = () => { removeWaiting(job); resolve(null); pump(); };
+            waiting.push(job);
+            signal.addEventListener("abort", job.onAbort, { once: true });
+            pump();
+          });
+        },
+        clear() {
+          for (const job of [...waiting]) { removeWaiting(job); job.resolve(null); }
+        }
+      };
+    }
+
+    const thumbnailRequestQueue = createThumbnailRequestQueue();
+
+    function thumbnailRequestPriority(imageElement, userRequested) {
+      if (userRequested) return 2;
+      const rect = imageElement.getBoundingClientRect?.();
+      return rect && rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.bottom > 0 &&
+        rect.left < globalThis.innerWidth && rect.top < globalThis.innerHeight ? 1 : 0;
+    }
+
+    async function setCommunityThumbnail(imageElement, record, userRequested = false) {
       const decodedUrl = record.customObjectUrl || (record.fallbackDecoded ? record.fallbackImageUrl : "");
       if (!imageElement || !record.customImage || (record.customUnavailable && !decodedUrl) || !enabled || record.originalShown) return;
       record.thumbnailController?.abort();
@@ -595,7 +652,7 @@
             if (!runtime) continue;
             const params = new URL(record.customImage).searchParams;
             const requestedTimestamp = Number(params.get("time"));
-            const response = await runtime.sendMessage({
+            const response = await thumbnailRequestQueue.enqueue(() => runtime.sendMessage({
               type: "YTMH_DEARROW_THUMBNAIL_FETCH",
               videoId: record.videoId,
               timestamp: requestedTimestamp,
@@ -603,7 +660,7 @@
               officialTime: params.get("officialTime") === "true",
               generateNow: params.get("generateNow") === "true",
               isLivestream: params.get("isLivestream") === "true"
-            });
+            }), controller.signal, isCurrent, thumbnailRequestPriority(imageElement, userRequested));
             if (!isCurrent()) return;
             if (!response?.ok || response.status !== 200) continue;
             const contentType = response.contentType || "";
@@ -774,7 +831,7 @@
         if (imageElement && record.originalImage) {
           rememberNativeThumbnail(imageElement, record);
           if (record.originalShown) restoreOriginalThumbnail(imageElement, record, true);
-          else setCommunityThumbnail(imageElement, record);
+          else setCommunityThumbnail(imageElement, record, true);
         }
         updateOriginalToggle(button, record);
       });
@@ -1472,6 +1529,7 @@
       frame = null;
       pendingRoots.clear();
       restoreAll();
+      thumbnailRequestQueue.clear();
       removeSubmissionControls();
     }
 

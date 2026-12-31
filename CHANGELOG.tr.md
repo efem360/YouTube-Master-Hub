@@ -4,6 +4,11 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.6 — DeArrow küçük resim kuyruğu (geliştirme adayı)
+
+- Topluluk küçük resimleri için eşzamanlı yükleme sınırını üç işlemle sınırlar; bekleyen kartların sıraya girmesi, kart kimliği değiştiğinde iptal ve kuyruk temizliği regresyonlarla kapsanır.
+- SponsorBlock değişmez; canlı küçük resim doğrulaması bekliyor.
+
 ## 0.1.3-dev.5 — DeArrow kart sahipliği ve sıralama (geliştirme adayı)
 
 - Kopyalanmış küçük resim ve geri dönüş durumlarının doğru kart tarafından sahiplenilmesini sağlar; geçerli en yüksek sıralamalı topluluk markalamasını seçer.

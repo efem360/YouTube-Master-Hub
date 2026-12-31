@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.6 — DeArrow thumbnail queue (development candidate)
+
+- Limit simultaneous community thumbnail loading to three slots; regressions cover queued cards, identity-change cancellation and queue cleanup.
+- SponsorBlock is unchanged; live thumbnail acceptance remains pending.
+
 ## 0.1.3-dev.5 — DeArrow card ownership and ranking (development candidate)
 
 - Keep copied thumbnail and restoration state bound to the correct card and choose eligible highest-ranked community branding.
