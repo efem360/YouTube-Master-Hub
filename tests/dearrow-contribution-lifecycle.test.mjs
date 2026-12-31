@@ -34,7 +34,7 @@ async function fixture(){
     if(message.title?.title==="failure")return{ok:false,error:"Synthetic failure"};
     return{ok:true};
   }}};
-  vm.runInNewContext(source,{URL,URLSearchParams,location,document,YTMH,browser,console,setTimeout,clearTimeout});
+  vm.runInNewContext(source,{URL,URLSearchParams,location,document,YTMH,browser,console,setTimeout,clearTimeout,MutationObserver:class {observe(){} disconnect(){}}});
   const mod=YTMH.createDeArrowModule({get:async(k,d)=>state[k]??d,set:async(k,v)=>{state[k]=v;}});
   await mod.loadSettings();mod.start();
   const mount=()=>{mod.settings.find(s=>s.key==="submissionEnabled").mountSubmission(slot);return slot.children[0]};

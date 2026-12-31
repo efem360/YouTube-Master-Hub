@@ -133,6 +133,8 @@
     let fallback = "random";
     let observer = null;
     let observedRoot = null;
+    let boundaryObserver = null;
+    let observedAncestors = [];
     let frame = null;
     let navigationHandler = null;
     let activeRoute = "";
@@ -1329,12 +1331,45 @@
       if (card && findCardImage(card) === image) scheduleNodes([card]);
     }
 
+    function watchRootBoundary(root) {
+      // A scoped observer on the app cannot see its own removal. Watch only
+      // direct children of its ancestor chain, not a second document subtree.
+      const ancestors = [];
+      for (let parent = root?.parentNode || (!root ? document.documentElement || document : null);
+        parent; parent = parent.parentNode) ancestors.push(parent);
+      if (ancestors.length === observedAncestors.length && ancestors.every((node, i) => node === observedAncestors[i])) return;
+      boundaryObserver?.disconnect();
+      boundaryObserver = null;
+      observedAncestors = ancestors;
+      if (!ancestors.length) return;
+      boundaryObserver = new MutationObserver(() => {
+        if (!enabled) return;
+        const current = document.querySelector("ytd-app") || document.body;
+        if (current !== observedRoot) scanPage();
+        else watchRootBoundary(current); // Same-root reparent: keep current ownership.
+      });
+      for (const parent of ancestors) boundaryObserver.observe(parent, { childList: true });
+    }
+
     function attachObserver() {
       const root = document.querySelector("ytd-app") || document.body;
-      if (!root || root === observedRoot) return;
+      watchRootBoundary(root);
+      if (root === observedRoot) return;
       observer?.disconnect();
-      observedRoot?.removeEventListener("load", onNativeThumbnailLoad, true);
+      observer = null;
+      const previous = observedRoot;
+      previous?.removeEventListener("load", onNativeThumbnailLoad, true);
+      if (previous) {
+        cleanupRemovedCards(previous);
+        // The retired root can be emptied before its parent observer runs.
+        // Restore any detached tracked owner even if it is no longer a child.
+        for (const item of tracked) if (!item.card.isConnected) {
+          cardRequests.delete(item.card);
+          restoreCard(item);
+        }
+      }
       observedRoot = root;
+      if (!root) return;
       // Lazy srcset-only images can acquire currentSrc without mutating any
       // attributes. Capture the native load to revisit the owning card.
       root.addEventListener("load", onNativeThumbnailLoad, true);
@@ -1374,6 +1409,12 @@
           }
           for (const node of record.removedNodes || []) cleanupRemovedCards(node);
           for (const node of record.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) added.push(node);
+        }
+        // A body fallback already observes its descendants. If an app root
+        // appears within it, move the scoped observer to that app immediately.
+        if (root === document.body && document.querySelector("ytd-app")) {
+          scanPage();
+          return;
         }
         if (added.length) scheduleNodes(added);
       });
@@ -1530,6 +1571,9 @@
       navigationHandler = null;
       observer?.disconnect();
       observer = null;
+      boundaryObserver?.disconnect();
+      boundaryObserver = null;
+      observedAncestors = [];
       observedRoot?.removeEventListener("load", onNativeThumbnailLoad, true);
       observedRoot = null;
       clearQueuedRequests();

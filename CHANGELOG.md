@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.8 — DeArrow card root boundary (development candidate)
+
+- Rebind observers when an outer container or card root is replaced at the same URL; clean ownership and markers from retired cards.
+- Cover root replacement, removed cards, contribution lifecycle and native loading regressions. SponsorBlock is unchanged.
+
 ## 0.1.3-dev.7 — DeArrow thumbnail decode deadline (development candidate)
 
 - Release a queue slot after a bounded image-decode deadline, and prevent late or cancelled work from restoring stale thumbnails.

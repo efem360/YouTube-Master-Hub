@@ -4,6 +4,11 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.8 — DeArrow kart kökü sınırı (geliştirme adayı)
+
+- Aynı URL üzerinde dış kapsayıcı veya kart kökü değiştiğinde gözlemciyi yeni köke bağlar, eski kartların işaretlerini ve sahiplik durumunu temizler.
+- Kök değişimi, kaldırılan kartlar, katkı yaşam döngüsü ve doğal yükleme regresyonları kapsanır. SponsorBlock değişmez.
+
 ## 0.1.3-dev.7 — DeArrow küçük resim çözümleme son süresi (geliştirme adayı)
 
 - Görsel çözümleme tamamlanmazsa sınırlı süre sonunda kuyruk yuvasını serbest bırakır; geç biten ve iptal edilen işlemlerin eski küçük resmi geri getirmesini önler.
