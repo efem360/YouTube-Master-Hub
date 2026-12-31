@@ -16,7 +16,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 10
     env:
-      SOURCE_SHA: 808c9cfa9aef57ff0f0efbc6b9a1366965d525d9b21a223ea095ab599df69f29
+      SOURCE_SHA: ec183ae98efdf517c2967c5d86e0f6393bf47344a06dab8cfb48783e4c6a3520
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: efem360/YouTube-Master-Hub
-          ref: 808c9cfa9aef57ff0f0efbc6b9a1366965d525d9b21a223ea095ab599df69f29
+          ref: ec183ae98efdf517c2967c5d86e0f6393bf47344a06dab8cfb48783e4c6a3520
           path: candidate
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
