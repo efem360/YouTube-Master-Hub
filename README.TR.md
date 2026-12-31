@@ -14,6 +14,8 @@
 [![Edge 0.1.2](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
 [![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![Chrome Dev.30 — GitHub ön sürümü](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
+[![Zen Browser — Mozilla Add-ons](https://img.shields.io/badge/Zen%20Browser-AMO-F76F53?style=for-the-badge&logo=zenbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Brave Browser — GitHub geliştirici ZIP](https://img.shields.io/badge/Brave%20Browser-GitHub%20ZIP-FB542B?style=for-the-badge&logo=brave&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
 [![Tarayıcı mağazaları](./docs/assets/readme/nav-stores.tr.svg)](#installation) [![Chrome geliştirici paketi](./docs/assets/readme/nav-chrome.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Özellikler](./docs/assets/readme/nav-features.tr.svg)](#modules) [![Yardım](./docs/assets/readme/nav-help.tr.svg)](#troubleshooting)
@@ -66,12 +68,17 @@ Videolarınızı izleme biçiminizi kişiselleştirin, sevdiğiniz içeriklere d
 | <a id="edge-review"></a> **Microsoft Edge** | [Mağazadan yükle](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 yayında; Edge üzerinde kapsamlı kabul testleri bekliyor. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 incelemede; mağaza onayından sonra kurulum bağlantısı eklenecek. |
 | **Chrome** | [GitHub geliştirme ön sürümü Dev.30](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Mağaza yayını doğrulanmadı. |
+| <a id="zen-browser"></a> **Zen Browser** | Firefox tabanlı: [Mozilla Add-ons üzerinden yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · ayrı Zen doğrulaması henüz yapılmadı. |
+| <a id="brave-browser"></a> **Brave Browser (masaüstü)** | [GitHub Chromium geliştirme paketi ZIP](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · geliştirici modunda paketlenmemiş kurulum; Brave mağaza yayını ve ayrı Brave doğrulaması yok. |
 
 Üç mağaza aynı proje için ayrı yayın kanallarıdır. İnceleme durumu güncel mağaza sonucunu belirtir; henüz yayımlanmayan paketler için kurulum bağlantısı gösterilmez. [Firefox resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
 **🌐 Chrome — GitHub geliştirme ön sürümü**\
 [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
 Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
+
+**Zen Browser ve Brave Browser:** [Zen'in resmî eklenti kılavuzu](https://docs.zen-browser.app/user-manual/extensions) Firefox eklentileri için Mozilla Add-ons'u kullanır. Yayımlanmış Firefox paketini Zen içinden kurabilirsiniz; Zen'e özgü test sonucu henüz yok. [Brave'in resmî eklenti kılavuzu](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) Chrome Web Store'u açıklar; bu proje mağazada doğrulanmadığından, masaüstünde yukarıdaki GitHub ZIP'ini çıkarıp `brave://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin. Bu, ayrı Brave testi yapılmış bir kararlı mağaza sürümü değildir.
+
 
 <table>
 <tr><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.tr.md#library"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt="Geliştirici kitaplığı"></a><br><strong>Tek panel</strong><br>İstediğiniz aracı açın.</td><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.tr.md#category-playback"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt="Oynatma"></a><br><strong>Hızlı erişim</strong><br>Favorilerinizi sabitleyin.</td><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.tr.md#category-appearance"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt="Görünüm"></a><br><strong>Size ait ayarlar</strong><br>Yerel yedeklerinizi saklayın.</td></tr>

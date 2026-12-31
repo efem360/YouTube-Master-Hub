@@ -14,6 +14,8 @@
 [![Edge 0.1.2](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
 [![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![Chrome Dev.30 — GitHub prerelease](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
+[![Zen Browser — Mozilla Add-ons](https://img.shields.io/badge/Zen%20Browser-AMO-F76F53?style=for-the-badge&logo=zenbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Brave Browser — GitHub developer ZIP](https://img.shields.io/badge/Brave%20Browser-GitHub%20ZIP-FB542B?style=for-the-badge&logo=brave&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
 [![Browser stores](./docs/assets/readme/nav-stores.en.svg)](#installation) [![Chrome developer package](./docs/assets/readme/nav-chrome.en.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Features](./docs/assets/readme/nav-features.en.svg)](#modules) [![Help](./docs/assets/readme/nav-help.en.svg)](#troubleshooting)
@@ -66,12 +68,17 @@ Whether you watch videos every day, create content or conduct research, YouTube 
 | <a id="edge-review"></a> **Microsoft Edge** | [Install from the store](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 available; native Edge acceptance remains pending. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 in review; installation link will be added after store approval. |
 | **Chrome** | [GitHub Dev.30 development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Store publication not verified. |
+| <a id="zen-browser"></a> **Zen Browser** | Firefox-based: [Install via Mozilla Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · separate Zen validation pending. |
+| <a id="brave-browser"></a> **Brave Browser (desktop)** | [GitHub Chromium development ZIP](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · unpacked developer-mode installation; no Brave store listing or separate Brave validation. |
 
 All three stores are distribution channels for the same project. Review status reflects the current store state; install links are not shown for unpublished packages. [Official signed Firefox XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
 **🌐 Chrome — GitHub development prerelease**\
 Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest.\
 Chrome store publication is not verified; this is a GitHub development prerelease.
+
+**Zen Browser and Brave Browser:** [Zen's official extension guide](https://docs.zen-browser.app/user-manual/extensions) uses Mozilla Add-ons for Firefox extensions. The published Firefox package can be installed from inside Zen; Zen-specific verification is pending. [Brave's official extension guide](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) covers the Chrome Web Store; this project has no verified store listing there, so on desktop extract the GitHub ZIP above, then open `brave://extensions` → Developer mode → Load unpacked and select the folder containing manifest.json. This is not a separately Brave-tested stable store release.
+
 
 <table>
 <tr><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.md#library"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt="Developer library"></a><br><strong>One panel</strong><br>Enable only what you need.</td><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.md#category-playback"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt="Playback"></a><br><strong>Quick access</strong><br>Pin your favorite tools.</td><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.md#category-appearance"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt="Appearance"></a><br><strong>Your settings</strong><br>Keep local backups.</td></tr>
