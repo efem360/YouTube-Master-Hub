@@ -10,10 +10,12 @@
 
 **Playback · Appearance · Subscriptions · Content filters**
 
-[![Firefox 0.1.2](https://img.shields.io/badge/Firefox-0.1.2-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Firefox 0.1.2 — available](https://img.shields.io/badge/Firefox-0.1.2%20Available-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
+[![Microsoft Edge 0.1.2 — in review](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20In%20review-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)](#installation)
+[![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
 
-[**🦊 Add to Firefox**](https://addons.mozilla.org/addon/youtube-master-hub/) · [**Download for Chrome / Edge**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Features**](#modules) · [**Help**](#troubleshooting)
+[**Browser stores**](#installation) · [**Chrome development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Features**](#modules) · [**Help**](#troubleshooting)
 
 [Installation](#installation) · [Screenshots](#screenshots) · [Privacy](./PRIVACY.md) · [Developer library](#library)
 
@@ -31,9 +33,11 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 
 ## 🚀 Get started
 
-**🦊 Firefox — official store**\
-[**Install Firefox 0.1.2 from Mozilla**](https://addons.mozilla.org/addon/youtube-master-hub/) and review its permissions. No Node.js required.\
-[Official signed XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi) · Firefox 140+
+<table>
+<tr><td align="center" width="33%"><strong>🦊 Firefox Add-ons</strong><br>0.1.2 · Available<br><a href="https://addons.mozilla.org/addon/youtube-master-hub/">Install from store</a><br>Firefox 140+</td><td align="center" width="33%"><strong>🌐 Microsoft Edge Add-ons</strong><br>0.1.2 · In review<br>Install link will be added after store approval.</td><td align="center" width="33%"><strong>⭕ Opera Add-ons</strong><br>0.1.2 · In review<br>Install link will be added after store approval.</td></tr>
+</table>
+
+All three stores are distribution channels for the same project. Review status reflects the current store state; install links are not shown for unpublished packages. [Official signed Firefox XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
 **🌐 Chrome — GitHub development prerelease**\
 Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest.\
@@ -81,6 +85,18 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 [![YouTube Master Hub panel showing playback, subscription, appearance and content controls in Turkish](https://addons.mozilla.org/user-media/previews/thumbs/476/476422.jpg?modified=1796919634)](https://addons.mozilla.org/addon/youtube-master-hub/)
 
 [Panel preview on Firefox Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · In the **Features** tab, select a category to expand its settings. Use the star to pin frequently used controls.
+
+### Current promotional previews
+
+These feature previews use the extension's established interface and illustrate its controls, not a new store release. Click any image to enlarge it.
+
+<div align="center">
+  <a href="./docs/assets/Large-Promotional-1400x560.png"><img src="./docs/assets/Large-Promotional-1400x560.png" width="760" alt="YouTube Master Hub promotional overview"></a>
+</div>
+
+<table><tr><td align="center" width="50%"><a href="./docs/screenshots/05-Playback-Detail.png"><img src="./docs/screenshots/05-Playback-Detail.png" width="400" alt="Playback control feature preview"></a><p><strong>Playback controls</strong></p></td><td align="center" width="50%"><a href="./docs/screenshots/06-Settings-Detail.png"><img src="./docs/screenshots/06-Settings-Detail.png" width="400" alt="Settings and backup feature preview"></a><p><strong>Personal settings</strong></p></td></tr></table>
+
+[Compact promotional artwork](./docs/assets/Small-Promotional-440x280.png)
 
 ### Panel screenshots — dev.57 reference
 
