@@ -11,8 +11,9 @@
 **Oynatma · Görünüm · Abonelikler · İçerik filtreleri**
 
 [![Firefox 0.1.2 — yayında](https://img.shields.io/badge/Firefox-0.1.2%20Yay%C4%B1nda-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Microsoft Edge 0.1.2 — incelemede](./docs/assets/readme/edge-store-review.tr.svg)](#installation)
+[![Edge 0.1.2 — incelemede](./docs/assets/readme/edge-store-review.tr.svg)](#installation)
 [![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
+[![Chrome Dev.30 — GitHub ön sürümü](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
 [![Tarayıcı mağazaları](./docs/assets/readme/nav-stores.tr.svg)](#installation) [![Chrome geliştirici paketi](./docs/assets/readme/nav-chrome.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Özellikler](./docs/assets/readme/nav-features.tr.svg)](#modules) [![Yardım](./docs/assets/readme/nav-help.tr.svg)](#troubleshooting)
@@ -35,13 +36,6 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 <a id="installation"></a>
 
 ## 🚀 Hemen başlayın
-
-<div align="center">
-<a href="https://addons.mozilla.org/addon/youtube-master-hub/"><img src="./docs/assets/readme/browser-firefox.tr.svg" width="136" alt="Firefox 0.1.2 — yayında; mağazadan yükle"></a>
-<a href="#edge-review"><img src="./docs/assets/readme/browser-edge.tr.svg" width="136" alt="Microsoft Edge 0.1.2 — inceleme durumu"></a>
-<a href="#opera-review"><img src="./docs/assets/readme/browser-opera.tr.svg" width="136" alt="Opera 0.1.2 — inceleme durumu"></a>
-<a href="https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30"><img src="./docs/assets/readme/browser-chrome.tr.svg" width="136" alt="Chrome Dev.30 — GitHub geliştirme ön sürümü"></a>
-</div>
 
 | Tarayıcı | Kurulum ve yayın durumu |
 |---|---|
@@ -234,9 +228,9 @@ YouTube Master Hub'ın gelişimine katkı sunan, sorun bildiren ve daha iyi bir 
 
 Özgün proje kodu: [GNU General Public License v3.0 — GPL-3.0-only](./LICENSE).
 
-Üçüncü taraf kaynakları kendi lisans ve telif bildirimlerini, önceki sürümler ise önceden verilmiş hakları korur. Kaynak kökeni ve görsel haklarıyla ilgili açık maddeler ayrıca belgelenmiştir. YouTube ve Google ile resmî bir bağlantı iddia edilmez.
+Üçüncü taraf kaynakları kendi lisans ve telif bildirimlerini, önceki sürümler ise önceden verilmiş hakları korur. Marka, logo ve görsel hakları yazılım lisansından ayrıdır. YouTube ve Google ile resmî bir bağlantı iddia edilmez.
 
-[Lisans kapsamı](./docs/LICENSING.tr.md) · [Third-party notices](./THIRD-PARTY-NOTICES.md) · [Kaynak denetimi](./docs/UNRESOLVED-SOURCES.tr.md)
+[Lisans kapsamı](./docs/LICENSING.tr.md) · [Third-party notices](./THIRD-PARTY-NOTICES.md)
 
 ---
 

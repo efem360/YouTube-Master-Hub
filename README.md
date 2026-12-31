@@ -11,8 +11,9 @@
 **Playback · Appearance · Subscriptions · Content filters**
 
 [![Firefox 0.1.2 — available](https://img.shields.io/badge/Firefox-0.1.2%20Available-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Microsoft Edge 0.1.2 — in review](./docs/assets/readme/edge-store-review.en.svg)](#installation)
+[![Edge 0.1.2 — in review](./docs/assets/readme/edge-store-review.en.svg)](#installation)
 [![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
+[![Chrome Dev.30 — GitHub prerelease](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
 [![Browser stores](./docs/assets/readme/nav-stores.en.svg)](#installation) [![Chrome developer package](./docs/assets/readme/nav-chrome.en.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Features](./docs/assets/readme/nav-features.en.svg)](#modules) [![Help](./docs/assets/readme/nav-help.en.svg)](#troubleshooting)
@@ -35,13 +36,6 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 <a id="installation"></a>
 
 ## 🚀 Get started
-
-<div align="center">
-<a href="https://addons.mozilla.org/addon/youtube-master-hub/"><img src="./docs/assets/readme/browser-firefox.en.svg" width="136" alt="Firefox 0.1.2 — available; install from store"></a>
-<a href="#edge-review"><img src="./docs/assets/readme/browser-edge.en.svg" width="136" alt="Microsoft Edge 0.1.2 — review status"></a>
-<a href="#opera-review"><img src="./docs/assets/readme/browser-opera.en.svg" width="136" alt="Opera 0.1.2 — review status"></a>
-<a href="https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30"><img src="./docs/assets/readme/browser-chrome.en.svg" width="136" alt="Chrome Dev.30 — GitHub development prerelease"></a>
-</div>
 
 | Browser | Installation and release status |
 |---|---|
@@ -234,9 +228,9 @@ Thank you to everyone who contributes ideas, reports defects and helps make YouT
 
 Original project code: [GNU General Public License v3.0 — GPL-3.0-only](./LICENSE).
 
-Third-party material retains its respective license and copyright notices, and previously granted rights remain intact. Outstanding source provenance and artwork rights are documented separately. No official affiliation with YouTube or Google is claimed.
+Third-party material retains its respective license and copyright notices, and previously granted rights remain intact. Trademark, logo and artwork rights are distinct from software licensing. No official affiliation with YouTube or Google is claimed.
 
-[License scope](./docs/LICENSING.md) · [Third-party notices](./THIRD-PARTY-NOTICES.md) · [Provenance review](./docs/UNRESOLVED-SOURCES.md)
+[License scope](./docs/LICENSING.md) · [Third-party notices](./THIRD-PARTY-NOTICES.md)
 
 ---
 
