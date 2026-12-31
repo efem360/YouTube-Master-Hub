@@ -103,7 +103,6 @@ The catalog groups the 40 module files in the repository by function. File prese
 | Release gates | [docs/RELEASE.md](../docs/RELEASE.md) |
 | Advanced panel audit | [docs/ADVANCED-PANEL-AUDIT.md](../docs/ADVANCED-PANEL-AUDIT.md) |
 | Licensing | [docs/LICENSING.md](../docs/LICENSING.md) |
-| Unresolved sources | [docs/UNRESOLVED-SOURCES.md](../docs/UNRESOLVED-SOURCES.md) |
 | Source locations | [docs/SOURCES.md](../docs/SOURCES.md) |
 | Standalone scripts | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
 | Source lookup guide | [docs/SOURCES.md](../docs/SOURCES.md) |

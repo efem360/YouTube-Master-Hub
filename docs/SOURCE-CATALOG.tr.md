@@ -103,7 +103,6 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | Yayın kriterleri | [docs/RELEASE.tr.md](../docs/RELEASE.tr.md) |
 | Gelişmiş panel denetimi | [docs/ADVANCED-PANEL-AUDIT.tr.md](../docs/ADVANCED-PANEL-AUDIT.tr.md) |
 | Lisans kapsamı | [docs/LICENSING.tr.md](../docs/LICENSING.tr.md) |
-| Açık kaynak kökeni kayıtları | [docs/UNRESOLVED-SOURCES.tr.md](../docs/UNRESOLVED-SOURCES.tr.md) |
 | Kaynakların konumu | [docs/SOURCES.tr.md](../docs/SOURCES.tr.md) |
 | Bağımsız betikler | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
 | Kaynak arama rehberi | [docs/SOURCES.tr.md](../docs/SOURCES.tr.md) |
