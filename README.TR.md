@@ -238,6 +238,6 @@ YouTube Master Hub'ın gelişimine katkı sunan, sorun bildiren ve daha iyi bir 
 
 **Geliştirici ve bakım sorumlusu — [Kemal Kalender · efem360](https://github.com/efem360)**
 
-[GitHub](https://github.com/efem360) · [YouTube Master Hub](https://github.com/efem360/YouTube-Master-Hub)
+[Resmî portföy](https://efem360.github.io/tr/) · [GitHub](https://github.com/efem360) · [YouTube Master Hub](https://github.com/efem360/YouTube-Master-Hub)
 
 </div>
