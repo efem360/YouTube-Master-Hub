@@ -71,7 +71,7 @@ jobs:
           retention-days: 14
   firefox:
     needs: packages
-    if: github.event_name == 'release' && github.event.release.prerelease == false && github.event.release.draft == false && github.run_attempt == 1 && vars.STORE_AUTO_PUBLISH == 'true'
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.event_name == 'release' && github.event.action == 'published' && github.event.sender.login == 'efem360' && github.event.release.author.login == 'efem360' && github.actor == 'efem360' && github.event.release.prerelease == false && github.event.release.draft == false && github.ref_type == 'tag' && github.ref_protected == true && github.run_attempt == 1 && vars.STORE_AUTO_PUBLISH == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: firefox-store
@@ -121,7 +121,7 @@ jobs:
           echo 'AMO submission command completed; public listing still requires independent verification.'
   edge:
     needs: packages
-    if: github.event_name == 'release' && github.event.release.prerelease == false && github.event.release.draft == false && github.run_attempt == 1 && vars.STORE_AUTO_PUBLISH == 'true'
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.event_name == 'release' && github.event.action == 'published' && github.event.sender.login == 'efem360' && github.event.release.author.login == 'efem360' && github.actor == 'efem360' && github.event.release.prerelease == false && github.event.release.draft == false && github.ref_type == 'tag' && github.ref_protected == true && github.run_attempt == 1 && vars.STORE_AUTO_PUBLISH == 'true' && vars.EDGE_AUTO_PUBLISH == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: edge-store
@@ -158,6 +158,15 @@ jobs:
           git archive --format=zip --output="$RUNNER_TEMP/source.zip" HEAD
           cmp store-artifacts/source.zip "$RUNNER_TEMP/source.zip"
           node scripts/store-release.mjs gate
+      - name: Require separately checked Edge distribution (no Chrome fallback)
+        run: |
+          test -f store-artifacts/edge.zip
+          grep -Eq '^[a-f0-9]{64}  edge\.zip$' store-artifacts/SHA256SUMS
+          (cd store-artifacts && sha256sum -c SHA256SUMS)
+          npm run build:edge
+          mkdir -p "$RUNNER_TEMP/package-edge"
+          unzip -q store-artifacts/edge.zip -d "$RUNNER_TEMP/package-edge"
+          diff -qr dist/edge "$RUNNER_TEMP/package-edge"
       - name: Check freshly reviewed Edge dashboard state without credentials
         env:
           EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
