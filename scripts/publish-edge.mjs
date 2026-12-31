@@ -55,7 +55,7 @@ export async function publishEdge({product,client,key,zip,notes,candidateVersion
   return {upload,publish};
 }
 function readApprovedEdgeState(env) {
-  const candidateVersion=JSON.parse(readFileSync("dist/chrome/manifest.json","utf8")).version;
+  const candidateVersion=JSON.parse(readFileSync("dist/edge/manifest.json","utf8")).version;
   let state;
   try {state=JSON.parse(env.EDGE_APPROVED_STATE||"");}catch {throw Error("Edge dashboard state approval missing or malformed.");}
   return {product:env.EDGE_PRODUCT_ID,candidateVersion,releaseTag:env.STORE_APPROVED_TAG,releaseSha:env.STORE_APPROVED_SHA,state};
@@ -67,7 +67,7 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
     const approved=readApprovedEdgeState(process.env);
     assertEdgeUpdate(approved);
     if(process.argv[2]==="preflight")console.log("Edge fresh dashboard approval and increasing version verified: true.");
-    else if(process.argv[2]==="publish")await publishEdge({...approved,client:process.env.EDGE_CLIENT_ID,key:process.env.EDGE_API_KEY,zip:readFileSync("store-artifacts/chrome.zip"),notes:"Verified stable YouTube Master Hub "+approved.releaseTag+"; source "+approved.releaseSha});
+    else if(process.argv[2]==="publish")await publishEdge({...approved,client:process.env.EDGE_CLIENT_ID,key:process.env.EDGE_API_KEY,zip:readFileSync("store-artifacts/edge.zip"),notes:"Verified stable YouTube Master Hub "+approved.releaseTag+"; source "+approved.releaseSha});
     else throw Error("Edge publisher command rejected.");
   }catch(error){console.error(error.message);process.exitCode=1;}
 }
