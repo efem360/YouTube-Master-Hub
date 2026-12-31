@@ -1,8 +1,13 @@
 # YouTube Master Hub — Privacy Policy
 
+<a href="./README.md"><img src="./docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Changelog](./CHANGELOG.md) · [Security](./SECURITY.md) · [Türkçe](./PRIVACY.tr.md)
+
+
 **Effective date:** 10 December 2026
 
-YouTube Master Hub is a browser extension maintained by the project owner at [efem360/YouTube-Master-Hub](https://github.com/efem360/YouTube-Master-Hub). This policy describes data handled by the extension.
+I maintain YouTube Master Hub, a browser extension, at [efem360/YouTube-Master-Hub](https://github.com/efem360/YouTube-Master-Hub). This policy describes data handled by the extension.
 
 ## 1. Data stored locally
 
@@ -56,9 +61,9 @@ This statement concerns services operated by the project. YouTube and the third-
 
 ## 5. Retention and third-party processing
 
-The extension keeps settings, generated identifiers and caches in local browser storage. The project owner does not receive a copy of this local data.
+The extension keeps settings, generated identifiers and caches in local browser storage. The project does not receive a copy of this local data.
 
-Data sent to Return YouTube Dislike, SponsorBlock or DeArrow is processed by those independent services. Their retention periods, server logs and further uses are controlled by their respective operators; the project owner cannot set or verify those practices. Review the providers' current privacy information before using their network-dependent features.
+Data sent to Return YouTube Dislike, SponsorBlock or DeArrow is processed by those independent services. Their retention periods, server logs and further uses are controlled by their respective operators; the project cannot set or verify those practices. Review the providers' current privacy information before using their network-dependent features.
 
 ## 6. Changes and contact
 

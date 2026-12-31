@@ -1,5 +1,10 @@
 # Architecture and Project Structure
 
+<a href="../README.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](ARCHITECTURE.tr.md)
+
+
 **Dev.35 DeArrow thumbnail queue:** independent three-request native image work per content-module instance, user request then visible-at-enqueue priority and FIFO within tiers; current-owner checks and abort remove waiting work. Already dispatched work holds its slot to reply/timeout. No cross-tab limit is claimed. Existing decoded cache and branding queue remain independent. [Development evidence](DEVELOPMENT.md). Dev.36 bounds each image decode wait to 10 seconds; load/abort/cached completion cancels the deadline, and an absent terminal event enters the existing retry/native-cover path (controlled event test, not new native-browser verification). Dev.37 observes direct child-list changes on the app ancestor chain; no second subtree or polling. Existing scope moves and detached cards restore (controlled event fixture). Dev.38 shares in-flight random-cover segment reads for the existing video/duration key; retired replies cannot update the current cache. Dev.40 requeues a card without an owned cover when valid late duration text arrives for random fallback; no new observer.
 
 Dev.39 Hide Masthead preserves its existing CSS through direct document/html/head lifecycle observation. Owned copies are removed; unrelated same-ID styles are retained. Controlled tests only.
@@ -21,7 +26,6 @@ YouTube Master Hub combines independent YouTube UI features in a small, modular 
 ├── .github/workflows/       # CI and browser builds
 ├── docs/                    # Architecture, development, modules, roadmap and release records
 ├── scripts/                 # Checks and build scripts
-├── sources/                 # 28 original JavaScript reference files and catalogs
 ├── src/
 │   ├── content/             # YouTube page integration and control panel
 │   ├── modules/             # Independent feature modules
@@ -71,7 +75,7 @@ Manifest permissions must be justified by feature requirements. Avoid broad host
 
 ## Source archive and executable implementation
 
-The `sources/` directory is a reference archive; the extension does not load those userscripts directly. Executable code comes from `src/` and the build output. Porting means reimplementing the source behavior in independent extension modules and documenting any differences.
+Standalone userscripts are maintained in the separate [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) repository. The extension does not load those scripts directly; executable code comes from `src/` and the build output. Porting means reimplementing the source behavior in independent extension modules and documenting any differences.
 
 ## dev.15 panel and source modules
 

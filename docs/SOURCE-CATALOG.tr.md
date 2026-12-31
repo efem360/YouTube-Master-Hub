@@ -1,8 +1,13 @@
 # Kaynak kodu kataloğu ve geliştirici kitaplığı
 
+<a href="../README.TR.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](../README.TR.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](SOURCE-CATALOG.md)
+
+
 [Kullanıcı rehberi](../README.TR.md) · [English](SOURCE-CATALOG.md)
 
-Bu belge, README’deki teknik kaynak kataloğunu ve geliştirici başvuru bilgilerini eksiksiz korur. Dosyanın varlığı, mağaza sürümünde etkin olduğu veya canlı kabulünün tamamlandığı anlamına gelmez.
+Bu katalog projenin teknik kaynak ve geliştirici başvuru kılavuzudur. Özellik etkinliği ve canlı doğrulama [kabul matrisinde](ACCEPTANCE.tr.md) ayrıca izlenir.
 
 <a id="catalog"></a>
 
@@ -97,12 +102,8 @@ Aşağıdaki katalog depodaki 41 modül dosyasını işlevlerine göre gruplar. 
 | Geliştirme ve test | [docs/DEVELOPMENT.tr.md](../docs/DEVELOPMENT.tr.md) |
 | Yol haritası | [docs/ROADMAP.tr.md](../docs/ROADMAP.tr.md) |
 | Yayın kriterleri | [docs/RELEASE.tr.md](../docs/RELEASE.tr.md) |
-| Gelişmiş panel denetimi | [docs/ADVANCED-PANEL-AUDIT.tr.md](../docs/ADVANCED-PANEL-AUDIT.tr.md) |
 | Lisans kapsamı | [docs/LICENSING.tr.md](../docs/LICENSING.tr.md) |
-| Açık kaynak kökeni kayıtları | [docs/UNRESOLVED-SOURCES.tr.md](../docs/UNRESOLVED-SOURCES.tr.md) |
-| Kaynakların konumu | [docs/SOURCES.tr.md](../docs/SOURCES.tr.md) |
 | Bağımsız betikler | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
-| Kaynak arama rehberi | [docs/SOURCES.tr.md](../docs/SOURCES.tr.md) |
 | Gizlilik | [PRIVACY.tr.md](../PRIVACY.tr.md) |
 | Sürüm geçmişi | [CHANGELOG.tr.md](../CHANGELOG.tr.md) |
 | Panel arayüzü | [`src/content/panel.js`](../src/content/panel.js) |
@@ -128,7 +129,6 @@ Aşağıdaki katalog depodaki 41 modül dosyasını işlevlerine göre gruplar. 
 
 ### Çalışan eklenti ve bağımsız kaynakların ayrımı
 
-Bu depoda yalnızca YouTube Master Hub'ın çalışma kodu ve geliştirme/doğrulama dosyaları tutulur. Bağımsız Tampermonkey betikleri bu depoda bulunmaz ve eklenti tarafından yüklenmez. Kaynak aramak veya özgün betikleri incelemek için [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunu kullanın. Ayrıntı: [Kaynakların konumu](../docs/SOURCES.tr.md). `experiments/` deneysel çalışmaları içerir; üretim özelliği olarak değerlendirilmemelidir.
 
 ## Mimari ve proje yapısı
 
@@ -189,11 +189,11 @@ Her yayınlanan paketi kesin kaynak koduna ve test kanıtına bağlarız. Otomat
 
 | Doğrulama katmanı | Kapsam | Kanıt |
 |---|---|---|
-| **Otomatik regresyon** | Manifest, modül davranışı, ayar yönetimi, temizleme, Chrome ve Firefox derlemeleri | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) |
+| **Otomatik regresyon** | Manifest, modül davranışı, ayar yönetimi, temizleme, Chrome ve Firefox derlemeleri | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716); [Dev.41 CI — 628/628](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869) |
 | **Gerçek Chrome yaşam döngüsü** | Önceki paketler, temiz kurulum, elle geliştirme sürümü değiştirme, araç çubuğu, tercihler ve klavye | [Gerçek Chrome kabulü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) |
 | **Gerçek Firefox yaşam döngüsü** | Geçici değiştirme, temiz profil, ayarlar ve özgün görünümü geri yükleme | [Kabul kayıtları](../docs/ACCEPTANCE.tr.md) |
 | **BrowserStack bulut uyumluluğu** | Belirli işletim sistemi, tarayıcı, eklenti sürümü ve gerçek işlevsel kontroller | **İşlevsel doğrulama bekliyor** |
-| **Canlı YouTube kabulü** | Oynatma, oturum gerektiren özellikler, gerçek servis ve eş koşullu performans | [35 açık senaryo](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
+| **Canlı YouTube kabulü** | Oynatma, oturum gerektiren özellikler, gerçek servis ve eş koşullu performans | [37 açık kabul koşulu](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
 
 ### BrowserStack ile planlanan testler
 
@@ -219,8 +219,6 @@ BrowserStack sonuçları henüz işlevsel olarak doğrulanmadı. Açık kaynak p
 | [Yol haritası](../docs/ROADMAP.tr.md) | Açık işler ve öncelikler |
 | [Yayın](../docs/RELEASE.tr.md) | Yayın kriterleri |
 | [Değişiklik kaydı](../CHANGELOG.tr.md) | Sürüm geçmişi |
-| [Kaynakların konumu](../docs/SOURCES.tr.md) | Bağımsız betiklerin bulunduğu depo |
-| [Özellik taşıma süreci](../docs/FEATURE-WORKFLOW.tr.md) | Özellik geliştirme ve geçiş |
 
 
 ## Projenin amacı ve yaklaşımı
@@ -252,3 +250,29 @@ Bu proje YouTube Premium aboneliği sağlamaz, ücretli özelliklerin kilidini a
 Mağazadaki sürüm ve GitHub geliştirme sürümü aynı olmak zorunda değildir. Mağazanın güncel sürüm ve uyumluluk bilgisini kendi sayfasından kontrol edin.
 
 [Ana kaynak ZIP](https://github.com/efem360/YouTube-Master-Hub/archive/refs/heads/main.zip) · GPL-3.0 kapsamı için [lisans](../LICENSE).
+
+
+<a id="standalone-sources"></a>
+
+## Bağımsız kaynakların konumu
+
+YouTube Master Hub deposu yalnızca eklentinin çalışması için gereken WebExtension kodunu ve geliştirme/doğrulama dosyalarını içerir. Bağımsız Tampermonkey betikleri bu depoda saklanmaz.
+
+**Kaynakların temin edileceği yer:**
+
+[efem360 / Tampermonkey-Scripts — YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube)
+
+Bu konumda her bağımsız betik kendi proje klasöründe tutulur. YouTube Master Hub içinde bir özelliği araştırırken ilgili betiği bu depodan bulun; sürüm, metadata, izinler, ağ erişimi, depolama anahtarları ve lisans bildirimlerini ayrıca inceleyin.
+
+### Çalışma zamanı sınırı
+
+- Master Hub'ın çalıştırdığı kod `src/` altındadır.
+- Chrome ve Firefox manifestleri, çalıştırılacak modülleri açıkça listeler.
+- Harici Tampermonkey betikleri Master Hub tarafından uzaktan yüklenmez veya otomatik çalıştırılmaz.
+- Bir betiğin kaynak deposunda bulunması, onun Master Hub ile uyumlu veya güvenli olduğu anlamına gelmez.
+- WebExtension'a aktarım gerekiyorsa davranışlar incelenerek `src/modules/` altında ayrı bir modül olarak uygulanır; ham UserScript bu depoya kopyalanmaz.
+
+Bu ayrım, Master Hub deposunu çalışma kodu odaklı tutar ve bağımsız betiklerin tek bir kaynak deposundan bulunmasını sağlar.
+
+
+[Gelişmiş panel kaynak geçmişi](MODULES.tr.md#advanced-panel-source-history) · [Özellik geliştirme akışı](DEVELOPMENT.tr.md#feature-workflow)

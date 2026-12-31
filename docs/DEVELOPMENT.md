@@ -1,5 +1,7 @@
 # Development, Testing and CI
 
+<a href="../README.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
 **Current dev.41 development candidate:** three reviewed changes were combined on the dev.40 development branch. [#113](https://github.com/efem360/YouTube-Master-Hub/issues/113) scopes Legacy YouTube Interface small-player CSS, delayed resize/alignment and main-world helper to a current visible Watch player, rejecting retained/hidden/zero-sized players on Shorts; 10 failing baseline cases and one preserved case now all pass (11/11). This is a controlled layout leak, not proof of the reported Shorts first-frame freeze cause. [#114](https://github.com/efem360/YouTube-Master-Hub/issues/114) serializes per-tab background icon writes, rejects obsolete visibility/storage/removed-tab responses, preserves branded passive default for unknown documents and existing current-error single-size fallback; baseline 1/11 → 11/11. Actual toolbar appearance remains unverified for this version. The requested optional Comment Channel Names feature from [PR #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) is incorporated by scoped six-path source diff plus the reviewed lifecycle correction. It uses public same-origin YouTube channel metadata without credentials, not legal-name inference, keeps the handle on failed lookup, restores only still-owned text on recycle/disable, and remains off by default. Four isolated lifecycle cases failed before correction and pass after; the original feature PR remains separate and open. Total 26/26 targeted combined regressions, 587/587 automated tests, source checks and both builds passed. SponsorBlock, DeArrow and current stored preferences remain unchanged. No actual user account, media playback, external service or new actual browser test was used. Hosted CI and actual native installation remain separate. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) all 35, [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and the actual missing-icon field check [#112](https://github.com/efem360/YouTube-Master-Hub/issues/112) remain open.
 
 **Dev.40 development record ([#112](https://github.com/efem360/YouTube-Master-Hub/issues/112)):** the user reported most thumbnail cards have no DeArrow icon in both Chrome and Firefox (version, surface and fallback setting unconfirmed). In a controlled 12-card fixture with default random fallback, successful empty branding and eligible native images, only two initial durations were ready; ten later duration-text updates produced no new icons (2/12). The existing observer now reschedules the owning card when valid native duration text arrives for random fallback with no owned cover. Same fixture reaches 12/12 controls, one per card, at the expected 30-second timestamp. Original fallback, disabled thumbnails, unrelated/invalid text, existing cover and accepted community thumbnail behavior remain unchanged. A title-only card gaining a cover retains its existing button and explicit original-view choice. Four focused cases (three baseline failures, one preserved success), 561/561 automated tests, source check and both builds passed. No new observer, network permission, endpoint or other module change; SponsorBlock unchanged. This is a controlled cause of missing icons, not confirmation of the user's exact live conditions or proof of #61 resolution. [Dev.40 hosted CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52804443703) passed; native installation remains separate. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) all 35 and [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) remain open.
@@ -30,7 +32,14 @@
 
 **Post-release status, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla Firefox 0.1.2 (version record 6950611) is public: [official listing](https://addons.mozilla.org/addon/youtube-master-hub/), [public API](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) and the verified [signed XPI download](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi). #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and all 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) remain open (0/35 checked).
 
-**Previous verification record, 29 December 2026:** the frozen integrated local 0.1.2-dev.29 passed 514/514 automated tests and both browser builds. Firefox 162.0.2 temporary replacement from dev.28 and fresh-profile installation passed, preserving the extension ID, saved preferences, pinned module and physical keyboard controls. At that recorded checkpoint, full native Chrome installation acceptance and 34 of 35 live YouTube items remained open. The current live checklist now has 35 open items. See the [acceptance matrix](ACCEPTANCE.md) and [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+[Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](DEVELOPMENT.tr.md)
+
+
+**Current releases:** Firefox 0.1.2 is public; Edge and Opera are under store review. [Dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) is a separate development candidate (628/628 tests, both builds). See the [release guide](RELEASE.md) and [acceptance matrix](ACCEPTANCE.md).
+
+**Historical release checkpoint, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla received numeric 0.1.2, version record 6950611; at this checkpoint it was awaiting review and the [public Firefox listing](https://addons.mozilla.org/addon/youtube-master-hub/) still showed 0.1.1. #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and the 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) were outstanding at that checkpoint (0/35 checked).
+
+**Previous verification record, 29 December 2026:** the frozen integrated local 0.1.2-dev.29 passed 514/514 automated tests and both browser builds. Firefox 162.0.2 temporary replacement from dev.28 and fresh-profile installation passed, preserving the extension ID, saved preferences, pinned module and physical keyboard controls. At that recorded checkpoint, full native Chrome installation acceptance and 34 of 35 live YouTube items remained open. At the next historical checkpoint, the live checklist had 35 unchecked items. See the [acceptance matrix](ACCEPTANCE.md) and [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
 
 Reproduce the original defect in a controlled fixture first; after the correction, rerun the same repro, affected normal behavior and teardown/restoration, then build both packages. Run `npm run check`, `npm test`, `npm run build:chrome`, `npm run build:firefox`. Actual installation and live YouTube checks are separate gates; missing targets are recorded as B. Keep the [acceptance matrix](ACCEPTANCE.md) and #29 synchronized.
 
@@ -38,7 +47,7 @@ Reproduce the original defect in a controlled fixture first; after the correctio
 
 ## Repository workflow
 
-`main` is the only working branch. Routine changes are committed directly to `main`; do not create feature/fix branches or pull requests unless a technical constraint or an explicit user request requires one. Update only the existing document affected by a change. Do not create a new Markdown file unless no existing document can hold genuinely independent reference material. A standalone Tampermonkey script is optional and is produced only when explicitly requested or required by the feature scope.
+`main` is the integration branch. Prepare focused changes on short-lived development branches and verify them through pull requests. Merge after review and successful required checks; development PRs do not authorize stable releases or store submissions. Update only the existing document affected by a change. Do not create a new Markdown file unless no existing document can hold genuinely independent reference material. A standalone Tampermonkey script is optional and is produced only when planned as a separate deliverable or required by the feature scope.
 
 ## Requirements
 
@@ -56,7 +65,7 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Do not claim a command succeeded unless its output or CI result confirms it. Build output is written to ignored `dist/chrome/` and `dist/firefox/` directories.
+Record a successful command only when its output or CI result is available. Build output is written to ignored `dist/chrome/` and `dist/firefox/` directories.
 
 ## Extension context lifecycle
 
@@ -71,7 +80,7 @@ Import-difference indicators are separate from release-specific new-feature badg
 ## Source migration workflow
 
 1. Read the complete source file and its source-catalog entry.
-2. Record version, provenance, match patterns, grants, connect hosts, storage keys, update URLs and external dependencies. The owner states that archived license headers are fictitious and are not migration gates; external code and network behavior still require technical/security review.
+2. Record version, provenance, match patterns, grants, connect hosts, storage keys, update URLs and external dependencies. Preserve verified source provenance, original license and attribution notices; follow third-party terms where they apply. Review external code and network behavior before integration.
 3. Extract every user-visible behavior, setting, sub-feature and control. One JS file can contain multiple independent functions.
 4. Identify supported YouTube page types and SPA transitions.
 5. Justify permissions and network access; do not request unnecessary access.
@@ -115,9 +124,9 @@ Import-difference indicators are separate from release-specific new-feature badg
 - Turning Subscription Settings off disables dependent modules.
 - An incomplete DOM scan never prunes existing records.
 
-## dev.16 owner acceptance record
+## dev.16 historical manual acceptance record
 
-The project owner tested dev.16 and reported no panel opening/closing or visual-use defects. Under the owner's explicit acceptance rule, newly added behavior without negative feedback is recorded as working in that test. The browser and browser version were not specified, so Chrome/Firefox acceptance is not inferred.
+The recorded dev.16 manual test found no panel opening/closing or visual-use defects in the tested conditions. Absence of feedback is not a pass for untested scenarios. Browser and version were not recorded, so full Chrome/Firefox acceptance remains separate.
 
 ## dev.17 verification plan
 

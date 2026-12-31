@@ -1,5 +1,10 @@
 # Mimari ve Proje Yapısı
 
+<a href="../README.TR.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](../README.TR.md) · [Belgeler](../docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](ARCHITECTURE.md)
+
+
 **Dev.35 DeArrow küçük resim kuyruğu:** içerik modülü örneği başına bağımsız üç doğal görsel isteği; kullanıcı seçimi, sonra kuyruğa alınırken görünür kart önceliği, aynı öncelikte geliş sırası; güncel sahiplik kontrolü ve abort bekleyen işi kaldırır. Gönderilmiş iş yanıt/zaman aşımına kadar slot tutar. Sekmeler arası sınır iddia edilmez. Mevcut decoded cache ve branding kuyruğu bağımsızdır. [Geliştirme kanıtı](DEVELOPMENT.tr.md). Dev.36 görsel çözülme süresi 10 saniye ile sınırlıdır; yükleme/iptal/hazır önbellek süreyi temizler, olay gelmezse mevcut yeniden deneme/özgün kapak akışına döner (kontrollü olay testi, gerçek tarayıcı değil). Dev.37 uygulama kökü ebeveyn zincirinde doğrudan childList değişimini izler, ikinci alt ağaç gözlemcisi veya polling yok; mevcut kapsam taşınır ve ayrılmış kartlar geri alınır (kontrollü olay testi). Dev.38 rastgele kapak için aynı mevcut video/süre anahtarındaki segment okumalarını beklerken tekilleştirir; ayrılmış sorgu yanıtı güncel önbelleği değiştirmez. Dev.40 rastgele kapak için geçerli geç süre metni oluşan ve henüz kapağı sahiplenilmemiş kartı mevcut tarama kuyruğuna alır; yeni gözlemci eklenmez.
 
 Dev.39 Üst Barı Gizle mevcut CSS kurallarını değiştirmeden stilini doğrudan document/html/head yaşam döngüsünde korur. Sahip olunan kopyalar temizlenir; yabancı aynı kimlikli stil korunur. Kontrollü testtir.
@@ -169,3 +174,8 @@ Başarılı DeArrow önerisi veya oyu, ilgili videonun önbelleğiyle birlikte b
 Yan yorum sütunu ve izleme alanı görünürlüğü, ayarı yalnız depolama yazımı başarılı olduğunda uygular; daha yeni ayar okuması gecikmiş işlemin sonucuna önceliklidir. Başlangıç sırasında durdurma eski işlemi geçersiz kılar; taşınmış yorumlar geri alınırken kopmuş eski öğe değil güncel doğal yorum öğesi kullanılır. Bu yerel yaşam döngüsü korumasıdır; eşzamanlı sekmeler arasında atomik işlem garantisi değildir.
 
 Tanılama sekmeler arası yoklaması başka bir yoklamayla değiştirilir veya temizlenirse sekme sayısını ve gecikmeyi bilinmiyor olarak raporlar. Ölçüm depolamaya yazılmadan hemen önce başlar ve sekmedeki ayar eşitlemesi tamamlandığında biter; yalnız olay alım gecikmesi ya da CPU yüzdesi değildir.
+
+
+## Redux modülerleştirme geçmişi
+
+Dev.54–56 sınıflandırması 76 ayarı kapsadı: 8 eski anasayfa düzeni, 7 bağımlı parametre, 61 bağımsız özellik adayı. Bu tarihsel çalışmada 10 seçenek/özellik ayrıştırıldı; logo ve favikon aynı `youtube-logo-style` kartında birleştirildi. Dil ve küçük kenar önerilenler mevcut bağımsız modüller olarak korundu. Eski ayarların idempotent migration ile korunması, modüllerin bağımsız `init`/`cleanup` yaşam döngüsü ve SPA sırasında doğal DOM/CSS'in geri yüklenmesi mimari gerekliliklerdir. Tam 76 satırlık tarihsel sınıflandırma ve sonraki düzeltmeler [Dev.54–56 kayıtlarında](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/DEV54-REDUX-MODULARIZATION.md) yer alır; güncel uygulama [modül envanterinde](MODULES.tr.md) açıklanır.

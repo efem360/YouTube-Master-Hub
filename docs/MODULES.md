@@ -1,5 +1,7 @@
 # Feature Inventory and Implementation Status
 
+<a href="../README.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
 **Current dev.41 development candidate:** three reviewed changes were combined on the dev.40 development branch. [#113](https://github.com/efem360/YouTube-Master-Hub/issues/113) scopes Legacy YouTube Interface small-player CSS, delayed resize/alignment and main-world helper to a current visible Watch player, rejecting retained/hidden/zero-sized players on Shorts; 10 failing baseline cases and one preserved case now all pass (11/11). This is a controlled layout leak, not proof of the reported Shorts first-frame freeze cause. [#114](https://github.com/efem360/YouTube-Master-Hub/issues/114) serializes per-tab background icon writes, rejects obsolete visibility/storage/removed-tab responses, preserves branded passive default for unknown documents and existing current-error single-size fallback; baseline 1/11 → 11/11. Actual toolbar appearance remains unverified for this version. The requested optional Comment Channel Names feature from [PR #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) is incorporated by scoped six-path source diff plus the reviewed lifecycle correction. It uses public same-origin YouTube channel metadata without credentials, not legal-name inference, keeps the handle on failed lookup, restores only still-owned text on recycle/disable, and remains off by default. Four isolated lifecycle cases failed before correction and pass after; the original feature PR remains separate and open. Total 26/26 targeted combined regressions, 587/587 automated tests, source checks and both builds passed. SponsorBlock, DeArrow and current stored preferences remain unchanged. No actual user account, media playback, external service or new actual browser test was used. Hosted CI and actual native installation remain separate. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) all 35, [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and the actual missing-icon field check [#112](https://github.com/efem360/YouTube-Master-Hub/issues/112) remain open.
 
 **Dev.40 development record ([#112](https://github.com/efem360/YouTube-Master-Hub/issues/112)):** the user reported most thumbnail cards have no DeArrow icon in both Chrome and Firefox (version, surface and fallback setting unconfirmed). In a controlled 12-card fixture with default random fallback, successful empty branding and eligible native images, only two initial durations were ready; ten later duration-text updates produced no new icons (2/12). The existing observer now reschedules the owning card when valid native duration text arrives for random fallback with no owned cover. Same fixture reaches 12/12 controls, one per card, at the expected 30-second timestamp. Original fallback, disabled thumbnails, unrelated/invalid text, existing cover and accepted community thumbnail behavior remain unchanged. A title-only card gaining a cover retains its existing button and explicit original-view choice. Four focused cases (three baseline failures, one preserved success), 561/561 automated tests, source check and both builds passed. No new observer, network permission, endpoint or other module change; SponsorBlock unchanged. This is a controlled cause of missing icons, not confirmation of the user's exact live conditions or proof of #61 resolution. [Dev.40 hosted CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52804443703) passed; native installation remains separate. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) all 35 and [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) remain open.
@@ -30,9 +32,16 @@
 
 **Post-release status, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla Firefox 0.1.2 (version record 6950611) is public: [official listing](https://addons.mozilla.org/addon/youtube-master-hub/), [public API](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) and the verified [signed XPI download](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi). #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and all 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) remain open (0/35 checked).
 
-**Previous verification record, 29 December 2026:** the frozen integrated local 0.1.2-dev.29 passed 514/514 automated tests and both browser builds. Firefox 162.0.2 temporary replacement from dev.28 and fresh-profile installation passed, preserving the extension ID, saved preferences, pinned module and physical keyboard controls. At that recorded checkpoint, full native Chrome installation acceptance and 34 of 35 live YouTube items remained open. The current live checklist now has 35 open items. See the [acceptance matrix](ACCEPTANCE.md) and [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+[Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](MODULES.tr.md)
 
-The 35 open module-level live checks and defect records are maintained in the [acceptance matrix](ACCEPTANCE.md). Earlier records below are historical evidence; live acceptance remains separate.
+
+**Current releases:** Firefox 0.1.2 is public; Edge and Opera are under store review. [Dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) is a separate development candidate (628/628 tests, both builds). See the [release guide](RELEASE.md) and [acceptance matrix](ACCEPTANCE.md).
+
+**Historical release checkpoint, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla received numeric 0.1.2, version record 6950611; at this checkpoint it was awaiting review and the [public Firefox listing](https://addons.mozilla.org/addon/youtube-master-hub/) still showed 0.1.1. #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and the 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) were outstanding at that checkpoint (0/35 checked).
+
+**Previous verification record, 29 December 2026:** the frozen integrated local 0.1.2-dev.29 passed 514/514 automated tests and both browser builds. Firefox 162.0.2 temporary replacement from dev.28 and fresh-profile installation passed, preserving the extension ID, saved preferences, pinned module and physical keyboard controls. At that recorded checkpoint, full native Chrome installation acceptance and 34 of 35 live YouTube items remained open. At the next historical checkpoint, the live checklist had 35 unchecked items. See the [acceptance matrix](ACCEPTANCE.md) and [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29).
+
+The 37 outstanding acceptance checks and defect records are maintained in the [acceptance matrix](ACCEPTANCE.md). Earlier records below are historical evidence; live acceptance remains separate.
 
 > **Historical baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.
 
@@ -126,8 +135,8 @@ The user's reported blacklist, keyboard, dislike latency and overall CPU/fan iss
 
 - **Implemented (code):** an implementation exists; this does not automatically mean all source sub-features are covered.
 - **Partial:** known source behavior or page coverage remains incomplete.
-- **Owner-tested pass:** the owner explicitly tested the behavior and reported it working.
-- **Owner-tested fail:** the owner explicitly tested it and reported a defect. It must remain open.
+- **Manual test pass:** the tested behavior was recorded as working.
+- **Manual test fail:** a defect was recorded; the corresponding acceptance remains open until reverified.
 - **Automated only:** static/unit/CI checks passed, but live browser behavior has not been accepted.
 - **Deferred:** intentionally not part of the active build at this time.
 - **Not implemented:** no accepted implementation is available.
@@ -138,18 +147,18 @@ Historical dev.21 acceptance context: branch `fix/dev20-stability`; PR [#5](http
 
 CI run [47572762068](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47572762068) passed `npm run check`, 77/77 tests, Chrome build and Firefox build. Both ZIP artifacts were inspected: 51 files per package, 21 PNG icons, all manifest icon references present and all seven icon dimensions present. Artifact checksums are recorded in the README and release notes.
 
-### Latest owner test results
+### Historical dev.21 manual test results
 
 | Area | Result | Notes |
 |---|---|---|
-| Cross-tab module and setting synchronization | **Owner-tested pass** | Changes propagate; latency varies with tab startup and machine performance. |
-| Other-tab independent sections | **Owner-tested pass** | Three sections no longer share a common card/bubble. |
-| Six visual watch-layout previews | **Owner-tested pass** | All six previews behaved as expected. |
-| Toolbar icon states | **Owner-tested fail** | Icons did not work correctly for open, closed and passive states. |
-| Import-difference red markers | **Owner-tested fail** | Markers did not appear after importing an older backup. |
-| Quick Access / Shared API Key / Settings Import placement | **Owner-tested fail** | These controls were also visible in Features; they must exist only in Other. |
+| Cross-tab module and setting synchronization | **Manual test pass** | Changes propagate; latency varies with tab startup and machine performance. |
+| Other-tab independent sections | **Manual test pass** | Three sections no longer share a common card/bubble. |
+| Six visual watch-layout previews | **Manual test pass** | All six previews behaved as expected. |
+| Toolbar icon states | **Manual test fail** | Icons did not work correctly for open, closed and passive states. |
+| Import-difference red markers | **Manual test fail** | Markers did not appear after importing an older backup. |
+| Quick Access / Shared API Key / Settings Import placement | **Manual test fail** | These controls were also visible in Features; they must exist only in Other. |
 
-Do not describe dev.21 as live-accepted. PR #5 is closed; the owner-reported toolbar/import placement failures have not been confirmed as retested on the current main build.
+At this dev.21 checkpoint, PR #5 was closed but the toolbar/import placement regressions still required live reacceptance. Current evidence is tracked in the acceptance matrix.
 
 ## Panel feature inventory
 
@@ -175,7 +184,7 @@ The current development content entry registers 39 modules. The table below reta
 | Shorts Auto Skip | Advances Shorts playback near completion | Implemented in code; live regression acceptance required |
 | Automatic Like at Watch Progress | Likes at configured percentage; total counter/reset | Implemented in code; creates a real account interaction when enabled |
 | Hide Shorts | Hides Shorts cards/navigation entries | Implemented in code; desktop/mobile acceptance required |
-| Move Comments Beside Video | Three-column layout with six orderings and independent areas | Implemented in code; latest visual selector owner-tested pass; full responsive acceptance remains |
+| Move Comments Beside Video | Three-column layout with six orderings and independent areas | Implemented in code; historical visual selector manual test passed; full responsive acceptance remains |
 | Hide Community Posts | Hides community post surfaces | Implemented in code |
 | Hide Feed Ads | Hides selected feed promotions and clicks Skip only for an active skippable player ad | Limited implementation; unskippable ads are not blocked |
 
@@ -186,12 +195,12 @@ The current development content entry registers 39 modules. The table below reta
 - Subscription-dependent modules require Subscription Settings and a non-empty validated local subscription list.
 - Disabling Subscription Settings disables its dependent modules.
 - Settings are stored in browser-local extension storage.
-- Module state and settings synchronize across open YouTube tabs. The owner tested this successfully, with variable propagation delay.
+- Module state and settings synchronize across open YouTube tabs. The historical manual test passed, with variable propagation delay.
 - Panel visibility is per tab; shared module/settings values are stored across tabs.
 - The toolbar icon must represent the active tab's panel visibility and Hub passive state. This is currently a known live-test failure.
 - Backup import is intended to show red markers only for modules/settings introduced after the backup's recorded app version. This is currently a known live-test failure.
 - Quick Access, Shared API Key and Settings Import/Export belong only in the Other tab. Their duplicate appearance in Features is a known layout defect.
-- The panel's six watch-layout previews and independent Other-tab sections passed the latest owner test.
+- The panel's six watch-layout previews and independent Other-tab sections passed the recorded manual test.
 
 ## Subscription Settings contract and remaining work
 
@@ -218,11 +227,11 @@ Autoplay prevention and default live-chat collapse were explicitly removed from 
 
 ## Out of scope
 
-Each accepted feature follows the dual-delivery workflow: preserve the original input in `sources/incoming/`, maintain a standalone efem360 Tampermonkey script in `sources/`, and implement a separate WebExtension module in `src/modules/`. Neither runtime depends on the other. The supplied Age Restriction Bypass source remains excluded for its third-party credential forwarding behavior.
+The WebExtension implementation is maintained in `src/modules/`. Standalone userscripts are maintained in the [separate source repository](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) when a standalone deliverable is planned. Neither runtime depends on the other. The supplied Age Restriction Bypass source remains excluded for its third-party credential forwarding behavior.
 
 ## Completion criteria
 
-Every real user-visible source behavior must be mapped, implemented or explicitly excluded, tested, and accepted in Chrome and Firefox. Automated tests and successful packages are necessary but not sufficient. The project is not complete while known owner-tested failures, partial source migrations or required browser acceptance remain open.
+Every real user-visible source behavior must be mapped, implemented or explicitly excluded, tested, and accepted in Chrome and Firefox. Automated tests and successful packages are necessary but not sufficient. The project is not complete while known manual-test failures, partial source migrations or required browser acceptance remain open.
 
 ## dev.22 new modules
 
@@ -233,13 +242,13 @@ Every real user-visible source behavior must be mapped, implemented or explicitl
 | `custom-wallpaper` | View & Personalization | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Compresses a user-selected image and stores it in extension-local storage |
 | `return-dislike-display` | Player | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Reads estimated count from RYD API; does not submit votes |
 
-The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](ADVANCED-PANEL-AUDIT.md).
+The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](#advanced-panel-source-history).
 
 ## Incoming source mapping — eight original files
 
 - **Smart Auto Like:** mapped to `auto-like-at-progress`. The extension carries the threshold, progress marker, one-like-per-video behavior and count/reset. The incoming script's debug switch and total-watch-time statistic are not carried over; this is a documented parity gap, consistent with the earlier decision to keep the panel compact.
 - **Dislike Counter:** mapped to `return-dislike-display` as a read-only count feature. The 3,642-line source also contains vote-transition/submission logic and extensive Shorts handling; those voting paths are intentionally excluded. The extension does not submit votes or register credentials.
-- **Advanced Control Panel:** 78 plugin registrations were statically inventoried in [the audit](ADVANCED-PANEL-AUDIT.md). Registration and `_runtime` presence do not prove current YouTube compatibility; per-plugin behavioral tests remain open. Three entries require an API key.
+- **Advanced Control Panel:** 78 plugin registrations were statically inventoried in [the audit](#advanced-panel-source-history). Registration and `_runtime` presence do not prove current YouTube compatibility; per-plugin behavioral tests remain open. Three entries require an API key.
 - **User Blocker:** mapped to `blacklist-manager`, including blacklist/whitelist, wildcard matching, quick-add, comment/Shorts filtering and optional playback pause.
 - **Tabbed Watch Layout:** mapped to `tabbed-watch-layout`; six orders are supported and moved DOM nodes are restored on cleanup. The incoming and existing standalone userscript bodies match after excluding metadata.
 - **Age Restriction Bypass:** excluded. The source captures Google authorization/session headers and forwards them to a third-party proxy.
@@ -254,7 +263,7 @@ These are source-to-module mappings and static findings. The dev.22 CI validates
 - **Automated acceptance:** CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed 206/206 tests and both browser builds. Live Chrome/Firefox YouTube acceptance remains unrecorded.
 - **Audio implementation:** nested/non-enumerable descriptors are resolved; unique top-level default markers can correct inverted descriptor flags; non-auto-dubbed tracks are preferred; `setAudioTrack` receives the full track object; Shorts uses `#shorts-player`; state is scoped to the current video and restoration does not override a later user track change.
 - **Observer and restoration:** individual options restore their own changes; thumbnail `src`, `srcset` and `sizes` are restored; observer is scoped to watch/Shorts roots and not installed when all options are off.
-- **Delivery parity:** no matching raw input under `sources/incoming/` or standalone userscript exists in the current source inventory. Source provenance and dual-delivery status remain open.
+- **Delivery parity:** no matching upstream/standalone source was established at this checkpoint. The WebExtension implementation is maintained separately. Source provenance and dual-delivery status remain open.
 
 See [CHANGELOG.md](../CHANGELOG.md) for the dev.19–dev.41 additions, removals, deferrals and reversions.
 
@@ -269,3 +278,10 @@ See [CHANGELOG.md](../CHANGELOG.md) for the dev.19–dev.41 additions, removals,
 - **DeArrow branding:** A successful simulated service write invalidated delayed same-video reads at both content and background boundaries; stop/restart discarded pending reads. Native Chromium and Firefox used mocked messages and fetches. No real community write or live acceptance was performed.
 - **Comments Side and watch-area visibility:** Controlled native Chromium and Firefox reproduce storage failures, later successful retries, newer external settings, delayed startup cancellation, and native comments replacement. Failed values do not leak into the rendered layout; disabling restores the current native renderer.
 - **Diagnostics:** Controlled native panels distinguish a normal acknowledgement from a superseded or cleared probe; the latter has unknown counts and timing rather than a false zero. Copied JSON matches the report. The fixture is not a real CPU or live YouTube performance benchmark.
+
+
+<a id="advanced-panel-source-history"></a>
+
+## Advanced panel source history
+
+The 6 December 2026 source inventory classified 78 NOVA plugin registrations and dependencies. Independent WebExtension modules do not copy the common NOVA runtime; overlapping functionality belongs in existing modules. `comments-sort`, `channel-videos-count` and `video-date-format` require API keys. Session-header/proxy transfer and access-control bypass behavior remain outside the default integration scope. RYD was introduced as read-only count display. The complete historical 78-entry inventory and dev.23 performance corrections remain in the [immutable project record](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/ADVANCED-PANEL-AUDIT.md). Current verification belongs in the [acceptance matrix](ACCEPTANCE.md).

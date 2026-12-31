@@ -1,6 +1,8 @@
 # Proje Yol Haritası
 
-**Güncel dev.41 geliştirme adayı:** üç ayrı incelenmiş değişiklik dev.40 geliştirme dalında birleştirildi. [#113](https://github.com/efem360/YouTube-Master-Hub/issues/113), Eski YouTube Arayüzü küçük oynatıcı CSS, gecikmiş resize/hizalama ve ana dünya yardımcısını yalnız güncel görünür Watch oynatıcısıyla sınırlar; Shorts'taki eski/gizli/sıfır boyutlu hedefleri reddeder. On başarısız baseline koşulu ve bir korunan koşul şimdi 11/11 geçti. Bu kontrollü yerleşim sızıntısı, bildirilen Shorts ilk kare donmasının kesin nedeni değildir. [#114](https://github.com/efem360/YouTube-Master-Hub/issues/114), sekme başına seri arka plan ikon yazımı ile eski görünürlük/depolama/kaldırılmış sekme yanıtlarını reddeder; yeni bilinmeyen belge için mevcut markalı pasif başlangıcı ve güncel ikon hatasında tek boyutlu fallback'i korur. Baseline 1/11 → 11/11; güncel gerçek araç çubuğu görseli henüz doğrulanmadı. İstenen isteğe bağlı Yorumlarda Kanal Adlarını Göster özelliği [PR #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) kapsamındaki altı dosyalı kaynak farkı ve incelenmiş yaşam döngüsü düzeltmesiyle eklendi. Kimlik bilgisi göndermeden aynı kaynak YouTube kanalının herkese açık meta verisini kullanır, yasal ad çıkarımı yapmaz; hata durumunda kullanıcı adını korur, geri dönüştürülen/kapatılan öğede yalnız sahip olunan metni geri alır ve varsayılan kapalıdır. Dört izole yaşam döngüsü koşulu önce başarısız, sonra başarılı; özgün PR ayrı ve açık. Birleşik 26/26 odaklı regresyon, 587/587 otomatik test, kaynak kontrolü ve iki derleme geçti. SponsorBlock, DeArrow ve kayıtlı tercihler değişmedi. Gerçek hesap, medya oynatma, dış servis veya yeni gerçek tarayıcı testi yok. Hosted CI ve gerçek kurulum ayrı. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamındaki 35 madde, [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve gerçek simge kapsamı [#112](https://github.com/efem360/YouTube-Master-Hub/issues/112) açık.
+<a href="../README.TR.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+**Dev.41 ilk geliştirme bütünleştirme kaydı:** üç ayrı incelenmiş değişiklik dev.40 geliştirme dalında birleştirildi. [#113](https://github.com/efem360/YouTube-Master-Hub/issues/113), Eski YouTube Arayüzü küçük oynatıcı CSS, gecikmiş resize/hizalama ve ana dünya yardımcısını yalnız güncel görünür Watch oynatıcısıyla sınırlar; Shorts'taki eski/gizli/sıfır boyutlu hedefleri reddeder. On başarısız baseline koşulu ve bir korunan koşul şimdi 11/11 geçti. Bu kontrollü yerleşim sızıntısı, bildirilen Shorts ilk kare donmasının kesin nedeni değildir. [#114](https://github.com/efem360/YouTube-Master-Hub/issues/114), sekme başına seri arka plan ikon yazımı ile eski görünürlük/depolama/kaldırılmış sekme yanıtlarını reddeder; yeni bilinmeyen belge için mevcut markalı pasif başlangıcı ve güncel ikon hatasında tek boyutlu fallback'i korur. Baseline 1/11 → 11/11; güncel gerçek araç çubuğu görseli henüz doğrulanmadı. İstenen isteğe bağlı Yorumlarda Kanal Adlarını Göster özelliği [PR #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) kapsamındaki altı dosyalı kaynak farkı ve incelenmiş yaşam döngüsü düzeltmesiyle eklendi. Kimlik bilgisi göndermeden aynı kaynak YouTube kanalının herkese açık meta verisini kullanır, yasal ad çıkarımı yapmaz; hata durumunda kullanıcı adını korur, geri dönüştürülen/kapatılan öğede yalnız sahip olunan metni geri alır ve varsayılan kapalıdır. Dört izole yaşam döngüsü koşulu önce başarısız, sonra başarılı; özgün PR ayrı ve açık. Birleşik 26/26 odaklı regresyon, 587/587 otomatik test, kaynak kontrolü ve iki derleme geçti. SponsorBlock, DeArrow ve kayıtlı tercihler değişmedi. Gerçek hesap, medya oynatma, dış servis veya yeni gerçek tarayıcı testi yok. Hosted CI ve gerçek kurulum ayrı. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamındaki 35 madde, [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve gerçek simge kapsamı [#112](https://github.com/efem360/YouTube-Master-Hub/issues/112) açık.
 
 **Dev.40 geliştirme kaydı ([#112](https://github.com/efem360/YouTube-Master-Hub/issues/112)):** kullanıcı Chrome ve Firefox'ta kapakların büyük çoğunluğunda DeArrow simgesinin görünmediğini bildirdi (sürüm, sayfa ve fallback ayarı doğrulanmadı). Varsayılan rastgele seçim, başarılı boş branding ve uygun özgün görsele sahip 12 kontrollü kartın yalnız iki süre etiketi başlangıçta hazırdı; 10 geç süre metni değişimi yeni simge oluşturmuyordu (2/12). Mevcut observer rastgele seçim için geçerli doğal süre metni oluştuğunda ve sahip olunan kapak yokken yalnız ilgili kartı tekrar taramaya alıyor. Aynı düzenek beklenen 30 saniyede 12/12 kontrol, her kartta tek düğme üretiyor. Özgün fallback, küçük resim kapalı, ilgisiz/geçersiz metin, mevcut kapak ve kabul edilmiş topluluk önerisi davranışı aynı. Önceden yalnız başlığı değişen kart yeni kapak bilgisi aldığında mevcut düğme ve açık özgün görünüm tercihi korunuyor. Dört odaklı test (üç baseline başarısız, bir başarılı davranış korundu), 561/561 otomatik test, kaynak kontrolü ve iki derleme geçti. Yeni gözlemci, ağ izni, endpoint veya diğer modül değişikliği yok; SponsorBlock aynı. Bu simge eksikliği için kontrollü bir nedendir; kullanıcının kesin saha koşullarının veya #61 çözümünün kanıtı değildir. [Dev.40 hosted CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52804443703) geçti; gerçek kurulum ayrı. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamındaki 35 madde ve [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) açık.
 
@@ -26,13 +28,22 @@
 
 **Yayın sonrası durum, 30 Aralık 2026:** `0.1.2-dev.30` [GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) main'e birleştirildi (yayın kaynağı `97b7c5d`). 518/518 otomatik test, iki derleme, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) ve [gerçek native Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılıdır. Firefox 162.0.2'de geçici aynı sayısal dev.29→dev.30 değiştirme ve temiz kurulum, kayıtlı tercihler, sabitlemeler, fiziksel klavye ve doğal geri yükleme geçti. Bunlar gerçek kurulum ve kontrollü regresyon kanıtıdır; tam canlı YouTube kabulü değildir. Mozilla Firefox 0.1.2 (sürüm kaydı 6950611) herkese açık: [resmî mağaza](https://addons.mozilla.org/addon/youtube-master-hub/), [herkese açık API](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) ve doğrulanan [imzalı XPI indirmesi](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi). #62–92 çözülmüş dar kapsamlı regresyonlar olarak kapatıldı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek kapak sorunu ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) 35 canlı kabul maddesi açık (0/35 işaretli).
 
-**Önceki doğrulama kaydı, 29 Aralık 2026:** 0.1.2-dev.29 yerel dondurulmuş bütünleşik sürümünde 514/514 otomatik test ve iki tarayıcı derlemesi başarılıdır. Firefox 162.0.2'de geçici dev.28→dev.29 değiştirme ve temiz profil kurulumu, aynı eklenti kimliği, kayıtlı tercihler, sabitlenen modül ve fiziksel klavye kontrolleri geçti. Bu kayıt sırasında tam native Chrome kurulum kabulü ve 35 canlı YouTube maddesinin 34’ü açıktı. Güncel canlı kabul listesinde 35 madde açıktır. [Canlı kabul matrisi](ACCEPTANCE.tr.md) ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ayrı izlenir.
+[Proje ana sayfası](../README.TR.md) · [Belgeler](../docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](ROADMAP.md)
 
 Öncelikler: dev.41 #113/#114 ve PR #109, dev.40 #112, dev.39 #111, dev.38 #110, dev.37 #108, dev.36 #107, dev.35 #106, dev.34 #105, dev.33 #104, dev.32 #103 ve dev.31 #95, #101 tamamlanan eski taslak değerlendirmesi, birleştirilmiş kaynak için PR #96 hosted doğrulaması (dev.31 #95 gerçek Firefox 162 paket kabulü tamamlandı), #61 gerçek geçerli kapak örneği ve #29 kapsamındaki 35 güncel canlı kabul maddesi; hesap/oynatma koşulları ve gerçek sayfa performansı. #22–28 ve #62–92 tamamlandı, kümülatif dev.30 GitHub ön sürümü yayımlandı. Mozilla Firefox 0.1.2 (sürüm kaydı 6950611) herkese açık: [resmî mağaza](https://addons.mozilla.org/addon/youtube-master-hub/), [herkese açık API](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) ve doğrulanan [imzalı XPI indirmesi](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
+
+**Güncel sürümler:** Firefox 0.1.2 yayımlandı; Edge ve Opera mağaza incelemesinde. [Dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) ayrı geliştirme adayıdır (628/628 test, iki derleme). Ayrıntılar: [yayın kılavuzu](RELEASE.tr.md) ve [kabul matrisi](ACCEPTANCE.tr.md).
+
+**Tarihsel yayın kontrol noktası, 30 Aralık 2026:** `0.1.2-dev.30` [GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) main'e birleştirildi (yayın kaynağı `97b7c5d`). 518/518 otomatik test, iki derleme, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) ve [gerçek native Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılıdır. Firefox 162.0.2'de geçici aynı sayısal dev.29→dev.30 değiştirme ve temiz kurulum, kayıtlı tercihler, sabitlemeler, fiziksel klavye ve doğal geri yükleme geçti. Bunlar gerçek kurulum ve kontrollü regresyon kanıtıdır; tam canlı YouTube kabulü değildir. Mozilla'ya sayısal 0.1.2, sürüm kaydı 6950611 ile gönderildi; bu kontrol noktasında inceleme bekliyordu ve [herkese açık Firefox mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) henüz 0.1.1 gösteriyordu. #62–92 çözülmüş dar kapsamlı regresyonlar olarak kapatıldı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek kapak sorunu ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamındaki 35 canlı kabul maddesi bu kontrol noktasında açıktı (0/35 işaretli).
+
+**Önceki doğrulama kaydı, 29 Aralık 2026:** 0.1.2-dev.29 yerel dondurulmuş bütünleşik sürümünde 514/514 otomatik test ve iki tarayıcı derlemesi başarılıdır. Firefox 162.0.2'de geçici dev.28→dev.29 değiştirme ve temiz profil kurulumu, aynı eklenti kimliği, kayıtlı tercihler, sabitlenen modül ve fiziksel klavye kontrolleri geçti. Bu kayıt sırasında tam native Chrome kurulum kabulü ve 35 canlı YouTube maddesinin 34’ü açıktı. Sonraki tarihsel kontrol noktasında canlı kabul listesinde 35 madde işaretlenmemişti. [Canlı kabul matrisi](ACCEPTANCE.tr.md) ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ayrı izlenir.
+
+Öncelik: #61 tüm yüzeylerde kapak doğrulaması ve 37 açık kabul koşulu (Edge masaüstü ve Android dahil); hesap/oynatma koşulları ve gerçek sayfa performansı. #22–28 ve #62–92 dar kapsamlı düzeltmeleri tamamlandı; Dev.30 GitHub ön sürümü ve Firefox 0.1.2 yayımlandı. Edge/Opera incelemesi ve sonraki kararlı yayının kabul koşulları açık.
+
 **Son eşitleme:** 2026-12-30. Bu belge geliştirme sırasını ve açık işleri tanımlar; geçmiş sürüm kayıtları için CHANGELOG.tr.md kullanılır.
 
-[PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57) sonrasında main `fc3ee7f` üzerinde 383 otomatik test geçti, Chrome ve Firefox paketleri derlendi ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). PR #30 sonuçları ve Cloud HTTP 403 kaydı tarihsel bağlamdır. Sonraki oturumsuz canlı ve kontrollü tarayıcı sonuçları #29’da kayıtlıdır; o tarihsel kontrol noktasında 34 kabul kutusu açıktı; güncel listede hesap ve oynatma kontrolleri dahil 35 kutunun tamamı açıktır. [Modül doğrulaması](MODULES.tr.md#pr-30-kapsamındaki-dev57-regresyon-kontrolleri) · [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
+[PR #57](https://github.com/efem360/YouTube-Master-Hub/pull/57) sonrasında main `fc3ee7f` üzerinde 383 otomatik test geçti, Chrome ve Firefox paketleri derlendi ([main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52539595770)). PR #30 sonuçları ve Cloud HTTP 403 kaydı tarihsel bağlamdır. Sonraki oturumsuz canlı ve kontrollü tarayıcı sonuçları #29’da kayıtlıdır; o tarihsel kontrol noktasında 34 kabul kutusu açıktı; güncel listede hesap ve oynatma koşulları dahil 37 kabul maddesi açıktır. [Modül doğrulaması](MODULES.tr.md#pr-30-kapsamındaki-dev57-regresyon-kontrolleri) · [Sorun #29](https://github.com/efem360/YouTube-Master-Hub/issues/29)
 
 ## Tarihsel temel — dev.57 / main
 
@@ -51,7 +62,7 @@ Canlı kabul ve kalan işler:
 - DeArrow başlık, görsel, rastgele kare, canlı yayın ve oy akışlarını gerçek YouTube sayfasında test et.
 - CPU/fan yükünü gerçek tarayıcı profiliyle ölç; kod değişikliği tek başına bilgisayardaki donma/ısınmanın çözüldüğünü kanıtlamaz.
 - Kalan bağımsız görünüm ayarlarını kayıtlı tercihleri koruyarak ayır.
-- Kalan dosya temizliğini bağımlılık/test kanıtıyla yap. Eski feature branch'leri main ile ayrışmış durumda; bağlı araçta dal silme işlemi bulunmadığından silinmediler.
+- Kalan dosya temizliğini bağımlılık/test kanıtıyla yap. Eski geliştirme dalları kaldırılmadan önce güncel commit ve açık PR kapsamına göre ayrı değerlendirilir.
 - YouTube SPA gezinmesi ve modül cleanup için canlı kabulü tamamla. CI, gerçek tarayıcı testinin yerine geçmez.
 
 ## Geçmiş kabul notları — dev.53
@@ -63,7 +74,7 @@ Canlı kabul ve kalan işler:
 5. SPA geçişlerinde observer/timer sayılarının artmadığını performans tanılamasıyla doğrula.
 
 - Anti-Translate beş varsayılan kapalı seçeneğe sahiptir. Bu tarihsel kayıtta kontroller statikti. Daha sonra [PR #37](https://github.com/efem360/YouTube-Master-Hub/pull/37) ile sayfa verisi köprüsü kontrollü gerçek Chromium ve Firefox’ta, başlık geri yüklemesi oturumsuz Firefox’ta doğrulandı. Canlı dublajlı oynatma kabulü hâlâ açıktır.
-- dev.21 araç çubuğu ve içe aktarma işaretleri tarihsel kullanıcı testinde başarısızdı. Sonraki tarayıcı regresyonları ve oturumsuz testler #29’da kayıtlıdır; kullanıcının yeniden kabulü kayıtlı değildir.
+- Dev.21 araç çubuğu ve içe aktarma işaretleri tarihsel manuel testte başarısızdı. Sonraki tarayıcı regresyonları ve oturumsuz testler #29’da kayıtlıdır; tam yeniden kabul ayrı tutulur.
 - Açık işler bu yol haritasında izlenir. Sürüm hareketleri [CHANGELOG.tr.md](../CHANGELOG.tr.md) içinde kayıtlıdır.
 Aşağıdaki dev.21–dev.24 öncelik kayıtları tarihsel kabul bağlamı olarak korunur.
 
@@ -133,15 +144,15 @@ Kod düzeyinde artımlı DOM taraması, modül bazlı depolama senkronizasyonu v
    - Yalnızca yedek sürümünden sonra eklenmiş modül ve ayarlar kırmızı işaret almalı.
    - Normal kurulum, normal sürüm yükseltmesi veya sıradan panel kullanımı işaret üretmemeli.
    - İlk açılış, panel kapatma, sekme yenileme ve sekmeler arası senaryolar tanımlı davranışa göre test edilmeli.
-   - Kullanıcının bildirdiği mevcut sonuç: işaretler görünmedi; sorun çözülmüş kabul edilmez.
+   - Tarihsel manuel test: işaretler görünmedi; düzeltme ve yeniden kabul gerekliydi.
 
 3. **Diğer sekmesi kontrol yerleşimi**
    - Hızlı Erişim, Ortak API Anahtarı ve Ayarları İçe Aktar/İçe-Dışa Aktar yalnızca Diğer sekmesinde bulunmalı.
    - Özellikler sekmesinde aynı kontrollerin kopyası veya sızıntısı olmamalı.
-   - Son kullanıcı geri bildirimi bu kontrollerin Özellikler alanında da göründüğünü belirtiyor.
+   - Tarihsel manuel testte bu kontroller Özellikler alanında da görünüyordu.
 
 4. **Çapraz sekme senkronizasyonu regresyonu**
-   - Son kullanıcı testi başarılı; yavaş yayılım gözlemi mevcut.
+   - Tarihsel manuel test başarılıydı; yayılım gecikmesi gözlendi.
    - Modül ve ayar senkronizasyonu korunmalı; başlangıç/sekme aktivasyonu sırasındaki gecikme ölçülmeli.
    - Yerel sekme panel görünürlüğü ile ortak modül/ayar depolaması birbirine karıştırılmamalı.
 
@@ -252,22 +263,22 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 5. Üçüncü tarafa hesap/oturum kimlik bilgisi aktarımı tamamen kaldırılmadıkça Yaş Sınırı Atlama'yı kapsam dışında tut.
 
 
-## 2026-12-10 depo ve dal denetimi — main tek çalışma dalı
+## 2026-12-10 tarihsel depo ve dal envanteri
 
-- Güncel ana dal commit'i: `9b89eecd01fb90641bf4eeb4899288af3d8dfd0e1c52bfa37446645e2b37a8e1`.
-- Açık PR yok. `main` dışındaki 10 dalın tamamı yeniden karşılaştırıldı.
+- Bu kontrol noktasındaki ana dal commit'i: `9b89eecd01fb90641bf4eeb4899288af3d8dfd0e1c52bfa37446645e2b37a8e1`.
+- Bu kontrol noktasında açık PR yoktu. `main` dışındaki 10 dalın tamamı yeniden karşılaştırıldı.
 - PR #2, #3, #8 ve #9 birleştirildi. PR #1'in baş commit'i PR #2 ile birebir aynı.
 - PR #4'ün 11 değişen dosya yolunun tamamı PR #8'in birleştirilmiş değişikliklerinde yer alıyor.
 - PR #5 ve #6'nın değişen dosya yollarından sırasıyla 67/77 ve 70/80 tanesi PR #8'de; kalan 10 dokümantasyon yolu PR #9'da yer alıyor.
 - PR #7'nin 20 değişen dosya yolunun tamamı PR #8'de yer alıyor.
 - `dev/0.1.0-dev.20` dalındaki 11 ve `fix/dev24-stability` dalındaki 68 değişen dosya yolunun tamamı PR #8 veya #9'un birleştirilmiş dosya kapsamıyla örtüşüyor.
 - Bu karşılaştırma, dallarda main dışında kalan benzersiz dosya yolu bulunmadığını gösteriyor; eski dallardaki her satırın byte düzeyinde aynı olduğunu iddia etmiyor. Sonraki PR'ların aynı dosyalardaki daha güncel uygulamaları esas alınmalı.
-- Sonuç: main dışındaki 10 dalın tamamı silinmeye uygun; korunması gereken benzersiz dosya yolu tespit edilmedi. Bağlı GitHub araçlarında dal silme işlemi bulunmadığından dallar bu oturumda silinemedi. Silme işlemi [GitHub Branches](https://github.com/efem360/YouTube-Master-Hub/branches) sayfasından yapılabilir.
+- Bu tarihsel kontrolde main dışındaki on dalda korunması gereken benzersiz dosya yolu tespit edilmedi. Dal saklama veya kaldırma kararı güncel commit ve aktif PR kapsamına göre ayrı değerlendirilir. [GitHub Branches](https://github.com/efem360/YouTube-Master-Hub/branches).
 
 ## Kalıcı geliştirme kuralı
 
-- `main` tek çalışma dalıdır; olağan geliştirme doğrudan `main` üzerinde yapılır.
-- Feature/fix dalı ve PR yalnızca teknik zorunluluk veya açık kullanıcı talebi varsa açılır.
+- `main` ana entegrasyon dalıdır; odaklı değişiklikler kısa ömürlü geliştirme dallarında hazırlanır ve PR üzerinde incelenir.
+- Gereken kontroller ve inceleme sonrasında birleştirilir; kararlı dağıtım ayrı yayın koşullarına tabidir.
 - Yeni Markdown dosyası varsayılan olarak oluşturulmaz. Yalnızca etkilenen mevcut belge güncellenir; aynı bilgi farklı belgelerde çoğaltılmaz.
 - Bağımsız Tampermonkey betiği varsayılan teslimat değildir; ayrıca istenirse veya kapsam açıkça gerektirirse hazırlanır.
 
@@ -296,3 +307,8 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 10. AI ve Playables filtreleri — yeni YouTube yüzeyleri için hedefli gizleme seçenekleri.
 
 Her aşamada önce mevcut davranış ve testler sabitlenir; yeni özellik mevcut modüllerle çakışma ve performans regresyonu açısından doğrulanmadan ana dala alınmaz.
+
+
+## Teknik araştırma ve tasarım ilkeleri
+
+Önceki araştırmalar ortak DOM gözlemcisi ve özellik yaşam döngüsünde YouTube Enhancer, kanal kimliği ve filtreleme için FilterTube/BlockTube, oynatıcı yaşam döngüsü için SponsorBlock, dinamik kartlar için ImprovedTube, sayaç semantiği ve oran sınırı için RYD, dar sohbet gözlemcisi için YouTube Live Chat Filter örneklerini değerlendirdi. Hedef: devre dışı modülde observer/timer/fetch kalmaması, seçici kapsamının sınırlanması, kimliğin doğrulanması, önbellek ve geri yükleme güvenliği. Çalışan davranışlar yeniden yazılmaz; ölçülmemiş CPU kazancı iddia edilmez. Araştırma kaynakları ve tarihsel dev.24–29 ayrıntıları [harici proje kaydında](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md) ve [özellik araştırması kaydında](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/GITHUB-FEATURE-RESEARCH.tr.md) korunur. Güncel öncelikler ve kabul koşulları bu yol haritası ile [kabul matrisinde](ACCEPTANCE.tr.md) tutulur.

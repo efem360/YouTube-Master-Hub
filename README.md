@@ -4,20 +4,24 @@
 
 # efem360 YouTube Master Hub
 
-[English](./README.md) · [Türkçe](./README.TR.md)
+[![English](./docs/assets/readme/lang-en.svg)](./README.md) [![Türkçe](./docs/assets/readme/lang-tr.svg)](./README.TR.md)
 
 ### Make YouTube fit the way you watch.
 
 **Playback · Appearance · Subscriptions · Content filters**
 
 [![Firefox 0.1.2 — available](https://img.shields.io/badge/Firefox-0.1.2%20Available-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Microsoft Edge 0.1.2 — in review](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20In%20review-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)](#installation)
+[![Edge 0.1.2 — in review](./docs/assets/readme/edge-store-review.en.svg)](#installation)
 [![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
-[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
+[![Chrome Dev.30 — GitHub prerelease](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
+[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
-[**Browser stores**](#installation) · [**Chrome development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Features**](#modules) · [**Help**](#troubleshooting)
+[![Browser stores](./docs/assets/readme/nav-stores.en.svg)](#installation) [![Chrome developer package](./docs/assets/readme/nav-chrome.en.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Features](./docs/assets/readme/nav-features.en.svg)](#modules) [![Help](./docs/assets/readme/nav-help.en.svg)](#troubleshooting)
 
-[Installation](#installation) · [Screenshots](#screenshots) · [Privacy](./PRIVACY.md) · [Developer library](#library)
+[![Installation](./docs/assets/readme/nav-installation.en.svg)](#installation) [![Screenshots](./docs/assets/readme/nav-screenshots.en.svg)](#screenshots) [![Privacy](./docs/assets/readme/nav-privacy.en.svg)](./PRIVACY.md) [![Developer library](./docs/assets/readme/nav-library.en.svg)](#library)
+
+
+[![Report a bug](./docs/assets/readme/nav-bug.en.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BBug%5D%20&body=Browser%20and%20extension%20versions%0A%0AAffected%20module%20and%20page%0A%0ASteps%20to%20reproduce%0A%0AExpected%20result%0A%0AActual%20result%0A%0ARemove%20private%20data.%20Follow%20SECURITY.md%20for%20security%20reports.) [![Request a feature](./docs/assets/readme/nav-feature.en.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BFeature%5D%20&body=What%20problem%20are%20you%20trying%20to%20solve%3F%0A%0ASuggested%20behavior%0A%0AExample%20use%20case%0A%0AAlternatives%20considered) [![Star the project](./docs/assets/readme/nav-star.en.svg)](https://github.com/efem360/YouTube-Master-Hub)
 
 </div>
 
@@ -33,9 +37,12 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 
 ## 🚀 Get started
 
-<table>
-<tr><td align="center" width="33%"><strong>🦊 Firefox Add-ons</strong><br>0.1.2 · Available<br><a href="https://addons.mozilla.org/addon/youtube-master-hub/">Install from store</a><br>Firefox 140+</td><td align="center" width="33%"><strong>🌐 Microsoft Edge Add-ons</strong><br>0.1.2 · In review<br>Install link will be added after store approval.</td><td align="center" width="33%"><strong>⭕ Opera Add-ons</strong><br>0.1.2 · In review<br>Install link will be added after store approval.</td></tr>
-</table>
+| Browser | Installation and release status |
+|---|---|
+| 🦊 **Firefox 140+** | [Install from the store](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 available |
+| <a id="edge-review"></a> **Microsoft Edge** | 0.1.2 in review; installation link will be added after store approval. |
+| <a id="opera-review"></a> **Opera** | 0.1.2 in review; installation link will be added after store approval. |
+| **Chrome** | [GitHub Dev.30 development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Store publication not verified. |
 
 All three stores are distribution channels for the same project. Review status reflects the current store state; install links are not shown for unpublished packages. [Official signed Firefox XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
@@ -47,11 +54,23 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 
 **Android / Kiwi Browser (historical, experimental)** — a user reported installing the extension on Kiwi on 31 December 2026; the browser/package versions and functionality are not independently verified. [Kiwi has ended maintenance](https://github.com/kiwibrowser/src.next) after January 2025, so we do not recommend it for ongoing secure browsing. This is not a general Android, Chrome Android or Edge Android compatibility claim.
 
+<table>
+<tr><td align="center" width="33%"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt=""><br><strong>One panel</strong><br>Enable only what you need.</td><td align="center" width="33%"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt=""><br><strong>Quick access</strong><br>Pin your favorite tools.</td><td align="center" width="33%"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt=""><br><strong>Your settings</strong><br>Keep local backups.</td></tr>
+</table>
+
 1. Open YouTube and select the extension toolbar icon, or press **Ctrl+Alt+Y**.
 2. Open a category in **Features** and enable the modules you want.
 3. Star your frequently used modules and back up your settings from **Other**.
 
 [Build from source and temporary Firefox installation](./docs/SOURCE-CATALOG.md#development-installation-from-source) · [Updates and troubleshooting](#troubleshooting)
+
+<div align="center">
+
+<img src="./docs/assets/youtube-master-hub-controlled-demo.gif" width="760" alt="YouTube Master Hub extension demonstration, controlled local test page">
+
+</div>
+
+**15-second silent demonstration.** Recorded with the signed Firefox 0.1.2 add-on on a controlled, synthetic local test page, not live YouTube. This illustrates the interface; it is not full functional acceptance.
 
 <a id="modules"></a>
 
@@ -98,7 +117,8 @@ These feature previews use the extension's established interface and illustrate 
 
 [Compact promotional artwork](./docs/assets/Small-Promotional-440x280.png)
 
-### Panel screenshots — dev.57 reference
+<details>
+<summary><strong>Panel screenshots — dev.57 reference</strong></summary>
 
 Historical reference images captured from the 0.1.0-dev.57 source on a local Chromium test page; they are not claimed to match the current build exactly. Select an image to open it at full size.
 
@@ -115,6 +135,8 @@ Historical reference images captured from the 0.1.0-dev.57 source on a local Chr
 </table>
 
 *Select a screenshot to open the original, full-resolution image.*
+
+</details>
 
 ## Privacy and user control
 
@@ -140,17 +162,15 @@ Settings are kept in browser-local extension storage. The project operates no an
 | Previous development **0.1.2-dev.32** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 528/528 local tests and both builds passed. [Scoped response-reader regression #103](https://github.com/efem360/YouTube-Master-Hub/issues/103) passed controlled native browser checks; [hosted CI passed](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52640302137); actual installation is separate. |
 | Previous development **0.1.2-dev.33** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 531/531 local tests and both builds passed. [Ranked community suggestion regression #104](https://github.com/efem360/YouTube-Master-Hub/issues/104) passed controlled native browser tests; [hosted CI passed](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52641758800); actual installation is separate. |
 | Previous development **0.1.2-dev.34** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 535/535 local tests and both builds passed. [Contribution acknowledgement #105](https://github.com/efem360/YouTube-Master-Hub/issues/105) passed controlled native browser tests; skip behavior unchanged, [hosted CI passed](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52643454068); actual installation separate. |
-| Current source candidate **0.1.2-dev.41** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 587/587 local tests and both builds passed. [Watch-only resize #113](https://github.com/efem360/YouTube-Master-Hub/issues/113), [toolbar state #114](https://github.com/efem360/YouTube-Master-Hub/issues/114) and [optional comment names #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) controlled tests passed; live acceptance and hosted CI remain separate. |
+| Current source candidate **0.1.2-dev.41** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 628/628 automated tests and both builds passed ([prior development CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869)); current reconciled source passed the same local gate. [Watch-only resize #113](https://github.com/efem360/YouTube-Master-Hub/issues/113), [toolbar state #114](https://github.com/efem360/YouTube-Master-Hub/issues/114) and [optional comment names #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) controlled tests passed; Live acceptance remains a separate gate. |
 
 **Actual YouTube check:** Dev.31 Firefox 162.0.2 switched the same visible DeArrow cover between community and original pixels on four physical clicks in signed-out search. A separate run confirmed the exact original native image after disabling, with all module markers and controls removed. Chrome and other surfaces remain open. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and [35 live acceptance items](https://github.com/efem360/YouTube-Master-Hub/issues/29) therefore remain open. No playback, votes, contributions or account actions were performed. In the same development build, the classic logo and voice-search button were switched and restored in signed-out Firefox at desktop and narrow widths.
 
-### BrowserStack testing
-
-<a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=200&amp;v=4" alt="BrowserStack" width="42" height="42"></a>
+### <img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> BrowserStack testing
 
 This project is tested with BrowserStack.
 
-During the [BrowserStack](https://www.browserstack.com/) trial, the maintainer reported a successful Firefox extension installation. The trial ended before functional testing could be completed. We plan full Chrome and Firefox functional testing, including panel and keyboard behavior, module transitions, settings persistence and navigation, once open-source sponsorship access is available. Sponsorship and completed functional verification are not yet confirmed; results will be reported separately from existing local and GitHub testing.
+During the BrowserStack trial, the maintainer reported a successful Firefox extension installation. The trial ended before functional testing could be completed. We plan full Chrome and Firefox functional testing, including panel and keyboard behavior, module transitions, settings persistence and navigation, once open-source sponsorship access is available. Sponsorship and completed functional verification are not yet confirmed; results will be reported separately from existing local and GitHub testing.
 
 [Acceptance matrix](./docs/ACCEPTANCE.md) · [Roadmap](./docs/ROADMAP.md) · [Version history](./CHANGELOG.md)
 
@@ -167,7 +187,7 @@ During the [BrowserStack](https://www.browserstack.com/) trial, the maintainer r
 |---|---|
 | [Features and modules](./docs/MODULES.md) | [Detailed source code catalog and project library](./docs/SOURCE-CATALOG.md) |
 | [Privacy and permissions](./PRIVACY.md) | [Architecture](./docs/ARCHITECTURE.md) · [Development and tests](./docs/DEVELOPMENT.md) |
-| [Version history](./CHANGELOG.md) | [Release process](./docs/RELEASE.md) · [Source locations](./docs/SOURCES.md) |
+| [Version history](./CHANGELOG.md) | [Release process](./docs/RELEASE.md) · [Source locations](./docs/SOURCE-CATALOG.md#library) |
 | [Report a bug or request a feature](https://github.com/efem360/YouTube-Master-Hub/issues) | [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [License scope](./docs/LICENSING.md) |
 
 Source descriptions, technical installation details and repository directories are preserved in the [source catalog](./docs/SOURCE-CATALOG.md). Standalone Tampermonkey scripts are maintained separately in the [YouTube source repository](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube).
@@ -210,7 +230,7 @@ Thank you to everyone who contributes ideas, reports defects and helps make YouT
 
 | Support and contribution | Status |
 |---|---|
-| **[BrowserStack](https://www.browserstack.com/)** | Firefox extension installation was reported during the trial; functional tests and open-source sponsorship access remain pending. We appreciate the guidance and look forward to continuing. |
+| <a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> <strong>BrowserStack</strong></a> | Firefox extension installation was reported during the trial; functional tests and open-source sponsorship access remain pending. We appreciate the guidance and look forward to continuing. |
 
 ## License and developer
 
@@ -218,9 +238,9 @@ Thank you to everyone who contributes ideas, reports defects and helps make YouT
 
 Original project code: [GNU General Public License v3.0 — GPL-3.0-only](./LICENSE).
 
-Third-party material retains its respective license and copyright notices, and previously granted rights remain intact. Outstanding source provenance and artwork rights are documented separately. No official affiliation with YouTube or Google is claimed.
+Third-party material retains its respective license and copyright notices, and previously granted rights remain intact. Trademark, logo and artwork rights are distinct from software licensing. No official affiliation with YouTube or Google is claimed.
 
-[License scope](./docs/LICENSING.md) · [Third-party notices](./THIRD-PARTY-NOTICES.md) · [Provenance review](./docs/UNRESOLVED-SOURCES.md)
+[License scope](./docs/LICENSING.md) · [Third-party notices](./THIRD-PARTY-NOTICES.md)
 
 ---
 

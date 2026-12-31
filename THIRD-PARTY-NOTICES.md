@@ -1,6 +1,11 @@
 # Third-Party Notices
 
-This file records third-party software and service/data dependencies identified in the repository review. It is not a complete inventory of every external service used by every feature. See [Licensing and source provenance](https://github.com/efem360/YouTube-Master-Hub/blob/main/docs/LICENSING.md) and [Unresolved source provenance](https://github.com/efem360/YouTube-Master-Hub/blob/main/docs/UNRESOLVED-SOURCES.md).
+<a href="./README.md"><img src="./docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Changelog](./CHANGELOG.md) · [Security](./SECURITY.md)
+
+
+This file records third-party software, services and development dependencies used by YouTube Master Hub. See [Licensing and source scope](./docs/LICENSING.md) for the current distribution boundary.
 
 ## Distributed WebExtension
 
@@ -30,13 +35,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 
-## Archived source inputs (not included in the WebExtension build)
+## Standalone sources
 
-- **Return YouTube Dislike 3.2.2 — GPL-3.0:** `sources/incoming/efem360 YouTube Beğenmeme Sayacı.js` contains code matching the RYD 3.2.2 userscript lineage. Preserve upstream copyright, GPL license text and modification notices with that archive file. Upstream: https://github.com/Anarios/return-youtube-dislike
-- **Nova YouTube — likely Apache-2.0, exact mapping pending:** `sources/incoming/efem360 YouTube Gelişmiş Kontrol Paneli.js` contains Nova-specific structures. Do not redistribute as an independently cleared work until its exact upstream mapping and Apache-2.0 notices are verified. Upstream: https://github.com/raingart/Nova-YouTube
-- **Simple YouTube Age Restriction Bypass — MIT:** `sources/efem360 YouTube Yaş Sınırı Atlama.js` and the duplicate JavaScript body in `sources/efem360 YouTube Sekmeli Görünüm.js`. Preserve upstream MIT notice if redistributed. Upstream: https://github.com/zerodytrash/Simple-YouTube-Age-Restriction-Bypass
-- **Slopout / Weedout for YouTube — MIT:** `sources/efem360 YouTube Yapay Zeka İçerik Filtresi.js` identifies itself as a fork. Preserve original attribution and MIT notice. Upstream: https://github.com/masteranza/weedout-for-youtube
-- **GM4 Polyfill — MIT:** referenced through `@require` by `sources/incoming/efem360 YouTube Kullanıcı Engelleyici.js`. The external polyfill is not bundled into the current WebExtension. Upstream: https://github.com/greasemonkey/gm4-polyfill
+Standalone userscripts are maintained in the separate [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) repository. They are not copied into the WebExtension build; their historical notices remain with the original source records.
 
 ## External APIs and data
 
@@ -46,7 +47,7 @@ IN THE SOFTWARE.
 
 ## Scope note
 
-The archived inputs above are not copied by `scripts/build.mjs`. This notice is copied into generated extension packages so the known MIT notice for the distributed Anti-Translate adaptation accompanies the build. This notice does not grant rights to YouTube trademarks, logos, icons or other artwork.
+This notice is copied into generated extension packages by `scripts/build.mjs` so the applicable software notices accompany the distributed code. This notice does not grant rights to YouTube trademarks, logos, icons or other artwork.
 
 
 ## Development-only experiments
@@ -61,7 +62,7 @@ The isolated CI converter imports the pinned uBlock Origin scriptlet ES-module g
 
 ### uBlock Origin uAssets filter fixtures — GPL-3.0
 
-`experiments/adblock-rust/fixtures/uassets-youtube.txt` contains a small compatibility sample copied from `uBlockOrigin/uAssets/filters/quick-fixes.txt`, pinned to commit `fc08b28196e22052fe67565f6da193dddbf51e87`. Upstream: https://github.com/uBlockOrigin/uAssets. License: GPL-3.0. The license text is available in `sources/licenses/GPL-3.0.txt`. These fixtures are not included in the extension build.
+`experiments/adblock-rust/fixtures/uassets-youtube.txt` contains a small compatibility sample copied from `uBlockOrigin/uAssets/filters/quick-fixes.txt`, pinned to commit `fc08b28196e22052fe67565f6da193dddbf51e87`. Upstream: https://github.com/uBlockOrigin/uAssets. License: GPL-3.0-or-later as identified by the fixture header. The GNU GPL version 3 text is available in [LICENSE](./LICENSE). These fixtures are not included in the extension build.
 
 
 ## YouTube Redux 3.12.0

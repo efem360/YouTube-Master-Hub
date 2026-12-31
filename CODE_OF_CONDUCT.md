@@ -1,5 +1,10 @@
 # YouTube Master Hub · Code of conduct
 
+<a href="./README.md"><img src="./docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](./README.md) · [Proje ana sayfası](./README.TR.md) · [Documentation · Belgeler](./docs/SOURCE-CATALOG.md)
+
+
 [English](#english) · [Türkçe](#turkce)
 
 <a id="english"></a>
