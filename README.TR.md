@@ -35,10 +35,10 @@ Videolarınızı izleme biçiminizi kişiselleştirin, sevdiğiniz içeriklere d
 
 ### YouTube Master Hub ile neler yapabilirsiniz?
 
-- ▶️ **Oynatma kontrolü:** Video hızını 0,5–5× arasında ayarlayın; otomatik oynatma, Shorts geçişleri ve desteklenen resim içinde resim engelleme seçeneklerini kendi tercihinize göre yönetin.
+- ▶️ **Oynatma kontrolü:** Video hızını 0,5–5× arasında ayarlayın; Shorts geçişleri ve desteklenen resim içinde resim engelleme seçeneklerini kendi tercihinize göre yönetin.
 - 🎨 **Görünüm ve düzen:** YouTube logosunu, temaları, arka planı ve arayüz düğmelerini kişiselleştirin; yorumları gizleyin veya videonun yanında görüntüleyin.
 - 📺 **Abonelikler ve keşif:** Abone olduğunuz kanalları vurgulayın, görünen abonelik listesini dışa aktarın ve desteklenen önerileri yerel kanal listenize göre filtreleyin.
-- 🔎 **İçerik filtreleri:** Shorts, topluluk gönderileri, canlı sohbet ve seçili içerik türleri için filtreler kullanın; kanal ve yorumcu engel/izin listelerinizi yönetin.
+- 🔎 **İçerik filtreleri:** Shorts, topluluk gönderileri ve seçili içerik türleri için filtreler kullanın; kanal ve yorumcu engel/izin listelerinizi yönetin.
 - 🌐 **Dil ve özgün içerik:** Arayüz dili ve bölge tercihinizi ayarlayın; desteklenen özgün başlık, açıklama, küçük resim ve ses seçeneklerine erişin.
 - 🧩 **Topluluk araçları:** İsteğe bağlı Return YouTube Dislike tahmini beğenmeme sayıları, SponsorBlock video segmentleri ve DeArrow alternatif başlıkları ile küçük resimlerinden yararlanın. Kullanılabilirlik, YouTube ve bağımsız servislerdeki verilere göre değişebilir.
 

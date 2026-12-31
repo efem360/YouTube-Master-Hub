@@ -35,10 +35,10 @@ Personalize how you watch videos, find the content you enjoy more easily and man
 
 ### What can you do with YouTube Master Hub?
 
-- ▶️ **Playback control:** Set video speed from 0.5–5×; manage autoplay, Shorts progression and supported picture-in-picture blocking according to your preferences.
+- ▶️ **Playback control:** Set video speed from 0.5–5×; manage Shorts progression and supported picture-in-picture blocking according to your preferences.
 - 🎨 **Appearance and layout:** Personalize the YouTube logo, themes, background and interface buttons; hide comments or display them beside the video.
 - 📺 **Subscriptions and discovery:** Highlight subscribed channels, export your visible subscription list and filter supported recommendations using your local channel list.
-- 🔎 **Content filters:** Filter Shorts, community posts, live chat and selected content types; manage channel and commenter blocklists and allowlists.
+- 🔎 **Content filters:** Filter Shorts, community posts and selected content types; manage channel and commenter blocklists and allowlists.
 - 🌐 **Language and original content:** Set your interface language and region preferences; access supported original title, description, thumbnail and audio options.
 - 🧩 **Community tools:** Use optional estimated dislike counts from Return YouTube Dislike, video segments from SponsorBlock, and alternative titles and thumbnails from DeArrow. Availability may depend on YouTube and the data provided by independent services.
 
