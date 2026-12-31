@@ -128,19 +128,17 @@ Settings are kept in browser-local extension storage. The project operates no an
 
 | Release | Status |
 |---|---|
-| Firefox **0.1.2** | [Public Mozilla store](https://addons.mozilla.org/addon/youtube-master-hub/) · [Official record](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
+| 🦊 Firefox **0.1.2** | [Public Mozilla store](https://addons.mozilla.org/addon/youtube-master-hub/) · [Official record](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
 | GitHub **0.1.2-dev.30** | [Development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [518 automated tests](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) and [native Chrome installation](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed; actual temporary Firefox installation also passed. |
 | GitHub **0.1.2-dev.31** | [Development PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; [521 automated tests and both builds](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52625980547) passed. |
 
-**Actual YouTube check:** Dev.31 Firefox 162.0.2 switched the same visible DeArrow cover between community and original pixels on four physical clicks in signed-out search. Final restoration after disabling was not verified; Chrome and other surfaces remain open. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and [35 live acceptance items](https://github.com/efem360/YouTube-Master-Hub/issues/29) therefore remain open. No playback, votes, contributions or account actions were performed.
+**Actual YouTube check:** Dev.31 🦊 Firefox 162.0.2 switched the same visible DeArrow cover between community and original pixels on four physical clicks in signed-out search. Final restoration after disabling was not verified; Chrome and other surfaces remain open. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and [35 live acceptance items](https://github.com/efem360/YouTube-Master-Hub/issues/29) therefore remain open. No playback, votes, contributions or account actions were performed.
 
-### BrowserStack testing
-
-<a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=200&amp;v=4" alt="BrowserStack" width="42" height="42"></a>
+### <img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> BrowserStack testing
 
 This project is tested with BrowserStack.
 
-During the [BrowserStack](https://www.browserstack.com/) trial, the maintainer reported a successful Firefox extension installation. The trial ended before functional testing could be completed. We plan full Chrome and Firefox functional testing, including panel and keyboard behavior, module transitions, settings persistence and navigation, once open-source sponsorship access is available. Sponsorship and completed functional verification are not yet confirmed; results will be reported separately from existing local and GitHub testing.
+During the BrowserStack trial, the maintainer reported a successful 🦊 Firefox extension installation. The trial ended before functional testing could be completed. We plan full Chrome and 🦊 Firefox functional testing, including panel and keyboard behavior, module transitions, settings persistence and navigation, once open-source sponsorship access is available. Sponsorship and completed functional verification are not yet confirmed; results will be reported separately from existing local and GitHub testing.
 
 [Acceptance matrix](./docs/ACCEPTANCE.md) · [Roadmap](./docs/ROADMAP.md) · [Version history](./CHANGELOG.md)
 
@@ -200,7 +198,7 @@ Thank you to everyone who contributes ideas, reports defects and helps make YouT
 
 | Support and contribution | Status |
 |---|---|
-| **[BrowserStack](https://www.browserstack.com/)** | Firefox extension installation was reported during the trial; functional tests and open-source sponsorship access remain pending. We appreciate the guidance and look forward to continuing. |
+| <a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> <strong>BrowserStack</strong></a> | 🦊 Firefox extension installation was reported during the trial; functional tests and open-source sponsorship access remain pending. We appreciate the guidance and look forward to continuing. |
 
 ## License and developer
 
