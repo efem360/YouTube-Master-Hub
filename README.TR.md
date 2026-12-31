@@ -4,20 +4,23 @@
 
 # efem360 YouTube Master Hub
 
-[English](./README.md) · [Türkçe](./README.TR.md)
+[![English](./docs/assets/readme/lang-en.svg)](./README.md) [![Türkçe](./docs/assets/readme/lang-tr.svg)](./README.TR.md)
 
 ### YouTube sizin izleme biçiminize uyum sağlasın.
 
 **Oynatma · Görünüm · Abonelikler · İçerik filtreleri**
 
 [![Firefox 0.1.2 — yayında](https://img.shields.io/badge/Firefox-0.1.2%20Yay%C4%B1nda-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Microsoft Edge 0.1.2 — incelemede](https://img.shields.io/badge/Microsoft%20Edge-0.1.2%20%C4%B0ncelemede-0078D7?style=for-the-badge&logo=microsoftedge&logoColor=white)](#installation)
+[![Microsoft Edge 0.1.2 — incelemede](./docs/assets/readme/edge-store-review.tr.svg)](#installation)
 [![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
-[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge)](./LICENSE)
+[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
-[**Mağaza durumu**](#installation) · [**Chrome için geliştirici paketi**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Özellikler**](#modules) · [**Yardım**](#troubleshooting)
+[![Tarayıcı mağazaları](./docs/assets/readme/nav-stores.tr.svg)](#installation) [![Chrome geliştirici paketi](./docs/assets/readme/nav-chrome.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Özellikler](./docs/assets/readme/nav-features.tr.svg)](#modules) [![Yardım](./docs/assets/readme/nav-help.tr.svg)](#troubleshooting)
 
-[Kurulum](#installation) · [Ekran görüntüleri](#screenshots) · [Gizlilik](./PRIVACY.tr.md) · [Geliştirici kitaplığı](#library)
+[![Kurulum](./docs/assets/readme/nav-installation.tr.svg)](#installation) [![Ekran görüntüleri](./docs/assets/readme/nav-screenshots.tr.svg)](#screenshots) [![Gizlilik](./docs/assets/readme/nav-privacy.tr.svg)](./PRIVACY.tr.md) [![Geliştirici kitaplığı](./docs/assets/readme/nav-library.tr.svg)](#library)
+
+
+[![Hata bildir](./docs/assets/readme/nav-bug.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5BHata%5D%20&body=Taray%C4%B1c%C4%B1%20ve%20eklenti%20s%C3%BCr%C3%BCm%C3%BC%0A%0AEtkilenen%20mod%C3%BCl%20ve%20sayfa%0A%0ASorunu%20yeniden%20olu%C5%9Fturma%20ad%C4%B1mlar%C4%B1%0A%0ABeklenen%20sonu%C3%A7%0A%0AGer%C3%A7ekle%C5%9Fen%20sonu%C3%A7%0A%0AKi%C5%9Fisel%20verileri%20%C3%A7%C4%B1kar%C4%B1n.%20G%C3%BCvenlik%20a%C3%A7%C4%B1klar%C4%B1%20i%C3%A7in%20SECURITY.md%20dosyas%C4%B1n%C4%B1%20izleyin.) [![Özellik öner](./docs/assets/readme/nav-feature.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/issues/new?title=%5B%C3%96neri%5D%20&body=Hangi%20sorunu%20ya%C5%9F%C4%B1yorsunuz%3F%0A%0A%C3%96nerdi%C4%9Finiz%20davran%C4%B1%C5%9F%0A%0A%C3%96rnek%20kullan%C4%B1m%0A%0AVarsa%20alternatifler) [![Projeye yıldız ver](./docs/assets/readme/nav-star.tr.svg)](https://github.com/efem360/YouTube-Master-Hub)
 
 </div>
 
@@ -33,9 +36,15 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 
 ## 🚀 Hemen başlayın
 
-<table>
-<tr><td align="center" width="33%"><strong>🦊 Firefox Add-ons</strong><br>0.1.2 · Yayında<br><a href="https://addons.mozilla.org/addon/youtube-master-hub/">Mağazadan yükle</a><br>Firefox 140+</td><td align="center" width="33%"><strong>🌐 Microsoft Edge Add-ons</strong><br>0.1.2 · İncelemede<br>Mağaza onayından sonra kurulum bağlantısı eklenecek.</td><td align="center" width="33%"><strong>⭕ Opera Add-ons</strong><br>0.1.2 · İncelemede<br>Mağaza onayından sonra kurulum bağlantısı eklenecek.</td></tr>
-</table>
+<div align="center">
+<img src="./docs/assets/readme/browser-availability.tr.svg" width="900" alt="Firefox 0.1.2 yayında; Edge ve Opera 0.1.2 incelemede; Chrome Dev.30 GitHub ön sürümü">
+</div>
+
+| Tarayıcı | Kurulum ve yayın durumu |
+|---|---|
+| 🦊 **Firefox 140+** | [Mağazadan yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 yayında |
+| **Microsoft Edge** · **Opera** | 0.1.2 incelemede; ilgili mağaza onaylarından sonra kurulum bağlantıları eklenecek. |
+| **Chrome** | [GitHub geliştirme ön sürümü Dev.30](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Mağaza yayını doğrulanmadı. |
 
 Üç mağaza aynı proje için ayrı yayın kanallarıdır. İnceleme durumu güncel mağaza sonucunu belirtir; henüz yayımlanmayan paketler için kurulum bağlantısı gösterilmez. [Firefox resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
@@ -43,11 +52,23 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
 Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
 
+<table>
+<tr><td align="center" width="33%"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt=""><br><strong>Tek panel</strong><br>İstediğiniz aracı açın.</td><td align="center" width="33%"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt=""><br><strong>Hızlı erişim</strong><br>Favorilerinizi sabitleyin.</td><td align="center" width="33%"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt=""><br><strong>Size ait ayarlar</strong><br>Yerel yedeklerinizi saklayın.</td></tr>
+</table>
+
 1. YouTube'u açın ve araç çubuğundaki eklenti simgesine tıklayın veya **Ctrl+Alt+Y** tuşlarına basın.
 2. **Özellikler** sekmesinde bir kategori seçip ihtiyaç duyduğunuz modülleri etkinleştirin.
 3. Yıldızla sık kullandığınız özellikleri sabitleyin. Ayarlarınızı **Diğer** sekmesinden yedekleyebilirsiniz.
 
 [Kaynak kodundan derleme ve geçici Firefox kurulumu](./docs/SOURCE-CATALOG.tr.md#kaynaktan-geliştirme-kurulumu) · [Güncelleme ve sorun giderme](#troubleshooting)
+
+<div align="center">
+
+<img src="./docs/assets/youtube-master-hub-controlled-demo.gif" width="760" alt="YouTube Master Hub eklenti tanıtımı, kontrollü yerel test sayfası">
+
+</div>
+
+**15 saniyelik sessiz tanıtım.** İmzalı Firefox 0.1.2 eklentisiyle kontrollü, sentetik bir yerel test sayfasında kaydedildi; canlı YouTube değildir. Arayüzü gösterir, tam işlevsel kabul anlamına gelmez.
 
 <a id="modules"></a>
 
@@ -92,7 +113,8 @@ Bu görseller eklentinin mevcut arayüzünden hazırlanmıştır; yeni bir mağa
 
 [Kompakt tanıtım görseli](./docs/assets/Small-Promotional-440x280.png)
 
-### Panel ekran görüntüleri — dev.57 referansı
+<details>
+<summary><strong>Panel ekran görüntüleri — dev.57 referansı</strong></summary>
 
 0.1.0-dev.57 kaynak koduyla yerel Chromium test sayfasında çekilmiş tarihsel referans görselleridir; güncel sürümle birebir aynı olduğu iddia edilmez. Görüntüye tıklayarak tam boy açabilirsin.
 
@@ -109,6 +131,8 @@ Bu görseller eklentinin mevcut arayüzünden hazırlanmıştır; yeni bir mağa
 </table>
 
 *Bir ekran görüntüsüne tıklayarak orijinal tam çözünürlüklü görseli aç.*
+
+</details>
 
 ## Gizlilik ve kullanıcı kontrolü
 
@@ -128,15 +152,15 @@ Ayarlar tarayıcının yerel eklenti deposunda tutulur. Projenin kendi analitik 
 
 | Yayın | Durum |
 |---|---|
-| Firefox **0.1.2** | [Herkese açık Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî kayıt](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
+| 🦊 Firefox **0.1.2** | [Herkese açık Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî kayıt](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
 | GitHub **0.1.2-dev.30** | [Geliştirme ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [518 otomatik test](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) ve [gerçek Chrome kurulum testi](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) geçti; gerçek geçici Firefox kurulumu da geçti. |
 | GitHub **0.1.2-dev.31** | [Geliştirme PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; [521 otomatik test ve iki derleme](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52625980547) geçti. |
 
-**Gerçek YouTube kontrolü:** Dev.31 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Kapatma sonrası son doğrulama tamamlanmadı; Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı.
+**Gerçek YouTube kontrolü:** Dev.31 🦊 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Kapatma sonrası son doğrulama tamamlanmadı; Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı.
 
-### BrowserStack ile planlanan testler
+### <img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> BrowserStack ile planlanan testler
 
-[BrowserStack](https://www.browserstack.com/) ile Chrome ve Firefox uyumluluğunu gerçek tarayıcı ortamlarında daha geniş kapsamda sınamak için sabırsızlanıyoruz. Açık kaynak erişimi süreci devam ediyor. Kurulum, panel ve klavye, modüllerin açılıp kapanması, ayarların kalıcılığı ve gezinme senaryolarını doğrulamayı planlıyoruz.
+BrowserStack ile Chrome ve 🦊 Firefox uyumluluğunu gerçek tarayıcı ortamlarında daha geniş kapsamda sınamak için sabırsızlanıyoruz. Açık kaynak erişimi süreci devam ediyor. Kurulum, panel ve klavye, modüllerin açılıp kapanması, ayarların kalıcılığı ve gezinme senaryolarını doğrulamayı planlıyoruz.
 
 BrowserStack işlevsel testi veya sponsorluk henüz doğrulanmadı; sonuçları mevcut yerel ve GitHub testlerinden ayrı paylaşacağız.
 
@@ -198,7 +222,7 @@ YouTube Master Hub'ın gelişimine katkı sunan, sorun bildiren ve daha iyi bir 
 
 | Destek ve katkı | Durum |
 |---|---|
-| **[BrowserStack](https://www.browserstack.com/)** | Planlanan gerçek tarayıcı test altyapısı. Açık kaynak programı sürecindeki yönlendirmeleri için teşekkür ediyoruz; testlere başlamak için sabırsızlanıyoruz. Erişim ve işlevsel doğrulama henüz tamamlanmadı. |
+| <a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> <strong>BrowserStack</strong></a> | Planlanan gerçek tarayıcı test altyapısı. Açık kaynak programı sürecindeki yönlendirmeleri için teşekkür ediyoruz; testlere başlamak için sabırsızlanıyoruz. Erişim ve işlevsel doğrulama henüz tamamlanmadı. |
 
 ## Lisans ve geliştirici
 
