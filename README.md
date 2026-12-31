@@ -11,7 +11,7 @@
 **Playback · Appearance · Subscriptions · Content filters**
 
 [![Firefox 0.1.2 — available](https://img.shields.io/badge/Firefox-0.1.2%20Available-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Edge 0.1.2 — in review](./docs/assets/readme/edge-store-review.en.svg)](#installation)
+[![Edge 0.1.2](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
 [![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![Chrome Dev.30 — GitHub prerelease](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
@@ -40,7 +40,7 @@ YouTube Master Hub brings multiple customization tools into one free, open-sourc
 | Browser | Installation and release status |
 |---|---|
 | 🦊 **Firefox 140+** | [Install from the store](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 available |
-| <a id="edge-review"></a> **Microsoft Edge** | 0.1.2 in review; installation link will be added after store approval. |
+| <a id="edge-review"></a> **Microsoft Edge** | [Install from the store](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 available; native Edge acceptance remains pending. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 in review; installation link will be added after store approval. |
 | **Chrome** | [GitHub Dev.30 development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Store publication not verified. |
 
@@ -50,7 +50,7 @@ All three stores are distribution channels for the same project. Review status r
 Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest.\
 Chrome store publication is not verified; this is a GitHub development prerelease.
 
-**Microsoft Edge (desktop)** — the same Chromium package is expected to work. Extract the Chrome ZIP, open `edge://extensions`, enable Developer mode and select Load unpacked. [Microsoft installation guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). Native Edge acceptance is pending; no Edge Add-ons publication is claimed.
+**Microsoft Edge (desktop)** — the same Chromium package is expected to work. Extract the Chrome ZIP, open `edge://extensions`, enable Developer mode and select Load unpacked. [Microsoft installation guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). The [Edge Add-ons 0.1.2 release](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) is published; native Edge acceptance is pending.
 
 **Android / Kiwi Browser (historical, experimental)** — a user reported installing the extension on Kiwi on 31 December 2026; the browser/package versions and functionality are not independently verified. [Kiwi has ended maintenance](https://github.com/kiwibrowser/src.next) after January 2025, so we do not recommend it for ongoing secure browsing. This is not a general Android, Chrome Android or Edge Android compatibility claim.
 
@@ -162,7 +162,7 @@ Settings are kept in browser-local extension storage. The project operates no an
 | Previous development **0.1.2-dev.32** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 528/528 local tests and both builds passed. [Scoped response-reader regression #103](https://github.com/efem360/YouTube-Master-Hub/issues/103) passed controlled native browser checks; [hosted CI passed](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52640302137); actual installation is separate. |
 | Previous development **0.1.2-dev.33** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 531/531 local tests and both builds passed. [Ranked community suggestion regression #104](https://github.com/efem360/YouTube-Master-Hub/issues/104) passed controlled native browser tests; [hosted CI passed](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52641758800); actual installation is separate. |
 | Previous development **0.1.2-dev.34** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 535/535 local tests and both builds passed. [Contribution acknowledgement #105](https://github.com/efem360/YouTube-Master-Hub/issues/105) passed controlled native browser tests; skip behavior unchanged, [hosted CI passed](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52643454068); actual installation separate. |
-| Current source candidate **0.1.2-dev.41** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 628/628 automated tests and both builds passed ([prior development CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869)); current reconciled source passed the same local gate. [Watch-only resize #113](https://github.com/efem360/YouTube-Master-Hub/issues/113), [toolbar state #114](https://github.com/efem360/YouTube-Master-Hub/issues/114) and [optional comment names #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) controlled tests passed; Live acceptance remains a separate gate. |
+| Current source candidate **0.1.2-dev.41** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), not released; 633/633 automated tests and both builds passed locally; [prior 632-test development CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52876646999) passed before the latest Shorts root correction. [Watch-only resize #113](https://github.com/efem360/YouTube-Master-Hub/issues/113), [toolbar state #114](https://github.com/efem360/YouTube-Master-Hub/issues/114) and [optional comment names #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) controlled tests passed; Live acceptance remains a separate gate. |
 
 **Actual YouTube check:** Dev.31 Firefox 162.0.2 switched the same visible DeArrow cover between community and original pixels on four physical clicks in signed-out search. A separate run confirmed the exact original native image after disabling, with all module markers and controls removed. Chrome and other surfaces remain open. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and [35 live acceptance items](https://github.com/efem360/YouTube-Master-Hub/issues/29) therefore remain open. No playback, votes, contributions or account actions were performed. In the same development build, the classic logo and voice-search button were switched and restored in signed-out Firefox at desktop and narrow widths.
 

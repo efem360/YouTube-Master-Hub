@@ -27,6 +27,8 @@
     let metadataHandler = null;
     let mediaResetHandler = null;
     let playerObserver = null;
+    let rootBoundaryObserver = null;
+    let rootAncestors = [];
     let advancing = false;
     let mediaKey = "";
     let advancedMediaKey = "";
@@ -169,9 +171,11 @@
     }
 
     function restoreRemixControl() {
-      if (progressButton?.isConnected && remixControl) {
+      // A retired Shorts root may be detached but reused later. Restore only
+      // our still-parented control in that root; do not resurrect a removed one.
+      if ((progressButton?.parentNode || progressButton?.isConnected) && remixControl) {
         progressButton.replaceWith(remixControl);
-      } else if (progressButton?.isConnected) {
+      } else if (progressButton?.parentNode || progressButton?.isConnected) {
         progressButton.remove();
       }
       hud?.remove();
@@ -335,18 +339,62 @@
       bindRetryTimer = setTimeout(() => {
         bindRetryTimer = null;
         bindVideo();
+        attachPlayerObserver();
         if (video) bindRetryCount = 0;
       }, 150);
     }
 
-    function attachPlayerObserver() {
-      const root = document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
-      if (!root || root === playerRoot) return;
+    function findPlayerRoot() {
+      return document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
+    }
+
+    function disconnectPlayerObservers() {
       playerObserver?.disconnect();
+      playerObserver = null;
+      playerRoot = null;
+      rootBoundaryObserver?.disconnect();
+      rootBoundaryObserver = null;
+      rootAncestors = [];
+    }
+
+    function observeRootBoundary(root) {
+      const parents = [];
+      for (let parent = root.parentNode; parent; parent = parent.parentNode) parents.push(parent);
+      if (parents.length === rootAncestors.length && parents.every((parent, i) => parent === rootAncestors[i])) return;
+      rootBoundaryObserver?.disconnect();
+      rootBoundaryObserver = null;
+      rootAncestors = parents;
+      if (!parents.length) return;
+      // A subtree observer cannot see its own root being replaced. Observe
+      // only direct child changes along the ancestor chain while on Shorts.
+      rootBoundaryObserver = new MutationObserver(() => {
+        if (!enabled || !isShortsPage()) return;
+        const currentRoot = findPlayerRoot();
+        if (currentRoot === playerRoot) {
+          if (currentRoot) observeRootBoundary(currentRoot);
+          return;
+        }
+        if (!currentRoot || (video && findVideo() !== video)) {
+          unbindVideo();
+          restoreRemixControl();
+        }
+        attachPlayerObserver();
+        bindVideo();
+      });
+      for (const parent of parents) rootBoundaryObserver.observe(parent, { childList: true });
+    }
+
+    function attachPlayerObserver() {
+      const root = findPlayerRoot();
+      if (root) observeRootBoundary(root);
+      if (root === playerRoot) return;
+      playerObserver?.disconnect();
+      playerObserver = null;
       playerRoot = root;
+      if (!root) return;
       playerObserver = new MutationObserver(() => {
-        const currentRoot = document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
-        if (currentRoot && currentRoot !== playerRoot) attachPlayerObserver();
+        const currentRoot = findPlayerRoot();
+        if (currentRoot !== playerRoot) attachPlayerObserver();
         const candidate = findVideo();
         if (candidate !== video) bindVideo();
         else checkProgress();
@@ -381,9 +429,9 @@
       if (!enabled) return;
       if (!isShortsPage()) {
         unbindVideo();
-        playerObserver?.disconnect();
-        playerObserver = null;
-        playerRoot = null;
+        disconnectPlayerObservers();
+        clearTimeout(bindRetryTimer);
+        bindRetryTimer = null;
         bindRetryCount = 0;
         restoreRemixControl();
         return;
@@ -399,9 +447,7 @@
         return;
       }
       unbindVideo();
-      playerObserver?.disconnect();
-      playerObserver = null;
-      playerRoot = null;
+      disconnectPlayerObservers();
       bindRetryCount = 0;
       bindVideo();
       attachPlayerObserver();
@@ -425,9 +471,7 @@
       document.removeEventListener("yt-player-updated", navigationHandler);
       navigationHandler = null;
       unbindVideo();
-      playerObserver?.disconnect();
-      playerObserver = null;
-      playerRoot = null;
+      disconnectPlayerObservers();
       clearTimeout(bindRetryTimer);
       bindRetryTimer = null;
       bindRetryCount = 0;

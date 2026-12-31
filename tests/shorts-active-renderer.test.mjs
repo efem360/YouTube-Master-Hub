@@ -33,12 +33,12 @@ test("late active renderer marker changes rebind the existing media and restore 
   document.dispatchEvent(new Event("yt-navigate-finish"));
   active = 1;
   for (const observer of [...observerList]) {
-    if (observer.config?.attributeFilter.includes("is-active")) observer.callback([{type:"attributes",attributeName:"is-active"}]);
+    if (observer.config?.attributeFilter?.includes("is-active")) observer.callback([{type:"attributes",attributeName:"is-active"}]);
   }
   assert.deepEqual(videos.map(v => v.loop), [true, false]);
   active = 0;
   for (const observer of [...observerList]) {
-    if (observer.config?.attributeFilter.includes("active")) observer.callback([{type:"attributes",attributeName:"active"}]);
+    if (observer.config?.attributeFilter?.includes("active")) observer.callback([{type:"attributes",attributeName:"active"}]);
   }
   assert.deepEqual(videos.map(v => v.loop), [false, true]);
   module.stop();
@@ -70,4 +70,37 @@ test("progress indicator returns the old native control and selects the active r
   context.progressButton = next;
   assert.equal(context.find(), next);
   assert.equal(restored, 1);
+});
+
+
+test("same-URL Shorts root replacement rebinds current video and disconnects retired observers", () => {
+  const videos = [0, 1].map(n => Object.assign(new EventTarget(), {
+    duration: 2, currentTime: 0, currentSrc: "fixture" + n, loop: true, isConnected: true
+  }));
+  const outer = {}, parent = { parentNode: outer };
+  let current = 0;
+  const roots = [0,1].map(n => ({ parentNode: parent, contains: v => v === videos[n] }));
+  const document = Object.assign(new EventTarget(), {
+    querySelector(selector) {
+      if (selector.startsWith("ytd-shorts,")) return roots[current];
+      if (selector.includes("[is-active]") && selector.includes(" video")) return videos[current];
+      return null;
+    }, querySelectorAll: () => []
+  });
+  const observations=[];
+  class MutationObserver {
+    constructor(callback){this.callback=callback;this.targets=new Map();observations.push(this);}
+    observe(target,config){this.targets.set(target,config);}
+    disconnect(){this.targets.clear();}
+  }
+  const context={YTMH:{},document,location:{pathname:"/shorts/fixture"},MutationObserver,setTimeout,clearTimeout};
+  vm.runInNewContext(source,context);const mod=context.YTMH.createShortsAutoSkipModule({});mod.start();
+  assert.deepEqual(videos.map(v=>v.loop),[false,true]);
+  const boundary=observations.find(o=>o.targets.has(parent));
+  assert.ok(boundary);assert.equal(boundary.targets.get(parent).subtree,undefined);
+  current=1;videos[0].isConnected=false;boundary.callback([{type:"childList",target:parent}]);
+  assert.deepEqual(videos.map(v=>v.loop),[true,false]);
+  assert.ok(!observations.some(o=>o.targets.has(roots[0])));
+  assert.ok(observations.some(o=>o.targets.has(roots[1])));
+  mod.stop();assert.deepEqual(videos.map(v=>v.loop),[true,true]);assert.ok(observations.every(o=>o.targets.size===0));
 });

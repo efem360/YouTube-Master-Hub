@@ -11,7 +11,7 @@
 **Oynatma · Görünüm · Abonelikler · İçerik filtreleri**
 
 [![Firefox 0.1.2 — yayında](https://img.shields.io/badge/Firefox-0.1.2%20Yay%C4%B1nda-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Edge 0.1.2 — incelemede](./docs/assets/readme/edge-store-review.tr.svg)](#installation)
+[![Edge 0.1.2](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
 [![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![Chrome Dev.30 — GitHub ön sürümü](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
@@ -40,7 +40,7 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 | Tarayıcı | Kurulum ve yayın durumu |
 |---|---|
 | 🦊 **Firefox 140+** | [Mağazadan yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 yayında |
-| <a id="edge-review"></a> **Microsoft Edge** | 0.1.2 incelemede; mağaza onayından sonra kurulum bağlantısı eklenecek. |
+| <a id="edge-review"></a> **Microsoft Edge** | [Mağazadan yükle](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 yayında; Edge üzerinde kapsamlı kabul testleri bekliyor. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 incelemede; mağaza onayından sonra kurulum bağlantısı eklenecek. |
 | **Chrome** | [GitHub geliştirme ön sürümü Dev.30](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Mağaza yayını doğrulanmadı. |
 
@@ -50,7 +50,7 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
 Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
 
-**Microsoft Edge (masaüstü)** — aynı Chromium paketinin çalışması beklenir. Chrome paketinin ZIP dosyasını açın, `edge://extensions` adresinde geliştirici modunu açıp Paketlenmemiş öğe yükle seçeneğini kullanın. [Microsoft kurulum rehberi](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). Gerçek Edge kabul testi bekliyor; Edge Add-ons mağazasında yayın iddiamız yok.
+**Microsoft Edge (masaüstü)** — aynı Chromium paketinin çalışması beklenir. Chrome paketinin ZIP dosyasını açın, `edge://extensions` adresinde geliştirici modunu açıp Paketlenmemiş öğe yükle seçeneğini kullanın. [Microsoft kurulum rehberi](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). [Edge Add-ons 0.1.2 sürümü](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) yayımlandı; gerçek Edge kabul testi bekliyor.
 
 **Android / Kiwi Browser (tarihsel, deneysel)** — 31 Aralık 2026 tarihinde bir kullanıcı Kiwi üzerinden eklentiyi kurabildiğini bildirdi. Tarayıcı/paket sürümleri ve işlevler bağımsız doğrulanmadı. [Kiwi bakımı](https://github.com/kiwibrowser/src.next) Ocak 2025 sonrası sona erdi; güncel ve güvenli gezinme için Kiwi’yi önermiyoruz. Genel Android, Chrome Android veya Edge Android uyumluluğu iddiası değildir.
 
@@ -162,7 +162,7 @@ Ayarlar tarayıcının yerel eklenti deposunda tutulur. Projenin kendi analitik 
 | Önceki geliştirme **0.1.2-dev.32** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; 528/528 yerel test ve iki derleme geçti. [Dar kapsamlı yanıt okuyucu regresyonu #103](https://github.com/efem360/YouTube-Master-Hub/issues/103) kontrollü gerçek tarayıcı testlerini geçti; [hosted CI geçti](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52640302137); gerçek kurulum ayrı. |
 | Önceki geliştirme **0.1.2-dev.33** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; 531/531 yerel test ve iki derleme geçti. [Sıralı topluluk önerisi regresyonu #104](https://github.com/efem360/YouTube-Master-Hub/issues/104) kontrollü gerçek tarayıcı testlerini geçti; [hosted CI geçti](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52641758800); gerçek kurulum ayrı. |
 | Önceki geliştirme **0.1.2-dev.34** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; 535/535 yerel test ve iki derleme geçti. [Katkı bildirimi #105](https://github.com/efem360/YouTube-Master-Hub/issues/105) kontrollü gerçek tarayıcı testlerini geçti; atlama aynı, [hosted CI geçti](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52643454068); gerçek kurulum ayrı. |
-| Güncel kaynak adayı **0.1.2-dev.41** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; 628/628 otomatik test ve iki derleme geçti ([önceki geliştirme CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869)); uzlaştırılmış kaynakta aynı yerel kontrol geçti. [Watch boyutlandırması #113](https://github.com/efem360/YouTube-Master-Hub/issues/113), [araç çubuğu #114](https://github.com/efem360/YouTube-Master-Hub/issues/114) ve [isteğe bağlı yorum kanal adı #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) kontrollü testleri geçti; canlı kabul ve hosted CI ayrı. |
+| Güncel kaynak adayı **0.1.2-dev.41** | [PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; 633/633 otomatik test ve iki derleme yerelde geçti; son Shorts kök düzeltmesinden önce [632 testli geliştirme CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52876646999) başarılıydı. [Watch boyutlandırması #113](https://github.com/efem360/YouTube-Master-Hub/issues/113), [araç çubuğu #114](https://github.com/efem360/YouTube-Master-Hub/issues/114) ve [isteğe bağlı yorum kanal adı #109](https://github.com/efem360/YouTube-Master-Hub/pull/109) kontrollü testleri geçti; canlı kabul ve hosted CI ayrı. |
 
 **Gerçek YouTube kontrolü:** Dev.31 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Ayrı bir çalışmada modül kapatılınca özgün doğal görsel birebir geri geldi, tüm modül işaretleri ve kontrolleri kaldırıldı. Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı. Aynı geliştirme paketinde klasik logo ve sesli arama düğmesi, oturumsuz Firefox masaüstü ve dar görünümde değiştirildi ve geri alındı.
 
