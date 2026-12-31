@@ -131,3 +131,39 @@ test("Edge dashboard preflight is read-only and precedes scoped store credential
  assert.match(pre,/EDGE_APPROVED_STATE:/);assert.match(pre,/node scripts\/publish-edge\.mjs preflight/);
  assert.doesNotMatch(pre,/secrets\.EDGE_/);assert.match(secretStep,/EDGE_APPROVED_STATE:/);assert.match(secretStep,/node scripts\/publish-edge\.mjs publish/);
 });
+
+import {assertOwnerReleaseContext} from "../scripts/store-release.mjs";
+const ownerContext={GITHUB_ACTIONS:"true",GITHUB_REPOSITORY:"efem360/YouTube-Master-Hub",GITHUB_EVENT_NAME:"release",GITHUB_RUN_ATTEMPT:"1",GITHUB_REF_TYPE:"tag",GITHUB_REF_PROTECTED:"true",GITHUB_REF:"refs/tags/v0.1.3",GITHUB_SHA:sha,GITHUB_ACTOR:"efem360",GITHUB_TRIGGERING_ACTOR:"efem360"};
+const ownerRelease={id:123,tag_name:"v0.1.3",author:{login:"efem360"},draft:false,prerelease:false};
+const ownerEvent={action:"published",repository:{full_name:"efem360/YouTube-Master-Hub",owner:{login:"efem360"}},sender:{login:"efem360"},release:ownerRelease};
+test("only the owner-published protected stable tag reaches store validation",()=>{
+  assert.doesNotThrow(()=>assertOwnerReleaseContext(ownerContext,ownerEvent,ownerRelease,sha));
+  for(const p of [{GITHUB_ACTIONS:"false"},{GITHUB_REPOSITORY:"other/YouTube-Master-Hub"},{GITHUB_EVENT_NAME:"push"},{GITHUB_EVENT_NAME:"workflow_dispatch"},{GITHUB_RUN_ATTEMPT:"2"},{GITHUB_REF_TYPE:"branch"},{GITHUB_REF_PROTECTED:"false"},{GITHUB_REF_PROTECTED:undefined},{GITHUB_REF:"refs/tags/v0.1.4"},{GITHUB_SHA:"b".repeat(40)},{GITHUB_ACTOR:"other"},{GITHUB_TRIGGERING_ACTOR:"other"}])
+    assert.throws(()=>assertOwnerReleaseContext({...ownerContext,...p},ownerEvent,ownerRelease,sha));
+  for(const p of [{action:"edited"},{sender:{login:"other"}},{repository:{...ownerEvent.repository,owner:{login:"other"}}},{release:{...ownerRelease,id:0}},{release:{...ownerRelease,author:{login:"other"}}},{release:{...ownerRelease,prerelease:true}},{release:{...ownerRelease,draft:true}}])
+    assert.throws(()=>assertOwnerReleaseContext(ownerContext,{...ownerEvent,...p},ownerRelease,sha));
+  for(const p of [{id:124},{tag_name:"v0.1.4"},{author:{login:"other"}},{draft:true},{prerelease:true}])
+    assert.throws(()=>assertOwnerReleaseContext(ownerContext,ownerEvent,{...ownerRelease,...p},sha));
+});
+test("protected owner release job admission and separate Edge enablement",()=>{
+  const y=readFileSync(new URL("../.github/workflows/store-publish.yml",import.meta.url),"utf8");
+  assert.match(y,/release:\n\s+types: \[published\]/);
+  for(const [name,next] of [["firefox","edge"],["edge","verify-amo-credentials"]]){
+    const job=y.split("\n  "+name+":")[1].split("\n  "+next+":")[0];
+    for(const required of ["github.repository == 'efem360/YouTube-Master-Hub'","github.event_name == 'release'","github.event.action == 'published'","github.event.sender.login == 'efem360'","github.event.release.author.login == 'efem360'","github.actor == 'efem360'","github.event.release.prerelease == false","github.event.release.draft == false","github.ref_type == 'tag'","github.ref_protected == true","github.run_attempt == 1","vars.STORE_AUTO_PUBLISH == 'true'","needs: packages","environment: "+name+"-store"])
+      assert.ok(job.includes(required),required);
+    assert.equal(job.includes("vars.EDGE_AUTO_PUBLISH == 'true'"),name==="edge");
+    assert.match(job,/node scripts\/store-release\.mjs gate/);
+  }
+});
+
+test("Edge publisher must not fall back to Chrome package or manifest",()=>{
+ const y=readFileSync(new URL("../.github/workflows/store-publish.yml",import.meta.url),"utf8");
+ const edge=y.split("\n  edge:")[1].split("\n  verify-amo-credentials:")[0], beforeSecret=edge.split("Submit Edge update for certification")[0];
+ for(const expected of ["test -f store-artifacts/edge.zip","npm run build:edge","diff -qr dist/edge","sha256sum -c SHA256SUMS"])
+   assert.ok(beforeSecret.includes(expected),expected);
+ const publisher=readFileSync(new URL("../scripts/publish-edge.mjs",import.meta.url),"utf8");
+ assert.match(publisher,/readFileSync\("dist\/edge\/manifest\.json"/);
+ assert.match(publisher,/readFileSync\("store-artifacts\/edge\.zip"/);
+ assert.doesNotMatch(publisher,/readFileSync\("dist\/chrome\/manifest\.json"|readFileSync\("store-artifacts\/chrome\.zip"/);
+});

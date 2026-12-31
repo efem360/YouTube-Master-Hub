@@ -14,6 +14,23 @@ export function compareNumericVersions(a,b) {
   for(let i=0;i<4;i++){const l=x[i]??0n,r=y[i]??0n;if(l!==r)return l>r?1:-1;}
   return 0;
 }
+// This is an owner-published GitHub release, not merely a tag or a branch run.
+export function assertOwnerReleaseContext(env,event,current,sha) {
+  const tag=event?.release?.tag_name, owner="efem360", repo=owner+"/YouTube-Master-Hub";
+  if (env.GITHUB_ACTIONS!=="true" || env.GITHUB_REPOSITORY!==repo ||
+      env.GITHUB_EVENT_NAME!=="release" || env.GITHUB_RUN_ATTEMPT!=="1" ||
+      env.GITHUB_REF_TYPE!=="tag" || env.GITHUB_REF_PROTECTED!=="true" ||
+      env.GITHUB_REF!=="refs/tags/"+tag || env.GITHUB_SHA!==sha || !shaPattern.test(sha) ||
+      env.GITHUB_ACTOR!==owner || env.GITHUB_TRIGGERING_ACTOR!==owner ||
+      event?.action!=="published" || event.repository?.full_name!==repo ||
+      event.repository?.owner?.login!==owner || event.sender?.login!==owner ||
+      event.release?.author?.login!==owner || !Number.isSafeInteger(event.release?.id) || event.release.id<=0 ||
+      event.release?.draft!==false || event.release?.prerelease!==false ||
+      !/^v\d+\.\d+\.\d+$/.test(tag||"") ||
+      current?.id!==event.release.id || current.tag_name!==tag ||
+      current.author?.login!==owner || current.draft!==false || current.prerelease!==false)
+    throw Error("Release context blocked: owner-published protected tag and identical current GitHub release required.");
+}
 export function assertRelease({event, tag, version, sha, approvedTag, approvedSha, attempt, existingRelease, developmentCount, checked, unchecked, acceptanceClosed, ciSuccess, ancestor, firstDelivery}) {
   if (event !== "release" || attempt !== "1" || !isStable(version) || tag !== "v"+version || compareNumericVersions(version,"0.1.2")<=0 ||
       !shaPattern.test(sha) || approvedSha !== sha || approvedTag !== tag ||
@@ -46,6 +63,7 @@ export function gate(env=process.env) {
   if (!tag || !/^v\d+\.\d+\.\d+$/.test(tag) || env.GITHUB_REPOSITORY!=="efem360/YouTube-Master-Hub") throw Error("Not an approved stable release.");
   const repo=env.GITHUB_REPOSITORY;
   const release=gh("repos/"+repo+"/releases/tags/"+encodeURIComponent(tag));
+  assertOwnerReleaseContext(env,e,release,sha);
   const issue=gh("repos/"+repo+"/issues/29"), checklist=countAcceptance(issue.body||"");
   const ci=gh("repos/"+repo+"/actions/workflows/ci.yml/runs?head_sha="+sha+"&branch=main&status=success&per_page=100");
   const native=gh("repos/"+repo+"/actions/workflows/native-chromium-install.yml/runs?head_sha="+sha+"&status=success&per_page=100");
