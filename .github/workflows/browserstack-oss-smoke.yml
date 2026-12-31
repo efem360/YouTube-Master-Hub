@@ -1,0 +1,205 @@
+name: BrowserStack OSS and native browser smoke (guarded)
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Read-only plan, native preflight/Firefox, Chrome remote, or Chrome remote with one Percy visual snapshot'
+        type: choice
+        options: [plan, native, chrome, percy]
+        default: plan
+      source_sha:
+        description: 'Exact approved candidate Git commit SHA (required except plan)'
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: browserstack-oss-single-test
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.ref == 'refs/heads/main' && github.ref_protected == true && github.run_attempt == 1 && inputs.operation != 'plan'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Verify explicit source approval, no credentials in packaging
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          APPROVED_SHA: ${{ vars.YTMH_TEST_APPROVED_SHA }}
+        run: |
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ && "$SOURCE_SHA" == "$APPROVED_SHA" ]] || { echo 'Approved exact candidate SHA required'; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build both exact packages
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          test "$(git -C candidate rev-parse HEAD)" = "$SOURCE_SHA"
+          (cd candidate && npm run check && npm run build:chrome && npm run build:firefox)
+          mkdir -p test-package
+          (cd candidate/dist/chrome && zip -q -r "$GITHUB_WORKSPACE/test-package/chrome.zip" .)
+          (cd candidate/dist/firefox && zip -q -r "$GITHUB_WORKSPACE/test-package/firefox.xpi" .)
+          cp candidate/dist/chrome/manifest.json test-package/chrome-manifest.json
+          node -p "require('./candidate/package.json').version" > test-package/build-label.txt
+          sha256sum test-package/chrome.zip | awk '{print $1}' > test-package/chrome.sha256
+          sha256sum test-package/firefox.xpi | awk '{print $1}' > test-package/firefox.sha256
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: approved-extension-package
+          path: test-package/
+          if-no-files-found: error
+          retention-days: 1
+  firefox-native:
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.ref == 'refs/heads/main' && github.ref_protected == true && github.run_attempt == 1 && inputs.operation != 'plan'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: approved-extension-package
+          path: test-package
+      - name: Native Firefox and Geckodriver (runner-provided)
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          python -m venv "$RUNNER_TEMP/ytmh-selenium"
+          "$RUNNER_TEMP/ytmh-selenium/bin/pip" install --disable-pip-version-check selenium==4.55.0
+          "$RUNNER_TEMP/ytmh-selenium/bin/python" tests/live/native-firefox-extension-smoke.py
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: native-firefox-evidence
+          path: artifacts/native-firefox-result.json
+          if-no-files-found: warn
+          retention-days: 7
+  edge-opera-preflight:
+    if: github.repository == 'efem360/YouTube-Master-Hub' && github.ref == 'refs/heads/main' && github.ref_protected == true && github.run_attempt == 1 && inputs.operation == 'native'
+    needs: package
+    runs-on: windows-2025
+    timeout-minutes: 3
+    steps:
+      - name: Record real binary and driver availability, never count web-only tests as extension PASS
+        shell: pwsh
+        run: |
+          $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+          $driver = Get-Command msedgedriver -ErrorAction SilentlyContinue
+          $opera = Join-Path $env:ProgramFiles 'Opera\opera.exe'
+          $od = Get-Command operadriver -ErrorAction SilentlyContinue
+          $e = if (Test-Path $edge) {(Get-Item $edge).VersionInfo.ProductVersion} else {$null}
+          $o = if (Test-Path $opera) {(Get-Item $opera).VersionInfo.ProductVersion} else {$null}
+          New-Item -Type Directory -Force artifacts | Out-Null
+          @(@{browser='Edge';status='BLOCKED';binaryVersion=$e;driverAvailable=[bool]$driver;reason='No verified trusted packed MV3 extension loading path for exact candidate; no browser-only PASS'},@{browser='Opera';status='BLOCKED';binaryVersion=$o;driverAvailable=[bool]$od;reason='No verified matched Opera binary/driver extension install; no Chromium substitution'}) | ConvertTo-Json -Depth 4 | Set-Content artifacts/edge-opera-result.json
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: edge-opera-evidence
+          path: artifacts/edge-opera-result.json
+          if-no-files-found: warn
+          retention-days: 7
+  remote:
+    needs: package
+    if: always() && github.repository == 'efem360/YouTube-Master-Hub' && github.ref == 'refs/heads/main' && github.ref_protected == true && github.run_attempt == 1 && (inputs.operation == 'plan' || ((inputs.operation == 'chrome' || inputs.operation == 'percy') && needs.package.result == 'success'))
+    environment: browserstack-oss
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v7
+        if: inputs.operation != 'plan'
+        with:
+          name: approved-extension-package
+          path: test-package
+      - name: Install pinned remote clients (only functional/visual runs)
+        if: inputs.operation != 'plan'
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.64.0
+      - name: Install pinned Percy client (only visual run)
+        if: inputs.operation == 'percy'
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.64.0 @percy/cli@1.33.2 @percy/playwright@1.1.2
+      - name: Guarded plan API or single Chrome for Testing session
+        env:
+          MODE: ${{ inputs.operation }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          BROWSERSTACK_APPROVED_SHA: ${{ vars.YTMH_TEST_APPROVED_SHA }}
+          BROWSERSTACK_SMOKE_ENABLED: ${{ vars.BROWSERSTACK_SMOKE_ENABLED }}
+          BROWSERSTACK_QUOTA_VERIFIED_UNTIL: ${{ vars.BROWSERSTACK_QUOTA_VERIFIED_UNTIL }}
+          PERCY_VISUAL_ENABLED: ${{ vars.PERCY_VISUAL_ENABLED }}
+          PERCY_QUOTA_VERIFIED_UNTIL: ${{ vars.PERCY_QUOTA_VERIFIED_UNTIL }}
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          PERCY_TOKEN: ${{ secrets.PERCY_TOKEN }}
+        run: |
+          set +x
+          unset DEBUG
+          if [ "$MODE" = 'percy' ]; then
+            # Percy CLI may create a build before the test command starts.
+            # Fail closed before invoking it, including the read-only plan check.
+            node --input-type=module -e 'import {approval,credentials,readPlan} from "./tests/live/browserstack-gates.mjs";try{approval("percy");if(!(await readPlan(credentials())).eligible)throw Error();}catch{console.error("Percy preflight blocked");process.exit(1)}'
+            # Never print Percy private build links or raw SDK errors.
+            if ! npx --no-install percy exec -- node tests/live/browserstack-chrome-smoke.mjs "$MODE" >/dev/null 2>&1; then
+              mkdir -p artifacts
+              node -e 'const fs=require("fs"),p="artifacts/browserstack-result.json";let v={};try{v=JSON.parse(fs.readFileSync(p,"utf8"))}catch{};fs.writeFileSync(p,JSON.stringify({...v,status:"FAIL",stage:v.stage||"Percy wrapper"},null,2)+"\n")'
+              exit 1
+            fi
+          else
+            node tests/live/browserstack-chrome-smoke.mjs "$MODE"
+          fi
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: browserstack-sanitized-evidence
+          path: artifacts/browserstack-result.json
+          if-no-files-found: warn
+          retention-days: 7
+  summary:
+    needs: [package, firefox-native, edge-opera-preflight, remote]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          pattern: '*evidence'
+          path: evidence
+          merge-multiple: true
+      - name: Unified report (unmeasured is never PASS)
+        env:
+          MODE: ${{ inputs.operation }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          def read(name):
+              try:return json.loads(Path('evidence',name).read_text())
+              except Exception:return {}
+          chrome=read('browserstack-result.json');ff=read('native-firefox-result.json');other=read('edge-opera-result.json')
+          rows={'Chrome for Testing':chrome.get('status','NOT_RUN'),'Native Firefox':ff.get('status','NOT_RUN'),'Edge':'BLOCKED','Opera':'BLOCKED'}
+          if os.environ['MODE']=='plan':rows={k:'NOT_RUN' for k in rows};rows['Automate read-only plan']=chrome.get('status','BLOCKED')
+          rows['Percy visual']=('REQUESTED_NOT_REVIEWED' if os.environ['MODE']=='percy' and chrome.get('status')=='PASS' else 'NOT_RUN')
+          text='## Browser acceptance (controlled smoke only)\n\n'+'\n'.join(f'- {k}: {v}' for k,v in rows.items())+'\n\nNo full live YouTube, store, or four-browser extension acceptance is claimed.\n'
+          Path('evidence').mkdir(exist_ok=True);Path('evidence/unified-summary.json').write_text(json.dumps(rows,indent=2)+'\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write(text)
+          print(text)
+          PY
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: unified-browser-evidence
+          path: evidence/unified-summary.json
+          retention-days: 7
