@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.2 — Shorts lifecycle (development candidate)
+
+- Rebind the active media after same-URL or delayed Shorts root replacement, clean retired observers and controls, and cover bounded discovery and native-loop restoration with regressions.
+- DeArrow, SponsorBlock and unrelated feature logic are unchanged. User-side acceptance of the actual first-frame freeze remains necessary.
+
 ## 0.1.3-dev.1 — Development candidate (not a release)
 
 - Begin the next development series from the existing 0.1.2 runtime, using the reviewed 56-language native storefront metadata in [PR #133](https://github.com/efem360/YouTube-Master-Hub/pull/133). Turkish is the default; Chromium packages contain 55 locales and Firefox includes Khmer.

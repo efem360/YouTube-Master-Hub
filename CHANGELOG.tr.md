@@ -4,6 +4,11 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.2 — Shorts yaşam döngüsü (geliştirme adayı)
+
+- Shorts kökü aynı URL içinde veya gecikmeli olarak değiştiğinde doğru medya öğesine yeniden bağlanır; eski gözlemciler ve kontroller temizlenir. Sınırlı kök keşfi ve doğal döngü ayarının geri yüklenmesi regresyon testleriyle kapsanır.
+- DeArrow, SponsorBlock ve diğer çalışma mantığı değişmedi. Gerçek ilk kare donmasının kullanıcı tarafındaki kabulü ayrıca gereklidir.
+
 ## 0.1.3-dev.1 — Geliştirme adayı (yayın değildir)
 
 - Sonraki geliştirme serisini mevcut 0.1.2 çalışma kodu ve [PR #133](https://github.com/efem360/YouTube-Master-Hub/pull/133) kapsamındaki gözden geçirilmiş 56 dilli yerel mağaza bilgileriyle başlatır. Varsayılan Türkçedir; Chromium paketlerinde 55 dil, Firefox paketinde ayrıca Khmer bulunur.
