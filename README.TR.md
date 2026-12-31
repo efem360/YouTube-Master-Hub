@@ -62,6 +62,14 @@ Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
 
 [Kaynak kodundan derleme ve geçici Firefox kurulumu](./docs/SOURCE-CATALOG.tr.md#kaynaktan-geliştirme-kurulumu) · [Güncelleme ve sorun giderme](#troubleshooting)
 
+<div align="center">
+
+<img src="./docs/assets/youtube-master-hub-controlled-demo.gif" width="760" alt="YouTube Master Hub eklenti tanıtımı, kontrollü yerel test sayfası">
+
+</div>
+
+**15 saniyelik sessiz tanıtım.** İmzalı Firefox 0.1.2 eklentisiyle kontrollü, sentetik bir yerel test sayfasında kaydedildi; canlı YouTube değildir. Arayüzü gösterir, tam işlevsel kabul anlamına gelmez.
+
 <a id="modules"></a>
 
 ## 🎨 Deneyiminizi kişiselleştirin

@@ -62,6 +62,14 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 
 [Build from source and temporary Firefox installation](./docs/SOURCE-CATALOG.md#development-installation-from-source) · [Updates and troubleshooting](#troubleshooting)
 
+<div align="center">
+
+<img src="./docs/assets/youtube-master-hub-controlled-demo.gif" width="760" alt="YouTube Master Hub extension demonstration, controlled local test page">
+
+</div>
+
+**15-second silent demonstration.** Recorded with the signed Firefox 0.1.2 add-on on a controlled, synthetic local test page, not live YouTube. This illustrates the interface; it is not full functional acceptance.
+
 <a id="modules"></a>
 
 ## 🎨 Make it your own
