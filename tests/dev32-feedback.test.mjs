@@ -21,7 +21,9 @@ test("DeArrow includes current home-feed cards and keeps original control inline
   assert.match(source, /"a#video-title-link"/);
   assert.match(source, /titleLink\.insertAdjacentElement\("afterend", button\)/);
   assert.match(source, /originalImageAttribute/);
-  assert.match(source, /imageElement\.setAttribute\("src", record\.originalImage\)/);
+  assert.match(source, /const src = record\.originalImageAttribute;/);
+  assert.match(source, /imageElement\.setAttribute\("src", src\)/);
+  assert.match(source, /imageElement\.removeAttribute\("src"\)/);
 });
 
 test("dev34 keeps module controls compact and subscriptions visible", async () => {

@@ -19,8 +19,8 @@ test("DeArrow scopes each recognized card to its own nearest title/image/link ow
 
 function restorationFixture(){
   const card={isConnected:false},title={isConnected:false,textContent:"community",dataset:{ytmhDeArrowApplied:"aaaaaaaaaaa",ytmhDeArrowOriginal:"native"}};
-  const image={isConnected:false,attributes:{src:"blob:owned"},dataset:{ytmhDeArrowApplied:"aaaaaaaaaaa",ytmhDeArrowOriginal:"native-image",ytmhDeArrowRequest:"request"},getAttribute(key){return this.attributes[key]},setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]}};
-  const record={videoId:"aaaaaaaaaaa",originalTitle:"native",customTitle:"community",originalImage:"native-image",originalSrcset:"native-srcset",customImage:"https://example.invalid/?time=3",customObjectUrl:"blob:owned",pendingObjectUrl:"",fallbackImageUrl:"",thumbnailRequestId:1,button:{remove(){this.removed=true}}};
+  const image={isConnected:false,attributes:{src:"blob:owned"},dataset:{ytmhDeArrowApplied:"aaaaaaaaaaa",ytmhDeArrowOriginal:"native-image",ytmhDeArrowRequest:"request"},getAttribute(key){return this.attributes[key]??null},setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]}};
+  const record={videoId:"aaaaaaaaaaa",originalTitle:"native",customTitle:"community",originalImage:"native-image",originalImageAttribute:"native-image",originalSrcset:"native-srcset",customImage:"https://example.invalid/?time=3",customObjectUrl:"blob:owned",pendingObjectUrl:"",fallbackImageUrl:"",thumbnailRequestId:1,button:{remove(){this.removed=true}}};
   const item={card,titleElement:title,imageElement:image,record};
   const tracked=new Set([item]),trackedByCard=new WeakMap([[card,item]]),cardRequests=new WeakMap([[card,{}]]);
   const revoked=[];

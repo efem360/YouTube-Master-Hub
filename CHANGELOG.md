@@ -4,6 +4,12 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.10 — DeArrow cover consistency and native restoration (development candidate)
+
+- Re-evaluate thumbnail generation after late video-duration hydration, preserve one control per eligible card, and refresh the image without losing user selection.
+- Restore exact responsive native sources including missing or empty `src`, `srcset`, resolved native images and module teardown.
+- #61/#112 live multi-card acceptance, #113 actual first-frame playback, #114 physical toolbar and #29 release gate still require verification. SponsorBlock is unchanged. This is not a stable release.
+
 ## 0.1.3-dev.9 — DeArrow shared segment requests (development candidate)
 
 - Share simultaneous segment lookups for the same video while preserving independent ownership when cards retire, the module stops or user preferences change.

@@ -70,7 +70,7 @@ test("DeArrow observes native watch-title updates and retains the latest origina
   const scheduled = [];
   let callback;
   const scope = {
-    Node:{ELEMENT_NODE:1}, CARD_SELECTOR:"ytd-video-renderer", observedRoot:null, observer:null, boundaryObserver:null, observedAncestors:[],
+    Node:{ELEMENT_NODE:1}, CARD_SELECTOR:"ytd-video-renderer", replaceThumbnails:false, observedRoot:null, observer:null, boundaryObserver:null, observedAncestors:[],
     document:{querySelector:()=>({addEventListener(){}})}, trackedByCard:new Map([[watchRoot,item]]),
     MutationObserver:class { constructor(fn){callback=fn;} observe(){} },
     scheduleNodes:nodes=>scheduled.push(...nodes)

@@ -4,6 +4,12 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.10 — DeArrow kapak tutarlılığı ve doğal geri yükleme (geliştirme adayı)
+
+- Geç gelen video süresiyle küçük resim oluşturmayı yeniden değerlendirir; geçerli kartlar için tek kontrolü korur ve kullanıcı seçimini bozmadan görüntüyü yeniler.
+- Responsive kaynakta özgün `src` değerinin boş veya eksik olması, `srcset`, çözülmüş doğal kaynak ve modül kapatma durumlarında tam geri yüklemeyi kapsar.
+- #61/#112 canlı çoklu kart kabulü, #113 gerçek ilk kare oynatımı, #114 fiziksel araç çubuğu ve #29 yayın kapısı ayrıca doğrulanmalıdır. SponsorBlock değişmez. Bu bir kararlı yayın değildir.
+
 ## 0.1.3-dev.9 — DeArrow ortak bölüm sorguları (geliştirme adayı)
 
 - Aynı video için eşzamanlı bölüm sorgularını paylaşır; kart kaldırma, modül kapatma ve farklı kullanıcı seçimlerinde bekleyen sorguların sahipliğini ayırır.
