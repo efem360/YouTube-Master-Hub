@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.9 — DeArrow shared segment requests (development candidate)
+
+- Share simultaneous segment lookups for the same video while preserving independent ownership when cards retire, the module stops or user preferences change.
+- Cover shared-request lifecycle, user preference and root boundary regressions. SponsorBlock module code is unchanged.
+
 ## 0.1.3-dev.8 — DeArrow card root boundary (development candidate)
 
 - Rebind observers when an outer container or card root is replaced at the same URL; clean ownership and markers from retired cards.

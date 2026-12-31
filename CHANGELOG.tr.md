@@ -4,6 +4,11 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.9 — DeArrow ortak bölüm sorguları (geliştirme adayı)
+
+- Aynı video için eşzamanlı bölüm sorgularını paylaşır; kart kaldırma, modül kapatma ve farklı kullanıcı seçimlerinde bekleyen sorguların sahipliğini ayırır.
+- Ortak sorgu yaşam döngüsü, kullanıcı seçimi ve kök sınırı regresyonları kapsanır. SponsorBlock modülünün kendi kodu değişmez.
+
 ## 0.1.3-dev.8 — DeArrow kart kökü sınırı (geliştirme adayı)
 
 - Aynı URL üzerinde dış kapsayıcı veya kart kökü değiştiğinde gözlemciyi yeni köke bağlar, eski kartların işaretlerini ve sahiplik durumunu temizler.

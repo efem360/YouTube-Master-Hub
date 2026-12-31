@@ -25,7 +25,7 @@ function fixture({startWithoutRoot=false,bodyFallback=false}={}){
     MutationObserver:class {constructor(fn){this.fn=fn;this.targets=new Map();observers.push(this);}observe(target,options){this.targets.set(target,options);}disconnect(){this.targets.clear();}},
     Node:{ELEMENT_NODE:1},tracked,trackedByCard,cardRequests,findCardImage:c=>c===card?image:c.image,getCardVideoId:c=>c.id,URL:{revokeObjectURL:v=>revoked.push(v)},
     collectCards:n=>n.cards||[],scheduleNodes:nodes=>scheduled.push(...nodes),scanPage(){scanRoots.push(root||doc.body);context.api.attachObserver();},
-    navigationHandler:null,activeRoute:'',clearQueuedRequests(){},pending:new Map(),frame:null,pendingRoots:new Set(),
+    navigationHandler:null,activeRoute:'',clearQueuedRequests(){},pending:new Map(),sponsorSegmentPending:new Map(),frame:null,pendingRoots:new Set(),
     restoreAll(){for(const i of tracked)context.api.restoreCard(i);},thumbnailRequestQueue:{clear(){}},removeSubmissionControls(){}
   };
   const code=source.slice(source.indexOf('    function restoreOriginalThumbnail('),source.indexOf('    function thumbnailIsCurrent('))+
