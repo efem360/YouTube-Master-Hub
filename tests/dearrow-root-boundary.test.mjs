@@ -18,7 +18,7 @@ function fixture({startWithoutRoot=false,bodyFallback=false}={}){
   const card=node('card',old);card.id='aaaaaaaaaaa';card.matches=selector=>selector==='card';old.cards=[card];
   const title={textContent:'community',dataset:{ytmhDeArrowApplied:card.id,ytmhDeArrowOriginal:'native'}};
   const image={tagName:'IMG',isConnected:true,attributes:{src:'blob:owned'},dataset:{ytmhDeArrowApplied:card.id,ytmhDeArrowOriginal:'native-image'},getAttribute(k){return this.attributes[k]??null;},setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];}};
-  const record={videoId:card.id,originalTitle:'native',customTitle:'community',originalImage:'native-image',originalSrcset:'native-set',customImage:'https://example.invalid/?time=3',customObjectUrl:'blob:owned',pendingObjectUrl:'',fallbackImageUrl:'',thumbnailRequestId:1,button:{remove(){this.removed=true;}}};
+  const record={videoId:card.id,originalTitle:'native',customTitle:'community',originalImage:'native-image',originalImageAttribute:'native-image',originalSrcset:'native-set',customImage:'https://example.invalid/?time=3',customObjectUrl:'blob:owned',pendingObjectUrl:'',fallbackImageUrl:'',thumbnailRequestId:1,button:{remove(){this.removed=true;}}};
   const item={card,titleElement:title,imageElement:image,record};
   const tracked=new Set(startWithoutRoot?[]:[item]);const trackedByCard=new WeakMap(startWithoutRoot?[]:[[card,item]]),cardRequests=new WeakMap(startWithoutRoot?[]:[[card,{}]]);
   const context={enabled:true,replaceThumbnails:true,fallback:'original',observer:null,observedRoot:null,boundaryObserver:null,observedAncestors:[],CARD_SELECTOR:'card',document:doc,

@@ -466,10 +466,14 @@
 
     function writeOriginalThumbnail(imageElement, record) {
       if (!imageElement || !record.originalImage) return;
-      imageElement.setAttribute("src", record.originalImage);
-      record.originalImageAttribute = record.originalImage;
-      if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
-      else imageElement.removeAttribute("srcset");
+      // The browser's selected currentSrc may differ from the native fallback
+      // attribute. Preserve the authored attributes, including absent vs empty,
+      // and let the browser select the appropriate responsive image again.
+      const src = record.originalImageAttribute;
+      if (src == null) imageElement.removeAttribute("src");
+      else imageElement.setAttribute("src", src);
+      if (record.originalSrcset == null) imageElement.removeAttribute("srcset");
+      else imageElement.setAttribute("srcset", record.originalSrcset);
     }
 
     function ownsThumbnailSource(imageElement, record) {
@@ -479,17 +483,20 @@
 
     function rememberNativeThumbnail(imageElement, record) {
       if (!imageElement || !record.originalImage) return false;
-      const src = imageElement.getAttribute("src") || "";
-      const srcset = imageElement.getAttribute("srcset") || "";
+      const src = imageElement.getAttribute("src");
+      const srcset = imageElement.getAttribute("srcset");
       const owned = ownsThumbnailSource(imageElement, record);
-      if (owned && !srcset) return false;
+      if (owned && srcset === null) return false;
       // currentSrc can still describe the previous blob while a new native
       // source is loading. Read the changed native attribute, not that blob.
-      if (!owned && src && src !== record.originalImageAttribute) {
-        record.originalImage = imageElement.src || src;
+      // Track its exact presence separately from the known resolved image.
+      if (!owned && src !== record.originalImageAttribute) {
+        if (src) record.originalImage = imageElement.src || src;
+        else if (imageElement.currentSrc && ![record.customObjectUrl, record.pendingObjectUrl,
+          record.fallbackImageUrl].includes(imageElement.currentSrc)) record.originalImage = imageElement.currentSrc;
         record.originalImageAttribute = src;
       }
-      if (!owned || srcset) record.originalSrcset = srcset;
+      if (!owned || srcset !== null) record.originalSrcset = srcset;
       imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
       return true;
     }
@@ -805,7 +812,7 @@
       // blob URL. It is not independently tracked. Transfer the same video's
       // existing ownership rather than toggling the detached retired image.
       const copiedSource = ownsThumbnailSource(current, record);
-      const copiedSrcset = current.getAttribute("srcset") || "";
+      const copiedSrcset = current.getAttribute("srcset");
       const decoded = record.customObjectUrl || (record.fallbackDecoded ? record.fallbackImageUrl : "");
       const keepDisplayed = copiedSource && !record.originalShown && current.getAttribute("src") === decoded && !copiedSrcset;
       rememberNativeThumbnail(retired, record);
@@ -813,7 +820,7 @@
       clearThumbnailMarkers(retired);
       item.imageElement = current;
       if (copiedSource) {
-        if (copiedSrcset) record.originalSrcset = copiedSrcset;
+        if (copiedSrcset !== null) record.originalSrcset = copiedSrcset;
         // Pending (not decoded) URLs were revoked above. Never leave their
         // clones pointing at them. A known decoded URL stays cached.
         if (!keepDisplayed) writeOriginalThumbnail(current, record);
@@ -959,7 +966,7 @@
           !previousItem.record.originalShown) {
         setCommunityThumbnail(imageElement, previousItem.record);
       }
-      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: false, customUnavailable: false, randomFallback: !accepted(branding?.thumbnails) && fallback === "random", videoId: id, fallbackImageUrl: "", fallbackDecoded: false, pendingObjectUrl: "", card, forcedId };
+      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: null, originalSrcset: null, customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: false, customUnavailable: false, randomFallback: !accepted(branding?.thumbnails) && fallback === "random", videoId: id, fallbackImageUrl: "", fallbackDecoded: false, pendingObjectUrl: "", card, forcedId };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
@@ -980,9 +987,9 @@
       }
 
       if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
-        record.originalSrcset = imageElement.getAttribute("srcset") || "";
+        record.originalSrcset = imageElement.getAttribute("srcset");
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
-        record.originalImageAttribute = imageElement.getAttribute("src") || "";
+        record.originalImageAttribute = imageElement.getAttribute("src");
         record.customImage = makeThumbnailUrl(id, timestamp, title?.title || "", card);
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;

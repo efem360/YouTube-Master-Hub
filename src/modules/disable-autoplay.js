@@ -274,13 +274,25 @@
       previewGuard = null;
     }
 
+    function isChannelPage() {
+      return /^\/(?:@[^/]+|(?:channel|c|user)\/[^/]+)(?:\/|$)/.test(globalThis.location?.pathname || "");
+    }
+
+    function currentChannelPreview() {
+      if (!isChannelPage()) return null;
+      return document.querySelector("ytd-channel-video-player-renderer")?.player || null;
+    }
+
     function pauseChannelPreview() {
-      const renderer = document.querySelector("ytd-channel-video-player-renderer");
-      const video = renderer?.player;
+      const video = currentChannelPreview();
       if (guardedPreview && guardedPreview !== video) releaseChannelPreview();
       if (!video || video.__ytmhAutoPlayGuard) return;
       const handler = event => {
-        if (enabled && event.currentTarget === guardedPreview) event.currentTarget.pause();
+        // The retained channel renderer can still point to a video reused by
+        // Watch or Shorts after SPA navigation. Revalidate at the play event,
+        // not only at the delayed enforcement pass.
+        if (enabled && event.currentTarget === guardedPreview &&
+            currentChannelPreview() === event.currentTarget) event.currentTarget.pause();
         releaseChannelPreview();
       };
       guardedPreview = video;
@@ -305,7 +317,9 @@
     }
 
     function schedule() {
-      if (!enabled || timer) return;
+      if (!enabled) return;
+      if (!isChannelPage()) releaseChannelPreview();
+      if (timer) return;
       timer = setTimeout(enforce, 120);
     }
 
