@@ -4,6 +4,11 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.3 — Shorts oynatıcı yerleşimi (geliştirme adayı)
+
+- Klasik küçük oynatıcı CSS ve gecikmeli boyutlandırmayı yalnızca görünür İzle sayfası oynatıcısıyla sınırlandırır; Shorts geçişlerinde eski yerleşim ve gecikmiş boyutlandırma çağrılarını temizler.
+- İzle → Shorts → İzle ve saklı oynatıcı durumları regresyonlarla kapsanır. Gerçek ilk kare sorununun kullanıcı kabulü hâlâ gereklidir; SponsorBlock değişmez.
+
 ## 0.1.3-dev.2 — Shorts yaşam döngüsü (geliştirme adayı)
 
 - Shorts kökü aynı URL içinde veya gecikmeli olarak değiştiğinde doğru medya öğesine yeniden bağlanır; eski gözlemciler ve kontroller temizlenir. Sınırlı kök keşfi ve doğal döngü ayarının geri yüklenmesi regresyon testleriyle kapsanır.

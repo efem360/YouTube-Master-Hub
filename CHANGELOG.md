@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.3 — Shorts player layout (development candidate)
+
+- Scope classic small-player CSS and delayed resizing to the visible Watch player; clear retired layout and resize work on Shorts navigation.
+- Cover Watch → Shorts → Watch and retained hidden-player regressions. User acceptance of the actual first-frame freeze remains required; SponsorBlock is unchanged.
+
 ## 0.1.3-dev.2 — Shorts lifecycle (development candidate)
 
 - Rebind the active media after same-URL or delayed Shorts root replacement, clean retired observers and controls, and cover bounded discovery and native-loop restoration with regressions.
