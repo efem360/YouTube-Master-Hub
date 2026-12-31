@@ -498,7 +498,12 @@
 
     function loadThumbnail(imageElement, url, signal, minWidth = 0) {
       return new Promise(resolve => {
+        let settled = false;
+        let deadline = null;
         const finish = loaded => {
+          if (settled) return;
+          settled = true;
+          if (deadline !== null) clearTimeout(deadline);
           imageElement.removeEventListener("load", onLoad);
           imageElement.removeEventListener("error", onError);
           signal.removeEventListener("abort", onAbort);
@@ -514,6 +519,10 @@
         imageElement.addEventListener("load", onLoad);
         imageElement.addEventListener("error", onError);
         signal.addEventListener("abort", onAbort, { once: true });
+        // Lazy or replaced native renderers can leave a decode without any
+        // terminal event. Never keep the owned URL or loading state pending
+        // forever; the existing failure/retry path will restore native media.
+        deadline = setTimeout(() => finish(isDisplayed()), 10000);
         imageElement.src = url;
         imageElement.removeAttribute("srcset");
         // A decoded cached URL may already be displayed; a second assignment

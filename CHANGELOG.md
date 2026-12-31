@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.7 — DeArrow thumbnail decode deadline (development candidate)
+
+- Release a queue slot after a bounded image-decode deadline, and prevent late or cancelled work from restoring stale thumbnails.
+- Cover decode timeout and native thumbnail update regressions. SponsorBlock is unchanged.
+
 ## 0.1.3-dev.6 — DeArrow thumbnail queue (development candidate)
 
 - Limit simultaneous community thumbnail loading to three slots; regressions cover queued cards, identity-change cancellation and queue cleanup.
