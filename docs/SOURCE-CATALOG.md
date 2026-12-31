@@ -1,5 +1,10 @@
 # Source code catalog and developer library
 
+<a href="../README.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](../README.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](SOURCE-CATALOG.tr.md)
+
+
 [User guide](../README.md) · [Türkçe](SOURCE-CATALOG.tr.md)
 
 This document preserves the detailed former README source catalog and developer reference. File presence does not establish store-release activation or live acceptance.

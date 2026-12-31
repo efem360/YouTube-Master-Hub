@@ -1,5 +1,10 @@
 # Katkıda Bulunma
 
+<a href="./README.TR.md"><img src="./docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](./CHANGELOG.tr.md) · [Güvenlik](./SECURITY.md)
+
+
 > **Tarihsel temel (12.12.2026):** `main` · `0.1.0-dev.56` · [PR #13](https://github.com/efem360/YouTube-Master-Hub/pull/13) birleştirildi. CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılı. Ana çalışma tabanı `main` dalıdır; açık PR ve hata kayıtları GitHub'da izlenir. Güncel doğrulama ve açık işler [kabul matrisi](docs/ACCEPTANCE.tr.md) ve [yol haritasında](docs/ROADMAP.tr.md) bulunur.
 
 

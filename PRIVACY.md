@@ -1,5 +1,10 @@
 # YouTube Master Hub — Privacy Policy
 
+<a href="./README.md"><img src="./docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Changelog](./CHANGELOG.md) · [Security](./SECURITY.md) · [Türkçe](./PRIVACY.tr.md)
+
+
 **Effective date:** 10 December 2026
 
 YouTube Master Hub is a browser extension maintained by the project owner at [efem360/YouTube-Master-Hub](https://github.com/efem360/YouTube-Master-Hub). This policy describes data handled by the extension.

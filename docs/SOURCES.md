@@ -1,5 +1,10 @@
 # Standalone Source Locations
 
+<a href="../README.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](SOURCES.tr.md)
+
+
 The YouTube Master Hub repository contains the WebExtension runtime and its development/verification files. Standalone Tampermonkey scripts are maintained outside this repository.
 
 **Obtain standalone sources here:**

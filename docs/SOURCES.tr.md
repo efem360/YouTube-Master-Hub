@@ -1,5 +1,10 @@
 # Bağımsız Kaynakların Konumu
 
+<a href="../README.TR.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](../README.TR.md) · [Belgeler](../docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](SOURCES.md)
+
+
 YouTube Master Hub deposu yalnızca eklentinin çalışması için gereken WebExtension kodunu ve geliştirme/doğrulama dosyalarını içerir. Bağımsız Tampermonkey betikleri bu depoda saklanmaz.
 
 **Kaynakların temin edileceği yer:**

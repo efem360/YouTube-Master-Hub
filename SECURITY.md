@@ -1,5 +1,10 @@
 # Güvenlik Politikası
 
+<a href="./README.TR.md"><img src="./docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](./CHANGELOG.tr.md)
+
+
 > **Güncel kaynak:** güvenlik düzeltmeleri `main` dalında izlenir. 0.1.2 geliştirme döngüsü ve açık canlı kabul maddeleri [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ile [docs/ROADMAP.tr.md](docs/ROADMAP.tr.md) içinde kayıtlıdır.
 
 
