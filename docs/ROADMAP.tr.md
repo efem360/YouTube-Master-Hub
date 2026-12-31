@@ -279,3 +279,8 @@ Bir CI başarısı veya arşivlenmiş kaynak dosyası tek başına özellik tama
 10. AI ve Playables filtreleri — yeni YouTube yüzeyleri için hedefli gizleme seçenekleri.
 
 Her aşamada önce mevcut davranış ve testler sabitlenir; yeni özellik mevcut modüllerle çakışma ve performans regresyonu açısından doğrulanmadan ana dala alınmaz.
+
+
+## Teknik araştırma ve tasarım ilkeleri
+
+Önceki araştırmalar ortak DOM gözlemcisi ve özellik yaşam döngüsünde YouTube Enhancer, kanal kimliği ve filtreleme için FilterTube/BlockTube, oynatıcı yaşam döngüsü için SponsorBlock, dinamik kartlar için ImprovedTube, sayaç semantiği ve oran sınırı için RYD, dar sohbet gözlemcisi için YouTube Live Chat Filter örneklerini değerlendirdi. Hedef: devre dışı modülde observer/timer/fetch kalmaması, seçici kapsamının sınırlanması, kimliğin doğrulanması, önbellek ve geri yükleme güvenliği. Çalışan davranışlar yeniden yazılmaz; ölçülmemiş CPU kazancı iddia edilmez. Araştırma kaynakları ve tarihsel dev.24–29 ayrıntıları [harici proje kaydında](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/EXTERNAL-RESEARCH-AND-STABILITY-PLAN.tr.md) ve [özellik araştırması kaydında](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/GITHUB-FEATURE-RESEARCH.tr.md) korunur. Güncel öncelikler ve kabul koşulları bu yol haritası ile [kabul matrisinde](ACCEPTANCE.tr.md) tutulur.

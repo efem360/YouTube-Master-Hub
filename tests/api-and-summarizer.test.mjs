@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const panel = await readFile(new URL("../src/content/panel.js", import.meta.url), "utf8");
 const storage = await readFile(new URL("../src/shared/storage.js", import.meta.url), "utf8");
-const sourceGuide = await readFile(new URL("../docs/SOURCES.md", import.meta.url), "utf8");
+const sourceGuide = await readFile(new URL("../docs/SOURCE-CATALOG.md", import.meta.url), "utf8");
 const entry = await readFile(new URL("../src/content/entry.js", import.meta.url), "utf8");
 const chrome = JSON.parse(await readFile(new URL("../manifest.chrome.json", import.meta.url), "utf8"));
 const firefox = JSON.parse(await readFile(new URL("../manifest.firefox.json", import.meta.url), "utf8"));

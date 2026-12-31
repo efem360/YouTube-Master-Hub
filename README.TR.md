@@ -177,7 +177,7 @@ BrowserStack işlevsel testi veya sponsorluk henüz doğrulanmadı; sonuçları 
 |---|---|
 | [Özellikler ve modüller](./docs/MODULES.tr.md) | [Ayrıntılı kaynak kodu kataloğu ve proje kitaplığı](./docs/SOURCE-CATALOG.tr.md) |
 | [Gizlilik ve izinler](./PRIVACY.tr.md) | [Mimari](./docs/ARCHITECTURE.tr.md) · [Geliştirme ve test](./docs/DEVELOPMENT.tr.md) |
-| [Sürüm geçmişi](./CHANGELOG.tr.md) | [Yayın süreci](./docs/RELEASE.tr.md) · [Kaynak konumları](./docs/SOURCES.md) |
+| [Sürüm geçmişi](./CHANGELOG.tr.md) | [Yayın süreci](./docs/RELEASE.tr.md) · [Kaynak konumları](./docs/SOURCE-CATALOG.tr.md#library) |
 | [Hata bildir / öneri gönder](https://github.com/efem360/YouTube-Master-Hub/issues) | [Katkı](./CONTRIBUTING.md) · [Güvenlik](./SECURITY.md) · [Lisans kapsamı](./docs/LICENSING.tr.md) |
 
 Teknik kurulum, kaynak açıklamaları ve proje dizinleri [kaynak kataloğuna](./docs/SOURCE-CATALOG.tr.md) taşındı. Bağımsız Tampermonkey betikleri ayrı [YouTube kaynak deposunda](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) tutulur.

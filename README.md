@@ -177,7 +177,7 @@ During the BrowserStack trial, the maintainer reported a successful Firefox exte
 |---|---|
 | [Features and modules](./docs/MODULES.md) | [Detailed source code catalog and project library](./docs/SOURCE-CATALOG.md) |
 | [Privacy and permissions](./PRIVACY.md) | [Architecture](./docs/ARCHITECTURE.md) · [Development and tests](./docs/DEVELOPMENT.md) |
-| [Version history](./CHANGELOG.md) | [Release process](./docs/RELEASE.md) · [Source locations](./docs/SOURCES.md) |
+| [Version history](./CHANGELOG.md) | [Release process](./docs/RELEASE.md) · [Source locations](./docs/SOURCE-CATALOG.md#library) |
 | [Report a bug or request a feature](https://github.com/efem360/YouTube-Master-Hub/issues) | [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md) · [License scope](./docs/LICENSING.md) |
 
 Source descriptions, technical installation details and repository directories are preserved in the [source catalog](./docs/SOURCE-CATALOG.md). Standalone Tampermonkey scripts are maintained separately in the [YouTube source repository](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube).

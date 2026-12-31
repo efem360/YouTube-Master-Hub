@@ -211,13 +211,13 @@ Every real user-visible source behavior must be mapped, implemented or explicitl
 | `custom-wallpaper` | View & Personalization | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Compresses a user-selected image and stores it in extension-local storage |
 | `return-dislike-display` | Player | Code added; CI 90/90 and Chrome/Firefox builds passed; live acceptance pending | Reads estimated count from RYD API; does not submit votes |
 
-The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](ADVANCED-PANEL-AUDIT.md).
+The Age Restriction Bypass module was not added. The supplied source captures Google `Authorization` and related session headers and forwards them to a third-party account proxy. The feature remains blocked until that data transfer can be removed safely. The 78-plugin Advanced Control Panel audit is [documented separately](#advanced-panel-source-history).
 
 ## Incoming source mapping — eight original files
 
 - **Smart Auto Like:** mapped to `auto-like-at-progress`. The extension carries the threshold, progress marker, one-like-per-video behavior and count/reset. The incoming script's debug switch and total-watch-time statistic are not carried over; this is a documented parity gap, consistent with the earlier decision to keep the panel compact.
 - **Dislike Counter:** mapped to `return-dislike-display` as a read-only count feature. The 3,642-line source also contains vote-transition/submission logic and extensive Shorts handling; those voting paths are intentionally excluded. The extension does not submit votes or register credentials.
-- **Advanced Control Panel:** 78 plugin registrations were statically inventoried in [the audit](ADVANCED-PANEL-AUDIT.md). Registration and `_runtime` presence do not prove current YouTube compatibility; per-plugin behavioral tests remain open. Three entries require an API key.
+- **Advanced Control Panel:** 78 plugin registrations were statically inventoried in [the audit](#advanced-panel-source-history). Registration and `_runtime` presence do not prove current YouTube compatibility; per-plugin behavioral tests remain open. Three entries require an API key.
 - **User Blocker:** mapped to `blacklist-manager`, including blacklist/whitelist, wildcard matching, quick-add, comment/Shorts filtering and optional playback pause.
 - **Tabbed Watch Layout:** mapped to `tabbed-watch-layout`; six orders are supported and moved DOM nodes are restored on cleanup. The incoming and existing standalone userscript bodies match after excluding metadata.
 - **Age Restriction Bypass:** excluded. The source captures Google authorization/session headers and forwards them to a third-party proxy.
@@ -247,3 +247,10 @@ See [CHANGELOG.md](../CHANGELOG.md) for the dev.19–dev.41 additions, removals,
 - **DeArrow branding:** A successful simulated service write invalidated delayed same-video reads at both content and background boundaries; stop/restart discarded pending reads. Native Chromium and Firefox used mocked messages and fetches. No real community write or live acceptance was performed.
 - **Comments Side and watch-area visibility:** Controlled native Chromium and Firefox reproduce storage failures, later successful retries, newer external settings, delayed startup cancellation, and native comments replacement. Failed values do not leak into the rendered layout; disabling restores the current native renderer.
 - **Diagnostics:** Controlled native panels distinguish a normal acknowledgement from a superseded or cleared probe; the latter has unknown counts and timing rather than a false zero. Copied JSON matches the report. The fixture is not a real CPU or live YouTube performance benchmark.
+
+
+<a id="advanced-panel-source-history"></a>
+
+## Advanced panel source history
+
+The 6 December 2026 source inventory classified 78 NOVA plugin registrations and dependencies. Independent WebExtension modules do not copy the common NOVA runtime; overlapping functionality belongs in existing modules. `comments-sort`, `channel-videos-count` and `video-date-format` require API keys. Session-header/proxy transfer and access-control bypass behavior remain outside the default integration scope. RYD was introduced as read-only count display. The complete historical 78-entry inventory and dev.23 performance corrections remain in the [immutable project record](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/ADVANCED-PANEL-AUDIT.md). Current verification belongs in the [acceptance matrix](ACCEPTANCE.md).

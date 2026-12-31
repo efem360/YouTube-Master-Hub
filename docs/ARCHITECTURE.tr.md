@@ -168,3 +168,8 @@ Başarılı DeArrow önerisi veya oyu, ilgili videonun önbelleğiyle birlikte b
 Yan yorum sütunu ve izleme alanı görünürlüğü, ayarı yalnız depolama yazımı başarılı olduğunda uygular; daha yeni ayar okuması gecikmiş işlemin sonucuna önceliklidir. Başlangıç sırasında durdurma eski işlemi geçersiz kılar; taşınmış yorumlar geri alınırken kopmuş eski öğe değil güncel doğal yorum öğesi kullanılır. Bu yerel yaşam döngüsü korumasıdır; eşzamanlı sekmeler arasında atomik işlem garantisi değildir.
 
 Tanılama sekmeler arası yoklaması başka bir yoklamayla değiştirilir veya temizlenirse sekme sayısını ve gecikmeyi bilinmiyor olarak raporlar. Ölçüm depolamaya yazılmadan hemen önce başlar ve sekmedeki ayar eşitlemesi tamamlandığında biter; yalnız olay alım gecikmesi ya da CPU yüzdesi değildir.
+
+
+## Redux modülerleştirme geçmişi
+
+Dev.54–56 sınıflandırması 76 ayarı kapsadı: 8 eski anasayfa düzeni, 7 bağımlı parametre, 61 bağımsız özellik adayı. Bu tarihsel çalışmada 10 seçenek/özellik ayrıştırıldı; logo ve favikon aynı `youtube-logo-style` kartında birleştirildi. Dil ve küçük kenar önerilenler mevcut bağımsız modüller olarak korundu. Eski ayarların idempotent migration ile korunması, modüllerin bağımsız `init`/`cleanup` yaşam döngüsü ve SPA sırasında doğal DOM/CSS'in geri yüklenmesi mimari gerekliliklerdir. Tam 76 satırlık tarihsel sınıflandırma ve sonraki düzeltmeler [Dev.54–56 kayıtlarında](https://github.com/efem360/YouTube-Master-Hub/blob/522393715622890e06b2816d5edfa0b45843beda436419e828edcea475ed59a7/docs/DEV54-REDUX-MODULARIZATION.md) yer alır; güncel uygulama [modül envanterinde](MODULES.tr.md) açıklanır.

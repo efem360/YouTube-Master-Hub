@@ -101,11 +101,8 @@ The catalog groups the 40 module files in the repository by function. File prese
 | Development and tests | [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md) |
 | Roadmap | [docs/ROADMAP.md](../docs/ROADMAP.md) |
 | Release gates | [docs/RELEASE.md](../docs/RELEASE.md) |
-| Advanced panel audit | [docs/ADVANCED-PANEL-AUDIT.md](../docs/ADVANCED-PANEL-AUDIT.md) |
 | Licensing | [docs/LICENSING.md](../docs/LICENSING.md) |
-| Source locations | [docs/SOURCES.md](../docs/SOURCES.md) |
 | Standalone scripts | [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) |
-| Source lookup guide | [docs/SOURCES.md](../docs/SOURCES.md) |
 | Privacy | [PRIVACY.md](../PRIVACY.md) |
 | Version history | [CHANGELOG.md](../CHANGELOG.md) |
 | Panel UI | [`src/content/panel.js`](../src/content/panel.js) |
@@ -131,7 +128,6 @@ The catalog groups the 40 module files in the repository by function. File prese
 
 ### Executable extension versus standalone sources
 
-This repository contains the runtime code for YouTube Master Hub and its development/verification files. Standalone Tampermonkey scripts are maintained separately and are not loaded by this extension. To locate or inspect original standalone scripts, use the [Tampermonkey-Scripts / YouTube repository](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube). See [Source locations](../docs/SOURCES.md). The `experiments/` directory contains prototypes, not production feature guarantees.
 
 ## Architecture and repository structure
 
@@ -218,8 +214,6 @@ BrowserStack functionality is not yet verified, and open-source program acceptan
 | [Roadmap](../docs/ROADMAP.md) | Open work and priorities |
 | [Release](../docs/RELEASE.md) | Release gates |
 | [Changelog](../CHANGELOG.md) | Version history |
-| [Source locations](../docs/SOURCES.md) | Where to find standalone scripts |
-| [Feature workflow](../docs/FEATURE-WORKFLOW.tr.md) | Feature migration workflow (TR) |
 
 
 ## Purpose and design philosophy
@@ -249,3 +243,29 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 The store release and GitHub development version may differ. Consult the store listing for its current version and compatibility.
 
 [Main source ZIP](https://github.com/efem360/YouTube-Master-Hub/archive/refs/heads/main.zip) · See the [GPL-3.0 license](../LICENSE).
+
+
+<a id="standalone-sources"></a>
+
+## Standalone source locations
+
+The YouTube Master Hub repository contains the WebExtension runtime and its development/verification files. Standalone Tampermonkey scripts are maintained outside this repository.
+
+**Obtain standalone sources here:**
+
+[efem360 / Tampermonkey-Scripts — YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube)
+
+Each standalone script is maintained in its own project folder. When researching a Master Hub feature, locate the corresponding script there and independently review its version, metadata, permissions, network access, storage keys, and license notices.
+
+### Runtime boundary
+
+- Master Hub runtime code is under `src/`.
+- Chrome and Firefox manifests explicitly list the scripts loaded by the extension.
+- External Tampermonkey scripts are not remotely loaded or automatically executed by Master Hub.
+- Presence in the source repository does not establish compatibility or safety.
+- If a feature must be ported to WebExtension, implement it as a separate module under `src/modules/`; do not copy the raw UserScript into this repository.
+
+This keeps the Master Hub repository focused on runtime code while maintaining a single location for standalone scripts.
+
+
+[Advanced panel source history](MODULES.md#advanced-panel-source-history) · [Feature development workflow (TR)](DEVELOPMENT.tr.md#feature-workflow)

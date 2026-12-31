@@ -41,4 +41,4 @@ Sürüm kapsamı ve açık kabul koşulları için [değişiklik günlüğünü]
 
 ## Teslimat kapsamı
 
-Varsayılan teslimat, `src/` altındaki WebExtension kodudur. Bağımsız Tampermonkey betiği yalnızca ayrı teslimat olarak planlandığında veya özellik kapsamı bunu açıkça gerektirdiğinde hazırlanır. Özgün kaynak sağlanmışsa harici kaynak deposundaki ilgili betik incelenir; Master Hub deposuna ham UserScript arşivi eklenmez. Kaynak yoksa dosya adı veya kaynak eşlemesi uydurulmaz. Ayrıntılar için [özellik iş akışına](docs/FEATURE-WORKFLOW.tr.md) bakın.
+Varsayılan teslimat, `src/` altındaki WebExtension kodudur. Bağımsız Tampermonkey betiği yalnızca ayrı teslimat olarak planlandığında veya özellik kapsamı bunu açıkça gerektirdiğinde hazırlanır. Özgün kaynak sağlanmışsa harici kaynak deposundaki ilgili betik incelenir; Master Hub deposuna ham UserScript arşivi eklenmez. Kaynak yoksa dosya adı veya kaynak eşlemesi uydurulmaz. Ayrıntılar için [özellik iş akışına](docs/DEVELOPMENT.tr.md#feature-workflow) bakın.
