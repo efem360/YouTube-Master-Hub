@@ -4,7 +4,7 @@
 
 # efem360 YouTube Master Hub
 
-[English](./README.md) · [Türkçe](./README.TR.md)
+[![English](./docs/assets/readme/lang-en.svg)](./README.md) [![Türkçe](./docs/assets/readme/lang-tr.svg)](./README.TR.md)
 
 ### YouTube sizin izleme biçiminize uyum sağlasın.
 
@@ -13,11 +13,11 @@
 [![Firefox 0.1.2 — yayında](https://img.shields.io/badge/Firefox-0.1.2%20Yay%C4%B1nda-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 [![Microsoft Edge 0.1.2 — incelemede](./docs/assets/readme/edge-store-review.tr.svg)](#installation)
 [![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
-[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
+[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
-[**Mağaza durumu**](#installation) · [**Chrome için geliştirici paketi**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Özellikler**](#modules) · [**Yardım**](#troubleshooting)
+[![Tarayıcı mağazaları](./docs/assets/readme/nav-stores.tr.svg)](#installation) [![Chrome geliştirici paketi](./docs/assets/readme/nav-chrome.tr.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Özellikler](./docs/assets/readme/nav-features.tr.svg)](#modules) [![Yardım](./docs/assets/readme/nav-help.tr.svg)](#troubleshooting)
 
-[Kurulum](#installation) · [Ekran görüntüleri](#screenshots) · [Gizlilik](./PRIVACY.tr.md) · [Geliştirici kitaplığı](#library)
+[![Kurulum](./docs/assets/readme/nav-installation.tr.svg)](#installation) [![Ekran görüntüleri](./docs/assets/readme/nav-screenshots.tr.svg)](#screenshots) [![Gizlilik](./docs/assets/readme/nav-privacy.tr.svg)](./PRIVACY.tr.md) [![Geliştirici kitaplığı](./docs/assets/readme/nav-library.tr.svg)](#library)
 
 </div>
 

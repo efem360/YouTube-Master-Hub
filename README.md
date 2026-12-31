@@ -4,7 +4,7 @@
 
 # efem360 YouTube Master Hub
 
-[English](./README.md) · [Türkçe](./README.TR.md)
+[![English](./docs/assets/readme/lang-en.svg)](./README.md) [![Türkçe](./docs/assets/readme/lang-tr.svg)](./README.TR.md)
 
 ### Make YouTube fit the way you watch.
 
@@ -13,11 +13,11 @@
 [![Firefox 0.1.2 — available](https://img.shields.io/badge/Firefox-0.1.2%20Available-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
 [![Microsoft Edge 0.1.2 — in review](./docs/assets/readme/edge-store-review.en.svg)](#installation)
 [![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
-[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-2563EB?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
+[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-7C3AED?style=for-the-badge&logo=gnu&logoColor=white)](./LICENSE)
 
-[**Browser stores**](#installation) · [**Chrome development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [**Features**](#modules) · [**Help**](#troubleshooting)
+[![Browser stores](./docs/assets/readme/nav-stores.en.svg)](#installation) [![Chrome developer package](./docs/assets/readme/nav-chrome.en.svg)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) [![Features](./docs/assets/readme/nav-features.en.svg)](#modules) [![Help](./docs/assets/readme/nav-help.en.svg)](#troubleshooting)
 
-[Installation](#installation) · [Screenshots](#screenshots) · [Privacy](./PRIVACY.md) · [Developer library](#library)
+[![Installation](./docs/assets/readme/nav-installation.en.svg)](#installation) [![Screenshots](./docs/assets/readme/nav-screenshots.en.svg)](#screenshots) [![Privacy](./docs/assets/readme/nav-privacy.en.svg)](./PRIVACY.md) [![Developer library](./docs/assets/readme/nav-library.en.svg)](#library)
 
 </div>
 
