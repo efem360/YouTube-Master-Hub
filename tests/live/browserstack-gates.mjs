@@ -3,8 +3,9 @@ export const PLAN_URL = 'https://api.browserstack.com/automate/plan.json';
 export const SPONSOR_END = Date.parse('2027-12-31T23:59:59Z');
 export function approval(mode, env = process.env, now = Date.now()) {
   if (!['plan','chrome','percy'].includes(mode)) throw Error('operation');
-  if (env.GITHUB_REPOSITORY !== 'efem360/YouTube-Master-Hub' || env.GITHUB_REF !== 'refs/heads/main' || env.GITHUB_REF_PROTECTED !== 'true' || env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || env.GITHUB_RUN_ATTEMPT !== '1') throw Error('protected original manual main dispatch required');
+  if (env.GITHUB_REPOSITORY !== 'efem360/YouTube-Master-Hub' || env.GITHUB_REF !== 'refs/heads/main' || env.GITHUB_EVENT_NAME !== 'workflow_dispatch' || env.GITHUB_RUN_ATTEMPT !== '1') throw Error('original manual main dispatch required');
   if (mode === 'plan') return;
+  if (env.GITHUB_REF_PROTECTED !== 'true') throw Error('protected main required for remote session');
   if (env.BROWSERSTACK_SMOKE_ENABLED !== 'true') throw Error('remote smoke disabled');
   if (!/^[a-f0-9]{64}$/.test(env.SOURCE_SHA || '') || env.SOURCE_SHA !== env.BROWSERSTACK_APPROVED_SHA) throw Error('exact approved source SHA required');
   const verify = (value) => {
