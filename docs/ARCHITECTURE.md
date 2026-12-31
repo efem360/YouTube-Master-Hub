@@ -20,7 +20,6 @@ YouTube Master Hub combines independent YouTube UI features in a small, modular 
 ├── .github/workflows/       # CI and browser builds
 ├── docs/                    # Architecture, development, modules, roadmap and release records
 ├── scripts/                 # Checks and build scripts
-├── sources/                 # 28 original JavaScript reference files and catalogs
 ├── src/
 │   ├── content/             # YouTube page integration and control panel
 │   ├── modules/             # Independent feature modules
@@ -70,7 +69,7 @@ Manifest permissions must be justified by feature requirements. Avoid broad host
 
 ## Source archive and executable implementation
 
-The `sources/` directory is a reference archive; the extension does not load those userscripts directly. Executable code comes from `src/` and the build output. Porting means reimplementing the source behavior in independent extension modules and documenting any differences.
+Standalone userscripts are maintained in the separate [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) repository. The extension does not load those scripts directly; executable code comes from `src/` and the build output. Porting means reimplementing the source behavior in independent extension modules and documenting any differences.
 
 ## dev.15 panel and source modules
 

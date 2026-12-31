@@ -1,6 +1,6 @@
 # Dev.54 — Eski YouTube Arayüzü modülerleştirme envanteri
 
-> Güncel durum (12.12.2026): Dev.54–Dev.56 kaynak değişiklikleri PR #13 ile `main` dalına birleştirildi; güncel sürüm `0.1.0-dev.56`. Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır.
+> Tarihsel uygulama kaydı (12.12.2026): Dev.54–Dev.56 kaynak değişiklikleri PR #13 ile `main` dalına birleştirildi; güncel sürüm `0.1.0-dev.56`. Main CI [#48890063174](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48890063174) başarılıdır.
 > Bu belge hem tarihsel sınıflandırmayı hem de Dev.56'ya kadar tamamlanan ilk ayrıştırma dilimini kaydeder. 76 ayarın tamamı bağımsız modüllere taşınmış değildir: sekiz seçenek bağımsız modüllere, logo/favikon tek modüle ayrıldı; kalan ayarlar Redux modülünde tutulur.
 > Kaynak: `src/modules/youtube-redux.js` ve `src/modules/` içindeki güncel modüller (`main`).
 > Kapsam: Kullanıcıya sunulan 76 ayar. `completedSettingsTutorial` ve `showChangelog` kullanıcı özelliği değil, yardımcı kayıtlar olduğundan sayım dışıdır.

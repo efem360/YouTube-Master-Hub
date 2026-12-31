@@ -181,7 +181,7 @@ Duvarkağıdı modülünde CSS yalnızca `body` üzerine uygulanıyor ve YouTube
 
 ## 5. Kaynak arşivi statik güvenlik ve performans taraması
 
-Çalışma dalındaki `sources/` kökünde 30 JavaScript dosyası, `sources/incoming/` altında sekiz yeni kaynak olmak üzere toplam 38 JS dosyası statik desen taramasından geçirildi. Arama kapsamı: `fetch`, XHR, GM request API'leri, `MutationObserver`, interval/timeout, eval/Function, `unsafeWindow`, localStorage ve uzak URL'ler. Bu işlem kod çalıştırma veya tarayıcı testi değildir.
+Tarihsel çalışma dalında, o tarihte `sources/` kökünde 30 ve `sources/incoming/` altında sekiz kaynak olmak üzere 38 JavaScript dosyası statik desen taramasından geçirildi. Bu eski dizinler güncel depoda bulunmaz; bağımsız betikler [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunda tutulur. Arama kapsamı: `fetch`, XHR, GM request API'leri, `MutationObserver`, interval/timeout, eval/Function, `unsafeWindow`, localStorage ve uzak URL'ler. Bu işlem kod çalıştırma veya tarayıcı testi değildir.
 
 Öne çıkan sonuçlar:
 

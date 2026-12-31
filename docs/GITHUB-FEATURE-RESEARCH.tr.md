@@ -154,7 +154,7 @@ Basit userscript'ler WebExtension content script olarak olduğu gibi çalışabi
 - Global değişkenler, CSS/DOM ID çakışmaları ve cleanup sorunları doğabilir.
 - Modül aç/kapat, storage, panel ayarları, hata raporu ve SPA lifecycle için adaptör gerekir.
 
-**Tercih:** Orijinal JS dosyasını değiştirmeden sources/ altında sakla. İş mantığını mümkün olduğunca aynen koru; GM/storage/network/lifecycle çağrılarını ince adaptörle karşıla. Upstream zaten WebExtension paketi sağlıyorsa (RYD, SponsorBlock) onun content/background ayrımını referans al. Orijinal kaynak ile adaptör değişiklikleri ayrı ve açık tutulmalı.
+**Güncel kaynak düzeni:** Orijinal JS dosyalarını ayrı [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunda koru. İş mantığını mümkün olduğunca aynen koru; GM/storage/network/lifecycle çağrılarını ince adaptörle karşıla. Upstream zaten WebExtension paketi sağlıyorsa (RYD, SponsorBlock) onun content/background ayrımını referans al. Orijinal kaynak ile adaptör değişiklikleri ayrı ve açık tutulmalı.
 
 ## 9. Geliştirme sırası
 
@@ -215,8 +215,8 @@ Mağaza benimsenme sinyalleri için güncel genel taramada SponsorBlock yaklaş�
 - **PiP / arka plan davranışı:** mevcut `disable-picture-in-picture` modülü sitenin desteklenen PiP yollarını engeller (tarayıcının kendi elle açma komutları çalışabilir); arka planda oynatma izni veya YouTube Premium kısıtlarını aşma işlevi değildir. Bu ayrım kullanıcı arayüzünde açık tutulmalı.
 - **YouTube dili ve ülke seçimi:** `youtube-language` ve `youtube-region` modülleri mevcut.
 - **İzleyici Modu:** `viewer-mode` modülü mevcut; Studio/Yükle/Oluştur girişlerini gizler ve bu sayfalara doğrudan gezinmeyi ana sayfaya yönlendirir.
-- **Kaynak JS'ler:** özgün/sağlanan userscript'ler `sources/` altında saklanır; WebExtension modülleri `src/modules/` altında tutulur. Kaynak ile adaptör ayrımı korunur.
-- **Çalışmayan Canlı Sohbeti Varsayılan Gizle ve Otomatik Oynatmayı Kapat:** bunlar mevcut aktif modül listesinde kayıtlı değildir; yalnızca `sources/` arşivinde bulunan kaynakların çalışır özellik gibi sunulmaması gerekir.
+- **Kaynak JS'ler:** özgün userscript'ler ayrı [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunda saklanır; WebExtension modülleri `src/modules/` altında tutulur. Kaynak ile adaptör ayrımı korunur.
+- **Çalışmayan Canlı Sohbeti Varsayılan Gizle ve Otomatik Oynatmayı Kapat:** bunlar mevcut aktif modül listesinde kayıtlı değildir; harici kaynak deposundaki betiklerin varlığı, bu modüllerin eklentide etkin olduğu anlamına gelmez.
 - **GitHub araştırma MD'si:** `docs/GITHUB-FEATURE-RESEARCH.tr.md` daha önce oluşturulmuştu; bu bölümle yıldız/fork snapshot'ı, uygulanmış/eksik modüller ve sürüm başına yeni işlev şartı güncellendi.
 
 ### dev.28'de uygulanan kapsam

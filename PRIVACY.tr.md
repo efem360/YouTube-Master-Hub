@@ -7,7 +7,7 @@
 
 **Yürürlük tarihi:** 10 Aralık 2026
 
-YouTube Master Hub, [efem360/YouTube-Master-Hub](https://github.com/efem360/YouTube-Master-Hub) deposunda geliştirilen bir tarayıcı eklentisidir. Bu politika, eklentinin işlediği verileri açıklar.
+YouTube Master Hub tarayıcı eklentisini [efem360/YouTube-Master-Hub](https://github.com/efem360/YouTube-Master-Hub) deposunda geliştiriyorum. Bu politika, eklentinin işlediği verileri açıklar.
 
 ## 1. Tarayıcıda yerel olarak saklanan veriler
 
@@ -61,9 +61,9 @@ Bu açıklama proje tarafından işletilen servislerle ilgilidir. YouTube ve yuk
 
 ## 5. Saklama ve üçüncü tarafların işlemesi
 
-Eklenti ayarları, oluşturulan kimlikleri ve önbellekleri tarayıcının yerel depolama alanında tutar. Proje sahibi bu yerel verilerin bir kopyasını almaz.
+Eklenti ayarları, oluşturulan kimlikleri ve önbellekleri tarayıcının yerel depolama alanında tutar. Proje bu yerel verilerin bir kopyasını almaz.
 
-Return YouTube Dislike, SponsorBlock ve DeArrow'a gönderilen veriler ilgili bağımsız servisler tarafından işlenir. Saklama süreleri, sunucu günlükleri ve verilerin sonraki kullanımı ilgili servislerin işletmecileri tarafından belirlenir; proje sahibi bu uygulamaları belirleyemez veya doğrulayamaz. Ağ bağlantısı gerektiren özellikleri kullanmadan önce sağlayıcıların güncel gizlilik bilgilerini inceleyin.
+Return YouTube Dislike, SponsorBlock ve DeArrow'a gönderilen veriler ilgili bağımsız servisler tarafından işlenir. Saklama süreleri, sunucu günlükleri ve verilerin sonraki kullanımı ilgili servislerin işletmecileri tarafından belirlenir; proje bu uygulamaları belirleyemez veya doğrulayamaz. Ağ bağlantısı gerektiren özellikleri kullanmadan önce sağlayıcıların güncel gizlilik bilgilerini inceleyin.
 
 ## 6. Değişiklikler ve iletişim
 

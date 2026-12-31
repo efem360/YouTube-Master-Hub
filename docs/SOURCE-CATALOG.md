@@ -7,7 +7,7 @@
 
 [User guide](../README.md) · [Türkçe](SOURCE-CATALOG.tr.md)
 
-This document preserves the detailed former README source catalog and developer reference. File presence does not establish store-release activation or live acceptance.
+This catalog is the project's technical source and developer reference. Feature activation and live verification are tracked separately in the [acceptance matrix](ACCEPTANCE.md).
 
 <a id="catalog"></a>
 
@@ -188,11 +188,11 @@ Every published package is tied to its exact source and test evidence. We distin
 
 | Verification layer | Scope | Evidence |
 |---|---|---|
-| **Automated regression** | Manifest validation, module behavior, state management, teardown and Chrome/Firefox builds | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) |
+| **Automated regression** | Manifest validation, module behavior, state management, teardown and Chrome/Firefox builds | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716); [Dev.41 CI — 628/628](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869) |
 | **Chrome native lifecycle** | Previous packages, clean installation, manual development replacement, toolbar, preferences and keyboard | [Native Chrome acceptance](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) |
 | **Firefox native lifecycle** | Temporary replacement, clean profile, settings and native UI restoration | [Acceptance notes](../docs/ACCEPTANCE.md) |
 | **BrowserStack cloud compatibility** | Identified OS and browser, extension version and actual interactive feature checks | **Functional verification pending** |
-| **Live YouTube acceptance** | Playback, account-dependent features, real service behavior and matched performance | [35 open scenarios](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
+| **Live YouTube acceptance** | Playback, account-dependent features, real service behavior and matched performance | [37 outstanding acceptance checks](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
 
 ### Planned BrowserStack testing
 

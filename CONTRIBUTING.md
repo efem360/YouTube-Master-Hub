@@ -10,7 +10,7 @@
 
 ## Değişiklikten önce
 
-Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik günlüğünü](CHANGELOG.tr.md) ve [yol haritasını](docs/ROADMAP.tr.md) kontrol edin.
+Sürüm kapsamı ve açık kabul koşulları için [değişiklik günlüğünü](CHANGELOG.tr.md) ve [yol haritasını](docs/ROADMAP.tr.md) kontrol edin.
 
 - `README.TR.md`, `docs/ARCHITECTURE.md` ve `docs/MODULES.md` belgelerini oku.
 - Bağımsız UserScript kaynakları [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunda tutulur; bu depoya kopyalanmaz.
@@ -20,11 +20,11 @@ Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik g
 ## Geliştirme akışı
 
 1. Önce `main` üzerindeki mevcut kodu ve ilgili belgeleri incele.
-2. Değişikliği doğrudan `main` üzerinde, küçük ve odaklı commit'lerle yap. Normal geliştirmede feature/fix dalı veya PR açma.
+2. Değişikliği `main` tabanından açılan kısa ömürlü geliştirme dalında küçük ve odaklı commit'lerle hazırla; ilgili PR üzerinde doğrula.
 3. Davranış değişikliğine karşılık gelen regresyon testini ekle veya güncelle.
 4. `npm run check`, `npm test`, `npm run build:chrome` ve `npm run build:firefox` komutlarını çalıştır.
 5. Yalnızca etkilenen mevcut belgeyi güncelle; aynı bilgiyi birden fazla yerde çoğaltma.
-6. Dal/PR ancak teknik bir zorunluluk veya açık kullanıcı talebi varsa kullanılır.
+6. CI ve inceleme tamamlandıktan sonra birleştirme kararı verilir; geliştirme PR'sı kendiliğinden kararlı yayın veya mağaza gönderimi başlatmaz.
 
 ## Kod beklentileri
 
@@ -41,4 +41,4 @@ Sürüm kapsamı ve açık kabul engelleri için [dev.19–dev.41 değişiklik g
 
 ## Teslimat kapsamı
 
-Varsayılan teslimat, `src/` altındaki WebExtension kodudur. Bağımsız Tampermonkey betiği yalnızca kullanıcı ayrıca istediğinde veya özellik kapsamı bunu açıkça gerektirdiğinde hazırlanır. Özgün kaynak sağlanmışsa harici kaynak deposundaki ilgili betik incelenir; Master Hub deposuna ham UserScript arşivi eklenmez. Kaynak yoksa dosya adı veya kaynak eşlemesi uydurulmaz. Ayrıntılar için [özellik iş akışına](docs/FEATURE-WORKFLOW.tr.md) bakın.
+Varsayılan teslimat, `src/` altındaki WebExtension kodudur. Bağımsız Tampermonkey betiği yalnızca ayrı teslimat olarak planlandığında veya özellik kapsamı bunu açıkça gerektirdiğinde hazırlanır. Özgün kaynak sağlanmışsa harici kaynak deposundaki ilgili betik incelenir; Master Hub deposuna ham UserScript arşivi eklenmez. Kaynak yoksa dosya adı veya kaynak eşlemesi uydurulmaz. Ayrıntılar için [özellik iş akışına](docs/FEATURE-WORKFLOW.tr.md) bakın.

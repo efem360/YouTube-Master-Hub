@@ -1,6 +1,6 @@
 # Advanced Control Panel — Audit of 78 Source Plugins
 
-This source inventory retains its historical scope. Dev.29's 514/514 local tests and both builds, bounded observation, preference persistence and native restoration corrections do not establish live compatibility of all 78 source plugins. [Current acceptance and measurement scope](ACCEPTANCE.md) is tracked separately; matched actual-page CPU/heap/console profiling remains open.
+This historical source inventory maps the 78 registered features to the project's development plan. Dev.29's 514/514 local tests and both builds verified bounded observation, preference persistence and native restoration within their tested scope. [Current acceptance and measurement scope](ACCEPTANCE.md) is tracked separately; matched actual-page CPU/heap/console profiling remains open.
 
 **Historical project baseline:** dev.41 on `main`; PR #8 merged on 2026-12-10. Main CI [48569835239](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48569835239) passed 203/203 tests and both browser builds. This remains a historical static source audit, not live compatibility proof. See [CHANGELOG.md](../CHANGELOG.md).
 
@@ -19,7 +19,7 @@ The WebExtension runtime was statically reviewed separately from the 78-plugin s
 - Panel keyboard events are isolated from document-level shortcuts.
 - Dislike count requests have a timeout and bounded button discovery.
 
-CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed 101/101 tests and both browser builds. Static tests do not measure CPU use; live YouTube profiling and owner acceptance remain required.
+CI [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed 101/101 tests and both browser builds. Static tests do not measure CPU use; live YouTube profiling and complete acceptance remain separate.
 
 ## Summary
 

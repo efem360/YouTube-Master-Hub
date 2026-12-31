@@ -7,7 +7,7 @@
 
 [Kullanıcı rehberi](../README.TR.md) · [English](SOURCE-CATALOG.md)
 
-Bu belge, README’deki teknik kaynak kataloğunu ve geliştirici başvuru bilgilerini eksiksiz korur. Dosyanın varlığı, mağaza sürümünde etkin olduğu veya canlı kabulünün tamamlandığı anlamına gelmez.
+Bu katalog projenin teknik kaynak ve geliştirici başvuru kılavuzudur. Özellik etkinliği ve canlı doğrulama [kabul matrisinde](ACCEPTANCE.tr.md) ayrıca izlenir.
 
 <a id="catalog"></a>
 
@@ -188,11 +188,11 @@ Her yayınlanan paketi kesin kaynak koduna ve test kanıtına bağlarız. Otomat
 
 | Doğrulama katmanı | Kapsam | Kanıt |
 |---|---|---|
-| **Otomatik regresyon** | Manifest, modül davranışı, ayar yönetimi, temizleme, Chrome ve Firefox derlemeleri | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) |
+| **Otomatik regresyon** | Manifest, modül davranışı, ayar yönetimi, temizleme, Chrome ve Firefox derlemeleri | [Dev.30 CI — 518/518](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716); [Dev.41 CI — 628/628](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869) |
 | **Gerçek Chrome yaşam döngüsü** | Önceki paketler, temiz kurulum, elle geliştirme sürümü değiştirme, araç çubuğu, tercihler ve klavye | [Gerçek Chrome kabulü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) |
 | **Gerçek Firefox yaşam döngüsü** | Geçici değiştirme, temiz profil, ayarlar ve özgün görünümü geri yükleme | [Kabul kayıtları](../docs/ACCEPTANCE.tr.md) |
 | **BrowserStack bulut uyumluluğu** | Belirli işletim sistemi, tarayıcı, eklenti sürümü ve gerçek işlevsel kontroller | **İşlevsel doğrulama bekliyor** |
-| **Canlı YouTube kabulü** | Oynatma, oturum gerektiren özellikler, gerçek servis ve eş koşullu performans | [35 açık senaryo](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
+| **Canlı YouTube kabulü** | Oynatma, oturum gerektiren özellikler, gerçek servis ve eş koşullu performans | [37 açık kabul koşulu](https://github.com/efem360/YouTube-Master-Hub/issues/29) |
 
 ### BrowserStack ile planlanan testler
 

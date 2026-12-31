@@ -10,7 +10,9 @@
 
 - Native Chromium installation gate ([#92](https://github.com/efem360/YouTube-Master-Hub/issues/92)): the same numeric 0.1.2 developer build is now permitted only for an explicitly distinct valid development display label, as a manual unpacked replacement. Higher numeric upgrades remain strictly checked; runtime manifest identity and native browser assertions remain required. The stale prepare-only report has been removed and new generated reports are excluded from source control. Two policy tests and independent boundary checks passed; actual native Chrome installation [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) subsequently passed.
 
-**Post-release status, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla received numeric 0.1.2, version record 6950611, now **Awaiting Review**. The [public Firefox listing](https://addons.mozilla.org/addon/youtube-master-hub/) remains 0.1.1. #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and all 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) remain open (0/35 checked). The published frozen source and earlier v0.1.2 evaluation archive remain immutable.
+**Current project status — 31 December 2026:** Firefox 0.1.2 is [public on Mozilla Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/). The [GitHub Dev.30 prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) remains the published development package; Edge and Opera 0.1.2 are submitted and awaiting store review, not public. [Dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) is a separate unmerged development candidate; [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869) passed 628/628 automated tests and both builds. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) is currently closed in GitHub, but its checklist remains 0/37 checked (35 feature checks plus Edge desktop and Android gates); closure is not acceptance. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) remains open. The next stable release requires full acceptance and the documented release gates.
+
+**Historical release checkpoint, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla received numeric 0.1.2, version record 6950611; at this checkpoint it was awaiting review and the [public Firefox listing](https://addons.mozilla.org/addon/youtube-master-hub/) still showed 0.1.1. #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and the 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) were outstanding at that checkpoint (0/35 checked). The published frozen source and earlier v0.1.2 evaluation archive remain immutable.
 
 ## 0.1.2-dev.29 — Development build (local evaluation only)
 
@@ -483,7 +485,7 @@ This file records user-visible changes and repository history. Newest entries ap
 ### Verification
 - GitHub Actions [47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) passed: 101/101 tests, Chrome and Firefox builds.
 - Chrome artifact [15964599867](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964599867); Firefox artifact [15964879408](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810/artifacts/15964879408).
-- CI does not measure live YouTube CPU usage. Browser profiling and owner acceptance remain outstanding; complete performance resolution is not claimed.
+- CI does not measure live YouTube CPU usage. Browser profiling and full acceptance remained outstanding at that checkpoint.
 
 ## [0.1.0-dev.22] — Blacklist, tabbed view, local wallpaper and dislike counts
 
@@ -626,7 +628,7 @@ The owner tested the dev.21 package after the CI run. Cross-tab module/setting s
 
 ### Verification
 - [x] Code commit `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26` passed [CI run 47280632833](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47280632833): `npm run check`, 63/63 tests, Chrome and Firefox builds, and both artifact uploads.
-- [x] The project owner tested dev.16 and reported no panel opening/closing or visual-use defects. Newly added dev.16 behavior without negative feedback is recorded as working; the browser/version was not specified.
+- [x] The dev.16 manual test recorded no panel opening/closing or visual-use defects in the tested conditions. Browser/version was not specified; untested behavior remains outside that result.
 - [ ] dev.15 has no separately recorded acceptance result.
 - Do not treat a successful package build as project completion.
 
@@ -648,7 +650,7 @@ The owner tested the dev.21 package after the CI run. Cross-tab module/setting s
 - **Move Comments to Side Column:** positions comments beside the player on screens 1100 px and wider.
 - **Hide Community Posts:** hides community post areas in feeds.
 - **Hide Feed Ads:** hides known YouTube feed ad renderers.
-- All four features are off by default and remove their injected stylesheet when disabled. They are independent WebExtension implementations based on the MIT-licensed `sources/efem360 Master-Hub.js` v2.2.0.
+- All four features are off by default and remove their injected stylesheet when disabled. They are independent WebExtension implementations based on the historical archived `sources/efem360 Master-Hub.js` v2.2.0 reference. Its then-recorded metadata is historical; current source provenance and license obligations are maintained in [Licensing](docs/LICENSING.md).
 
 ### User acceptance feedback
 - The dev.14 live test confirmed automatic likes, immediate counter increments and the compact threshold/counter layout.

@@ -1,6 +1,6 @@
 # Gelişmiş Kontrol Paneli — 78 Eklenti Kaynak Denetimi
 
-Bu kaynak envanteri tarihsel kapsamı korur. Dev.29'daki 514/514 yerel test ve iki derleme ile sınırlı gözlem, ayar kaydı ve doğal geri alma düzeltmeleri, tam canlı 78 kaynak eklenti uyumluluğu değildir. [Güncel kabul ve ölçüm kapsamı](ACCEPTANCE.tr.md) ayrı tutulur; gerçek sayfa CPU/heap/console karşılaştırması bekler.
+Bu tarihsel kaynak envanteri, kayıtlı 78 işlevi projenin geliştirme planıyla eşleştirir. Dev.29'un 514/514 yerel testi ve iki derlemesi, sınırlı gözlem, ayar kaydı ve doğal geri alma düzeltmelerini sınanan kapsamda doğruladı. [Güncel kabul ve ölçüm kapsamı](ACCEPTANCE.tr.md) ayrı tutulur; gerçek sayfa CPU/heap/console karşılaştırması bekler.
 
 **Tarihsel temel (12.12.2026):** `main` · `0.1.0-dev.57` · [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14) ile birleştirildi. CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) başarılıdır. Bu belgedeki önceki denetim/araştırma tarihsel kayıttır; güncel işler [ROADMAP.tr.md](ROADMAP.tr.md) içinde tutulur.
 
@@ -19,7 +19,7 @@ Gelişmiş panel kaynak envanterinden ayrı olarak WebExtension çalışma zaman
 - Panel klavye olaylarının belgeye yayılması engellendi.
 - Beğenmeme API isteğine zaman aşımı ve sınırlı buton keşif döngüsü eklendi.
 
-[CI 47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) önceki değişiklik setinde 101/101 test ve iki tarayıcı derlemesini geçti. Sonraki dev.23 güncellemeleri için CI yeniden çalıştırılmaktadır. Statik testler CPU kullanımını ölçmez; gerçek YouTube oturumunda profiler ve kullanıcı kabul testi gereklidir.
+[CI 47596982810](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47596982810) önceki değişiklik setinde 101/101 test ve iki tarayıcı derlemesini geçti. Sonraki dev.23 güncellemelerinin sonuçları tarihsel CI kayıtlarında yer alır. Statik testler CPU kullanımını ölçmez; gerçek YouTube oturumunda profil ve tam kabul ayrı aşamalardır.
 
 ## Genel sonuç
 
