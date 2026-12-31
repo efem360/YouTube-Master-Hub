@@ -104,3 +104,31 @@ test("same-URL Shorts root replacement rebinds current video and disconnects ret
   assert.ok(observations.some(o=>o.targets.has(roots[1])));
   mod.stop();assert.deepEqual(videos.map(v=>v.loop),[true,true]);assert.ok(observations.every(o=>o.targets.size===0));
 });
+
+
+test("late Shorts root after outer wrapper replacement is found within bounded discovery and observers are cleaned", () => {
+  const videos=[0,1].map(n=>Object.assign(new EventTarget(),{duration:2,currentTime:0,currentSrc:"fixture"+n,loop:true,isConnected:true}));
+  const body={}, parent={parentNode:body}, nextParent={parentNode:body};
+  const roots=[{parentNode:parent},{parentNode:nextParent}];
+  let current=0;
+  const document=Object.assign(new EventTarget(),{body,querySelector(s){
+    if(s.startsWith("ytd-shorts,"))return current===null?null:roots[current];
+    if(s.includes(" video"))return current===null?null:videos[current];
+    return null;
+  },querySelectorAll:()=>[]});
+  const observations=[];const timers=new Map();let serial=0;
+  class MutationObserver {constructor(callback){this.callback=callback;this.targets=new Map();observations.push(this)}observe(t,c){this.targets.set(t,c)}disconnect(){this.targets.clear()}}
+  const context={YTMH:{},document,location:{pathname:"/shorts/fixture"},MutationObserver,setTimeout(fn,ms){timers.set(++serial,{fn,ms});return serial},clearTimeout(id){timers.delete(id)}};
+  vm.runInNewContext(source,context);const mod=context.YTMH.createShortsAutoSkipModule({});mod.start();assert.equal(videos[0].loop,false);
+  const boundary=observations.find(o=>o.targets.get(body)?.subtree===undefined&&o.targets.has(body));
+  current=null;videos[0].isConnected=false;boundary.callback([{type:"childList",target:body}]);assert.equal(videos[0].loop,true);
+  const discovery=observations.find(o=>o.targets.get(body)?.subtree===true);assert.ok(discovery);
+  for(let i=0;i<6;i++){const entry=[...timers].find(([,m])=>m.ms===150);if(entry){timers.delete(entry[0]);entry[1].fn()}}
+  assert.ok(discovery.targets.has(body));
+  current=1;discovery.callback([{type:"childList",target:nextParent}]);
+  assert.equal(videos[1].loop,false);assert.equal(discovery.targets.size,0);assert.ok(![...timers.values()].some(t=>t.ms===5000));
+  current=null;videos[1].isConnected=false;const currentBoundary=observations.find(o=>o.targets.get(nextParent)?.subtree===undefined&&o.targets.has(nextParent));currentBoundary.callback([{type:"childList",target:body}]);
+  const waiting=observations.find(o=>o.targets.get(body)?.subtree===true);assert.ok(waiting);
+  const timeout=[...timers].find(([,t])=>t.ms===5000);timers.delete(timeout[0]);timeout[1].fn();assert.equal(waiting.targets.size,0);
+  mod.stop();assert.ok(observations.every(o=>o.targets.size===0));assert.equal(timers.size,0);
+});

@@ -29,6 +29,8 @@
     let playerObserver = null;
     let rootBoundaryObserver = null;
     let rootAncestors = [];
+    let rootDiscoveryObserver = null;
+    let rootDiscoveryTimer = null;
     let advancing = false;
     let mediaKey = "";
     let advancedMediaKey = "";
@@ -348,7 +350,37 @@
       return document.querySelector("ytd-shorts, ytd-reel-video-renderer, #shorts-player");
     }
 
+    function stopRootDiscovery() {
+      rootDiscoveryObserver?.disconnect();
+      rootDiscoveryObserver = null;
+      clearTimeout(rootDiscoveryTimer);
+      rootDiscoveryTimer = null;
+    }
+
+    function discoverMissingRoot() {
+      if (!enabled || !isShortsPage() || rootDiscoveryObserver) return;
+      const scope = document.body || document.documentElement;
+      if (!scope) return;
+      // SPA navigation can replace an outer wrapper first and create the new
+      // Shorts root later, after the normal short video-bind retries expire.
+      // Observe this bounded discovery window only while the root is absent.
+      const observer = new MutationObserver(() => {
+        if (rootDiscoveryObserver !== observer || !enabled || !isShortsPage()) return;
+        if (!findPlayerRoot()) return;
+        stopRootDiscovery();
+        bindRetryCount = 0;
+        attachPlayerObserver();
+        bindVideo();
+      });
+      rootDiscoveryObserver = observer;
+      observer.observe(scope, { childList: true, subtree: true });
+      rootDiscoveryTimer = setTimeout(() => {
+        if (rootDiscoveryObserver === observer) stopRootDiscovery();
+      }, 5000);
+    }
+
     function disconnectPlayerObservers() {
+      stopRootDiscovery();
       playerObserver?.disconnect();
       playerObserver = null;
       playerRoot = null;
@@ -386,7 +418,10 @@
 
     function attachPlayerObserver() {
       const root = findPlayerRoot();
-      if (root) observeRootBoundary(root);
+      if (root) {
+        stopRootDiscovery();
+        observeRootBoundary(root);
+      } else discoverMissingRoot();
       if (root === playerRoot) return;
       playerObserver?.disconnect();
       playerObserver = null;
