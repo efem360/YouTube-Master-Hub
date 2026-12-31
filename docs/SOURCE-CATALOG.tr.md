@@ -15,6 +15,8 @@ Bu katalog projenin teknik kaynak ve geliştirici başvuru kılavuzudur. Özelli
 
 Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. Dosyanın bulunması mağaza sürümünde etkin olduğu veya canlı testten geçtiği anlamına gelmez. Özellikle disable-autoplay ve hide-live-chat mevcut manifest listesinde kayıtlı değildir.
 
+<a id="category-playback"></a>
+
 ### Oynatma
 
 | Kaynak dosyası | İşlev |
@@ -25,6 +27,8 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | [`disable-autoplay.js`](../src/modules/disable-autoplay.js) | Otomatik oynatma kontrolleri; kullanım öncesi kayıt durumunu doğrulayın. |
 | [`auto-like-at-progress.js`](../src/modules/auto-like-at-progress.js) | Belirlenen izleme yüzdesinde isteğe bağlı gerçek beğeni. |
 
+<a id="category-subscriptions"></a>
+
 ### Abonelik
 
 | Kaynak dosyası | İşlev |
@@ -32,6 +36,8 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | [`subscriptions-settings.js`](../src/modules/subscriptions-settings.js) | Görünen abonelikleri tarar, durdurur ve TXT aktarır; tam eşitleme kısmi. |
 | [`subscribed-channel-highlighter.js`](../src/modules/subscribed-channel-highlighter.js) | Doğrulanmış yerel aboneliklerle kanalları vurgular. |
 | [`subscriptions-only-feed.js`](../src/modules/subscriptions-only-feed.js) | Yerel aboneliklerle önerileri filtreler; kapsam kısmi. |
+
+<a id="category-filtering"></a>
 
 ### Filtreleme
 
@@ -42,6 +48,8 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | [`hide-shorts.js`](../src/modules/hide-shorts.js) | Shorts kartlarını ve gezinme öğelerini gizler. |
 | [`hide-community-posts.js`](../src/modules/hide-community-posts.js) | Topluluk gönderilerini gizler. |
 | [`hide-feed-ads.js`](../src/modules/hide-feed-ads.js) | Seçili tanıtımları gizler; reklam filtresi sınırlıdır. |
+
+<a id="category-layout"></a>
 
 ### Düzen
 
@@ -54,6 +62,8 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | [`hide-live-chat.js`](../src/modules/hide-live-chat.js) | Canlı sohbet kontrolü; kullanım öncesi kayıt durumunu doğrulayın. |
 | [`hide-masthead.js`](../src/modules/hide-masthead.js) | Üst başlığı gizler veya gösterir. |
 | [`viewer-mode.js`](../src/modules/viewer-mode.js) | Seçili içerik üretici girişlerini gizler; güvenlik sınırı değildir. |
+
+<a id="category-appearance"></a>
 
 ### Görünüm
 
@@ -74,6 +84,8 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | [`hide-download-button.js`](../src/modules/hide-download-button.js) | İndir işlemini gizler. |
 | [`hide-voice-search.js`](../src/modules/hide-voice-search.js) | Sesli arama düğmesini gizler. |
 
+<a id="category-localization"></a>
+
 ### Yerelleştirme
 
 | Kaynak dosyası | İşlev |
@@ -81,6 +93,8 @@ Aşağıdaki katalog depodaki 40 modül dosyasını işlevlerine göre gruplar. 
 | [`youtube-language.js`](../src/modules/youtube-language.js) | Arayüz dil tercihini değiştirir. |
 | [`youtube-region.js`](../src/modules/youtube-region.js) | Bölge tercihini değiştirir; IP veya hesap ülkesi değişmez. |
 | [`anti-translate.js`](../src/modules/anti-translate.js) | Özgün başlık, açıklama, bölüm, küçük resim ve ses seçenekleri. |
+
+<a id="category-services"></a>
 
 ### Servisler
 
@@ -177,7 +191,7 @@ Kaynak manifestleri storage, clipboardRead, clipboardWrite ve declarativeNetRequ
 ## Testler ve yol haritası
 
 <div align="center">
-  <img src="../docs/assets/browser-test-matrix.tr.svg" alt="Tarayıcı doğrulama matrisi — paket, doğal tarayıcı davranışı ve canlı kabul" width="900">
+  <a href="./ACCEPTANCE.tr.md"><img src="../docs/assets/browser-test-matrix.tr.svg" alt="Tarayıcı doğrulama matrisi — paket, doğal tarayıcı davranışı ve canlı kabul" width="900"></a>
 </div>
 
 Her yayınlanan paketi kesin kaynak koduna ve test kanıtına bağlarız. Otomatik kontrolleri, gerçek tarayıcı kurulumunu ve canlı YouTube sayfasındaki işlevsel davranışı ayrı değerlendiririz; derleme ya da kurulum tek başına tam uyumluluk testi değildir.
@@ -194,7 +208,7 @@ Her yayınlanan paketi kesin kaynak koduna ve test kanıtına bağlarız. Otomat
 
 [BrowserStack](https://www.browserstack.com/), farklı tarayıcılarda uyumluluk kontrolü için gerçek tarayıcı ortamları sağlar. Bu sonuçları GitHub CI ve yerel gerçek tarayıcı testlerinden ayrı tutarız.
 
-[BrowserStack](https://www.browserstack.com/) ile YouTube Master Hub'ın tarayıcı uyumluluğunu daha geniş bir ortamda sınamak için sabırsızlanıyoruz. Açık kaynak projemizin test altyapısına yönelik erişim süreci devam ediyor. İşlevsel BrowserStack testleri tamamlandığında sonuçları aşağıdaki kapsamda, sürüm ve test kanıtıyla paylaşacağız.
+[BrowserStack](https://www.browserstack.com/) açık kaynak programı erişimi ve GitHub Actions salt okunur hesap planı bağlantısı doğrulandı. İşlevsel BrowserStack testleri tamamlandığında sonuçları sürüm ve test kanıtıyla ayrı paylaşacağız.
 
 | Planlanan kontrol | Doğrulamak istediğimiz davranış |
 |---|---|
@@ -203,7 +217,7 @@ Her yayınlanan paketi kesin kaynak koduna ve test kanıtına bağlarız. Otomat
 | **Modül geçişleri** | Güvenli görünür bir özelliğin açılması, gerçek değişim ve kapatınca geri alma |
 | **Ayar yaşam döngüsü** | Yenileme, tercihler ve uygun test ortamında SPA geçişi |
 
-BrowserStack sonuçları henüz işlevsel olarak doğrulanmadı. Açık kaynak programı veya sponsorluk onaylanmış sayılmaz; BrowserStack kapsamı GitHub CI ve yerel gerçek tarayıcı testlerinden ayrı raporlanacak.
+BrowserStack açık kaynak erişimi onaylandı; geniş kapsamlı bulut işlevsel testleri henüz doğrulanmadı. Sonuçlar GitHub CI ve yerel gerçek tarayıcı testlerinden ayrı raporlanır.
 
 ### Teknik kaynaklar
 
