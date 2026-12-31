@@ -1,5 +1,10 @@
 # Unresolved Source Provenance Register
 
+<a href="../README.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](UNRESOLVED-SOURCES.tr.md)
+
+
 > Audit date: 2026-12-10. These items require evidence or a deliberate exclusion decision before a repository-wide license or unrestricted redistribution claim is made. “Unresolved” does not mean infringement has been established.
 
 | Item | Repository location / asset | Current finding | Required resolution |

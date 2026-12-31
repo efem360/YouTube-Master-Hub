@@ -1,5 +1,10 @@
 # Çözümlenmemiş Kaynak Kökeni Listesi
 
+<a href="../README.TR.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](../README.TR.md) · [Belgeler](../docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](UNRESOLVED-SOURCES.md)
+
+
 > Denetim tarihi: 10.12.2026. Kaynak betikler bu depodan çıkarılmıştır; bağımsız betikler [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) konumunda tutulur. Depo geneli lisans veya sınırsız yeniden dağıtım beyanı yapılmadan önce bu maddeler için kanıt ya da bilinçli dışlama kararı gerekir. “Çözümlenmemiş” ifadesi ihlal tespit edildiği anlamına gelmez.
 
 | Öğe | Kaynak / varlık | Mevcut bulgu | Gerekli çözüm |

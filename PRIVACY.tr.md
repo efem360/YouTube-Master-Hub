@@ -1,5 +1,10 @@
 # YouTube Master Hub — Gizlilik Politikası
 
+<a href="./README.TR.md"><img src="./docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](./CHANGELOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./PRIVACY.md)
+
+
 **Yürürlük tarihi:** 10 Aralık 2026
 
 YouTube Master Hub, [efem360/YouTube-Master-Hub](https://github.com/efem360/YouTube-Master-Hub) deposunda geliştirilen bir tarayıcı eklentisidir. Bu politika, eklentinin işlediği verileri açıklar.

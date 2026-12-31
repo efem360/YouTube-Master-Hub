@@ -1,5 +1,10 @@
 # Kaynak kodu kataloğu ve geliştirici kitaplığı
 
+<a href="../README.TR.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Proje ana sayfası](../README.TR.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](SOURCE-CATALOG.md)
+
+
 [Kullanıcı rehberi](../README.TR.md) · [English](SOURCE-CATALOG.md)
 
 Bu belge, README’deki teknik kaynak kataloğunu ve geliştirici başvuru bilgilerini eksiksiz korur. Dosyanın varlığı, mağaza sürümünde etkin olduğu veya canlı kabulünün tamamlandığı anlamına gelmez.

@@ -1,5 +1,10 @@
 # Licensing and source provenance
 
+<a href="../README.md"><img src="../docs/assets/readme/document-strip.svg" width="620" alt="efem360 YouTube Master Hub" /></a>
+
+[Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](LICENSING.tr.md)
+
+
 > Audit status: 2026-12-10. This is a repository provenance review, not a legal opinion or proof that every file's ownership has been established.
 
 ## Scope
