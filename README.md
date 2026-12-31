@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="./docs/assets/readme/hero.en.svg" width="1040" alt="YouTube Master Hub — Make YouTube fit the way you watch. Conceptual control illustration.">
+<a href="#purpose"><img src="./docs/assets/readme/hero.en.svg" width="1040" alt="YouTube Master Hub — Make YouTube fit the way you watch. Conceptual control illustration."></a>
 
-# efem360 YouTube Master Hub
+# YouTube Master Hub
 
 [![English](./docs/assets/readme/lang-en.svg)](./README.md) [![Türkçe](./docs/assets/readme/lang-tr.svg)](./README.TR.md)
 
-### Make YouTube fit the way you watch.
+### Take your YouTube experience to the next level.
 
 **Playback · Appearance · Subscriptions · Content filters**
 
@@ -29,9 +29,32 @@
 
 <a id="purpose"></a>
 
-## One panel, your YouTube experience
+## Take your YouTube experience to the next level.
 
-YouTube Master Hub brings multiple customization tools into one free, open-source browser extension. Enable only the modules you want, switch off the rest, and pin your favorites. No need to install separate scripts.
+Personalize how you watch videos, find the content you enjoy more easily and manage your everyday viewing preferences from one smart dashboard. YouTube Master Hub brings playback, appearance, subscription, content filtering and community tools into one open-source browser extension.
+
+### What can you do with YouTube Master Hub?
+
+- ▶️ **Playback control:** Set video speed from 0.5–5×; manage Shorts progression and supported picture-in-picture blocking according to your preferences.
+- 🎨 **Appearance and layout:** Personalize the YouTube logo, themes, background and interface buttons; hide comments or display them beside the video.
+- 📺 **Subscriptions and discovery:** Highlight subscribed channels, export your visible subscription list and filter supported recommendations using your local channel list.
+- 🔎 **Content filters:** Filter Shorts, community posts and selected content types; manage channel and commenter blocklists and allowlists.
+- 🌐 **Language and original content:** Set your interface language and region preferences; access supported original title, description, thumbnail and audio options.
+- 🧩 **Community tools:** Use optional estimated dislike counts from Return YouTube Dislike, video segments from SponsorBlock, and alternative titles and thumbnails from DeArrow. Availability may depend on YouTube and the data provided by independent services.
+
+### Why YouTube Master Hub?
+
+- Selectable modules in one panel: enable what you need and disable the rest.
+- Pin favorites, store your settings locally and back them up.
+- Clean, user-friendly interface and multilingual experience.
+- Easy access to advanced viewing controls.
+- Privacy-first open-source design without a developer-operated tracking or usage-analytics system.
+
+Optional community services communicate only when the relevant modules are enabled; contributions and votes are initiated by you.
+
+Whether you watch videos every day, create content or conduct research, YouTube Master Hub helps you shape your viewing experience around your own preferences.
+
+**Watch more freely. Discover more easily. Stay in control.**
 
 <a id="installation"></a>
 
@@ -51,7 +74,7 @@ Download the [**Dev.30 development package**](https://github.com/efem360/YouTube
 Chrome store publication is not verified; this is a GitHub development prerelease.
 
 <table>
-<tr><td align="center" width="33%"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt=""><br><strong>One panel</strong><br>Enable only what you need.</td><td align="center" width="33%"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt=""><br><strong>Quick access</strong><br>Pin your favorite tools.</td><td align="center" width="33%"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt=""><br><strong>Your settings</strong><br>Keep local backups.</td></tr>
+<tr><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.md#library"><img src="./docs/assets/readme/controls.svg" width="32" height="32" alt="Developer library"></a><br><strong>One panel</strong><br>Enable only what you need.</td><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.md#category-playback"><img src="./docs/assets/readme/playback.svg" width="32" height="32" alt="Playback"></a><br><strong>Quick access</strong><br>Pin your favorite tools.</td><td align="center" width="33%"><a href="./docs/SOURCE-CATALOG.md#category-appearance"><img src="./docs/assets/readme/appearance.svg" width="32" height="32" alt="Appearance"></a><br><strong>Your settings</strong><br>Keep local backups.</td></tr>
 </table>
 
 1. Open YouTube and select the extension toolbar icon, or press **Ctrl+Alt+Y**.
@@ -62,7 +85,7 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 
 <div align="center">
 
-<img src="./docs/assets/youtube-master-hub-controlled-demo.gif" width="760" alt="YouTube Master Hub extension demonstration, controlled local test page">
+<a href="#screenshots"><img src="./docs/assets/youtube-master-hub-controlled-demo.gif" width="760" alt="YouTube Master Hub extension demonstration, controlled local test page"></a>
 
 </div>
 
@@ -73,17 +96,17 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 ## 🎨 Make it your own
 
 <table>
-<tr><td width="50%" valign="top"><img src="./docs/assets/readme/playback.svg" width="48" height="48" alt="">
-<h3>01 · Playback</h3><p>Adjust speed from 0.5× to 5×. Control Shorts advancement and supported picture-in-picture entry points.</p></td><td width="50%" valign="top"><img src="./docs/assets/readme/appearance.svg" width="48" height="48" alt="">
+<tr><td width="50%" valign="top"><a href="./docs/SOURCE-CATALOG.md#category-playback"><img src="./docs/assets/readme/playback.svg" width="48" height="48" alt="Playback"></a>
+<h3>01 · Playback</h3><p>Adjust speed from 0.5× to 5×. Control Shorts advancement and supported picture-in-picture entry points.</p></td><td width="50%" valign="top"><a href="./docs/SOURCE-CATALOG.md#category-appearance"><img src="./docs/assets/readme/appearance.svg" width="48" height="48" alt="Appearance"></a>
 <h3>02 · Appearance</h3><p>Choose classic YouTube logos, favicons, rainbow styling, custom wallpaper, avatars and button appearance.</p></td></tr>
-<tr><td valign="top"><img src="./docs/assets/readme/subscriptions.svg" width="48" height="48" alt="">
-<h3>03 · Subscriptions</h3><p>Highlight channels, scan visible subscriptions and export TXT. Filter recommendations using your valid local list; coverage is partial.</p></td><td valign="top"><img src="./docs/assets/readme/filters.svg" width="48" height="48" alt="">
+<tr><td valign="top"><a href="./docs/SOURCE-CATALOG.md#category-subscriptions"><img src="./docs/assets/readme/subscriptions.svg" width="48" height="48" alt="Subscriptions"></a>
+<h3>03 · Subscriptions</h3><p>Highlight channels, scan visible subscriptions and export TXT. Filter recommendations using your valid local list; coverage is partial.</p></td><td valign="top"><a href="./docs/SOURCE-CATALOG.md#category-filtering"><img src="./docs/assets/readme/filters.svg" width="48" height="48" alt="Content filters"></a>
 <h3>04 · Content filters</h3><p>Hide Shorts, members-only content, community posts and selected promotions. Manage your local channel blocklist and allowlist.</p></td></tr>
-<tr><td valign="top"><img src="./docs/assets/readme/layout.svg" width="48" height="48" alt="">
-<h3>05 · Comments and layout</h3><p>Hide comments or place them beside the video, with six layout previews and compact recommendations.</p></td><td valign="top"><img src="./docs/assets/readme/language.svg" width="48" height="48" alt="">
+<tr><td valign="top"><a href="./docs/SOURCE-CATALOG.md#category-layout"><img src="./docs/assets/readme/layout.svg" width="48" height="48" alt="Layout"></a>
+<h3>05 · Comments and layout</h3><p>Hide comments or place them beside the video, with six layout previews and compact recommendations.</p></td><td valign="top"><a href="./docs/SOURCE-CATALOG.md#category-localization"><img src="./docs/assets/readme/language.svg" width="48" height="48" alt="Localization"></a>
 <h3>06 · Language and original content</h3><p>Change interface language and region preference. Anti-Translate offers supported title, description, chapter, thumbnail and audio options; live acceptance continues.</p></td></tr>
-<tr><td valign="top"><img src="./docs/assets/readme/community.svg" width="48" height="48" alt="">
-<h3>07 · Community services</h3><p>Optional estimated Return YouTube Dislike counts, SponsorBlock segments and DeArrow alternative titles and thumbnails.</p></td><td valign="top"><img src="./docs/assets/readme/controls.svg" width="48" height="48" alt="">
+<tr><td valign="top"><a href="./docs/SOURCE-CATALOG.md#category-services"><img src="./docs/assets/readme/community.svg" width="48" height="48" alt="Community services"></a>
+<h3>07 · Community services</h3><p>Optional estimated Return YouTube Dislike counts, SponsorBlock segments and DeArrow alternative titles and thumbnails.</p></td><td valign="top"><a href="./docs/SOURCE-CATALOG.md#library"><img src="./docs/assets/readme/controls.svg" width="48" height="48" alt="Developer library"></a>
 <h3>08 · Your controls</h3><p>Switch modules on or off individually, synchronize settings across tabs and keep local settings backups.</p></td></tr>
 </table>
 
@@ -104,10 +127,10 @@ Chrome store publication is not verified; this is a GitHub development prereleas
 These feature previews use the extension's established interface and illustrate its controls, not a new store release. Click any image to enlarge it.
 
 <div align="center">
-  <a href="./docs/assets/Large-Promotional-1400x560.png"><img src="./docs/assets/Large-Promotional-1400x560.png" width="760" alt="YouTube Master Hub promotional overview"></a>
+  <a href="#modules"><img src="./docs/assets/Large-Promotional-1400x560.png" width="760" alt="YouTube Master Hub promotional overview"></a>
 </div>
 
-<table><tr><td align="center" width="50%"><a href="./docs/screenshots/05-Playback-Detail.png"><img src="./docs/screenshots/05-Playback-Detail.png" width="400" alt="Playback control feature preview"></a><p><strong>Playback controls</strong></p></td><td align="center" width="50%"><a href="./docs/screenshots/06-Settings-Detail.png"><img src="./docs/screenshots/06-Settings-Detail.png" width="400" alt="Settings and backup feature preview"></a><p><strong>Personal settings</strong></p></td></tr></table>
+<table><tr><td align="center" width="50%"><a href="./docs/SOURCE-CATALOG.md#category-playback"><img src="./docs/screenshots/05-Playback-Detail.png" width="400" alt="Playback control feature preview"></a><p><strong>Playback controls</strong></p></td><td align="center" width="50%"><a href="./docs/SOURCE-CATALOG.md#library"><img src="./docs/screenshots/06-Settings-Detail.png" width="400" alt="Settings and backup feature preview"></a><p><strong>Personal settings</strong></p></td></tr></table>
 
 [Compact promotional artwork](./docs/assets/Small-Promotional-440x280.png)
 
@@ -145,7 +168,7 @@ Settings are kept in browser-local extension storage. The project operates no an
 ## 🛡️ Reliability and development
 
 <div align="center">
-  <img src="./docs/assets/browser-test-matrix.svg" alt="Browser verification matrix: package, native browser and live acceptance" width="900">
+  <a href="./docs/ACCEPTANCE.md"><img src="./docs/assets/browser-test-matrix.svg" alt="Browser verification matrix: package, native browser and live acceptance" width="900"></a>
 </div>
 
 | Release | Status |
@@ -156,11 +179,11 @@ Settings are kept in browser-local extension storage. The project operates no an
 
 **Actual YouTube check:** Dev.31 Firefox 162.0.2 switched the same visible DeArrow cover between community and original pixels on four physical clicks in signed-out search. Final restoration after disabling was not verified; Chrome and other surfaces remain open. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and [35 live acceptance items](https://github.com/efem360/YouTube-Master-Hub/issues/29) therefore remain open. No playback, votes, contributions or account actions were performed.
 
-### <img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> BrowserStack testing
+### <a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="BrowserStack" width="19" height="19"></a> BrowserStack testing
 
-This project is tested with BrowserStack.
+BrowserStack sponsors access for this open-source project.
 
-During the BrowserStack trial, the maintainer reported a successful Firefox extension installation. The trial ended before functional testing could be completed. We plan full Chrome and Firefox functional testing, including panel and keyboard behavior, module transitions, settings persistence and navigation, once open-source sponsorship access is available. Sponsorship and completed functional verification are not yet confirmed; results will be reported separately from existing local and GitHub testing.
+Open-source access to BrowserStack Live, Automate and Percy is confirmed. The read-only account plan connection through GitHub Actions was verified. Full BrowserStack Chrome and Firefox functional verification, including panel and keyboard behavior, module transitions, settings persistence and navigation, remains a separate next step. Results are reported separately from local native and GitHub CI tests.
 
 [Acceptance matrix](./docs/ACCEPTANCE.md) · [Roadmap](./docs/ROADMAP.md) · [Version history](./CHANGELOG.md)
 
@@ -208,6 +231,8 @@ These links switch the guide language. Look for the `.tr.md` suffix in the libra
 
 ## Support and contributions
 
+[Support and contact](./SUPPORT.md#english)
+
 [Code of conduct](./CODE_OF_CONDUCT.md#english) · [Contributing](./CONTRIBUTING.md) · [Security](./SECURITY.md)
 
 When reporting a bug, include browser and extension versions, the affected module, reproduction steps and any console errors with personal information removed.
@@ -220,7 +245,7 @@ Thank you to everyone who contributes ideas, reports defects and helps make YouT
 
 | Support and contribution | Status |
 |---|---|
-| <a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> <strong>BrowserStack</strong></a> | Firefox extension installation was reported during the trial; functional tests and open-source sponsorship access remain pending. We appreciate the guidance and look forward to continuing. |
+| <a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> <strong>BrowserStack</strong></a> | [Open-source access and account connection verified.](#testing) Full functional cloud verification remains pending. |
 
 ## License and developer
 
@@ -238,6 +263,6 @@ Third-party material retains its respective license and copyright notices, and p
 
 **Developer & Maintainer — [Kemal Kalender · efem360](https://github.com/efem360)**
 
-[Official portfolio](https://efem360.github.io/) · [GitHub](https://github.com/efem360) · [YouTube Master Hub](https://github.com/efem360/YouTube-Master-Hub)
+[Official portfolio](https://efem360.github.io/) · [GitHub](https://github.com/efem360)
 
 </div>

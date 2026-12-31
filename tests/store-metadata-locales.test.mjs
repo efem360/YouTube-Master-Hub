@@ -21,10 +21,17 @@ test("native storefront metadata enumerates all 55 supported Chromium locales an
     assert.equal(manifest.default_locale, "tr");
   }
   const read = locale => json(path.join(root, "_locales", locale, "messages.json"));
-  assert.match((await read("tr")).extensionDescription.message, /YouTube oynatıcısı/);
+  const canonical = await json(path.join(root, "docs", "metadata-short-descriptions.json"));
+  assert.equal(canonical.source_sha256, "4c63b6228865ffa383f1a42fe30b92e826542a23f25e183b295a04968ec9af35");
+  assert.deepEqual(Object.keys(canonical.locales).sort(), [...FIREFOX_STORE_LOCALES].sort());
+  for (const locale of FIREFOX_STORE_LOCALES) {
+    const catalog = await read(locale);
+    assert.equal(catalog.extensionName.message, "YouTube Master Hub", locale);
+    assert.equal(catalog.extensionDescription.message, canonical.locales[locale], locale);
+    assert.ok(catalog.extensionDescription.message.length <= 132, locale);
+    assert.doesNotMatch(catalog.extensionDescription.message, /\befem360\b|\bKemal\b|\bGülşen\b|\b20\d{2}\b|\b\d+\.\d+\.\d+\b/i, locale);
+  }
   assert.match((await read("km")).extensionDescription.message, /[\u1780-\u17ff]/);
-  assert.match((await read("en_GB")).extensionDescription.message, /centre/);
-  assert.match((await read("en_US")).extensionDescription.message, /center/);
   const en = (await read("en")).extensionDescription.message;
   for (const locale of CHROMIUM_STORE_LOCALES.filter(code => !code.startsWith("en"))) {
     assert.notEqual((await read(locale)).extensionDescription.message, en, locale);

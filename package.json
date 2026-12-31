@@ -2,7 +2,7 @@
   "name": "youtube-master-hub",
   "version": "0.1.2-dev.30",
   "private": true,
-  "description": "A modular YouTube control center for Chrome and Firefox.",
+  "description": "YouTube playback, appearance, subscriptions, content filters and community tools in one smart dashboard.",
   "type": "module",
   "scripts": {
     "check": "node scripts/check.mjs",

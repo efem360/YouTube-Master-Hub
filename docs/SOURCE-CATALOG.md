@@ -15,6 +15,8 @@ This catalog is the project's technical source and developer reference. Feature 
 
 The catalog groups the 40 module files in the repository by function. File presence does not prove activation in the store release or live acceptance. In particular, disable-autoplay and hide-live-chat are not registered in the current manifest list.
 
+<a id="category-playback"></a>
+
 ### Playback
 
 | Source file | Function |
@@ -25,6 +27,8 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`disable-autoplay.js`](../src/modules/disable-autoplay.js) | Autoplay-related controls; verify registration before use. |
 | [`auto-like-at-progress.js`](../src/modules/auto-like-at-progress.js) | Optional real like at a configured watch percentage. |
 
+<a id="category-subscriptions"></a>
+
 ### Subscriptions
 
 | Source file | Function |
@@ -32,6 +36,8 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`subscriptions-settings.js`](../src/modules/subscriptions-settings.js) | Scan rendered subscriptions, cancel and export TXT; full sync remains partial. |
 | [`subscribed-channel-highlighter.js`](../src/modules/subscribed-channel-highlighter.js) | Highlight channels using validated local subscriptions. |
 | [`subscriptions-only-feed.js`](../src/modules/subscriptions-only-feed.js) | Filter recommendations using local subscriptions; coverage is partial. |
+
+<a id="category-filtering"></a>
 
 ### Filtering
 
@@ -42,6 +48,8 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`hide-shorts.js`](../src/modules/hide-shorts.js) | Hide Shorts cards and navigation entries. |
 | [`hide-community-posts.js`](../src/modules/hide-community-posts.js) | Hide community post surfaces. |
 | [`hide-feed-ads.js`](../src/modules/hide-feed-ads.js) | Hide selected promotions; limited ad filtering. |
+
+<a id="category-layout"></a>
 
 ### Layout
 
@@ -54,6 +62,8 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`hide-live-chat.js`](../src/modules/hide-live-chat.js) | Live-chat controls; verify registration before use. |
 | [`hide-masthead.js`](../src/modules/hide-masthead.js) | Hide/reveal the top header. |
 | [`viewer-mode.js`](../src/modules/viewer-mode.js) | Hide selected creator entry points; not a security boundary. |
+
+<a id="category-appearance"></a>
 
 ### Appearance
 
@@ -74,6 +84,8 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`hide-download-button.js`](../src/modules/hide-download-button.js) | Hide Download action. |
 | [`hide-voice-search.js`](../src/modules/hide-voice-search.js) | Hide voice-search button. |
 
+<a id="category-localization"></a>
+
 ### Localization
 
 | Source file | Function |
@@ -81,6 +93,8 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`youtube-language.js`](../src/modules/youtube-language.js) | Change interface language preference. |
 | [`youtube-region.js`](../src/modules/youtube-region.js) | Change region preference, not IP or account country. |
 | [`anti-translate.js`](../src/modules/anti-translate.js) | Original title, description, chapters, thumbnail and audio options. |
+
+<a id="category-services"></a>
 
 ### Services
 
@@ -177,7 +191,7 @@ Source manifests declare storage, clipboardRead, clipboardWrite and declarativeN
 ## Testing and roadmap
 
 <div align="center">
-  <img src="../docs/assets/browser-test-matrix.svg" alt="Browser verification matrix — package integrity, native browser behavior and live acceptance" width="900">
+  <a href="./ACCEPTANCE.md"><img src="../docs/assets/browser-test-matrix.svg" alt="Browser verification matrix — package integrity, native browser behavior and live acceptance" width="900"></a>
 </div>
 
 Every published package is tied to its exact source and test evidence. We distinguish automated checks, native browser installation and feature behavior on actual YouTube pages, rather than treating a build or installation as a complete compatibility test.
@@ -194,7 +208,7 @@ Every published package is tied to its exact source and test evidence. We distin
 
 [BrowserStack](https://www.browserstack.com/) provides real-browser environments for cross-browser compatibility testing. We keep its results separate from GitHub CI and local native browser tests.
 
-We're excited to get started with [BrowserStack](https://www.browserstack.com/) as we expand real-browser compatibility testing for YouTube Master Hub. Access to its open-source testing program is still being arranged. Once our functional runs are complete, we'll share the tested version, environment and evidence.
+[BrowserStack](https://www.browserstack.com/) open-source access and the read-only GitHub Actions account plan connection are verified. When functional cloud runs are complete, the tested version, environment and evidence will be reported separately.
 
 | Planned check | What we want to verify |
 |---|---|
@@ -203,7 +217,7 @@ We're excited to get started with [BrowserStack](https://www.browserstack.com/) 
 | **Module transitions** | A safe visible feature changes the page as expected and restores it when disabled |
 | **Settings lifecycle** | Reload, saved preferences and SPA navigation in a suitable test environment |
 
-BrowserStack functionality is not yet verified, and open-source program acceptance or sponsorship is not confirmed. BrowserStack results will be reported separately from GitHub CI and local native browser tests.
+BrowserStack open-source sponsorship is confirmed; full functional cloud verification remains pending. Results are reported separately from GitHub CI and local native browser tests.
 
 ### Engineering references
 
