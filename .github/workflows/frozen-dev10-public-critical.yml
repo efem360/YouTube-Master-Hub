@@ -1,0 +1,34 @@
+name: Frozen Dev10 public critical regression
+on:
+  push:
+    branches: [qa/native-0.1.3-dev.10]
+    paths:
+      - '.github/workflows/frozen-dev10-public-critical.yml'
+      - 'tests/live/frozen-dev10-public-critical.mjs'
+permissions:
+  contents: read
+jobs:
+  public-critical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: b1f858ec312d06c4cae0a61aebd5440e4fe2e9f4dc42a768dc4b00270b8e080c
+          path: candidate
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm run build:chrome
+        working-directory: candidate
+      - run: npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.66.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node tests/live/frozen-dev10-public-critical.mjs
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: frozen-dev10-public-critical
+          path: artifacts/frozen-dev10-public-critical.json
+          if-no-files-found: error
+          retention-days: 7
