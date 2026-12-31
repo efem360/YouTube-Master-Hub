@@ -13,7 +13,7 @@ This catalog is the project's technical source and developer reference. Feature 
 
 ## Detailed module and source code catalog
 
-The catalog groups the 40 module files in the repository by function. File presence does not prove activation in the store release or live acceptance. In particular, disable-autoplay and hide-live-chat are not registered in the current manifest list.
+The catalog groups the 41 module files in the repository by function. File presence does not prove activation in the store release or live acceptance. In particular, disable-autoplay and hide-live-chat are not registered in the current manifest list.
 
 <a id="category-playback"></a>
 
@@ -76,6 +76,7 @@ The catalog groups the 40 module files in the repository by function. File prese
 | [`legacy-upload-icon.js`](../src/modules/legacy-upload-icon.js) | Restore legacy Create icon. |
 | [`legacy-comment-view.js`](../src/modules/legacy-comment-view.js) | Restore legacy comment styling. |
 | [`square-comment-avatars.js`](../src/modules/square-comment-avatars.js) | Square comment avatars. |
+| [`comment-channel-names.js`](../src/modules/comment-channel-names.js) | Optional public YouTube channel display names in supported comments; no real-identity inference. |
 | [`square-own-avatar.js`](../src/modules/square-own-avatar.js) | Square own account avatar. |
 | [`square-search-avatars.js`](../src/modules/square-search-avatars.js) | Square search avatars. |
 | [`square-subscriber-avatars.js`](../src/modules/square-subscriber-avatars.js) | Square subscribed-channel avatars. |
@@ -160,7 +161,7 @@ The catalog groups the 40 module files in the repository by function. File prese
 
 ### Development installation from source
 
-Requirements: Node.js 20+, npm and a current Chrome or Firefox browser.
+Requirements: Node.js 20+, npm and a current Chrome or Firefox browser. Desktop Edge is an additional, not-yet-verified Chromium target.
 
 ```bash
 git clone https://github.com/efem360/YouTube-Master-Hub.git
@@ -177,6 +178,10 @@ npm run build:firefox
 1. Open `chrome://extensions`.
 2. Enable Developer mode.
 3. Choose Load unpacked and select `dist/chrome/`.
+
+### Microsoft Edge (desktop, acceptance pending)
+
+Use the same `dist/chrome/` package, enable Developer mode in `edge://extensions`, and choose Load unpacked; see [Microsoft’s sideloading guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading). The Chromium Manifest V3 service worker and current action, runtime, storage, tabs and declarativeNetRequest APIs are listed in [Microsoft’s supported APIs](https://learn.microsoft.com/en-us/microsoft-edge/extensions/developer-guide/api-support); the manifest has no `update_url` field. This is source compatibility evidence, not native Edge acceptance or Edge Add-ons publication.
 
 ### Firefox
 
@@ -250,9 +255,11 @@ The project does not provide a YouTube Premium subscription, claim to unlock pai
 | GitHub | [Current source](https://github.com/efem360/YouTube-Master-Hub) |
 | Source manifest version | 0.1.2 (local build) |
 | Published development package | [0.1.2-dev.30 (GitHub prerelease)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) |
-| Next development | [0.1.2-dev.31 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
+| Next development | [0.1.2-dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) — open; not a release |
 | Firefox requirement | Firefox 140+ in source manifest |
 | Chrome | Unpacked source installation; store publication not verified |
+| Microsoft Edge (desktop) | Same Chromium package expected compatible; native acceptance pending; no Edge Add-ons publication claim |
+| Android / Kiwi Browser (historical) | User-reported installation on 31 December 2026; versions and functionality unverified; [maintenance ended after January 2025](https://github.com/kiwibrowser/src.next). Not recommended for secure ongoing browsing; no general Android compatibility claim. |
 
 The store release and GitHub development version may differ. Consult the store listing for its current version and compatibility.
 

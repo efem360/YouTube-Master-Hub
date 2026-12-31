@@ -42,7 +42,7 @@
     };
   }
 
-  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.2-dev.30", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
+  function createPanel(modules, onToggle, storage, onConfigure = async () => {}, version = "0.1.2-dev.41", onSetActive = async active => storage?.set("panel.active", Boolean(active)), initialActive = true, onVisibilityChange = () => {}) {
     const host = document.createElement("div");
     host.id = "ytmh-panel-host";
     const shadow = host.attachShadow({ mode: "closed" });

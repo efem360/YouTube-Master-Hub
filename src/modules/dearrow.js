@@ -133,6 +133,8 @@
     let fallback = "random";
     let observer = null;
     let observedRoot = null;
+    let boundaryObserver = null;
+    let observedAncestors = [];
     let frame = null;
     let navigationHandler = null;
     let activeRoute = "";
@@ -255,7 +257,11 @@
 
     function accepted(items) {
       if (!Array.isArray(items)) return null;
-      return items.find(item => item && (item.locked || Number(item.votes) >= 0)) || null;
+      // The service ranks submissions; the first result determines the
+      // community choice. A rejected highest-ranked entry must not expose a
+      // lower-ranked suggestion or bypass the configured original fallback.
+      const first = items[0];
+      return first && (first.locked || Number(first.votes) >= 0) ? first : null;
     }
 
     function parseDuration(value) {
@@ -265,12 +271,12 @@
       return parts.reduce((duration, part) => duration * 60 + part, 0);
     }
 
+    const DURATION_SELECTOR = "ytd-thumbnail-overlay-time-status-renderer #text, .yt-badge-shape--thumbnail-duration .yt-badge-shape__text, .badge-shape-wiz--thumbnail-duration .badge-shape-wiz__text, .yt-badge-shape--thumbnail-duration, .badge-shape-wiz--thumbnail-duration, ytd-thumbnail-overlay-time-status-renderer";
+
     function getDuration(branding, card, id) {
       const apiDuration = Number(branding?.videoDuration);
       if (Number.isFinite(apiDuration) && apiDuration > 0) return apiDuration;
-      const durationElement = card?.querySelector?.(
-        "ytd-thumbnail-overlay-time-status-renderer #text, .yt-badge-shape--thumbnail-duration .yt-badge-shape__text, .badge-shape-wiz--thumbnail-duration .badge-shape-wiz__text, .yt-badge-shape--thumbnail-duration, .badge-shape-wiz--thumbnail-duration, ytd-thumbnail-overlay-time-status-renderer"
-      );
+      const durationElement = card?.querySelector?.(DURATION_SELECTOR);
       const cardDuration = parseDuration(durationElement?.textContent || "");
       if (cardDuration > 0) return cardDuration;
       const activeVideo = card?.querySelector?.("video");
@@ -329,35 +335,48 @@
     }
 
     const sponsorSegmentCache = new Map();
+    const sponsorSegmentPending = new Map();
+
+    function fetchSponsorRanges(videoId, duration) {
+      const cacheKey = videoId + ":" + Math.round(duration);
+      if (sponsorSegmentCache.has(cacheKey)) return Promise.resolve(sponsorSegmentCache.get(cacheKey));
+      if (sponsorSegmentPending.has(cacheKey)) return sponsorSegmentPending.get(cacheKey);
+      const runtime = getRuntime();
+      if (!runtime || !enabled) return Promise.resolve(null);
+      const isCurrent = () => enabled && sponsorSegmentPending.get(cacheKey) === request;
+      // Concurrent fallback cards must use one segment reply, not race to
+      // cache different outcomes. Queued/active departed-route work cannot
+      // dispatch or publish ranges into the current route's cache.
+      const request = Promise.resolve().then(async () => {
+        if (!isCurrent()) return null;
+        const response = await enqueueRequest(() => {
+          if (!isCurrent()) return null;
+          return runtime.sendMessage({
+            type: "YTMH_SPONSORBLOCK_FETCH",
+            videoId,
+            categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
+            actionTypes: ["skip"]
+          });
+        });
+        if (!isCurrent() || !response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return null;
+        const ranges = response.segments
+          .filter(item => item?.actionType === "skip" && Array.isArray(item.segment) &&
+            Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) && item.segment[1] > item.segment[0])
+          .map(item => [Math.max(0, item.segment[0] - 1), Math.min(duration, item.segment[1] + 1)])
+          .sort((a, b) => a[0] - b[0]);
+        sponsorSegmentCache.set(cacheKey, ranges);
+        if (sponsorSegmentCache.size > 200) sponsorSegmentCache.delete(sponsorSegmentCache.keys().next().value);
+        return ranges;
+      }).catch(() => null).finally(() => {
+        if (sponsorSegmentPending.get(cacheKey) === request) sponsorSegmentPending.delete(cacheKey);
+      });
+      sponsorSegmentPending.set(cacheKey, request);
+      return request;
+    }
 
     async function avoidSponsorSegments(videoId, duration, candidate) {
-      const cacheKey = videoId + ":" + Math.round(duration);
-      let ranges = sponsorSegmentCache.get(cacheKey);
-      if (!ranges) {
-        const runtime = getRuntime();
-        if (!runtime) return candidate;
-        try {
-          const response = await enqueueRequest(() => {
-            if (!enabled) return null;
-            return runtime.sendMessage({
-              type: "YTMH_SPONSORBLOCK_FETCH",
-              videoId,
-              categories: ["sponsor", "selfpromo", "exclusive_access", "interaction", "intro", "outro", "preview", "hook", "filler", "music_offtopic", "poi_highlight", "chapter"],
-              actionTypes: ["skip"]
-            });
-          });
-          if (!response?.ok || response.videoId !== videoId || !Array.isArray(response.segments)) return candidate;
-          ranges = response.segments
-            .filter(item => item?.actionType === "skip" && Array.isArray(item.segment) &&
-              Number.isFinite(item.segment[0]) && Number.isFinite(item.segment[1]) && item.segment[1] > item.segment[0])
-            .map(item => [Math.max(0, item.segment[0] - 1), Math.min(duration, item.segment[1] + 1)])
-            .sort((a, b) => a[0] - b[0]);
-          sponsorSegmentCache.set(cacheKey, ranges);
-          if (sponsorSegmentCache.size > 200) sponsorSegmentCache.delete(sponsorSegmentCache.keys().next().value);
-        } catch {
-          return candidate;
-        }
-      }
+      const ranges = await fetchSponsorRanges(videoId, duration);
+      if (!ranges) return candidate;
       if (!ranges.some(([start, end]) => candidate >= start && candidate <= end)) return candidate;
       const gaps = [];
       let cursor = 2;
@@ -447,10 +466,14 @@
 
     function writeOriginalThumbnail(imageElement, record) {
       if (!imageElement || !record.originalImage) return;
-      imageElement.setAttribute("src", record.originalImage);
-      record.originalImageAttribute = record.originalImage;
-      if (record.originalSrcset) imageElement.setAttribute("srcset", record.originalSrcset);
-      else imageElement.removeAttribute("srcset");
+      // The browser's selected currentSrc may differ from the native fallback
+      // attribute. Preserve the authored attributes, including absent vs empty,
+      // and let the browser select the appropriate responsive image again.
+      const src = record.originalImageAttribute;
+      if (src == null) imageElement.removeAttribute("src");
+      else imageElement.setAttribute("src", src);
+      if (record.originalSrcset == null) imageElement.removeAttribute("srcset");
+      else imageElement.setAttribute("srcset", record.originalSrcset);
     }
 
     function ownsThumbnailSource(imageElement, record) {
@@ -460,17 +483,20 @@
 
     function rememberNativeThumbnail(imageElement, record) {
       if (!imageElement || !record.originalImage) return false;
-      const src = imageElement.getAttribute("src") || "";
-      const srcset = imageElement.getAttribute("srcset") || "";
+      const src = imageElement.getAttribute("src");
+      const srcset = imageElement.getAttribute("srcset");
       const owned = ownsThumbnailSource(imageElement, record);
-      if (owned && !srcset) return false;
+      if (owned && srcset === null) return false;
       // currentSrc can still describe the previous blob while a new native
       // source is loading. Read the changed native attribute, not that blob.
-      if (!owned && src && src !== record.originalImageAttribute) {
-        record.originalImage = imageElement.src || src;
+      // Track its exact presence separately from the known resolved image.
+      if (!owned && src !== record.originalImageAttribute) {
+        if (src) record.originalImage = imageElement.src || src;
+        else if (imageElement.currentSrc && ![record.customObjectUrl, record.pendingObjectUrl,
+          record.fallbackImageUrl].includes(imageElement.currentSrc)) record.originalImage = imageElement.currentSrc;
         record.originalImageAttribute = src;
       }
-      if (!owned || srcset) record.originalSrcset = srcset;
+      if (!owned || srcset !== null) record.originalSrcset = srcset;
       imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
       return true;
     }
@@ -494,7 +520,12 @@
 
     function loadThumbnail(imageElement, url, signal, minWidth = 0) {
       return new Promise(resolve => {
+        let settled = false;
+        let deadline = null;
         const finish = loaded => {
+          if (settled) return;
+          settled = true;
+          if (deadline !== null) clearTimeout(deadline);
           imageElement.removeEventListener("load", onLoad);
           imageElement.removeEventListener("error", onError);
           signal.removeEventListener("abort", onAbort);
@@ -510,6 +541,10 @@
         imageElement.addEventListener("load", onLoad);
         imageElement.addEventListener("error", onError);
         signal.addEventListener("abort", onAbort, { once: true });
+        // Lazy or replaced native renderers can leave a decode without any
+        // terminal event. Never keep the owned URL or loading state pending
+        // forever; the existing failure/retry path will restore native media.
+        deadline = setTimeout(() => finish(isDisplayed()), 10000);
         imageElement.src = url;
         imageElement.removeAttribute("srcset");
         // A decoded cached URL may already be displayed; a second assignment
@@ -535,7 +570,64 @@
       return false;
     }
 
-    async function setCommunityThumbnail(imageElement, record) {
+    function createThumbnailRequestQueue(limit = 3) {
+      const waiting = [];
+      let active = 0;
+      function removeWaiting(job) {
+        const index = waiting.indexOf(job);
+        if (index >= 0) waiting.splice(index, 1);
+        job.signal.removeEventListener("abort", job.onAbort);
+      }
+      function pump() {
+        while (active < limit && waiting.length) {
+          let index = 0;
+          for (let i = 1; i < waiting.length; i++) {
+            if (waiting[i].priority > waiting[index].priority) index = i;
+          }
+          const job = waiting[index];
+          removeWaiting(job);
+          if (job.signal.aborted || !job.isCurrent()) { job.resolve(null); continue; }
+          active++;
+          try {
+            // Start immediately when a slot exists; in-flight runtime requests
+            // hold their slot until reply/timeout even if their owner retires.
+            Promise.resolve(job.operation()).then(job.resolve, job.reject).finally(() => {
+              active--;
+              pump();
+            });
+          } catch (error) {
+            active--;
+            job.reject(error);
+          }
+        }
+      }
+      return {
+        enqueue(operation, signal, isCurrent, priority = 0) {
+          if (signal.aborted || !isCurrent()) return Promise.resolve(null);
+          return new Promise((resolve, reject) => {
+            const job = { operation, signal, isCurrent, priority, resolve, reject, onAbort: null };
+            job.onAbort = () => { removeWaiting(job); resolve(null); pump(); };
+            waiting.push(job);
+            signal.addEventListener("abort", job.onAbort, { once: true });
+            pump();
+          });
+        },
+        clear() {
+          for (const job of [...waiting]) { removeWaiting(job); job.resolve(null); }
+        }
+      };
+    }
+
+    const thumbnailRequestQueue = createThumbnailRequestQueue();
+
+    function thumbnailRequestPriority(imageElement, userRequested) {
+      if (userRequested) return 2;
+      const rect = imageElement.getBoundingClientRect?.();
+      return rect && rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.bottom > 0 &&
+        rect.left < globalThis.innerWidth && rect.top < globalThis.innerHeight ? 1 : 0;
+    }
+
+    async function setCommunityThumbnail(imageElement, record, userRequested = false) {
       const decodedUrl = record.customObjectUrl || (record.fallbackDecoded ? record.fallbackImageUrl : "");
       if (!imageElement || !record.customImage || (record.customUnavailable && !decodedUrl) || !enabled || record.originalShown) return;
       record.thumbnailController?.abort();
@@ -591,7 +683,7 @@
             if (!runtime) continue;
             const params = new URL(record.customImage).searchParams;
             const requestedTimestamp = Number(params.get("time"));
-            const response = await runtime.sendMessage({
+            const response = await thumbnailRequestQueue.enqueue(() => runtime.sendMessage({
               type: "YTMH_DEARROW_THUMBNAIL_FETCH",
               videoId: record.videoId,
               timestamp: requestedTimestamp,
@@ -599,7 +691,7 @@
               officialTime: params.get("officialTime") === "true",
               generateNow: params.get("generateNow") === "true",
               isLivestream: params.get("isLivestream") === "true"
-            });
+            }), controller.signal, isCurrent, thumbnailRequestPriority(imageElement, userRequested));
             if (!isCurrent()) return;
             if (!response?.ok || response.status !== 200) continue;
             const contentType = response.contentType || "";
@@ -711,6 +803,35 @@
       }
     }
 
+    function reconcileCopiedCardThumbnail(item) {
+      const { card, record, imageElement: retired } = item;
+      if (record.forcedId || !record.originalImage || !record.customImage) return false;
+      const current = findCardImage(card);
+      if (!current || current === retired || current.dataset.ytmhDeArrowApplied !== record.videoId || getCardVideoId(card) !== record.videoId) return false;
+      // Native hydration may clone an applied image, including its marker and
+      // blob URL. It is not independently tracked. Transfer the same video's
+      // existing ownership rather than toggling the detached retired image.
+      const copiedSource = ownsThumbnailSource(current, record);
+      const copiedSrcset = current.getAttribute("srcset");
+      const decoded = record.customObjectUrl || (record.fallbackDecoded ? record.fallbackImageUrl : "");
+      const keepDisplayed = copiedSource && !record.originalShown && current.getAttribute("src") === decoded && !copiedSrcset;
+      rememberNativeThumbnail(retired, record);
+      restoreOriginalThumbnail(ownsThumbnailSource(retired, record) ? retired : null, record, true);
+      clearThumbnailMarkers(retired);
+      item.imageElement = current;
+      if (copiedSource) {
+        if (copiedSrcset !== null) record.originalSrcset = copiedSrcset;
+        // Pending (not decoded) URLs were revoked above. Never leave their
+        // clones pointing at them. A known decoded URL stays cached.
+        if (!keepDisplayed) writeOriginalThumbnail(current, record);
+      } else {
+        // A copied marker alone does not make fresh native hydration ours.
+        rememberNativeThumbnail(current, record);
+      }
+      current.dataset.ytmhDeArrowOriginal = record.originalImage;
+      return true;
+    }
+
     function addOriginalToggle(parent, item, titleLink = null) {
       const { record } = item;
       if (!parent) return;
@@ -730,6 +851,7 @@
         event.preventDefault();
         event.stopPropagation();
         reconcileCurrentCardTitle(item);
+        reconcileCopiedCardThumbnail(item);
         const { titleElement, imageElement } = item;
         record.originalShown = !record.originalShown;
         if (!record.originalShown) { record.customUnavailable = false; record.thumbnailRetryCount = 0; }
@@ -740,7 +862,7 @@
         if (imageElement && record.originalImage) {
           rememberNativeThumbnail(imageElement, record);
           if (record.originalShown) restoreOriginalThumbnail(imageElement, record, true);
-          else setCommunityThumbnail(imageElement, record);
+          else setCommunityThumbnail(imageElement, record, true);
         }
         updateOriginalToggle(button, record);
       });
@@ -811,6 +933,9 @@
       const id = forcedId || getCardVideoId(card);
       const trackedItem = trackedByCard.get(card);
       if (trackedItem && trackedItem.record.videoId !== id) restoreCard(trackedItem);
+      else if (trackedItem && reconcileCopiedCardThumbnail(trackedItem) && !trackedItem.record.originalShown) {
+        void setCommunityThumbnail(trackedItem.imageElement, trackedItem.record);
+      }
       if (!id || cardRequests.get(card)?.id === id) return;
       const request = { id };
       cardRequests.set(card, request);
@@ -841,7 +966,7 @@
           !previousItem.record.originalShown) {
         setCommunityThumbnail(imageElement, previousItem.record);
       }
-      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: "", originalSrcset: "", customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: false, customUnavailable: false, randomFallback: !accepted(branding?.thumbnails) && fallback === "random", videoId: id, fallbackImageUrl: "", fallbackDecoded: false, pendingObjectUrl: "", card, forcedId };
+      let record = { originalTitle: null, customTitle: null, originalImage: "", originalImageAttribute: null, originalSrcset: null, customImage: "", customImageRequest: "", customObjectUrl: "", thumbnailController: null, thumbnailRequestId: 0, thumbnailLoading: false, thumbnailRetryCount: 0, button: null, originalShown: false, customUnavailable: false, randomFallback: !accepted(branding?.thumbnails) && fallback === "random", videoId: id, fallbackImageUrl: "", fallbackDecoded: false, pendingObjectUrl: "", card, forcedId };
       let changed = false;
 
       const title = replaceTitles ? accepted(branding.titles) : null;
@@ -862,9 +987,9 @@
       }
 
       if (timestamp !== null && imageElement && imageElement.dataset.ytmhDeArrowApplied !== id) {
-        record.originalSrcset = imageElement.getAttribute("srcset") || "";
+        record.originalSrcset = imageElement.getAttribute("srcset");
         record.originalImage = imageElement.currentSrc || imageElement.src || imageElement.getAttribute("src") || "";
-        record.originalImageAttribute = imageElement.getAttribute("src") || "";
+        record.originalImageAttribute = imageElement.getAttribute("src");
         record.customImage = makeThumbnailUrl(id, timestamp, title?.title || "", card);
         if (record.originalImage && record.originalImage !== record.customImage) {
           imageElement.dataset.ytmhDeArrowOriginal = record.originalImage;
@@ -1226,12 +1351,45 @@
       if (card && findCardImage(card) === image) scheduleNodes([card]);
     }
 
+    function watchRootBoundary(root) {
+      // A scoped observer on the app cannot see its own removal. Watch only
+      // direct children of its ancestor chain, not a second document subtree.
+      const ancestors = [];
+      for (let parent = root?.parentNode || (!root ? document.documentElement || document : null);
+        parent; parent = parent.parentNode) ancestors.push(parent);
+      if (ancestors.length === observedAncestors.length && ancestors.every((node, i) => node === observedAncestors[i])) return;
+      boundaryObserver?.disconnect();
+      boundaryObserver = null;
+      observedAncestors = ancestors;
+      if (!ancestors.length) return;
+      boundaryObserver = new MutationObserver(() => {
+        if (!enabled) return;
+        const current = document.querySelector("ytd-app") || document.body;
+        if (current !== observedRoot) scanPage();
+        else watchRootBoundary(current); // Same-root reparent: keep current ownership.
+      });
+      for (const parent of ancestors) boundaryObserver.observe(parent, { childList: true });
+    }
+
     function attachObserver() {
       const root = document.querySelector("ytd-app") || document.body;
-      if (!root || root === observedRoot) return;
+      watchRootBoundary(root);
+      if (root === observedRoot) return;
       observer?.disconnect();
-      observedRoot?.removeEventListener("load", onNativeThumbnailLoad, true);
+      observer = null;
+      const previous = observedRoot;
+      previous?.removeEventListener("load", onNativeThumbnailLoad, true);
+      if (previous) {
+        cleanupRemovedCards(previous);
+        // The retired root can be emptied before its parent observer runs.
+        // Restore any detached tracked owner even if it is no longer a child.
+        for (const item of tracked) if (!item.card.isConnected) {
+          cardRequests.delete(item.card);
+          restoreCard(item);
+        }
+      }
       observedRoot = root;
+      if (!root) return;
       // Lazy srcset-only images can acquire currentSrc without mutating any
       // attributes. Capture the native load to revisit the owning card.
       root.addEventListener("load", onNativeThumbnailLoad, true);
@@ -1241,6 +1399,15 @@
           if (record.type === "attributes" && record.target.closest(CARD_SELECTOR)) added.push(record.target);
           if (record.type === "characterData" || record.type === "childList") {
             const parent = record.target.nodeType === Node.ELEMENT_NODE ? record.target : record.target.parentElement;
+            // A feed card can render its duration after the initial branding
+            // lookup through a text-only hydration. Random fallback needs that
+            // duration; revisit only the owning card with no existing cover.
+            if (replaceThumbnails && fallback === "random") {
+              const durationNode = parent?.closest?.(DURATION_SELECTOR);
+              const durationCard = durationNode?.closest?.(CARD_SELECTOR);
+              if (durationCard && parseDuration(durationNode.textContent) > 1 &&
+                  !trackedByCard.get(durationCard)?.record.originalImage) added.push(durationCard);
+            }
             // The watch title may be a nested yt-formatted-string and has no
             // video-card ancestor. Check the actual tracked title node instead
             // of guessing it from the list of clickable card-title selectors.
@@ -1272,6 +1439,12 @@
           for (const node of record.removedNodes || []) cleanupRemovedCards(node);
           for (const node of record.addedNodes) if (node.nodeType === Node.ELEMENT_NODE) added.push(node);
         }
+        // A body fallback already observes its descendants. If an app root
+        // appears within it, move the scoped observer to that app immediately.
+        if (root === document.body && document.querySelector("ytd-app")) {
+          scanPage();
+          return;
+        }
         if (added.length) scheduleNodes(added);
       });
       observer.observe(root, {
@@ -1295,6 +1468,7 @@
 
     function restoreCard(item) {
       if (item.record.titleLayer) reconcileCurrentCardTitle(item, true);
+      reconcileCopiedCardThumbnail(item);
       const { card, titleElement, imageElement, record } = item;
       restoreOwnedTitle(titleElement, record);
       rememberNativeThumbnail(imageElement, record);
@@ -1401,6 +1575,7 @@
       if (nextRoute !== activeRoute) {
         activeRoute = nextRoute;
         pending.clear(); // Cancel deferred branding retries for the departed route.
+        sponsorSegmentPending.clear();
         restoreAll();
         removeSubmissionControls();
       }
@@ -1426,14 +1601,19 @@
       navigationHandler = null;
       observer?.disconnect();
       observer = null;
+      boundaryObserver?.disconnect();
+      boundaryObserver = null;
+      observedAncestors = [];
       observedRoot?.removeEventListener("load", onNativeThumbnailLoad, true);
       observedRoot = null;
+      sponsorSegmentPending.clear();
       clearQueuedRequests();
       pending.clear();
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       pendingRoots.clear();
       restoreAll();
+      thumbnailRequestQueue.clear();
       removeSubmissionControls();
     }
 

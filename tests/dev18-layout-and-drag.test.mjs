@@ -92,7 +92,8 @@ test("dev.34 build version is synchronized and Other tab label is updated", asyn
 test("toolbar icons are packaged in both browser builds", async () => {
   for (const path of ["manifest.chrome.json", "manifest.firefox.json"]) {
     const manifest = JSON.parse(await read(path));
-    assert.equal(manifest.action.default_icon["32"], "icons/panel-active-32.png");
+    assert.equal(manifest.action.default_icon["32"], "icons/panel-passive-32.png");
+    assert.equal(manifest.icons["32"], "icons/panel-active-32.png");
   }
   const build = await read("scripts/build.mjs");
   assert.match(build, /cp\(path\.join\(root, "icons"\)/);

@@ -202,6 +202,26 @@
       });
       notice.append(text, button);
       if (voteSegment?.id) {
+        const noticeVideoId = videoId;
+        const isCurrentVote = () => enabled && noticeElement === notice && notice.isConnected &&
+          videoId === noticeVideoId && getVideoId() === noticeVideoId;
+        const submitVote = async (control, vote, category = null) => {
+          if (!isCurrentVote() || control.disabled) return;
+          const label = control.textContent;
+          control.disabled = true;
+          control.textContent = "…";
+          control.title = "Değerlendirme gönderiliyor.";
+          const success = await voteSegmentAction(voteSegment, vote, category, noticeVideoId, isCurrentVote);
+          if (!isCurrentVote() || !control.isConnected) return;
+          if (success) {
+            control.textContent = "✓";
+            showActionNotice("vote:" + voteSegment.id, "Değerlendirmen kaydedildi.", "Tamam", () => {}, 1800, true);
+          } else {
+            control.textContent = label;
+            control.title = "Değerlendirme gönderilemedi; tekrar deneyebilirsin.";
+            control.disabled = false;
+          }
+        };
         const voteButton = (label, vote) => {
           const control = document.createElement("button");
           control.type = "button";
@@ -211,9 +231,7 @@
           control.addEventListener("click", event => {
             event.preventDefault();
             event.stopPropagation();
-            void voteSegmentAction(voteSegment, vote);
-            control.disabled = true;
-            control.textContent = "✓";
+            void submitVote(control, vote);
           });
           return control;
         };
@@ -235,9 +253,7 @@
         categoryVote.addEventListener("click", event => {
           event.preventDefault();
           event.stopPropagation();
-          void voteSegmentAction(voteSegment, null, categorySelect.value);
-          categoryVote.disabled = true;
-          categoryVote.textContent = "✓";
+          void submitVote(categoryVote, null, categorySelect.value);
         });
         notice.append(categorySelect, categoryVote);
       }
@@ -317,20 +333,23 @@
       previewbar.replaceChildren(fragment);
     }
 
-    async function voteSegmentAction(segment, vote, category = null) {
+    async function voteSegmentAction(segment, vote, category, requestVideoId, isCurrent) {
       try {
+        if (!isCurrent()) return false;
         const identity = globalThis.YTMH?.serviceIdentity;
         if (!identity?.getLocal) throw new Error("SponsorBlock kullanıcı kimliği yöneticisi kullanılamıyor.");
         const localUserId = await identity.getLocal(storage, "sponsorBlock");
+        if (!isCurrent()) return false;
         const runtime = getRuntime();
         if (!runtime) throw new Error("Uzantı arka plan bağlantısı kullanılamıyor.");
         const response = await runtime.sendMessage({
-          type: VOTE_MESSAGE, videoId, uuid: segment.id, vote, category, localUserId
+          type: VOTE_MESSAGE, videoId: requestVideoId, uuid: segment.id, vote, category, localUserId
         });
         if (!response?.ok) throw new Error(response?.error || "SponsorBlock oyu gönderilemedi.");
-        showActionNotice("vote:" + segment.id, "Değerlendirmen kaydedildi.", "Tamam", () => {}, 1800, true);
+        return true;
       } catch (error) {
         console.warn("[YTMH] SponsorBlock vote failed:", error);
+        return false;
       }
     }
 

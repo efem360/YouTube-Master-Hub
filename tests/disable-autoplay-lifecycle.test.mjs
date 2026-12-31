@@ -42,6 +42,7 @@ function fixture() {
   }
   const context = vm.createContext({
     YTMH: {}, document, MutationObserver, console,
+    location: { pathname: "/@fixture" },
     setTimeout(callback) { timers.set(++serial, callback); return serial; },
     clearTimeout(id) { timers.delete(id); },
   });
@@ -51,6 +52,8 @@ function fixture() {
   return { mod, first, firstPreview, renderer, manager, style, observers, makeVideo,
     start() { mod.start(); flush(); },
     replace(video, preview) { current = video; renderer.player = preview; events.get("yt-player-updated")(); flush(); },
+    route(path, emit = true) { context.location.pathname = path; if (emit) events.get("yt-navigate-finish")(); },
+    flush,
   };
 }
 
@@ -88,4 +91,33 @@ test("autoplay releases preview listener on player replacement and stop after de
   assert.equal(next.listeners.has("play"), false);
   assert.equal(next.__ytmhAutoPlayGuard, undefined);
   next.play(); assert.equal(next.pauses, 1);
+});
+
+
+test("retained channel preview cannot pause a reused Shorts or Watch media before delayed enforcement", () => {
+  const f = fixture(); f.start();
+  assert.equal(f.firstPreview.listeners.has("play"), true);
+  f.route("/shorts/fixture", false); // actual play can precede navigation event
+  f.firstPreview.play();
+  assert.equal(f.firstPreview.pauses, 0);
+  f.route("/shorts/fixture"); f.flush();
+  assert.equal(f.firstPreview.listeners.has("play"), false);
+  f.route("/@fixture/featured"); f.flush();
+  assert.equal(f.firstPreview.listeners.has("play"), true);
+  f.route("/watch"); // synchronous navigation release before pending timer
+  assert.equal(f.firstPreview.listeners.has("play"), false);
+  f.firstPreview.play(); f.flush(); assert.equal(f.firstPreview.pauses, 0);
+  f.route("/channel/UCfixture"); f.flush();
+  f.firstPreview.play(); assert.equal(f.firstPreview.pauses, 1);
+  f.mod.stop();
+});
+
+test("retired channel preview pointer cannot pause previous media before observer enforcement", () => {
+  const f = fixture(); f.start();
+  const next = f.makeVideo(false);
+  f.renderer.player = next;
+  f.firstPreview.play(); assert.equal(f.firstPreview.pauses, 0);
+  f.replace(f.first, next);
+  next.play(); assert.equal(next.pauses, 1);
+  f.mod.stop();
 });

@@ -5,6 +5,12 @@
 [Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](ARCHITECTURE.tr.md)
 
 
+**Dev.35 DeArrow thumbnail queue:** independent three-request native image work per content-module instance, user request then visible-at-enqueue priority and FIFO within tiers; current-owner checks and abort remove waiting work. Already dispatched work holds its slot to reply/timeout. No cross-tab limit is claimed. Existing decoded cache and branding queue remain independent. [Development evidence](DEVELOPMENT.md). Dev.36 bounds each image decode wait to 10 seconds; load/abort/cached completion cancels the deadline, and an absent terminal event enters the existing retry/native-cover path (controlled event test, not new native-browser verification). Dev.37 observes direct child-list changes on the app ancestor chain; no second subtree or polling. Existing scope moves and detached cards restore (controlled event fixture). Dev.38 shares in-flight random-cover segment reads for the existing video/duration key; retired replies cannot update the current cache. Dev.40 requeues a card without an owned cover when valid late duration text arrives for random fallback; no new observer.
+
+Dev.39 Hide Masthead preserves its existing CSS through direct document/html/head lifecycle observation. Owned copies are removed; unrelated same-ID styles are retained. Controlled tests only.
+
+Dev.41 Watch resize is scoped to a visible current Watch player; toolbar synchronization uses a current per-tab token and serial writes. Optional comment channel names read same-origin public metadata without credentials and restore only owned text. Controlled verification.
+
 Current lifecycle approach: native DOM ownership and bounded observation, current identity checks, serialized preference writes and verified values, and restoration of detached elements/styles/markers. Failed blacklist or DeArrow preference drafts do not become active state; browser storage is not transactional. These are locally verified corrections; the [acceptance matrix](ACCEPTANCE.md) tracks live status separately.
 
 > **Historical baseline (2026-12-12):** `main` · `0.1.0-dev.57` · consolidated via [PR #14](https://github.com/efem360/YouTube-Master-Hub/pull/14). Main CI [#48908434248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48908434248) completed successfully. Automated checks and Chrome/Firefox builds passed; live YouTube acceptance remains separate.

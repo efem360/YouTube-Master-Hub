@@ -26,7 +26,7 @@ function fixture({autoLoad = true} = {}) {
     fire(type) { for (const callback of [...listeners.get(type) || []]) callback(); },
   };
   const card = {isConnected:true, id:"aaaaaaaaaaa"};
-  const record = {card, forcedId:"", videoId:card.id, originalImage:"native", originalSrcset:"",
+  const record = {card, forcedId:"", videoId:card.id, originalImage:"native", originalImageAttribute:"native", originalSrcset:"",
     customImage:"https://example.invalid/?time=3", customObjectUrl:"", pendingObjectUrl:"",
     thumbnailRequestId:0, originalShown:false, randomFallback:false, customUnavailable:false};
   const item = {record, imageElement:image};

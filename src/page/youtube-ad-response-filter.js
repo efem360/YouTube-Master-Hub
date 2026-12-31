@@ -37,6 +37,7 @@
   let videoAds = enabled && bootConfig?.videoAds === true;
   let shortsAds = enabled && bootConfig?.shortsAds === true;
   let installed = false;
+  let fetchPolicyGeneration = 0;
   let originalFetch = null;
   let wrappedFetch = null;
   let xhrPrototype = null;
@@ -281,15 +282,96 @@
     return response;
   }
 
+  // For successful get_watch JSON responses, publish the same already-scoped
+  // text transformation to native body/arrayBuffer consumers. A bounded clone
+  // leaves the original readable on slow, oversized, invalid or unchanged data.
+  const MAX_NATIVE_JSON_BYTES = 8_000_000;
+  const NATIVE_JSON_READ_TIMEOUT_MS = 1500;
+
+  async function readBoundedResponse(response) {
+    const reader = response.clone().body.getReader();
+    const decoder = new TextDecoder();
+    let size = 0;
+    let chunks = 0;
+    let text = "";
+    let complete = false;
+    let timeoutId;
+    try {
+      const deadline = new Promise(resolve => { timeoutId = setTimeout(() => resolve(null), NATIVE_JSON_READ_TIMEOUT_MS); });
+      for (;;) {
+        const chunk = await Promise.race([reader.read(), deadline]);
+        if (!chunk) return null;
+        if (chunk.done) {
+          complete = true;
+          return text + decoder.decode();
+        }
+        size += chunk.value.byteLength;
+        if (++chunks > 8192 || size > MAX_NATIVE_JSON_BYTES) return null;
+        text += decoder.decode(chunk.value, { stream: true });
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      if (!complete) {
+        // A cloned stream is a tee; awaiting cancel can wait for the original
+        // reader, which is not yet returned to the page.
+        try { void reader.cancel().catch(() => {}); } catch {}
+      }
+    }
+  }
+
+  function preserveResponseMetadata(copy, metadata) {
+    // Native bodies and methods retain their normal interfaces, including clone.
+    // Expose the fetched response's URL-related values on each transformed copy.
+    const nativeClone = copy.clone;
+    Object.defineProperties(copy, {
+      url: { configurable: true, value: metadata.url },
+      redirected: { configurable: true, value: metadata.redirected },
+      type: { configurable: true, value: metadata.type },
+      clone: { configurable: true, value() { return preserveResponseMetadata(Reflect.apply(nativeClone, this, []), metadata); } }
+    });
+    return copy;
+  }
+
+  async function patchFetchResponse(response, url, generation) {
+    if (!isTargetEnabled(url) || generation !== fetchPolicyGeneration) return response;
+    if (url.pathname !== "/youtubei/v1/get_watch" || typeof Response !== "function" ||
+        !(response instanceof Response)) return patchResponse(response, url);
+    if (!response.body || response.bodyUsed || response.status !== 200 ||
+        typeof Headers !== "function" || typeof TextDecoder !== "function") return patchResponse(response, url);
+    const mime = response.headers.get("content-type") || "";
+    if (!/^(?:application\/json|application\/[a-z0-9.+-]+\+json)(?:\s*;|\s*$)/i.test(mime) ||
+        response.headers.has("content-range")) return patchResponse(response, url);
+    const length = response.headers.get("content-length");
+    if (length && (!/^\d+$/.test(length) || Number(length) > MAX_NATIVE_JSON_BYTES)) return patchResponse(response, url);
+    try {
+      const raw = await readBoundedResponse(response);
+      if (generation !== fetchPolicyGeneration || !isTargetEnabled(url)) return response;
+      if (raw === null) return patchResponse(response, url);
+      JSON.parse(raw); // Do not rewrite malformed JSON text.
+      const sanitized = sanitizeJsonText(raw, url);
+      if (sanitized === raw) return response;
+      const headers = new Headers(response.headers);
+      for (const name of ["content-length", "content-encoding", "content-md5", "digest", "etag"]) headers.delete(name);
+      const copy = new Response(sanitized, { status: response.status, statusText: response.statusText, headers });
+      const result = preserveResponseMetadata(copy, { url: response.url, redirected: response.redirected, type: response.type });
+      // The original tee branch is no longer returned; release its queued data.
+      try { void response.body.cancel().catch(() => {}); } catch {}
+      return result;
+    } catch {
+      return generation === fetchPolicyGeneration && isTargetEnabled(url) ? patchResponse(response, url) : response;
+    }
+  }
+
   function installFetchHook() {
     if (wrappedFetch || typeof window.fetch !== "function") return;
     originalFetch = window.fetch;
     wrappedFetch = function (...args) {
       const url = parseUrl(args[0]);
       const shouldFilter = isTargetEnabled(url);
+      const generation = fetchPolicyGeneration;
       const result = Reflect.apply(originalFetch, this, args);
       if (!shouldFilter || !result || typeof result.then !== "function") return result;
-      return result.then(response => patchResponse(response, url));
+      return result.then(response => patchFetchResponse(response, url, generation));
     };
     try { window.fetch = wrappedFetch; }
     catch {
@@ -473,9 +555,13 @@
   }
 
   function enable(next) {
-    enabled = next.enabled === true;
-    videoAds = enabled && next.videoAds === true;
-    shortsAds = enabled && next.shortsAds === true;
+    const nextEnabled = next.enabled === true;
+    const nextVideoAds = nextEnabled && next.videoAds === true;
+    const nextShortsAds = nextEnabled && next.shortsAds === true;
+    if (enabled !== nextEnabled || videoAds !== nextVideoAds || shortsAds !== nextShortsAds) fetchPolicyGeneration++;
+    enabled = nextEnabled;
+    videoAds = nextVideoAds;
+    shortsAds = nextShortsAds;
 
     if (enabled && (videoAds || shortsAds)) {
       installInitialDataGuards();
