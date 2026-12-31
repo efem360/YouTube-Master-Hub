@@ -19,7 +19,10 @@
     passive: "YouTube Master Hub — Panel Pasif"
   };
 
-  let hubActive = true;
+  // Unknown tabs remain passive until storage and a supported document are confirmed.
+  let hubActive = false;
+  let hubActiveRevision = 0;
+  let activeStateRefresh = null;
   const tabVisibility = new Map();
   const tabSupported = new Map();
   const tabTokens = new Map();
@@ -776,12 +779,21 @@
     return await entry.promise;
   }
 
-  async function refreshActiveState() {
-    try {
-      const stored = await extensionApi.storage.local.get("panel.active");
-      hubActive = stored?.["panel.active"] !== false;
-    } catch {}
-    return hubActive;
+  function refreshActiveState() {
+    const revision = hubActiveRevision;
+    if (activeStateRefresh?.revision === revision) return activeStateRefresh.promise;
+    const read = { revision, promise: null };
+    activeStateRefresh = read;
+    read.promise = Promise.resolve().then(async () => {
+      try {
+        const stored = await extensionApi.storage.local.get("panel.active");
+        if (revision === hubActiveRevision) hubActive = stored?.["panel.active"] !== false;
+      } catch {}
+      return hubActive;
+    }).finally(() => {
+      if (activeStateRefresh === read) activeStateRefresh = null;
+    });
+    return read.promise;
   }
 
   function stateForTab(tabId) {
@@ -792,17 +804,46 @@
     return hubActive ? (visible ? "visible" : "active") : "passive";
   }
 
-  async function applyTabState(tabId) {
-    if (tabId == null) return;
-    const state = stateForTab(tabId);
+  // Each tab owns the latest synchronization and a single serial icon writer.
+  // A delayed reply or icon fallback must not replace a more recent report.
+  const tabSyncTokens = new Map();
+  const tabIconUpdates = new Map();
+
+  function applyTabState(tabId) {
+    if (tabId == null) return Promise.resolve(false);
+    const existing = tabIconUpdates.get(tabId);
+    if (existing) {
+      existing.pending = true;
+      return existing.promise;
+    }
+    const update = { pending: true, promise: null };
+    tabIconUpdates.set(tabId, update);
+    update.promise = Promise.resolve().then(async () => {
+      try {
+        let result = false;
+        while (update.pending && tabIconUpdates.get(tabId) === update) {
+          update.pending = false;
+          const state = stateForTab(tabId);
+          const current = () => tabIconUpdates.get(tabId) === update && !update.pending;
+          result = await writeTabState(tabId, state, current);
+        }
+        return result;
+      } finally {
+        if (tabIconUpdates.get(tabId) === update) tabIconUpdates.delete(tabId);
+      }
+    });
+    return update.promise;
+  }
+
+  async function writeTabState(tabId, state, current) {
     let iconError = null;
     try {
       await action.setIcon({ tabId, path: ICONS[state] });
     } catch (error) {
       iconError = error;
+      if (!current()) return false;
       try {
-        // Single-size fallback keeps the toolbar usable if a browser rejects
-        // a multi-resolution path dictionary.
+        // Only the current state may dispatch a fallback.
         await action.setIcon({ tabId, path: extensionApi.runtime.getURL("icons/panel-" +
           (state === "visible" ? "active" : state === "active" ? "closed" : "passive") + "-16.png") });
         iconError = null;
@@ -810,6 +851,7 @@
         console.error("[YTMH] toolbar icon update failed:", error, fallbackError);
       }
     }
+    if (!current()) return false;
     try {
       await action.setTitle({ tabId, title: TITLES[state] });
     } catch (error) {
@@ -822,16 +864,21 @@
 
   async function syncAllTabs() {
     try {
+      const before = new Map(tabSyncTokens);
       const tabs = await extensionApi.tabs.query({});
-      for (const tab of tabs || []) {
-        if (tab?.id == null) continue;
-        tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
-        if (!tabSupported.get(tab.id)) {
-          tabVisibility.set(tab.id, false);
-          tabTokens.delete(tab.id);
+      await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => {
+        // tabs.query can finish after a fresh content report or navigation.
+        if (before.has(tab.id) && !tabSyncTokens.has(tab.id)) return;
+        if (before.get(tab.id) !== tabSyncTokens.get(tab.id)) return applyTabState(tab.id);
+        if (typeof tab.url === "string" && tab.url) {
+          tabSupported.set(tab.id, isSupportedTabUrl(tab.url));
+          if (!tabSupported.get(tab.id)) {
+            tabVisibility.set(tab.id, false);
+            tabTokens.delete(tab.id);
+          }
         }
-      }
-      await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => syncTabState(tab.id)));
+        return syncTabState(tab.id);
+      }));
     } catch (error) {
       console.warn("[YTMH] toolbar tabs synchronization failed:", error);
     }
@@ -839,17 +886,25 @@
 
   async function syncTabState(tabId) {
     if (tabId == null) return;
+    const token = {};
+    tabSyncTokens.set(tabId, token);
+    const current = () => tabSyncTokens.get(tabId) === token;
     await refreshActiveState();
+    if (!current()) return;
     try {
       const panelState = await extensionApi.tabs.sendMessage(tabId, { type: "YTMH_GET_PANEL_STATE" });
+      if (!current()) return;
       if (panelState && typeof panelState.visible === "boolean") {
         // A response from this extension's YouTube-only content script is
         // authoritative even when Chrome omits tab.url for privacy.
         tabSupported.set(tabId, true);
         tabVisibility.set(tabId, panelState.visible);
         if (typeof panelState.tabToken === "string") tabTokens.set(tabId, panelState.tabToken);
+      } else {
+        tabVisibility.set(tabId, false);
       }
     } catch {
+      if (!current()) return;
       tabVisibility.set(tabId, false);
     }
     await applyTabState(tabId);
@@ -863,10 +918,10 @@
   }
 
   void refreshActiveState().then(async () => {
-    const defaultState = hubActive ? "active" : "passive";
     try {
-      await action.setIcon({ path: ICONS[defaultState] });
-      await action.setTitle({ title: TITLES[defaultState] });
+      // The global icon is the conservative fallback for unknown or unrelated tabs.
+      await action.setIcon({ path: ICONS.passive });
+      await action.setTitle({ title: TITLES.passive });
     } catch {}
     await syncAllTabs();
   });
@@ -1024,16 +1079,19 @@
     const tabId = sender?.tab?.id;
     if (tabId == null) return;
     // The reporting content script is itself proof of a supported tab.
+    tabSyncTokens.set(tabId, {});
     tabSupported.set(tabId, true);
     tabVisibility.set(tabId, message.visible === true);
     if (typeof message.tabToken === "string") tabTokens.set(tabId, message.tabToken);
-    if (typeof message.active === "boolean") hubActive = message.active;
+    // A different tab may still be applying a prior active setting; storage
+    // is the sole authority for the global enabled/disabled state.
     void applyTabState(tabId);
   });
 
   extensionApi.storage?.onChanged?.addListener((changes, areaName) => {
     if (areaName !== "local") return;
     if (changes["panel.active"]) {
+      hubActiveRevision++;
       hubActive = changes["panel.active"].newValue !== false;
       void syncAllTabs();
     }
@@ -1047,14 +1105,16 @@
   });
 
   extensionApi.tabs?.onUpdated?.addListener((tabId, changeInfo, tab) => {
-    if (changeInfo?.url || changeInfo?.status === "complete") {
-      const url = tab?.url || changeInfo?.url || "";
+    if (changeInfo?.url || changeInfo?.status === "loading" || changeInfo?.status === "complete") {
+      const url = changeInfo?.url || tab?.url || "";
       tabSupported.set(tabId, isSupportedTabUrl(url));
+      tabSyncTokens.set(tabId, {});
       if (changeInfo?.url) tabTokens.delete(tabId);
-      // A navigation starts with a closed panel state; never carry a stale
-      // visible state from the previous document into the new page.
-      if (changeInfo?.url || changeInfo?.status === "complete") tabVisibility.set(tabId, false);
-      void syncTabState(tabId);
+      else if (changeInfo?.status === "loading") tabTokens.delete(tabId);
+      // Never carry the previous document's visible state into a navigation.
+      tabVisibility.set(tabId, false);
+      if (changeInfo?.status === "loading") void applyTabState(tabId);
+      else void syncTabState(tabId);
     }
   });
 
@@ -1062,11 +1122,15 @@
     tabVisibility.delete(tabId);
     tabSupported.delete(tabId);
     tabTokens.delete(tabId);
+    tabSyncTokens.delete(tabId);
+    tabIconUpdates.delete(tabId);
   });
   extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => {
     tabVisibility.delete(removedTabId);
     tabSupported.delete(removedTabId);
     tabTokens.delete(removedTabId);
+    tabSyncTokens.delete(removedTabId);
+    tabIconUpdates.delete(removedTabId);
     void syncTabState(addedTabId);
   });
 

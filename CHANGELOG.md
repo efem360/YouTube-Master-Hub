@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.4 — Toolbar icon state (development candidate)
+
+- Serialize per-tab state writes, reject stale responses and icon fallbacks, and reset state conservatively on navigation.
+- Firefox and Chromium action defaults are passive for unknown tabs. Other feature logic and SponsorBlock are unchanged. Physical toolbar acceptance remains separate.
+
 ## 0.1.3-dev.3 — Shorts player layout (development candidate)
 
 - Scope classic small-player CSS and delayed resizing to the visible Watch player; clear retired layout and resize work on Shorts navigation.

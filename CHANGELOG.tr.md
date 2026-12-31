@@ -4,6 +4,11 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.4 — Araç çubuğu simgesi durumu (geliştirme adayı)
+
+- Sekme durum yazmalarını sıraya alır, eski yanıt ve gecikmiş simge yedeklerinin güncel durumu ezmesini engeller; gezinmede pasif durum kullanılır.
+- Firefox ve Chromium varsayılan eylem simgeleri bilinmeyen sekmelerde pasif açılır. Özellik mantığı ve SponsorBlock değişmez. Gerçek fiziksel simge kabulü ayrıca yapılmalıdır.
+
 ## 0.1.3-dev.3 — Shorts oynatıcı yerleşimi (geliştirme adayı)
 
 - Klasik küçük oynatıcı CSS ve gecikmeli boyutlandırmayı yalnızca görünür İzle sayfası oynatıcısıyla sınırlandırır; Shorts geçişlerinde eski yerleşim ve gecikmiş boyutlandırma çağrılarını temizler.
