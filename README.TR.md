@@ -128,15 +128,15 @@ Ayarlar tarayıcının yerel eklenti deposunda tutulur. Projenin kendi analitik 
 
 | Yayın | Durum |
 |---|---|
-| Firefox **0.1.2** | [Herkese açık Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî kayıt](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
+| 🦊 Firefox **0.1.2** | [Herkese açık Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî kayıt](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
 | GitHub **0.1.2-dev.30** | [Geliştirme ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [518 otomatik test](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) ve [gerçek Chrome kurulum testi](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) geçti; gerçek geçici Firefox kurulumu da geçti. |
 | GitHub **0.1.2-dev.31** | [Geliştirme PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; [521 otomatik test ve iki derleme](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52625980547) geçti. |
 
-**Gerçek YouTube kontrolü:** Dev.31 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Kapatma sonrası son doğrulama tamamlanmadı; Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı.
+**Gerçek YouTube kontrolü:** Dev.31 🦊 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Kapatma sonrası son doğrulama tamamlanmadı; Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı.
 
-### BrowserStack ile planlanan testler
+### <img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> BrowserStack ile planlanan testler
 
-[BrowserStack](https://www.browserstack.com/) ile Chrome ve Firefox uyumluluğunu gerçek tarayıcı ortamlarında daha geniş kapsamda sınamak için sabırsızlanıyoruz. Açık kaynak erişimi süreci devam ediyor. Kurulum, panel ve klavye, modüllerin açılıp kapanması, ayarların kalıcılığı ve gezinme senaryolarını doğrulamayı planlıyoruz.
+BrowserStack ile Chrome ve 🦊 Firefox uyumluluğunu gerçek tarayıcı ortamlarında daha geniş kapsamda sınamak için sabırsızlanıyoruz. Açık kaynak erişimi süreci devam ediyor. Kurulum, panel ve klavye, modüllerin açılıp kapanması, ayarların kalıcılığı ve gezinme senaryolarını doğrulamayı planlıyoruz.
 
 BrowserStack işlevsel testi veya sponsorluk henüz doğrulanmadı; sonuçları mevcut yerel ve GitHub testlerinden ayrı paylaşacağız.
 
@@ -198,7 +198,7 @@ YouTube Master Hub'ın gelişimine katkı sunan, sorun bildiren ve daha iyi bir 
 
 | Destek ve katkı | Durum |
 |---|---|
-| **[BrowserStack](https://www.browserstack.com/)** | Planlanan gerçek tarayıcı test altyapısı. Açık kaynak programı sürecindeki yönlendirmeleri için teşekkür ediyoruz; testlere başlamak için sabırsızlanıyoruz. Erişim ve işlevsel doğrulama henüz tamamlanmadı. |
+| <a href="https://www.browserstack.com/"><img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> <strong>BrowserStack</strong></a> | Planlanan gerçek tarayıcı test altyapısı. Açık kaynak programı sürecindeki yönlendirmeleri için teşekkür ediyoruz; testlere başlamak için sabırsızlanıyoruz. Erişim ve işlevsel doğrulama henüz tamamlanmadı. |
 
 ## Lisans ve geliştirici
 
