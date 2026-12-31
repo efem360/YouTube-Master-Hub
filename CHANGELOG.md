@@ -4,6 +4,11 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.5 — DeArrow card ownership and ranking (development candidate)
+
+- Keep copied thumbnail and restoration state bound to the correct card and choose eligible highest-ranked community branding.
+- Add card ownership, copied-thumbnail and ranked selection regression coverage. Live multi-card acceptance remains pending; SponsorBlock is unchanged.
+
 ## 0.1.3-dev.4 — Toolbar icon state (development candidate)
 
 - Serialize per-tab state writes, reject stale responses and icon fallbacks, and reset state conservatively on navigation.

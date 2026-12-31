@@ -255,7 +255,11 @@
 
     function accepted(items) {
       if (!Array.isArray(items)) return null;
-      return items.find(item => item && (item.locked || Number(item.votes) >= 0)) || null;
+      // The service ranks submissions; the first result determines the
+      // community choice. A rejected highest-ranked entry must not expose a
+      // lower-ranked suggestion or bypass the configured original fallback.
+      const first = items[0];
+      return first && (first.locked || Number(first.votes) >= 0) ? first : null;
     }
 
     function parseDuration(value) {
@@ -711,6 +715,35 @@
       }
     }
 
+    function reconcileCopiedCardThumbnail(item) {
+      const { card, record, imageElement: retired } = item;
+      if (record.forcedId || !record.originalImage || !record.customImage) return false;
+      const current = findCardImage(card);
+      if (!current || current === retired || current.dataset.ytmhDeArrowApplied !== record.videoId || getCardVideoId(card) !== record.videoId) return false;
+      // Native hydration may clone an applied image, including its marker and
+      // blob URL. It is not independently tracked. Transfer the same video's
+      // existing ownership rather than toggling the detached retired image.
+      const copiedSource = ownsThumbnailSource(current, record);
+      const copiedSrcset = current.getAttribute("srcset") || "";
+      const decoded = record.customObjectUrl || (record.fallbackDecoded ? record.fallbackImageUrl : "");
+      const keepDisplayed = copiedSource && !record.originalShown && current.getAttribute("src") === decoded && !copiedSrcset;
+      rememberNativeThumbnail(retired, record);
+      restoreOriginalThumbnail(ownsThumbnailSource(retired, record) ? retired : null, record, true);
+      clearThumbnailMarkers(retired);
+      item.imageElement = current;
+      if (copiedSource) {
+        if (copiedSrcset) record.originalSrcset = copiedSrcset;
+        // Pending (not decoded) URLs were revoked above. Never leave their
+        // clones pointing at them. A known decoded URL stays cached.
+        if (!keepDisplayed) writeOriginalThumbnail(current, record);
+      } else {
+        // A copied marker alone does not make fresh native hydration ours.
+        rememberNativeThumbnail(current, record);
+      }
+      current.dataset.ytmhDeArrowOriginal = record.originalImage;
+      return true;
+    }
+
     function addOriginalToggle(parent, item, titleLink = null) {
       const { record } = item;
       if (!parent) return;
@@ -730,6 +763,7 @@
         event.preventDefault();
         event.stopPropagation();
         reconcileCurrentCardTitle(item);
+        reconcileCopiedCardThumbnail(item);
         const { titleElement, imageElement } = item;
         record.originalShown = !record.originalShown;
         if (!record.originalShown) { record.customUnavailable = false; record.thumbnailRetryCount = 0; }
@@ -811,6 +845,9 @@
       const id = forcedId || getCardVideoId(card);
       const trackedItem = trackedByCard.get(card);
       if (trackedItem && trackedItem.record.videoId !== id) restoreCard(trackedItem);
+      else if (trackedItem && reconcileCopiedCardThumbnail(trackedItem) && !trackedItem.record.originalShown) {
+        void setCommunityThumbnail(trackedItem.imageElement, trackedItem.record);
+      }
       if (!id || cardRequests.get(card)?.id === id) return;
       const request = { id };
       cardRequests.set(card, request);
@@ -1295,6 +1332,7 @@
 
     function restoreCard(item) {
       if (item.record.titleLayer) reconcileCurrentCardTitle(item, true);
+      reconcileCopiedCardThumbnail(item);
       const { card, titleElement, imageElement, record } = item;
       restoreOwnedTitle(titleElement, record);
       rememberNativeThumbnail(imageElement, record);

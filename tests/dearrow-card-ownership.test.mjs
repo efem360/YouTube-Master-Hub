@@ -20,15 +20,16 @@ test("DeArrow scopes each recognized card to its own nearest title/image/link ow
 function restorationFixture(){
   const card={isConnected:false},title={isConnected:false,textContent:"community",dataset:{ytmhDeArrowApplied:"aaaaaaaaaaa",ytmhDeArrowOriginal:"native"}};
   const image={isConnected:false,attributes:{src:"blob:owned"},dataset:{ytmhDeArrowApplied:"aaaaaaaaaaa",ytmhDeArrowOriginal:"native-image",ytmhDeArrowRequest:"request"},getAttribute(key){return this.attributes[key]},setAttribute(k,v){this.attributes[k]=v},removeAttribute(k){delete this.attributes[k]}};
-  const record={videoId:"aaaaaaaaaaa",originalTitle:"native",customTitle:"community",originalImage:"native-image",originalSrcset:"native-srcset",customObjectUrl:"blob:owned",pendingObjectUrl:"",fallbackImageUrl:"",thumbnailRequestId:1,button:{remove(){this.removed=true}}};
+  const record={videoId:"aaaaaaaaaaa",originalTitle:"native",customTitle:"community",originalImage:"native-image",originalSrcset:"native-srcset",customImage:"https://example.invalid/?time=3",customObjectUrl:"blob:owned",pendingObjectUrl:"",fallbackImageUrl:"",thumbnailRequestId:1,button:{remove(){this.removed=true}}};
   const item={card,titleElement:title,imageElement:image,record};
   const tracked=new Set([item]),trackedByCard=new WeakMap([[card,item]]),cardRequests=new WeakMap([[card,{}]]);
   const revoked=[];
-  const context={tracked,trackedByCard,cardRequests,URL:{revokeObjectURL:val=>revoked.push(val)},Node:{ELEMENT_NODE:1},collectCards:node=>node.cards||[]};
+  const context={tracked,trackedByCard,cardRequests,URL:{revokeObjectURL:val=>revoked.push(val)},Node:{ELEMENT_NODE:1},collectCards:node=>node.cards||[],findCardImage:()=>image};
   const restoreImage=source.slice(source.indexOf("    function restoreOriginalThumbnail("),source.indexOf("    function thumbnailIsCurrent("));
+  const reconcile=source.slice(source.indexOf("    function reconcileCopiedCardThumbnail("),source.indexOf("    function addOriginalToggle("));
   const restore=source.slice(source.indexOf("    function restoreOwnedTitle("),source.indexOf("    function restoreAll("));
   const cleanup=source.slice(source.indexOf("    function cleanupRemovedCards("),source.indexOf("    function attachObserver("));
-  vm.runInNewContext(restoreImage+restore+cleanup+"\nthis.api={restoreCard,cleanupRemovedCards};",context);
+  vm.runInNewContext(restoreImage+reconcile+restore+cleanup+"\nthis.api={restoreCard,cleanupRemovedCards};",context);
   const node={nodeType:1,cards:[card],matches:()=>false,querySelectorAll:()=>[]};
   return {card,title,image,record,item,tracked,trackedByCard,cardRequests,revoked,node,api:context.api};
 }

@@ -4,6 +4,11 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.5 — DeArrow kart sahipliği ve sıralama (geliştirme adayı)
+
+- Kopyalanmış küçük resim ve geri dönüş durumlarının doğru kart tarafından sahiplenilmesini sağlar; geçerli en yüksek sıralamalı topluluk markalamasını seçer.
+- Kart sahipliği, kopya küçük resim ve sıralı seçim regresyonları eklendi. Canlı çoklu kart kabulü bekliyor; SponsorBlock değişmez.
+
 ## 0.1.3-dev.4 — Araç çubuğu simgesi durumu (geliştirme adayı)
 
 - Sekme durum yazmalarını sıraya alır, eski yanıt ve gecikmiş simge yedeklerinin güncel durumu ezmesini engeller; gezinmede pasif durum kullanılır.
