@@ -32,7 +32,7 @@ A separate `opera-assisted-handoff` job can produce a short-lived artifact with 
 }
 ```
 
-These are placeholders, not current claims. Exact tag/SHA, source zip parity, numeric increase, first attempt, protected ref and a maximum 30-minute approval age are required. The script validates the attestation; it does not query Opera or prove the owner's claims.
+These are placeholders, not current claims. Exact tag/SHA, source zip parity, numeric increase, first attempt, protected ref and a maximum 30-minute approval age are required. The script validates the attestation; it does not query Opera or prove the recorded approval and browser test evidence beyond the supplied attestation.
 
 5. After a successful handoff, download the artifact `opera-assisted-handoff-<SHA>` and run `sha256sum -c SHA256SUMS` in the extracted artifact directory. Recheck dashboard state and exact ID/version/hash. Only with the owner's separate publication authorization use the normal signed-in [existing product dashboard](https://addons.opera.com/developer/package/311788/) to upload the archive as an update and follow the official review process. Keep existing package, translations, license and metadata; no new listing, stale draft replacement or retry after an ambiguous result. Record submission and public approval independently, and clear the exact approvals / disable the handoff flag. No user-facing publication is established by workflow success.
 

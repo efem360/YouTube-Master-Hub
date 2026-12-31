@@ -5,9 +5,11 @@
 [Proje ana sayfası](../README.TR.md) · [Belgeler](../docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](DEVELOPMENT.md)
 
 
-**Yayın sonrası durum, 30 Aralık 2026:** `0.1.2-dev.30` [GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) main'e birleştirildi (yayın kaynağı `97b7c5d`). 518/518 otomatik test, iki derleme, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) ve [gerçek native Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılıdır. Firefox 162.0.2'de geçici aynı sayısal dev.29→dev.30 değiştirme ve temiz kurulum, kayıtlı tercihler, sabitlemeler, fiziksel klavye ve doğal geri yükleme geçti. Bunlar gerçek kurulum ve kontrollü regresyon kanıtıdır; tam canlı YouTube kabulü değildir. Mozilla'ya sayısal 0.1.2, sürüm kaydı 6950611 ile gönderildi; **Awaiting Review (inceleme bekliyor)**. [Herkese açık Firefox mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) hâlâ 0.1.1 gösteriyor. #62–92 çözülmüş dar kapsamlı regresyonlar olarak kapatıldı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek kapak sorunu ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) 35 canlı kabul maddesi açık (0/35 işaretli).
+**Güncel sürümler:** Firefox 0.1.2 yayımlandı; Edge ve Opera mağaza incelemesinde. [Dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) ayrı geliştirme adayıdır (628/628 test, iki derleme). Ayrıntılar: [yayın kılavuzu](RELEASE.tr.md) ve [kabul matrisi](ACCEPTANCE.tr.md).
 
-**Önceki doğrulama kaydı, 29 Aralık 2026:** 0.1.2-dev.29 yerel dondurulmuş bütünleşik sürümünde 514/514 otomatik test ve iki tarayıcı derlemesi başarılıdır. Firefox 162.0.2'de geçici dev.28→dev.29 değiştirme ve temiz profil kurulumu, aynı eklenti kimliği, kayıtlı tercihler, sabitlenen modül ve fiziksel klavye kontrolleri geçti. Bu kayıt sırasında tam native Chrome kurulum kabulü ve 35 canlı YouTube maddesinin 34’ü açıktı. Güncel canlı kabul listesinde 35 madde açıktır. [Canlı kabul matrisi](ACCEPTANCE.tr.md) ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ayrı izlenir.
+**Tarihsel yayın kontrol noktası, 30 Aralık 2026:** `0.1.2-dev.30` [GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) main'e birleştirildi (yayın kaynağı `97b7c5d`). 518/518 otomatik test, iki derleme, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) ve [gerçek native Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılıdır. Firefox 162.0.2'de geçici aynı sayısal dev.29→dev.30 değiştirme ve temiz kurulum, kayıtlı tercihler, sabitlemeler, fiziksel klavye ve doğal geri yükleme geçti. Bunlar gerçek kurulum ve kontrollü regresyon kanıtıdır; tam canlı YouTube kabulü değildir. Mozilla'ya sayısal 0.1.2, sürüm kaydı 6950611 ile gönderildi; bu kontrol noktasında inceleme bekliyordu ve [herkese açık Firefox mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) henüz 0.1.1 gösteriyordu. #62–92 çözülmüş dar kapsamlı regresyonlar olarak kapatıldı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek kapak sorunu ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamındaki 35 canlı kabul maddesi bu kontrol noktasında açıktı (0/35 işaretli).
+
+**Önceki doğrulama kaydı, 29 Aralık 2026:** 0.1.2-dev.29 yerel dondurulmuş bütünleşik sürümünde 514/514 otomatik test ve iki tarayıcı derlemesi başarılıdır. Firefox 162.0.2'de geçici dev.28→dev.29 değiştirme ve temiz profil kurulumu, aynı eklenti kimliği, kayıtlı tercihler, sabitlenen modül ve fiziksel klavye kontrolleri geçti. Bu kayıt sırasında tam native Chrome kurulum kabulü ve 35 canlı YouTube maddesinin 34’ü açıktı. Sonraki tarihsel kontrol noktasında canlı kabul listesinde 35 madde işaretlenmemişti. [Canlı kabul matrisi](ACCEPTANCE.tr.md) ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) ayrı izlenir.
 
 Her değişiklikte önce özgün hatayı kontrollü düzenekte yeniden üret; düzeltmeden sonra aynı senaryoyu, ilgili normal davranışı ve kapatma/geri alma adımlarını sınayıp iki paketi oluştur. `npm run check`, `npm test`, `npm run build:chrome`, `npm run build:firefox` kullanılır. Gerçek kurulum ile gerçek YouTube sayfası farklı kabul adımlarıdır; olmayan hedef B olarak kayıt edilir. [Kabul matrisi](ACCEPTANCE.tr.md) ve #29 birlikte güncellenir.
 
@@ -41,9 +43,9 @@ CPU yüzdesi standart WebExtension API'leriyle güvenilir şekilde ölçülemez.
 
 ## Yeni özellik ve Tampermonkey teslimat standardı
 
-Varsayılan hedef WebExtension modülüdür. Bağımsız Tampermonkey betiği yalnızca ayrıca istenirse veya kapsam bunu gerektirirse hazırlanır. Kullanıcı tarafından sağlanan özgün kaynak `sources/incoming/` altında değiştirilmeden korunur; kaynak yoksa eşdeğer kaynak varmış gibi gösterilmez.
+Varsayılan hedef WebExtension modülüdür. Bağımsız Tampermonkey betiği yalnızca ayrıca istenirse veya kapsam bunu gerektirirse hazırlanır. Özgün betikler ayrı [Tampermonkey-Scripts / YouTube](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) deposunda korunur; kaynak eşlemesi doğrulanmadığında uygun durum kaydedilir.
 
-Uygulama sırası, test zorunlulukları ve dosya adlandırma standardı için [Yeni Özellik Geliştirme ve Kaynak Taşıma](FEATURE-WORKFLOW.tr.md) belgesini esas alın.
+Uygulama sırası, test zorunlulukları ve dosya adlandırma standardı için [Yeni Özellik Geliştirme ve Kaynak Taşıma](#feature-workflow) belgesini esas alın.
 
 ## Gereksinimler
 
@@ -76,7 +78,7 @@ Panel durum mesajları sekme kapsamındadır: content script görünürlük ve a
 ## Yeni özellik taşıma süreci
 
 1. İlgili kaynak dosyanın tamamını ve kaynak katalog girdisini oku.
-2. Sürüm, kaynak kökeni, @match, @grant, @connect, storage key, update URL ve teknik dış bağımlılıkları kaydet. Proje sahibinin beyanına göre lisans başlıkları hayalidir ve aktarım engeli değildir; harici kod/ağ davranışını teknik ve güvenlik açısından yine incele.
+2. Sürüm, kaynak kökeni, @match, @grant, @connect, storage key, update URL ve teknik dış bağımlılıkları kaydet. Doğrulanmış kaynak kökenini, özgün lisans ve atıfları koru; üçüncü tarafların uygulanabilir koşullarına uy. Harici kod ve ağ davranışını teknik ve güvenlik açısından incele.
 3. Kullanıcıya görünen davranışları ve tüm ayarları çıkar.
 4. YouTube sayfa türlerini ve SPA geçişlerini belirle.
 5. İzinleri ve ağ erişimini gerekçelendir; gereksiz erişim isteme.
@@ -149,7 +151,7 @@ Yeni panel; modülleri kategori başlıkları altında toplar. Kartlar yalnızca
 
 ## Karar ve dokümantasyon kaydı
 
-`main` tek çalışma dalıdır; olağan geliştirmede değişiklikler doğrudan `main` üzerinde yapılır. Ayrı dal/PR yalnızca teknik zorunluluk veya açık kullanıcı talebiyle açılır.
+`main` ana entegrasyon dalıdır. Değişiklikleri kısa ömürlü geliştirme dallarında hazırla, PR üzerinde incele ve gereken testlerin ardından birleştir. Kararlı yayın ve mağaza gönderimi ayrı kabul koşullarına tabidir.
 
 Her anlamlı kod değişikliğinde yalnızca etkilenen mevcut belge güncellenir: modül davranışı değiştiyse `MODULES.tr.md`, açık işler değiştiyse `ROADMAP.tr.md`, sürüm kapsamı değiştiyse `CHANGELOG.tr.md`, geliştirme kuralı değiştiyse bu belge. Aynı bilgiyi tüm belgelere kopyalama. Yeni Markdown dosyası ancak mevcut belgelerde uygun bir yer yoksa ve bağımsız bir referans gerçekten gerekiyorsa oluşturulur.
 
@@ -243,7 +245,7 @@ Kod commit'i `ced04497068b5cc7496fb638c0d7fd31b260379d7ec8c9a15ebc948d85121e26`,
 
 ## dev.16 kullanıcı kabul kaydı
 
-Proje sahibi dev.16'yı test ettiğini, panel açma/kapatma veya görsel kullanım sorunu görmediğini bildirdi. Proje sahibinin açık kuralına göre yeni eklenen bir davranış hakkında olumsuz geri bildirim verilmemesi, o davranışın bu testte sorunsuz çalıştığı şeklinde kaydedilir. Tarayıcı ve sürüm ayrıntısı ayrıca belirtilmediği için Chrome/Firefox kabulü varsayılmaz.
+Dev.16 için kaydettiğim saha denemesinde panel açma/kapatma ve görsel kullanımda sorun gözlenmedi. Bu tarihsel kayıt yalnız denenen koşulları kapsar; geri bildirim olmaması, denenmemiş senaryolar için kabul ölçütü değildir. Tarayıcı ve sürüm kaydı bulunmadığından Chrome/Firefox tam kabulü ayrıdır.
 
 ## dev.17 doğrulama kapsamı
 
@@ -278,3 +280,25 @@ Sürüm geçmişi için [CHANGELOG.tr.md](../CHANGELOG.tr.md) belgesine bakın.
 - Panel sürüklemesinde panel/viewport geometrisi pointerdown sırasında bir kez ölçülür. Pointermove sırasında offset ölçümü ve zorunlu layout okuması yapılmaz; hareket `requestAnimationFrame` + `translate3d` ile uygulanır.
 - CI [48850596248](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48850596248) 235/235 testi, statik kontrolü ve Chrome/Firefox derlemelerini geçti.
 - Bu değişiklikler canlı YouTube tarayıcı kabul testinin yerine geçmez. Gerçek kullanımda açıklama seçimi, dar panel genişliği ve sürükleme akıcılığı ayrıca doğrulanmalıdır.
+
+
+<a id="feature-workflow"></a>
+
+## Özellik geliştirme ve kaynak taşıma
+
+### Zorunlu işlem sırası
+
+1. Özgün kaynak sağlanmışsa [harici kaynak deposunda](https://github.com/efem360/Tampermonkey-Scripts/tree/main/YouTube) ilgili betiği bulun ve inceleyin. Ham dosyayı bu depoya eklemeyin; kaynak yoksa yeni bir kaynak dosyası uydurmayın.
+2. Özellikleri, alt işlevleri, ayarları, depolama anahtarlarını, olayları, seçicileri, ağ isteklerini, izinleri, bağımlılıkları ve SPA davranışını envantere alın.
+3. Kaynak ile mevcut modülleri karşılaştırın; aynı işlevi yeniden yazmadan önce mevcut uygulamayı inceleyin.
+4. Eklenti davranışını `src/modules/<module-id>.js` içinde uygulayın ve modül yöneticisine kaydedin. Arşivdeki userscript'i eklentiye uzaktan veya doğrudan enjekte etmeyin.
+5. Bağımsız Tampermonkey teslimatını yalnızca ayrı teslimat olarak planlandığında veya kapsam açıkça gerektirdiğinde ayrı bir dosya olarak hazırlayın. Bu dosya WebExtension API'lerine veya eklenti çalışma zamanına bağımlı olamaz. Harici kaynak deposundaki eski dosyaları yeni teslimat gibi göstermeyin.
+6. Kaynak dosyayı değiştirmeyin. Aktarılan, değiştirilen, ertelenen ve kapsam dışı bırakılan davranışları [özellik envanterinde](MODULES.tr.md) kaydedin.
+7. Saf işlev testleri, DOM/regresyon testleri, statik kontroller ve Chrome/Firefox derlemelerini çalıştırın.
+8. Gerçek tarayıcı ve YouTube kabul testlerini otomatik testlerden ayrı kaydedin. Yapılmayan test başarılı olarak işaretlenmez.
+9. İlgili mevcut belgeleri ve [değişiklik günlüğünü](../CHANGELOG.tr.md) güncelleyin; yalnızca bilgi gerçekten yeni bir belge gerektiriyorsa yeni dosya oluşturun.
+
+### Tamamlanma ölçütü
+
+Bir özellik; kaynak kökeni, uygulama kapsamı, testleri, bilinen sınırlamaları ve canlı kabul durumu açıkça kaydedildiğinde izlenebilir durumdadır. Bağımsız Tampermonkey sürümü zorunlu bir teslimat olarak kararlaştırılmışsa o da ayrıca tamamlanmalıdır. CI başarısı canlı tarayıcı kabulinin yerine geçmez.
+

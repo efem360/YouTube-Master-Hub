@@ -5,7 +5,9 @@
 [Proje ana sayfası](../README.TR.md) · [Belgeler](../docs/SOURCE-CATALOG.tr.md) · [Değişiklikler](../CHANGELOG.tr.md) · [Güvenlik](../SECURITY.md) · [English](RELEASE.md)
 
 
-> **Yayın sonrası durum, 30 Aralık 2026:** `0.1.2-dev.30` [GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) main'e birleştirildi (yayın kaynağı `97b7c5d`). 518/518 otomatik test, iki derleme, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) ve [gerçek native Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılıdır. Firefox 162.0.2'de geçici aynı sayısal dev.29→dev.30 değiştirme ve temiz kurulum, kayıtlı tercihler, sabitlemeler, fiziksel klavye ve doğal geri yükleme geçti. Bunlar gerçek kurulum ve kontrollü regresyon kanıtıdır; tam canlı YouTube kabulü değildir. Mozilla'ya sayısal 0.1.2, sürüm kaydı 6950611 ile gönderildi; **Awaiting Review (inceleme bekliyor)**. [Herkese açık Firefox mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) hâlâ 0.1.1 gösteriyor. #62–92 çözülmüş dar kapsamlı regresyonlar olarak kapatıldı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek kapak sorunu ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) 35 canlı kabul maddesi açık (0/35 işaretli).
+**Güncel proje durumu — 31 Aralık 2026:** Firefox 0.1.2 [Mozilla Eklentileri mağazasında yayımlandı](https://addons.mozilla.org/addon/youtube-master-hub/). [GitHub Dev.30 ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlanmış geliştirme paketidir; Edge ve Opera 0.1.2 mağaza incelemesine gönderildi, henüz herkese açık değildir. [Dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) ayrı ve birleştirilmemiş geliştirme adayıdır; [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869) 628/628 otomatik test ve iki derlemeyi geçti. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) GitHub’da kapalı görünmektedir ancak listede 0/37 madde işaretlidir (35 özellik kontrolü, Edge masaüstü ve Android kabulü); kaydın kapanması teknik kabul değildir. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) açıktır. Sonraki kararlı yayın için tam kabul ve belgelenen yayın koşulları geçerlidir.
+
+> **Tarihsel yayın kontrol noktası, 30 Aralık 2026:** `0.1.2-dev.30` [GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) yayımlandı; [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) main'e birleştirildi (yayın kaynağı `97b7c5d`). 518/518 otomatik test, iki derleme, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) ve [gerçek native Chrome kurulum/yaşam döngüsü](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılıdır. Firefox 162.0.2'de geçici aynı sayısal dev.29→dev.30 değiştirme ve temiz kurulum, kayıtlı tercihler, sabitlemeler, fiziksel klavye ve doğal geri yükleme geçti. Bunlar gerçek kurulum ve kontrollü regresyon kanıtıdır; tam canlı YouTube kabulü değildir. Mozilla'ya sayısal 0.1.2, sürüm kaydı 6950611 ile gönderildi; bu kontrol noktasında inceleme bekliyordu ve [herkese açık Firefox mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) henüz 0.1.1 gösteriyordu. #62–92 çözülmüş dar kapsamlı regresyonlar olarak kapatıldı; [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) gerçek kapak sorunu ve [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) kapsamındaki 35 canlı kabul maddesi bu kontrol noktasında açıktı (0/35 işaretli).
 
 ## Geliştirme sürüm sırası ve yerel derleme
 
@@ -20,9 +22,9 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-Mevcut GitHub `v0.1.2` etiketi değerlendirme paketine işaret eder. Bu paketin içeriği veya etiketi değiştirilmez. Geliştirme ve canlı kabul kapıları geçildiğinde, proje sahibi mevcut yayını değiştirmeden kararlı paketin GitHub'da nasıl tanımlanacağına ayrıca karar vermelidir; Mozilla mağazası ayrı bir kanaldır. Gelecekte onaylı kaynak arşivi için `git archive` komutunda yeniden kullanılan etiket yerine test edilen kesin commit SHA'sı kullanılır.
+Mevcut GitHub `v0.1.2` etiketi değerlendirme paketine işaret eder. Bu paketin içeriği veya etiketi değiştirilmez. Geliştirme ve canlı kabul kapıları geçildiğinde, mevcut yayını değiştirmeden kararlı pakete belgelenen yayın politikasına uygun yeni bir kimlik belirleyeceğim; Mozilla mağazası ayrı bir kanaldır. Gelecekte onaylı kaynak arşivi için `git archive` komutunda yeniden kullanılan etiket yerine test edilen kesin commit SHA'sı kullanılır.
 
-Kümülatif [v0.1.2-dev.30 GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) doğrulanmış kaynak, iki paket ve SHA-256 toplamlarıyla yayımlandı. Mevcut `v0.1.2` etiketi/paketleri değişmedi. Sayısal Firefox 0.1.2 ayrıca Mozilla'ya gönderildi (6950611, Awaiting Review). Mağaza onayı ve herkese açık güncelleme ayrı aşamadır; bu tarihi kaynak arşivini geriye dönük düzenleme. [Kabul matrisi](ACCEPTANCE.tr.md).
+Kümülatif [v0.1.2-dev.30 GitHub ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) doğrulanmış kaynak, iki paket ve SHA-256 toplamlarıyla yayımlandı. Mevcut `v0.1.2` etiketi/paketleri değişmedi. Sayısal Firefox 0.1.2 ayrıca Mozilla'ya gönderildi (6950611) ve ardından yayımlandı. Mağaza onayı ve herkese açık güncelleme ayrı aşamalardır; tarihsel kaynak arşivi değişmeden korunur. [Kabul matrisi](ACCEPTANCE.tr.md).
 
 ## SemVer
 
@@ -36,7 +38,7 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 
 ## Sürüm yaşam döngüsü
 
-1. **Development:** olağan geliştirme doğrudan `main` üzerinde yapılır. Yalnızca paralel entegrasyon veya açık inceleme gereksinimi varsa geçici dal/PR açılır. Test ve statik kontroller zorunludur.
+1. **Development:** odaklı değişiklikler kısa ömürlü geliştirme dalında hazırlanır ve PR incelemesinden sonra `main` dalına birleştirilir. Test ve statik kontroller zorunludur.
 2. **Alpha:** mimari ve temel akış vardır; eksikler bilinir; günlük kullanım için kararlı olduğu iddia edilmez.
 3. **Beta:** hedef özellik kümesi büyük ölçüde tamamlanmıştır; regresyon ve tarayıcı uyumluluk testleri yapılır.
 4. **Release Candidate:** özellik dondurma uygulanır; yalnızca yayın engelleyen hatalar düzeltilir.
@@ -52,7 +54,7 @@ Paket sürümü, Git etiketi ve GitHub Release sürümü aynı olmalıdır. Proj
 - Modüller kapalıyken ve açıkken performans kontrolü.
 - Kritik/yüksek güvenlik sorunu bulunmaması.
 - İzinlerin ve dış ağ erişiminin belgelenmesi.
-- Proje sahibinin lisans metadata'sı açıklamasını ve kaynak sahipliği beyanını dokümante et; lisans başlıkları aktarım engeli değildir.
+- Kaynak kökenini kaydet; aktarım öncesinde uygulanabilir lisans ve atıf koşullarını koru.
 - İngilizce ve Türkçe changelog.
 - Paket dosyaları ve SHA-256 checksum.
 - Geri alma ve ayar şeması yükseltme notları.
@@ -69,7 +71,7 @@ CI iş akışı geçmeden, iki tarayıcı ZIP'i üretilip her ZIP'in manifest/ka
 
 ## Dal düzeni
 
-- `main`: tek aktif geliştirme ve entegrasyon dalı.
+- `main`: ana entegrasyon dalı; odaklı geliştirme dalları ve PR incelemesi ayrı tutulur.
 - Geçici dallar ve PR'lar varsayılan iş akışı değildir; yalnızca zorunlu olduğunda açılır ve birleştirme sonrası kapatılır.
 
 Kalıcı `develop` veya paralel özellik dalları tutulmaz.
@@ -98,7 +100,7 @@ Dört yeni modül eklendi: Yorumları Gizle, Üst Barı Gizle, Shorts'ları Otom
 
 dev.15, kullanıcı tarafından dev.14 üzerinde bildirilen kategori daraltma, hatalı kısayollar ve yeni işaretleri görünürlük sorunlarını düzeltir. Otomatik Beğeni sayacı sıfırlama eylemi eklenmiştir. Kısayollar alanında yalnızca İzleme Geçmişi tutulur; Bilgi Kartları kontrolü kaldırılmıştır.
 
-Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar Master Hub kaynak davranışlarından yeniden yazılmıştır. Kaynak dosyalarındaki lisans başlıkları proje sahibi beyanına göre hayalidir ve aktarım engeli değildir. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
+Dört yeni özellik varsayılan kapalı olarak eklendi: Shorts kartlarını gizleme, yorumları yan sütuna taşıma, topluluk gönderilerini gizleme ve akış reklam kartlarını gizleme. Bunlar Master Hub kaynak davranışlarından yeniden yazılmıştır. Özgün kaynaklar ve uygulanabilir lisans/atıf koşulları korunur. Chrome/Firefox CI ve canlı kabul sonuçları doğrulanmadan sürüm kararlı kabul edilmez.
 
 GitHub Actions run [47202026124](https://github.com/efem360/YouTube-Master-Hub/actions/runs/47202026124) dev.15 için başarılıdır: statik kontrol, 56 otomatik test, Chrome/Firefox paketlemeleri ve artifact yüklemeleri tamamlandı. Gerçek YouTube sayfasındaki canlı kabul henüz beklenmektedir; bu nedenle sürüm kararlı değildir.
 
@@ -120,7 +122,7 @@ Atlanamayan video reklamları engellenmiş sayılmaz. Abonelik API/iframe senkro
 
 PR #8 `main` dalına birleştirilmiştir. Son main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) `npm run check`, 206/206 test, Chrome/Firefox derlemeleri ve iki artifact yüklemesini geçti.
 
-Anti-Translate ses uygulaması artık iç içe track tanımlarını çözümler, oynatıcı tekil üst düzey işaret sunduğunda ters varsayılan işaretlerini düzeltir, tam track nesnesini kullanır, Shorts'u destekler ve video başına geri yükleme durumu tutar. Otomatik regresyon testleri başarılıdır. Proje sahibi, güncel Chrome/Firefox üzerinde canlı YouTube kabulünü tamamladığını bildirmiştir; bu, CI tarafından doğrulanan değil, kullanıcı tarafından bildirilen manuel test sonucudur. Özgün kaynak ve bağımsız Tampermonkey karşılığı da kaynak arşivinde yoktur.
+Anti-Translate ses uygulaması artık iç içe track tanımlarını çözümler, oynatıcı tekil üst düzey işaret sunduğunda ters varsayılan işaretlerini düzeltir, tam track nesnesini kullanır, Shorts'u destekler ve video başına geri yükleme durumu tutar. Otomatik regresyon testleri başarılıdır. Bu tarihsel manuel test kaydında güncel Chrome/Firefox üzerinde canlı YouTube denemesi başarılı olarak bildirilmişti; bu kayıt CI sonucu değildir. Özgün kaynak ve bağımsız Tampermonkey karşılığı o kontrol noktasında doğrulanmamıştı.
 
 GitHub Release henüz yayımlanmamıştır. CI başarısı tek başına kararlı/yayına hazır anlamına gelmez.
 

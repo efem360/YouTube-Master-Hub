@@ -5,7 +5,9 @@
 [Project home](../README.md) · [Documentation](../docs/SOURCE-CATALOG.md) · [Changelog](../CHANGELOG.md) · [Security](../SECURITY.md) · [Türkçe](RELEASE.tr.md)
 
 
-> **Post-release status, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla received numeric 0.1.2, version record 6950611, now **Awaiting Review**. The [public Firefox listing](https://addons.mozilla.org/addon/youtube-master-hub/) remains 0.1.1. #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and all 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) remain open (0/35 checked).
+**Current project status — 31 December 2026:** Firefox 0.1.2 is [public on Mozilla Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/). The [GitHub Dev.30 prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) remains the published development package; Edge and Opera 0.1.2 are submitted and awaiting store review, not public. [Dev.41 PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96) is a separate unmerged development candidate; [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52868380869) passed 628/628 automated tests and both builds. [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) is currently closed in GitHub, but its checklist remains 0/37 checked (35 feature checks plus Edge desktop and Android gates); closure is not acceptance. [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) remains open. The next stable release requires full acceptance and the documented release gates.
+
+> **Historical release checkpoint, 30 December 2026:** `0.1.2-dev.30` is available as a [GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30); [PR #93](https://github.com/efem360/YouTube-Master-Hub/pull/93) was merged to main (release source `97b7c5d`). 518/518 automated tests, both browser builds, [CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716), [main CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52619252207) and [full native Chrome installation/lifecycle](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. Actual Firefox 162.0.2 temporary same-numeric replacement of dev.29 and fresh installation passed with saved preferences, pinning, physical keyboard and native restoration. These are actual installation and controlled regression results, not full live YouTube acceptance. Mozilla received numeric 0.1.2, version record 6950611; at this checkpoint it was awaiting review and the [public Firefox listing](https://addons.mozilla.org/addon/youtube-master-hub/) still showed 0.1.1. #62–92 were closed as resolved narrow regressions; the actual cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) and the 35 live acceptance items in [#29](https://github.com/efem360/YouTube-Master-Hub/issues/29) were outstanding at that checkpoint (0/35 checked).
 
 ## Development version sequence and local builds
 
@@ -20,9 +22,9 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-The existing GitHub tag `v0.1.2` already points to an evaluation artifact. Do not replace or retag those bytes. After the development and live gates pass, the owner must decide separately how the stable package is identified on GitHub without changing that existing release; Mozilla's store version is a separate channel. For a future approved source archive, use the exact tested commit SHA with `git archive`, not a reused tag.
+The existing GitHub tag `v0.1.2` already points to an evaluation artifact. Do not replace or retag those bytes. After the development and live gates pass, I will assign a new stable identifier according to the documented release policy without changing that existing release; Mozilla's store version is a separate channel. For a future approved source archive, use the exact tested commit SHA with `git archive`, not a reused tag.
 
-The cumulative [v0.1.2-dev.30 GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) is published with verified source, both packages and SHA-256 checksums. The existing `v0.1.2` tag/assets remain unchanged. Firefox numeric 0.1.2 was separately submitted to Mozilla (6950611, Awaiting Review). Store approval and public distribution are separate steps; do not rewrite the historical source archive. [Acceptance matrix](ACCEPTANCE.md).
+The cumulative [v0.1.2-dev.30 GitHub prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) is published with verified source, both packages and SHA-256 checksums. The existing `v0.1.2` tag/assets remain unchanged. Firefox numeric 0.1.2 was separately submitted to Mozilla (version 6950611) and subsequently became public; the historical source archive remains immutable. Store approval and public distribution are separate steps. [Acceptance matrix](ACCEPTANCE.md).
 
 ## Semantic versioning
 
@@ -36,7 +38,7 @@ Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 
 ## Release lifecycle
 
-1. **Development:** routine work is committed directly to `main`; create a short-lived branch/PR only when parallel integration or an explicit review requirement makes it necessary. Static checks and tests are required.
+1. **Development:** prepare focused changes on short-lived development branches and review through PRs before integration into `main`. Static checks and tests are required.
 2. **Alpha:** architecture and primary flows exist, but known gaps remain.
 3. **Beta:** the target feature set is largely complete; regression and browser compatibility testing continue.
 4. **Release Candidate:** feature freeze; only release-blocking defects are fixed.
@@ -52,7 +54,7 @@ Prerelease identifiers include `-dev.N`, `-alpha.N`, `-beta.N` and `-rc.N`.
 - Performance checks with modules enabled and disabled.
 - No unresolved critical/high security issue.
 - Documented permissions and external network access.
-- Owner's source-ownership statement and fictitious license-header metadata recorded; license headers are not migration blockers.
+- Record source provenance and preserve applicable license/attribution notices before migration.
 - English and Turkish changelogs.
 - Package files and SHA-256 checksums.
 - Rollback and storage-schema migration notes.
@@ -93,7 +95,7 @@ CI run [47592540094](https://github.com/efem360/YouTube-Master-Hub/actions/runs/
 
 PR #8 is merged into `main`. The latest main CI [48575074114](https://github.com/efem360/YouTube-Master-Hub/actions/runs/48575074114) passed `npm run check`, 206/206 tests, Chrome/Firefox builds and both artifact uploads.
 
-The Anti-Translate audio implementation now resolves nested track descriptors, handles inverted default flags when the player exposes a unique top-level marker, passes the full track object, supports Shorts and keeps per-video restore state. Automated regression coverage passes. The project owner reports live YouTube acceptance completed in current Chrome/Firefox; this is an owner-reported manual result, not a CI assertion. The original source plus standalone Tampermonkey counterpart are still missing.
+The Anti-Translate audio implementation now resolves nested track descriptors, handles inverted default flags when the player exposes a unique top-level marker, passes the full track object, supports Shorts and keeps per-video restore state. Automated regression coverage passes. At this historical checkpoint, a manual Chrome/Firefox live YouTube test was recorded as successful; this is separate from the CI result. The original source and standalone Tampermonkey counterpart had not been established at that checkpoint.
 
 No GitHub Release is published for dev.41. Do not label it stable or release-ready from CI success alone.
 
