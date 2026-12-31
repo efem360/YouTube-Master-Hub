@@ -37,13 +37,17 @@ YouTube Master Hub, farklı özelleştirme araçlarını tek bir ücretsiz, aç�
 ## 🚀 Hemen başlayın
 
 <div align="center">
-<img src="./docs/assets/readme/browser-availability.tr.svg" width="900" alt="Firefox 0.1.2 yayında; Edge ve Opera 0.1.2 incelemede; Chrome Dev.30 GitHub ön sürümü">
+<a href="https://addons.mozilla.org/addon/youtube-master-hub/"><img src="./docs/assets/readme/browser-firefox.tr.svg" width="136" alt="Firefox 0.1.2 — yayında; mağazadan yükle"></a>
+<a href="#edge-review"><img src="./docs/assets/readme/browser-edge.tr.svg" width="136" alt="Microsoft Edge 0.1.2 — inceleme durumu"></a>
+<a href="#opera-review"><img src="./docs/assets/readme/browser-opera.tr.svg" width="136" alt="Opera 0.1.2 — inceleme durumu"></a>
+<a href="https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30"><img src="./docs/assets/readme/browser-chrome.tr.svg" width="136" alt="Chrome Dev.30 — GitHub geliştirme ön sürümü"></a>
 </div>
 
 | Tarayıcı | Kurulum ve yayın durumu |
 |---|---|
 | 🦊 **Firefox 140+** | [Mağazadan yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 yayında |
-| **Microsoft Edge** · **Opera** | 0.1.2 incelemede; ilgili mağaza onaylarından sonra kurulum bağlantıları eklenecek. |
+| <a id="edge-review"></a> **Microsoft Edge** | 0.1.2 incelemede; mağaza onayından sonra kurulum bağlantısı eklenecek. |
+| <a id="opera-review"></a> **Opera** | 0.1.2 incelemede; mağaza onayından sonra kurulum bağlantısı eklenecek. |
 | **Chrome** | [GitHub geliştirme ön sürümü Dev.30](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Mağaza yayını doğrulanmadı. |
 
 Üç mağaza aynı proje için ayrı yayın kanallarıdır. İnceleme durumu güncel mağaza sonucunu belirtir; henüz yayımlanmayan paketler için kurulum bağlantısı gösterilmez. [Firefox resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
@@ -152,15 +156,15 @@ Ayarlar tarayıcının yerel eklenti deposunda tutulur. Projenin kendi analitik 
 
 | Yayın | Durum |
 |---|---|
-| 🦊 Firefox **0.1.2** | [Herkese açık Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî kayıt](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
+| Firefox **0.1.2** | [Herkese açık Mozilla mağazası](https://addons.mozilla.org/addon/youtube-master-hub/) · [Resmî kayıt](https://addons.mozilla.org/api/v5/addons/addon/youtube-master-hub/) |
 | GitHub **0.1.2-dev.30** | [Geliştirme ön sürümü](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · [518 otomatik test](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933716) ve [gerçek Chrome kurulum testi](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) geçti; gerçek geçici Firefox kurulumu da geçti. |
 | GitHub **0.1.2-dev.31** | [Geliştirme PR #96](https://github.com/efem360/YouTube-Master-Hub/pull/96), henüz yayımlanmadı; [521 otomatik test ve iki derleme](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52625980547) geçti. |
 
-**Gerçek YouTube kontrolü:** Dev.31 🦊 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Kapatma sonrası son doğrulama tamamlanmadı; Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı.
+**Gerçek YouTube kontrolü:** Dev.31 Firefox 162.0.2 ile oturumsuz aramada aynı görünür DeArrow kapağında dört fiziksel tıklamada özgün/topluluk pikselleri doğru değişti. Kapatma sonrası son doğrulama tamamlanmadı; Chrome ve diğer yüzeyler açık. Bu nedenle [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) ve [35 canlı kabul maddesi](https://github.com/efem360/YouTube-Master-Hub/issues/29) açık. Oynatma, oy, katkı veya hesap işlemi yapılmadı.
 
 ### <img src="https://avatars.githubusercontent.com/u/1119453?s=40&amp;v=4" alt="" width="19" height="19"> BrowserStack ile planlanan testler
 
-BrowserStack ile Chrome ve 🦊 Firefox uyumluluğunu gerçek tarayıcı ortamlarında daha geniş kapsamda sınamak için sabırsızlanıyoruz. Açık kaynak erişimi süreci devam ediyor. Kurulum, panel ve klavye, modüllerin açılıp kapanması, ayarların kalıcılığı ve gezinme senaryolarını doğrulamayı planlıyoruz.
+BrowserStack ile Chrome ve Firefox uyumluluğunu gerçek tarayıcı ortamlarında daha geniş kapsamda sınamak için sabırsızlanıyoruz. Açık kaynak erişimi süreci devam ediyor. Kurulum, panel ve klavye, modüllerin açılıp kapanması, ayarların kalıcılığı ve gezinme senaryolarını doğrulamayı planlıyoruz.
 
 BrowserStack işlevsel testi veya sponsorluk henüz doğrulanmadı; sonuçları mevcut yerel ve GitHub testlerinden ayrı paylaşacağız.
 
