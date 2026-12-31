@@ -43,6 +43,7 @@ jobs:
           $od = Get-Command operadriver -ErrorAction SilentlyContinue
           $ov = if (Test-Path $opera) {(Get-Item $opera).VersionInfo.ProductVersion} else {$null}
           @{browser='Opera';status='BLOCKED';binaryVersion=$ov;driverAvailable=[bool]$od;reason='Native Opera matching extension-install path not demonstrated; Chromium not substituted'} | ConvertTo-Json | Set-Content artifacts/native-opera-preflight.json
+          Write-Output ("Native Opera preflight binaryVersion={0}, driverAvailable={1}" -f $ov, [bool]$od)
           if (!(Test-Path $chrome) -or !(Test-Path $edge)) { throw 'Official runner browser binary absent' }
           $edgeDriver = Get-Command msedgedriver -ErrorAction SilentlyContinue
           if (!$edgeDriver -and $env:EDGEWEBDRIVER) { $edgeDriver = Join-Path $env:EDGEWEBDRIVER 'msedgedriver.exe'; if (!(Test-Path $edgeDriver)) {throw 'EdgeDriver absent'}; "EDGEDRIVER_BINARY=$edgeDriver" >> $env:GITHUB_ENV }

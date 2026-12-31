@@ -4,7 +4,7 @@ from pathlib import Path
 from selenium import webdriver
 from selenium.webdriver.edge.options import Options
 from selenium.webdriver.edge.service import Service
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 artifact=Path('artifacts/native-edge-result.json');artifact.parent.mkdir(exist_ok=True)
 result={'browser':'Microsoft Edge','provider':'GitHub Windows native Edge lab','status':'BLOCKED','source':os.environ.get('SOURCE_SHA'),'scope':'Test-packed exact public candidate, not store CRX/update or live YouTube','checks':[]}
 driver=None;stage='binary and packaged candidate'
@@ -28,18 +28,20 @@ try:
             if worker:break
             page.wait_for_timeout(150)
         assert worker is not None;page.locator('#ytmh-panel-host').wait_for(state='attached',timeout=12000);result['status']='FAIL';result['checks'].append('actual native Edge + exact active MV3 runtime and panel');
-        tid=worker.evaluate(f"async u=>(await chrome.tabs.query({{url:u}}))[0]?.id",url);assert isinstance(tid,int)
-        def state():return worker.evaluate('async id=>chrome.tabs.sendMessage(id,{type:"YTMH_GET_PANEL_STATE"}).catch(()=>null)',tid)
-        def wait(pred):
-            deadline=time.monotonic()+12
-            while time.monotonic()<deadline:
-                st=state()
-                if st and pred(st):return
-                page.wait_for_timeout(100)
-            raise RuntimeError('panel state timeout')
-        stage='physical panel shortcuts';page.bring_to_front();wait(lambda s:s.get('ready') and not s.get('visible'));page.keyboard.press('Control+Alt+KeyY');wait(lambda s:s.get('visible'));page.keyboard.press('Control+Alt+KeyY');wait(lambda s:not s.get('visible'));result['checks'].append('physical shortcut open/close');
-        stage='local hide restore';key='module.hide-community-posts.enabled';worker.evaluate('k=>chrome.storage.local.set({[k]:true})',key);page.wait_for_function('getComputedStyle(document.querySelector("#post")).display==="none"');assert page.locator('#normal-card').evaluate('el=>getComputedStyle(el).display')!='none';worker.evaluate('k=>chrome.storage.local.set({[k]:false})',key);page.wait_for_function('getComputedStyle(document.querySelector("#post")).display!=="none"');result['checks'].append('harmless local module hide/restore');
-        stage='12-second native hold';page.wait_for_timeout(12000);assert page.title()=='YTMH controlled extension smoke';assert page.locator('video').count()==0;wait(lambda s:s.get('ready'));result['holdSeconds']=12;result['checks'].append('native Edge still usable >10s');result['status']='PASS';page.close()
+        print('Native Edge runtime identity confirmed:',result['browserVersion'],manifest.get('version_name',manifest['version']))
+        host=page.locator('#ytmh-panel-host');panel=host.locator('.panel')
+        stage='physical panel shortcuts';page.bring_to_front();panel.wait_for(state='hidden',timeout=12000);page.keyboard.press('Control+Alt+KeyY');panel.wait_for(state='visible',timeout=12000)
+        version=host.locator('.version-info-button').get_attribute('title');assert manifest.get('version_name',manifest['version']) in version;result['panelVersion']=version;page.keyboard.press('Control+Alt+KeyY');panel.wait_for(state='hidden',timeout=12000);result['checks'].append('physical shortcut open/close and actual panel version')
+        stage='local physical module hide restore';page.keyboard.press('Control+Alt+KeyY');panel.wait_for(state='visible',timeout=12000);module='hide-community-posts';inp=host.locator(f'input[data-module-id="{module}"]');category=host.locator(f'section:has(input[data-module-id="{module}"]) > button.category-toggle[aria-expanded="false"]')
+        if category.count():category.first.click()
+        label=host.locator(f'article:has(input[data-module-id="{module}"])').locator('label.switch');initial=inp.is_checked()
+        def switch(enable):
+            if inp.is_checked()!=enable:
+                label.scroll_into_view_if_needed();label.click()
+                if enable:expect(inp).to_be_checked(timeout=12000)
+                else:expect(inp).not_to_be_checked(timeout=12000)
+        switch(True);page.wait_for_function('getComputedStyle(document.querySelector("#post")).display==="none"');assert page.locator('#normal-card').evaluate('el=>getComputedStyle(el).display')!='none';switch(False);page.wait_for_function('getComputedStyle(document.querySelector("#post")).display!=="none"');switch(initial);result['checks'].append('harmless local physical module hide/restore')
+        stage='12-second native hold';page.wait_for_timeout(12000);assert page.title()=='YTMH controlled extension smoke';assert page.locator('video').count()==0;assert panel.is_visible();result['holdSeconds']=12;result['checks'].append('native Edge still usable >10s');result['status']='PASS';page.close()
 except Exception as e:result['stage']=stage;result['failureType']=type(e).__name__
 finally:
     if driver:
