@@ -14,6 +14,7 @@ test("both browser builds ship exact GPL LICENSE and third-party notices", async
     for (const filename of ["package.json", "manifest.chrome.json", "manifest.firefox.json", "LICENSE", "THIRD-PARTY-NOTICES.md"]) {
       await cp(path.join(repo, filename), path.join(workdir, filename));
     }
+    await cp(path.join(repo, "_locales"), path.join(workdir, "_locales"), {recursive: true});
     await mkdir(path.join(workdir, "src"));
     await mkdir(path.join(workdir, "icons"));
     const license = await readFile(path.join(repo, "LICENSE"));

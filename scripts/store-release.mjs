@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
+import { validateStoreMetadata } from "./store-metadata-locales.mjs";
 
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const shaPattern = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
@@ -36,6 +37,10 @@ const json = path => JSON.parse(readFileSync(path,"utf8"));
 const version = () => json("package.json").version;
 export function validateBuild() {
   const path = (store,file) => readFileSync(join("dist",store,file));
+  for (const target of ["chrome", "firefox"]) {
+    const root = join("dist",target);
+    validateStoreMetadata(root,json(join(root,"manifest.json")),target);
+  }
   validatePackages(version(),json("dist/chrome/manifest.json"),json("dist/firefox/manifest.json"),
     readFileSync("LICENSE"),readFileSync("THIRD-PARTY-NOTICES.md"),
     path("chrome","LICENSE"),path("firefox","LICENSE"),path("chrome","THIRD-PARTY-NOTICES.md"),path("firefox","THIRD-PARTY-NOTICES.md"));

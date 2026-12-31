@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Master Hub",
+  "name": "__MSG_extensionName__",
   "version": "0.1.2",
   "version_name": "0.1.2-dev.30",
-  "description": "A modular YouTube control center for Chrome and Firefox.",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "tr",
   "icons": {
     "16": "icons/panel-active-16.png",
     "24": "icons/panel-active-24.png",
