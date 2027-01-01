@@ -1,0 +1,77 @@
+name: Native Edge extension lab (no secrets or publication)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/native-edge-extension-lab.yml'
+      - 'tests/live/native-edge-extension-smoke.py'
+permissions:
+  contents: read
+concurrency:
+  group: native-edge-extension-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-edge:
+    if: github.repository == 'efem360/YouTube-Master-Hub' && (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: windows-2025
+    timeout-minutes: 10
+    env:
+      SOURCE_SHA: ec183ae98efdf517c2967c5d86e0f6393bf47344a06dab8cfb48783e4c6a3520
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: efem360/YouTube-Master-Hub
+          ref: ec183ae98efdf517c2967c5d86e0f6393bf47344a06dab8cfb48783e4c6a3520
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Verify exact candidate, build and pack test-only extension with browser's official pack command
+        shell: pwsh
+        run: |
+          New-Item -Type Directory -Force artifacts,test-package | Out-Null
+          @{browser='Microsoft Edge';status='BLOCKED';stage='packaging or binary availability';source=$env:SOURCE_SHA} | ConvertTo-Json | Set-Content artifacts/native-edge-result.json
+          if ((git -C candidate rev-parse HEAD) -ne $env:SOURCE_SHA) { throw 'Candidate mismatch' }
+          Push-Location candidate; npm run build:chrome; if ($LASTEXITCODE -ne 0) {throw 'Build failed'}; Pop-Location
+          $chrome = Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+          $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'
+          $opera = Join-Path $env:ProgramFiles 'Opera\opera.exe'
+          $od = Get-Command operadriver -ErrorAction SilentlyContinue
+          $ov = if (Test-Path $opera) {(Get-Item $opera).VersionInfo.ProductVersion} else {$null}
+          @{browser='Opera';status='BLOCKED';binaryVersion=$ov;driverAvailable=[bool]$od;reason='Native Opera matching extension-install path not demonstrated; Chromium not substituted'} | ConvertTo-Json | Set-Content artifacts/native-opera-preflight.json
+          Write-Output ("Native Opera preflight binaryVersion={0}, driverAvailable={1}" -f $ov, [bool]$od)
+          if (!(Test-Path $chrome) -or !(Test-Path $edge)) { throw 'Official runner browser binary absent' }
+          $edgeDriver = Get-Command msedgedriver -ErrorAction SilentlyContinue
+          if (!$edgeDriver -and $env:EDGEWEBDRIVER) { $edgeDriver = Join-Path $env:EDGEWEBDRIVER 'msedgedriver.exe'; if (!(Test-Path $edgeDriver)) {throw 'EdgeDriver absent'}; "EDGEDRIVER_BINARY=$edgeDriver" >> $env:GITHUB_ENV }
+          elseif (!$edgeDriver) { throw 'EdgeDriver absent' }
+          "EDGE_BINARY=$edge" >> $env:GITHUB_ENV
+          $extDir = (Resolve-Path candidate/dist/chrome).Path
+          $manifest = Join-Path $extDir 'manifest.json'
+          Copy-Item $manifest test-package/chrome-manifest.json
+          # Official pack-extension command produces CRX plus ephemeral local key.
+          # No signing key is retained, uploaded, or used for a product release.
+          try {
+            $proc = Start-Process -FilePath $chrome -ArgumentList ('--pack-extension="'+$extDir+'"') -Wait -PassThru
+            if ($proc.ExitCode -ne 0 -or !(Test-Path "$extDir.crx")) {throw 'Official pack command did not create a test CRX'}
+            Copy-Item "$extDir.crx" test-package/chrome.crx
+          } finally {
+            if (Test-Path "$extDir.pem") {Remove-Item "$extDir.pem" -Force}
+          }
+      - name: Native Edge ordinary WebDriver install and synthetic smoke
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP\ytmh-edge"
+          & "$env:RUNNER_TEMP\ytmh-edge\Scripts\pip.exe" install --disable-pip-version-check selenium==4.55.0 playwright==1.66.1
+          & "$env:RUNNER_TEMP\ytmh-edge\Scripts\python.exe" tests/live/native-edge-extension-smoke.py
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: native-edge-opera-evidence-${{ github.sha }}
+          path: artifacts/*.json
+          if-no-files-found: warn
+          retention-days: 7
