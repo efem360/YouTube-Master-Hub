@@ -68,8 +68,8 @@ Videolarınızı izleme biçiminizi kişiselleştirin, sevdiğiniz içeriklere d
 | <a id="edge-review"></a> **Microsoft Edge** | [Mağazadan yükle](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 yayında; Edge üzerinde kapsamlı kabul testleri bekliyor. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 incelemede; mağaza onayından sonra kurulum bağlantısı eklenecek. |
 | **Chrome** | [GitHub geliştirme ön sürümü Dev.30](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Mağaza yayını doğrulanmadı. |
-| <a id="zen-browser"></a> **Zen Browser** | Firefox tabanlı: [Mozilla Add-ons üzerinden yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · ayrı Zen doğrulaması henüz yapılmadı. |
-| <a id="brave-browser"></a> **Brave Browser (masaüstü)** | [GitHub Chromium geliştirme paketi ZIP](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · geliştirici modunda paketlenmemiş kurulum; Brave mağaza yayını ve ayrı Brave doğrulaması yok. |
+| <a id="zen-browser"></a> **Zen Browser** | Firefox tabanlı: [Mozilla Add-ons üzerinden yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · geliştirme adayı kontrollü yerel Zen testini geçti. |
+| <a id="brave-browser"></a> **Brave Browser (masaüstü)** | [GitHub Chromium geliştirme paketi ZIP](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · geliştirici modunda paketlenmemiş kurulum; Brave mağaza yayını yok; geliştirme adayı kontrollü yerel Brave testini geçti. |
 
 Üç mağaza aynı proje için ayrı yayın kanallarıdır. İnceleme durumu güncel mağaza sonucunu belirtir; henüz yayımlanmayan paketler için kurulum bağlantısı gösterilmez. [Firefox resmî imzalı XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
@@ -77,7 +77,7 @@ Videolarınızı izleme biçiminizi kişiselleştirin, sevdiğiniz içeriklere d
 [**Dev.30 geliştirme paketini**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) indirin. Chrome paketi ZIP'ini açın; `chrome://extensions` sayfasında geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin.\
 Chrome mağaza yayını doğrulanmadı; bu GitHub geliştirme ön sürümüdür.
 
-**Zen Browser ve Brave Browser:** [Zen'in resmî eklenti kılavuzu](https://docs.zen-browser.app/user-manual/extensions) Firefox eklentileri için Mozilla Add-ons'u kullanır. Yayımlanmış Firefox paketini Zen içinden kurabilirsiniz; Zen'e özgü test sonucu henüz yok. [Brave'in resmî eklenti kılavuzu](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) Chrome Web Store'u açıklar; bu proje mağazada doğrulanmadığından, masaüstünde yukarıdaki GitHub ZIP'ini çıkarıp `brave://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin. Bu, ayrı Brave testi yapılmış bir kararlı mağaza sürümü değildir.
+**Zen Browser ve Brave Browser:** [Zen'in resmî eklenti kılavuzu](https://docs.zen-browser.app/user-manual/extensions) Firefox eklentileri için Mozilla Add-ons'u kullanır. Yayımlanmış Firefox paketini Zen içinden kurabilirsiniz. Geliştirme adayı kontrollü yerel Zen testini geçti; yayımlanmış sürüm için ayrı doğrulama değildir. [Brave'in resmî eklenti kılavuzu](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) Chrome Web Store'u açıklar; bu proje mağazada doğrulanmadığından, masaüstünde yukarıdaki GitHub ZIP'ini çıkarıp `brave://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle ile manifestin bulunduğu klasörü seçin. Geliştirme adayı kontrollü yerel Brave testini geçti. Bu, bağlantıdaki sürümün veya kararlı mağaza yayınının ayrı doğrulaması değildir.
 
 
 <table>

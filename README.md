@@ -68,8 +68,8 @@ Whether you watch videos every day, create content or conduct research, YouTube 
 | <a id="edge-review"></a> **Microsoft Edge** | [Install from the store](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 available; native Edge acceptance remains pending. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 in review; installation link will be added after store approval. |
 | **Chrome** | [GitHub Dev.30 development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Store publication not verified. |
-| <a id="zen-browser"></a> **Zen Browser** | Firefox-based: [Install via Mozilla Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · separate Zen validation pending. |
-| <a id="brave-browser"></a> **Brave Browser (desktop)** | [GitHub Chromium development ZIP](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · unpacked developer-mode installation; no Brave store listing or separate Brave validation. |
+| <a id="zen-browser"></a> **Zen Browser** | Firefox-based: [Install via Mozilla Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · the development candidate passed controlled native Zen testing. |
+| <a id="brave-browser"></a> **Brave Browser (desktop)** | [GitHub Chromium development ZIP](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · unpacked developer-mode installation; no Brave store listing; the development candidate passed controlled native Brave testing. |
 
 All three stores are distribution channels for the same project. Review status reflects the current store state; install links are not shown for unpublished packages. [Official signed Firefox XPI](https://addons.mozilla.org/firefox/downloads/file/5494609/youtube_master_hub-0.1.2.xpi).
 
@@ -77,7 +77,7 @@ All three stores are distribution channels for the same project. Review status r
 Download the [**Dev.30 development package**](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30). Extract the Chrome ZIP, open `chrome://extensions`, enable Developer mode and choose Load unpacked with the folder containing the manifest.\
 Chrome store publication is not verified; this is a GitHub development prerelease.
 
-**Zen Browser and Brave Browser:** [Zen's official extension guide](https://docs.zen-browser.app/user-manual/extensions) uses Mozilla Add-ons for Firefox extensions. The published Firefox package can be installed from inside Zen; Zen-specific verification is pending. [Brave's official extension guide](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) covers the Chrome Web Store; this project has no verified store listing there, so on desktop extract the GitHub ZIP above, then open `brave://extensions` → Developer mode → Load unpacked and select the folder containing manifest.json. This is not a separately Brave-tested stable store release.
+**Zen Browser and Brave Browser:** [Zen's official extension guide](https://docs.zen-browser.app/user-manual/extensions) uses Mozilla Add-ons for Firefox extensions. The published Firefox package can be installed from inside Zen. The development candidate passed controlled native Zen testing; this does not separately verify the published release. [Brave's official extension guide](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) covers the Chrome Web Store; this project has no verified store listing there, so on desktop extract the GitHub ZIP above, then open `brave://extensions` → Developer mode → Load unpacked and select the folder containing manifest.json. The development candidate passed controlled native Brave testing. This does not separately verify the linked build or a stable store release.
 
 
 <table>
