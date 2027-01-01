@@ -1,0 +1,44 @@
+name: Zen GMH exact compatibility diagnosis (no release)
+on:
+  push:
+    branches: [qa/native-0.1.3-dev.10]
+    paths:
+      - '.github/workflows/frozen-gmh-zen-diagnosis.yml'
+      - 'tests/live/native-zen-gmh-diagnosis.py'
+permissions:
+  contents: read
+jobs:
+  zen-gmh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: efem360/Google-Master-Hub
+          ref: 8c1bac83ec137ee2a53fd011e3f8115094923937
+          path: gmh
+          persist-credentials: false
+      - name: Exact official Zen binary
+        run: |
+          curl --fail --location --silent --show-error --max-time 180 -o "$RUNNER_TEMP/zen.tar.xz" https://github.com/zen-browser/desktop/releases/download/1.28b/zen.linux-x86_64.tar.xz
+          echo "40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4  $RUNNER_TEMP/zen.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/zen.tar.xz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/zen/zen" --version
+          printf 'FIREFOX_BINARY=%s\n' "$RUNNER_TEMP/zen/zen" >> "$GITHUB_ENV"
+          python -m venv "$RUNNER_TEMP/selenium"
+          "$RUNNER_TEMP/selenium/bin/pip" install --disable-pip-version-check selenium==4.55.0
+      - name: Reproduce and diagnose exact launcher failure on synthetic pages
+        run: |
+          test "$(git -C gmh rev-parse HEAD)" = "8c1bac83ec137ee2a53fd011e3f8115094923937"
+          (cd gmh && python3 scripts/build.py)
+          "$RUNNER_TEMP/selenium/bin/python" tests/live/native-zen-gmh-diagnosis.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: exact-gmh-zen-compatibility-diagnosis
+          path: artifacts/zen-gmh-diagnosis.json
+          if-no-files-found: warn
+          retention-days: 7
