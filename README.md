@@ -11,7 +11,7 @@
 **Playback · Appearance · Subscriptions · Content filters**
 
 [![Firefox 0.1.2 — available](https://img.shields.io/badge/Firefox-0.1.2%20Available-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Edge 0.1.2](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
+[![Microsoft Edge Store](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
 [![Opera 0.1.2 — in review](https://img.shields.io/badge/Opera-0.1.2%20In%20review-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![Chrome Dev.30 — GitHub prerelease](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![Zen Browser — Mozilla Add-ons](https://img.shields.io/badge/Zen%20Browser-AMO-F76F53?style=for-the-badge&logo=zenbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
@@ -65,7 +65,7 @@ Whether you watch videos every day, create content or conduct research, YouTube 
 | Browser | Installation and release status |
 |---|---|
 | 🦊 **Firefox 140+** | [Install from the store](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 available |
-| <a id="edge-review"></a> **Microsoft Edge** | [Install from the store](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 available; native Edge acceptance remains pending. |
+| <a id="edge-review"></a> **Microsoft Edge** | [Install from the store](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · The refreshed product description is live; see the store for the current published version. Development acceptance remains separate. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 in review; installation link will be added after store approval. |
 | **Chrome** | [GitHub Dev.30 development prerelease](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Store publication not verified. |
 | <a id="zen-browser"></a> **Zen Browser** | Firefox-based: [Install via Mozilla Add-ons](https://addons.mozilla.org/addon/youtube-master-hub/) · the development candidate passed controlled native Zen testing. |

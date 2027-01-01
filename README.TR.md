@@ -11,7 +11,7 @@
 **Oynatma · Görünüm · Abonelikler · İçerik filtreleri**
 
 [![Firefox 0.1.2 — yayında](https://img.shields.io/badge/Firefox-0.1.2%20Yay%C4%B1nda-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
-[![Edge 0.1.2](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
+[![Microsoft Edge Store](./docs/assets/readme/edge-store.svg)](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap)
 [![Opera 0.1.2 — incelemede](https://img.shields.io/badge/Opera-0.1.2%20%C4%B0ncelemede-FF1B2D?style=for-the-badge&logo=opera&logoColor=white)](#installation)
 [![Chrome Dev.30 — GitHub ön sürümü](https://img.shields.io/badge/Chrome-Dev.30%20GitHub-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30)
 [![Zen Browser — Mozilla Add-ons](https://img.shields.io/badge/Zen%20Browser-AMO-F76F53?style=for-the-badge&logo=zenbrowser&logoColor=white)](https://addons.mozilla.org/addon/youtube-master-hub/)
@@ -65,7 +65,7 @@ Videolarınızı izleme biçiminizi kişiselleştirin, sevdiğiniz içeriklere d
 | Tarayıcı | Kurulum ve yayın durumu |
 |---|---|
 | 🦊 **Firefox 140+** | [Mağazadan yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · 0.1.2 yayında |
-| <a id="edge-review"></a> **Microsoft Edge** | [Mağazadan yükle](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · 0.1.2 yayında; Edge üzerinde kapsamlı kabul testleri bekliyor. |
+| <a id="edge-review"></a> **Microsoft Edge** | [Mağazadan yükle](https://microsoftedge.microsoft.com/addons/detail/hbjpapdoflfmkmicdbgepaijghnkeoap) · Güncellenen ürün açıklaması yayında; yayımlanan güncel sürüm için mağazaya bakın. Geliştirme kabulü ayrıdır. |
 | <a id="opera-review"></a> **Opera** | 0.1.2 incelemede; mağaza onayından sonra kurulum bağlantısı eklenecek. |
 | **Chrome** | [GitHub geliştirme ön sürümü Dev.30](https://github.com/efem360/YouTube-Master-Hub/releases/tag/v0.1.2-dev.30) · Mağaza yayını doğrulanmadı. |
 | <a id="zen-browser"></a> **Zen Browser** | Firefox tabanlı: [Mozilla Add-ons üzerinden yükle](https://addons.mozilla.org/addon/youtube-master-hub/) · geliştirme adayı kontrollü yerel Zen testini geçti. |
