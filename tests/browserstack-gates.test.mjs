@@ -23,3 +23,16 @@ test('plan job has only two credentials and read-only script, remote stays prote
  assert.match(remote,/github.ref_protected == true/);assert.match(remote,/needs.package.result == 'success'/);assert.match(remote,/inputs.operation == 'chrome' \|\| inputs.operation == 'percy'/);assert.doesNotMatch(remote,/inputs.operation == 'plan'/);
  const entry=await readFile(new URL('./live/browserstack-plan.mjs',import.meta.url),'utf8');assert.match(entry,/approval\('plan'\)/);assert.match(entry,/await readPlan\(auth\)/);assert.doesNotMatch(entry,/playwright|PERCY_TOKEN|upload-media|POST|connectOverCDP/);
 });
+
+// The provider selects a compatible server version from the installed Playwright client.
+// This contract test deliberately does not connect to BrowserStack or consume quota.
+test('Chrome smoke lets BrowserStack detect the Playwright client version without widening scope',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const source=await readFile(new URL('./live/browserstack-chrome-smoke.mjs',import.meta.url),'utf8');
+ const caps=source.match(/const caps=\{([^}]+)\}/)?.[1];assert.ok(caps);
+ assert.doesNotMatch(source,/browserstack\.playwrightVersion/);
+ for(const field of ["browser:'chromefortesting'","os:'Windows'","osVersion:'11'","'browserstack.username':auth.username","'browserstack.accessKey':auth.accessKey","'browserstack.uploadMedia':[upload.media_url]","'browserstack.networkLogs':false","'browserstack.debug':false","'browserstack.video':false"])assert.ok(caps.includes(field),field);
+ assert.equal([...source.matchAll(/chromium\.connectOverCDP\(/g)].length,1);
+ assert.match(source,/wss:\/\/cdp\.browserstack\.com\/playwright\?caps=/);
+ assert.ok(source.indexOf('approval(mode)')<source.indexOf('chromium.connectOverCDP('));
+});
