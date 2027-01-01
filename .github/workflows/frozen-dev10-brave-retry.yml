@@ -1,0 +1,56 @@
+name: Exact branded Brave controlled native QA (official dependencies)
+on:
+  push:
+    branches: [qa/native-0.1.3-dev.10]
+    paths:
+      - '.github/workflows/frozen-dev10-brave-retry.yml'
+      - 'tests/live/native-brave-master-smoke.mjs'
+permissions:
+  contents: read
+jobs:
+  brave:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b1f858ec312d06c4cae0a61aebd5440e4fe2e9f4dc42a768dc4b00270b8e080c
+          path: ytmh
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: efem360/Google-Master-Hub
+          ref: 8c1bac83ec137ee2a53fd011e3f8115094923937
+          path: gmh
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+      - name: Install official pinned Brave release with verified vendor asset digest
+        run: |
+          mkdir -p artifacts
+          printf '{"browser":"Brave","status":"BLOCKED","stage":"vendor download or browser install"}\n' > artifacts/brave-native.json
+          curl --fail --location --silent --show-error --max-time 180 -o "$RUNNER_TEMP/brave.deb" https://github.com/brave/brave-browser/releases/download/v1.101.68/brave-browser_1.101.68_amd64.deb
+          echo "b42cd44a50005c4bae9779ce6376051336722da3de0672fb5260d9c472a0cb25  $RUNNER_TEMP/brave.deb" | sha256sum -c -
+          sudo curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+          sudo curl -fsSLo /etc/apt/sources.list.d/brave-browser-release.sources https://brave-browser-apt-release.s3.brave.com/brave-browser.sources
+          sudo apt-get update
+          sudo apt-get install -y "$RUNNER_TEMP/brave.deb"
+          command -v brave-browser
+          brave-browser --version
+      - name: Build exact candidates and run branded browser fixture
+        run: |
+          (cd ytmh && npm run build:chrome)
+          (cd gmh && python3 scripts/build.py)
+          npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.66.1
+          BRAVE_BINARY="$(command -v brave-browser)" xvfb-run -a node tests/live/native-brave-master-smoke.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: exact-branded-brave-evidence
+          path: artifacts/brave-native.json
+          if-no-files-found: error
+          retention-days: 7
