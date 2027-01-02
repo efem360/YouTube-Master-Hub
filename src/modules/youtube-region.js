@@ -32,9 +32,14 @@
         await storage.set(storageKey,value);
         await controller.select(value);
       } catch(error) {
-        if(await storage.get(storageKey,"TR")===value) {
+        const current=await storage.get(storageKey,"TR");
+        if(current===value) {
           await storage.set(storageKey,previous);
           settings[0].value=OPTIONS.some(x=>x[0]===previous)?previous:"TR";
+        } else if(settings[0].value===value) {
+          // A rejected save must not leave the unsaved selection visible.
+          // Preserve a newer local selection made while this write was pending.
+          settings[0].value=OPTIONS.some(x=>x[0]===current)?current:"TR";
         }
         throw error;
       }
