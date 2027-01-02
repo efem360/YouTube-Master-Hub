@@ -1,0 +1,38 @@
+name: Native retired tab toolbar regression
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/native-retired-tab-toolbar.yml'
+      - 'tests/live/toolbar-retired-tab-native.mjs'
+      - 'src/background.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-retired-toolbar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm run build:chrome
+      - name: Install pinned native browser
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright@1.66.1
+          npx --no-install playwright install --with-deps chromium
+      - name: Native isolated toolbar close regression
+        run: node tests/live/toolbar-retired-tab-native.mjs
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: native-retired-tab-toolbar-${{ github.sha }}
+          path: artifacts/toolbar-retired-native.json
+          if-no-files-found: warn
+          retention-days: 7
