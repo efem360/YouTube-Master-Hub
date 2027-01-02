@@ -153,3 +153,41 @@ test("non-superseded multi-size rejection still preserves the single-size fallba
   assert.match(f.titles.get(1), /Panel Görünür/);
   assert.equal(f.writes.filter(w => w.fallback && w.state === "active").length, 1);
 });
+
+test("never-observed tab removed during enumeration cannot start any toolbar write", async () => {
+  const f = await fixture(); const old = defer();
+  f.setQuery(() => old.promise);
+  f.listeners.storage({ "panel.active": { newValue: true } }, "local"); await flush();
+  f.listeners.remove(1); const count = f.writes.length;
+  old.resolve([{ id: 1, url: "https://www.youtube.com/watch?v=fixture" }]); await flush();
+  assert.equal(f.writes.length, count);
+});
+
+test("replaced unobserved tab in pending enumeration never receives writes", async () => {
+  const f = await fixture(); const old = defer();
+  f.setQuery(() => old.promise);
+  f.listeners.storage({ "panel.active": { newValue: true } }, "local"); await flush();
+  f.listeners.replace(2, 1); await flush();
+  const oldCount = f.writes.filter(w => w.tabId === 1).length;
+  old.resolve([{ id: 1, url: "https://www.youtube.com/watch?v=fixture" }]); await flush();
+  assert.equal(f.writes.filter(w => w.tabId === 1).length, oldCount);
+  assert.equal(f.icons.get(2), "closed");
+});
+
+test("native missing-tab response before removal notification is terminal", async () => {
+  const f = await fixture();
+  f.setReply(async () => { throw Error("No tab with id: 1."); });
+  const count = f.writes.length;
+  f.listeners.activate({ tabId: 1 }); await flush();
+  assert.equal(f.writes.length, count);
+});
+
+test("native missing-tab icon error never starts fallback or title writes", async () => {
+  const f = await fixture(); const pending = defer();
+  f.gateIcon(pending); f.report(true); await flush();
+  pending.reject(Error("No tab with id: 1.")); await flush();
+  const writes = f.writes.filter(w => w.tabId === 1);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].kind, "icon");
+  assert.equal(writes[0].fallback, false);
+});

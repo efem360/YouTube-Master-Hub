@@ -808,6 +808,19 @@
   // A delayed reply or icon fallback must not replace a more recent report.
   const tabSyncTokens = new Map();
   const tabIconUpdates = new Map();
+  // A tab may disappear while a tabs.query snapshot is outstanding, even
+  // before this worker has observed that tab. Keep tombstones only while
+  // queries are pending; no unbounded registry of previously closed tabs.
+  const pendingTabEnumerations = new Set();
+  const isMissingTabError = error => /^No tab with id:\s*\d+\.?$/i.test(String(error?.message || error));
+  function retireTab(tabId) {
+    for (const removed of pendingTabEnumerations) removed.add(tabId);
+    tabVisibility.delete(tabId);
+    tabSupported.delete(tabId);
+    tabTokens.delete(tabId);
+    tabSyncTokens.delete(tabId);
+    tabIconUpdates.delete(tabId);
+  }
 
   function applyTabState(tabId) {
     if (tabId == null) return Promise.resolve(false);
@@ -841,13 +854,14 @@
       await action.setIcon({ tabId, path: ICONS[state] });
     } catch (error) {
       iconError = error;
-      if (!current()) return false;
+      if (!current() || isMissingTabError(error)) return false;
       try {
         // Only the current state may dispatch a fallback.
         await action.setIcon({ tabId, path: extensionApi.runtime.getURL("icons/panel-" +
           (state === "visible" ? "active" : state === "active" ? "closed" : "passive") + "-16.png") });
         iconError = null;
       } catch (fallbackError) {
+        if (isMissingTabError(fallbackError)) return false;
         console.error("[YTMH] toolbar icon update failed:", error, fallbackError);
       }
     }
@@ -863,11 +877,14 @@
   }
 
   async function syncAllTabs() {
+    const removed = new Set();
+    pendingTabEnumerations.add(removed);
     try {
       const before = new Map(tabSyncTokens);
       const tabs = await extensionApi.tabs.query({});
       await Promise.all((tabs || []).filter(tab => tab?.id != null).map(tab => {
         // tabs.query can finish after a fresh content report or navigation.
+        if (removed.has(tab.id)) return;
         if (before.has(tab.id) && !tabSyncTokens.has(tab.id)) return;
         if (before.get(tab.id) !== tabSyncTokens.get(tab.id)) return applyTabState(tab.id);
         if (typeof tab.url === "string" && tab.url) {
@@ -881,6 +898,8 @@
       }));
     } catch (error) {
       console.warn("[YTMH] toolbar tabs synchronization failed:", error);
+    } finally {
+      pendingTabEnumerations.delete(removed);
     }
   }
 
@@ -903,8 +922,12 @@
       } else {
         tabVisibility.set(tabId, false);
       }
-    } catch {
+    } catch (error) {
       if (!current()) return;
+      if (isMissingTabError(error)) {
+        retireTab(tabId);
+        return;
+      }
       tabVisibility.set(tabId, false);
     }
     await applyTabState(tabId);
@@ -1118,19 +1141,9 @@
     }
   });
 
-  extensionApi.tabs?.onRemoved?.addListener(tabId => {
-    tabVisibility.delete(tabId);
-    tabSupported.delete(tabId);
-    tabTokens.delete(tabId);
-    tabSyncTokens.delete(tabId);
-    tabIconUpdates.delete(tabId);
-  });
+  extensionApi.tabs?.onRemoved?.addListener(retireTab);
   extensionApi.tabs?.onReplaced?.addListener((addedTabId, removedTabId) => {
-    tabVisibility.delete(removedTabId);
-    tabSupported.delete(removedTabId);
-    tabTokens.delete(removedTabId);
-    tabSyncTokens.delete(removedTabId);
-    tabIconUpdates.delete(removedTabId);
+    retireTab(removedTabId);
     void syncTabState(addedTabId);
   });
 
