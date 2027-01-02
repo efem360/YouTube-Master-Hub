@@ -7,7 +7,7 @@ const source=await readFile(new URL("../src/modules/dearrow.js",import.meta.url)
 test("DeArrow preserves original view on same-watch data and locale events, resetting only for a new route",()=>{
   const location={href:"https://www.youtube.com/watch?v=aaaaaaaaaaa",pathname:"/watch",search:"?v=aaaaaaaaaaa"};
   let scans=0,restores=0,removals=0;const pending=new Map([["old",1]]);
-  const context=vm.createContext({enabled:true,activeRoute:"",pending,location,getVideoIdFromHref:href=>new URL(href).searchParams.get("v"),
+  const context=vm.createContext({enabled:true,activeRoute:"",pending,sponsorSegmentPending:new Map(),location,getVideoIdFromHref:href=>new URL(href).searchParams.get("v"),
     restoreAll:()=>restores++,removeSubmissionControls:()=>removals++,scanPage:()=>scans++});
   const a=source.indexOf("    function currentRouteKey()"),b=source.indexOf("    function start()",a);
   vm.runInContext(source.slice(a,b)+"\nactiveRoute=currentRouteKey();this.navigate=onNavigation;",context);

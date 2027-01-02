@@ -52,7 +52,7 @@ try {
   report.chromium = context.browser()?.version() || null;
   worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker", {timeout:15000});
   const installed = await worker.evaluate(() => ({name: chrome.runtime.getManifest().name, version: chrome.runtime.getManifest().version}));
-  assert.equal(installed.name, manifest.name);
+  assert.equal(installed.name, "YouTube Master Hub");
   assert.equal(installed.version, manifest.version);
   add("PASS", "unpacked extension and background service worker", installed);
   // Force engagement-producing and network-heavy features OFF for every live page

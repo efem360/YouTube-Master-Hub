@@ -107,7 +107,7 @@ const launch = async enabled => {
   if (enabled) {
     const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker",{timeout:15000});
     const installed = await worker.evaluate(() => ({name:chrome.runtime.getManifest().name,version:chrome.runtime.getManifest().version}));
-    if (installed.name !== manifest.name || installed.version !== manifest.version) throw new Error("Wrong extension package");
+    if (installed.name !== "YouTube Master Hub" || installed.version !== manifest.version) throw new Error("Wrong extension package");
     await worker.evaluate(ids => chrome.storage.local.set(Object.fromEntries(ids.map(id => ["module."+id+".enabled",false]))),safetyOff);
     report.safetyOff = safetyOff;
   }

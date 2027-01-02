@@ -1,5 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
+import { validateStoreMetadata } from "./store-metadata-locales.mjs";
 
 const root = process.cwd();
 const packageJson = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
@@ -30,6 +31,8 @@ const optionalDataTypes = new Set([...requiredDataTypes, "technicalAndInteractio
 
 for (const filename of manifestFiles) {
   const manifest = JSON.parse(await readFile(path.join(root, filename), "utf8"));
+  try { validateStoreMetadata(root, manifest, "source"); }
+  catch (error) { errors.push(`${filename}: ${error.message}`); }
   if (manifest.manifest_version !== 3) errors.push(`${filename}: manifest_version must be 3`);
   if (manifest.version !== expectedVersion) errors.push(`${filename}: version must match package.json base version ${expectedVersion}`);
   if (filename === "manifest.chrome.json") {

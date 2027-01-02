@@ -20,14 +20,15 @@ test("DeArrow captures a newly loaded native image only for its own unprocessed 
   const native = {tagName:"IMG",isConnected:true,currentSrc:"https://fixture.invalid/native",dataset:{},closest:()=>card};
   const active = native;
   const calls = [];
+  let queueClears = 0;
   const context = {
-    enabled: true, replaceThumbnails: true, observer:null, observedRoot:null, CARD_SELECTOR:"card",
+    enabled: true, replaceThumbnails: true, observer:null, observedRoot:null, boundaryObserver:null, observedAncestors:[], CARD_SELECTOR:"card",
     document:{querySelector:()=>root, removeEventListener(){}},
     MutationObserver:class { observe(){} disconnect(){} },
-    findCardImage:owner=>owner===card?active:null,
+    findCardImage:owner=>owner===card?active:null, cleanupRemovedCards(){}, tracked:new Set(),
     scheduleNodes:nodes=>calls.push(nodes[0]),
-    navigationHandler:null,activeRoute:"",clearQueuedRequests(){},pending:new Map(),frame:null,pendingRoots:new Set(),
-    restoreAll(){},removeSubmissionControls(){}
+    navigationHandler:null,activeRoute:"",clearQueuedRequests(){},pending:new Map(),sponsorSegmentPending:new Map(),frame:null,pendingRoots:new Set(),
+    restoreAll(){},thumbnailRequestQueue:{clear(){queueClears++;}},removeSubmissionControls(){}
   };
   vm.runInNewContext(source.slice(source.indexOf("    function onNativeThumbnailLoad("),source.indexOf("    function restoreOwnedTitle("))+
     source.slice(source.indexOf("    function stop()"),source.indexOf("    return {\n      id: \"dearrow\""))+
@@ -44,6 +45,7 @@ test("DeArrow captures a newly loaded native image only for its own unprocessed 
   assert.equal(old.listeners.size,0);
   old.emit(native);next.emit(native);assert.equal(calls.length,2);
   context.api.stop();
+  assert.equal(queueClears,1);
   assert.equal(next.listeners.size,0);
   next.emit(native);assert.equal(calls.length,2);
 });

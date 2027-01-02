@@ -4,6 +4,57 @@
 
 [Project home](./README.md) · [Documentation](./docs/SOURCE-CATALOG.md) · [Security](./SECURITY.md) · [Türkçe](./CHANGELOG.tr.md)
 
+## 0.1.3-dev.10 — DeArrow cover consistency and native restoration (development candidate)
+
+- Re-evaluate thumbnail generation after late video-duration hydration, preserve one control per eligible card, and refresh the image without losing user selection.
+- Restore exact responsive native sources including missing or empty `src`, `srcset`, resolved native images and module teardown.
+- #61/#112 live multi-card acceptance, #113 actual first-frame playback, #114 physical toolbar and #29 release gate still require verification. SponsorBlock is unchanged. This is not a stable release.
+
+## 0.1.3-dev.9 — DeArrow shared segment requests (development candidate)
+
+- Share simultaneous segment lookups for the same video while preserving independent ownership when cards retire, the module stops or user preferences change.
+- Cover shared-request lifecycle, user preference and root boundary regressions. SponsorBlock module code is unchanged.
+
+## 0.1.3-dev.8 — DeArrow card root boundary (development candidate)
+
+- Rebind observers when an outer container or card root is replaced at the same URL; clean ownership and markers from retired cards.
+- Cover root replacement, removed cards, contribution lifecycle and native loading regressions. SponsorBlock is unchanged.
+
+## 0.1.3-dev.7 — DeArrow thumbnail decode deadline (development candidate)
+
+- Release a queue slot after a bounded image-decode deadline, and prevent late or cancelled work from restoring stale thumbnails.
+- Cover decode timeout and native thumbnail update regressions. SponsorBlock is unchanged.
+
+## 0.1.3-dev.6 — DeArrow thumbnail queue (development candidate)
+
+- Limit simultaneous community thumbnail loading to three slots; regressions cover queued cards, identity-change cancellation and queue cleanup.
+- SponsorBlock is unchanged; live thumbnail acceptance remains pending.
+
+## 0.1.3-dev.5 — DeArrow card ownership and ranking (development candidate)
+
+- Keep copied thumbnail and restoration state bound to the correct card and choose eligible highest-ranked community branding.
+- Add card ownership, copied-thumbnail and ranked selection regression coverage. Live multi-card acceptance remains pending; SponsorBlock is unchanged.
+
+## 0.1.3-dev.4 — Toolbar icon state (development candidate)
+
+- Serialize per-tab state writes, reject stale responses and icon fallbacks, and reset state conservatively on navigation.
+- Firefox and Chromium action defaults are passive for unknown tabs. Other feature logic and SponsorBlock are unchanged. Physical toolbar acceptance remains separate.
+
+## 0.1.3-dev.3 — Shorts player layout (development candidate)
+
+- Scope classic small-player CSS and delayed resizing to the visible Watch player; clear retired layout and resize work on Shorts navigation.
+- Cover Watch → Shorts → Watch and retained hidden-player regressions. User acceptance of the actual first-frame freeze remains required; SponsorBlock is unchanged.
+
+## 0.1.3-dev.2 — Shorts lifecycle (development candidate)
+
+- Rebind the active media after same-URL or delayed Shorts root replacement, clean retired observers and controls, and cover bounded discovery and native-loop restoration with regressions.
+- DeArrow, SponsorBlock and unrelated feature logic are unchanged. User-side acceptance of the actual first-frame freeze remains necessary.
+
+## 0.1.3-dev.1 — Development candidate (not a release)
+
+- Begin the next development series from the existing 0.1.2 runtime, using the reviewed 56-language native storefront metadata in [PR #133](https://github.com/efem360/YouTube-Master-Hub/pull/133). Turkish is the default; Chromium packages contain 55 locales and Firefox includes Khmer.
+- Both build identities and the panel version identify this development candidate. No feature logic, permissions, or published store packages changed. This draft is not a stable release and does not authorize store delivery.
+
 ## 0.1.2-dev.30 — Cumulative GitHub prerelease
 
 - DeArrow native card-title ownership ([#91](https://github.com/efem360/YouTube-Master-Hub/issues/91)): controlled native Chromium and Firefox fixtures reproduced loss of the original title's child markup after switching title display or stopping the module. The scoped candidate preserves the actual native title nodes and their current hydration/replacement identity, restores only the content it owns, and leaves the thumbnail path unchanged. Independent review reproduced a copied active title retaining the community text after the card was restored or stopped. The revised title layer preserves the actual retired native children, restores the corresponding cloned native markup to the current title, and captures fresh hydrated children rather than reviving stale text. Both real controlled engines and independent physical tests passed same-task clone/click/stop, original-mode clone, fresh same-text markup, retired-node cleanup and unchanged decoded cover pixels. The existing watch-title interoperation with Anti-Translate passed all four enable/disable orders in each engine. The isolated functional candidate passed 516/516 tests and both builds. The exact integrated candidate passed 518/518 tests and both builds, including the Chrome version policy tests. The functional module is byte-identical in source and both packages; actual Firefox 162.0.2 temporary dev.29→dev.30 replacement and fresh installation passed, including saved preferences, pin, physical keyboard and native restoration. Chrome prepare-only passed at the local freeze; later [actual native Chrome installation and lifecycle CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) passed. This is a controlled title fix, not proof that the separately reported real live cover defect [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) is resolved.

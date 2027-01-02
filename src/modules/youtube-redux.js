@@ -586,19 +586,19 @@ function addCustomStyles() {
 		max-width: calc((100vh - (var(--ytd-watch-flexy-masthead-height) + var(--ytd-margin-6x) + var(--ytd-watch-flexy-space-below-player))) * (${window.screen.width} / ${window.screen.height})) !important;
 		min-width: calc(var(--ytd-watch-flexy-min-player-height) * (${window.screen.width} / ${window.screen.height})) !important;
 		}
-		#player-container-outer {
+		ytd-watch-flexy:not([hidden]) #player-container-outer {
 		max-width: ${playerSize.width}px  !important;
 		min-width: 0 !important;
 		position: relative !important;
 		}
-		#player-container-inner {
+		ytd-watch-flexy:not([hidden]) #player-container-inner {
 		padding-top: calc(${window.screen.height} / ${window.screen.width} * 100%) !important;
 		}
-		.html5-video-container {
+		ytd-watch-flexy:not([hidden]) .html5-video-container {
 		width:100% !important;
 		height:100% !important;
 		}
-		.html5-video-container video {
+		ytd-watch-flexy:not([hidden]) .html5-video-container video {
 		width:100% !important;
 		height:100% !important;
 		left:0 !important;
@@ -3235,14 +3235,18 @@ function waitForElement(selector, interval, callback, timeout = 1 * 60 * 1000, s
 }
 
 function alignItems() {
-	const playerElement = document.querySelector('#player-container-outer');
-	const content = document.querySelector('#columns > #primary > #primary-inner');
-	const videoInfoElement = document.querySelector('#columns > #primary > #primary-inner #info ytd-video-primary-info-renderer');
-	const videoPlayer = document.querySelector('#player video');
-	if (!playerElement) { waitForElement('#player-container-outer', 250, alignItems, 15000); return; }
-	if (!content) { waitForElement('#columns > #primary > #primary-inner', 250, alignItems, 15000); return; }
-	if (!videoInfoElement) { waitForElement('#columns > #primary > #primary-inner #info ytd-video-primary-info-renderer', 250, alignItems, 15000); return; }
-	if (!videoPlayer) { waitForElement('#player video', 250, alignItems, 15000); return; }
+	// Delayed self-retries can outlive the /watch SPA route.
+	if (location.pathname !== '/watch') { alignRetry.startCount = 0; return; }
+	const watch = document.querySelector('ytd-watch-flexy:not([hidden])');
+	if (!watch) { alignRetry.startCount = 0; return; }
+	const playerElement = watch.querySelector('#player-container-outer');
+	const content = watch.querySelector('#columns > #primary > #primary-inner');
+	const videoInfoElement = watch.querySelector('#columns > #primary > #primary-inner #info ytd-video-primary-info-renderer');
+	const videoPlayer = watch.querySelector('#player video');
+	if (!playerElement) { waitForElement('ytd-watch-flexy:not([hidden]) #player-container-outer', 250, alignItems, 15000); return; }
+	if (!content) { waitForElement('ytd-watch-flexy:not([hidden]) #columns > #primary > #primary-inner', 250, alignItems, 15000); return; }
+	if (!videoInfoElement) { waitForElement('ytd-watch-flexy:not([hidden]) #columns > #primary > #primary-inner #info ytd-video-primary-info-renderer', 250, alignItems, 15000); return; }
+	if (!videoPlayer) { waitForElement('ytd-watch-flexy:not([hidden]) #player video', 250, alignItems, 15000); return; }
 	const flexPadding = 16;
 	const calcPadding = Math.floor(playerElement.getBoundingClientRect().left - flexPadding);
 	if (calcPadding <= 0 || calcPadding >= 1000) {
@@ -3260,8 +3264,8 @@ function alignItems() {
 	if (!isTheater() && !isFullscreen()) {
 		const reduxAlignElement = document.querySelector('#redux-style-align');
 		const calcInner = `
-		#playlist > #container, ytd-playlist-panel-renderer#playlist { max-height: ${videoPlayer.getBoundingClientRect().height}px !important; }
-		#columns.ytd-watch-flexy { margin: 0 ${calcPadding}px !important; }
+		ytd-watch-flexy:not([hidden]) #playlist > #container, ytd-watch-flexy:not([hidden]) ytd-playlist-panel-renderer#playlist { max-height: ${videoPlayer.getBoundingClientRect().height}px !important; }
+		ytd-watch-flexy:not([hidden]) #columns.ytd-watch-flexy { margin: 0 ${calcPadding}px !important; }
         `;
 		if (!reduxAlignElement) { const customStyle = document.createElement("style"); customStyle.id = 'redux-style-align'; customStyle.appendChild(document.createTextNode(calcInner)); document.head.append(customStyle); }
 		else reduxAlignElement.textContent = calcInner;
@@ -3311,36 +3315,49 @@ function isFullscreen() {
 }
 
 function recalculateVideoSize() {
+	// Small-player layout applies only to the current, visible watch player.
+	// SPA navigation leaves the upstream resize/fullscreen listeners installed.
+	const watchPlayer = () => location.pathname === '/watch'
+		? document.querySelector('ytd-watch-flexy:not([hidden]) #movie_player') : null;
+	const watchVideo = () => watchPlayer()?.querySelector('video') || null;
+	const visiblePlayer = player => {
+		const rect = player?.getBoundingClientRect();
+		return rect && rect.width > 0 && rect.height > 0;
+	};
+	const alignWatch = () => { if (watchPlayer()) alignItems(); };
 
 	function addListenersForRecalc() {
 		let buttons = [
-			document.querySelector('.ytp-size-button')
+			watchPlayer()?.querySelector('.ytp-size-button')
 			//document.querySelector('.ytp-fullscreen-button')
 		];
 
 		for (let i = 0; i < buttons.length; i++) {
-			buttons[i].addEventListener('click', function() {
+			buttons[i]?.addEventListener('click', function() {
+				if (!watchPlayer()) return;
 				startRecalc();
-				setTimeout(alignItems, 40); //TODO slow systems may struggle with this timeout when exiting fullscreen - properly detect mode change
+				setTimeout(alignWatch, 40); //TODO slow systems may struggle with this timeout when exiting fullscreen - properly detect mode change
 			});
 		}
 
 		document.addEventListener("fullscreenchange", function() {
+			if (!watchPlayer()) return;
 			startRecalc();
-			setTimeout(alignItems, 40);
+			setTimeout(alignWatch, 40);
 		});
 
 		window.addEventListener('resize', () => {
+			if (!watchPlayer()) return;
 			let repeatInsert = setInterval(() => { //insert in loop for X seconds to prevent YT from overriding
-				let specialWidth = document.querySelector('video').offsetWidth;
-				let specialHeight = document.querySelector('video').offsetHeight;
-				insertRecalcScript(specialWidth, specialHeight);
+				const video = watchVideo();
+				if (!video) { clearInterval(repeatInsert); return; }
+				insertRecalcScript(video.offsetWidth, video.offsetHeight);
 			}, 500);
 			intervalsArray.push(() => clearInterval(repeatInsert));
 			setTimeout(() => {
 				clearInterval(repeatInsert);
 			}, 2000);
-			setTimeout(alignItems, 40);
+			setTimeout(alignWatch, 40);
 		});
 		flags.recalcListenersAdded = true;
 	}
@@ -3348,6 +3365,7 @@ function recalculateVideoSize() {
 	function insertRecalcScript(width, height) {
 		if (width == undefined) {width = playerSize.width;}
 		if (height == undefined) {height = playerSize.height;}
+		if (!visiblePlayer(watchPlayer()) || !Number.isFinite(Number(width)) || !Number.isFinite(Number(height)) || Number(width) <= 0 || Number(height) <= 0) return;
 		let existingRecalc = document.querySelector('#redux-recalc');
 		if (existingRecalc) {existingRecalc.remove();}
 		document.body.setAttribute('redux-player-width', width);
@@ -3372,8 +3390,10 @@ function recalculateVideoSize() {
 		}
 
 		function checkIfProperlyRecalculated(width, height) {
-			let videoPlayerElement = document.querySelector('ytd-watch-flexy .html5-video-container');
-			let bottomBarElement = document.querySelector('#movie_player:not(.ytp-delhi-modern) .ytp-chrome-bottom');
+			const player = watchPlayer();
+			if (!player) return;
+			let videoPlayerElement = player.querySelector('.html5-video-container');
+			let bottomBarElement = player.matches(':not(.ytp-delhi-modern)') ? player.querySelector('.ytp-chrome-bottom') : null;
 			if (videoPlayerElement != null && bottomBarElement != null && (bottomBarElement.offsetWidth < videoPlayerElement.offsetWidth*0.9)) {
 				insertRecalcScript(width, height);
 			}
@@ -3381,20 +3401,33 @@ function recalculateVideoSize() {
 	}
 
 	function startRecalc() {
+		if (!watchPlayer()) return;
 		let checkingTimeout;
 		let retryTimeout = 2500; 
 		let retryCount = 0;
 		const retryInterval = 50;
 		let checkingVideo = setInterval(() => { //check in loop for X seconds if player size is correct; reset checking if it's not; applied to fix initial page elements load
-			let progressBar = document.querySelector('ytd-watch-flexy #movie_player:not(.ytp-delhi-modern) .ytp-chrome-bottom');
-			let leftEdgeDistancePlayer = document.querySelector('#player-container-outer').getBoundingClientRect().x;
-			let leftEdgeDistanceInfo = document.querySelector('#page-manager.ytd-app #primary-inner #info').getBoundingClientRect().x;
-			let videoElement = document.querySelector('video');
-			let widthCtrlElement = document.querySelector('#columns > #primary > #primary-inner #info');
+			const player = watchPlayer();
+			const videoElement = watchVideo();
+			if (!player) { clearInterval(checkingVideo); return; }
+			if (!videoElement) {
+				if (checkingTimeout == undefined) checkingTimeout = setTimeout(() => clearInterval(checkingVideo), retryTimeout);
+				return;
+			}
+			const outer = document.querySelector('ytd-watch-flexy:not([hidden]) #player-container-outer');
+			const widthCtrlElement = document.querySelector('ytd-watch-flexy:not([hidden]) #columns > #primary > #primary-inner #info');
+			const info = document.querySelector('ytd-watch-flexy:not([hidden]) #primary-inner #info');
+			if (!outer || !widthCtrlElement || !info || !videoElement.offsetWidth || !videoElement.offsetHeight) {
+				if (checkingTimeout == undefined) checkingTimeout = setTimeout(() => clearInterval(checkingVideo), retryTimeout);
+				return;
+			}
+			const progressBar = player.matches(':not(.ytp-delhi-modern)') ? player.querySelector('.ytp-chrome-bottom') : null;
+			let leftEdgeDistancePlayer = outer.getBoundingClientRect().x;
+			let leftEdgeDistanceInfo = info.getBoundingClientRect().x;
 
 			if ((widthCtrlElement.offsetWidth) < (playerSize.width-1)) { //condition for starting page in small window
-				let specialWidth = document.querySelector('video').offsetWidth;
-				let specialHeight = document.querySelector('video').offsetHeight;
+				let specialWidth = videoElement.offsetWidth;
+				let specialHeight = videoElement.offsetHeight;
 				insertRecalcScript(specialWidth, specialHeight);
 			}
 
@@ -3423,7 +3456,7 @@ function recalculateVideoSize() {
 		intervalsArray.push(() => clearInterval(checkingVideo));
 	}
 	if (!flags.recalcListenersAdded) {
-		waitForElement('.ytp-size-button', 10, addListenersForRecalc);
+		waitForElement('ytd-watch-flexy:not([hidden]) #movie_player .ytp-size-button', 10, () => { if (watchPlayer()) addListenersForRecalc(); });
 	} //to recalculate player size when changing between normal, theater and fullscreen modes
 	startRecalc();
 }

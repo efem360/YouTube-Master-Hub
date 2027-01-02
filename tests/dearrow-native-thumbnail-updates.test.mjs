@@ -18,7 +18,7 @@ function fixture(){
   const trackedByCard=new Map([[card,{imageElement:image,record}]]),revoked=[],requests=[];
   let sequence=0;
   const URLMock=class extends URL{static createObjectURL(){return "blob:new"+ ++sequence;}static revokeObjectURL(url){revoked.push(url);}};
-  const context={enabled:true,trackedByCard,getCardVideoId:()=>card.id,getVideoIdFromHref:()=>card.id,location:{href:"https://example.invalid/watch?v=aaaaaaaaaaa"},getRuntime:()=>({sendMessage:message=>new Promise(resolve=>requests.push({message,resolve}))}),URL:URLMock,AbortController,Blob,Uint8Array,atob,console,setTimeout:fn=>{queueMicrotask(fn);return 1;},clearTimeout};
+  const context={enabled:true,trackedByCard,getCardVideoId:()=>card.id,getVideoIdFromHref:()=>card.id,location:{href:"https://example.invalid/watch?v=aaaaaaaaaaa"},getRuntime:()=>({sendMessage:message=>new Promise(resolve=>requests.push({message,resolve}))}),URL:URLMock,AbortController,Blob,Uint8Array,atob,console,setTimeout:(fn,ms)=>{if(ms!==10000)queueMicrotask(fn);return 1;},clearTimeout};
   vm.runInNewContext(helpers+"\nthis.api={rememberNativeThumbnail,restoreOriginalThumbnail,clearThumbnailMarkers,setCommunityThumbnail};",context);
   return {image,record,context,requests,revoked,api:context.api,respond:r=>r.resolve({ok:true,status:200,contentType:"image/png",timestamp:3,base64:"AA=="})};
 }
@@ -38,7 +38,7 @@ test("DeArrow remembers native srcset-only changes without recording the owned b
   assert.equal(f.api.rememberNativeThumbnail(f.image,f.record),true);
   assert.equal(f.record.originalImage,"native-high");assert.equal(f.record.originalSrcset,"new-responsive 2x");
   f.api.restoreOriginalThumbnail(f.image,f.record);
-  assert.equal(f.image.src,"native-high");assert.equal(f.image.attributes.srcset,"new-responsive 2x");
+  assert.equal(f.image.src,"native-low");assert.equal(f.image.attributes.srcset,"new-responsive 2x");
   f.api.clearThumbnailMarkers(f.image);assert.deepEqual(f.image.dataset,{});
 });
 test("DeArrow failed image decode restores native source during backoff and never stores a revoked blob",async()=>{
@@ -46,8 +46,29 @@ test("DeArrow failed image decode restores native source during backoff and neve
   f.respond(f.requests[0]);await new Promise(resolve=>setImmediate(resolve));
   assert.equal(f.image.src,"blob:new1");f.image.fire("error");
   await new Promise(resolve=>setImmediate(resolve));
-  assert.equal(f.image.src,"native-high");assert.ok(f.revoked.includes("blob:new1"));assert.equal(f.record.originalImage,"native-high");
+  assert.equal(f.image.src,"native-low");assert.ok(f.revoked.includes("blob:new1"));assert.equal(f.record.originalImage,"native-high");
   assert.equal(f.requests.length,2);f.respond(f.requests[1]);await new Promise(resolve=>setImmediate(resolve));f.image.fire("load");await pending;
   assert.equal(f.image.src,"blob:new2");f.api.restoreOriginalThumbnail(f.image,f.record);
-  assert.equal(f.image.src,"native-high");assert.equal(f.image.attributes.srcset,"native-high 2x");
+  assert.equal(f.image.src,"native-low");assert.equal(f.image.attributes.srcset,"native-high 2x");
+});
+
+
+test("DeArrow restores exact raw responsive src and distinguishes absent from empty attributes",()=>{
+  for (const raw of ["native-low", null, ""]) {
+    const f=fixture();f.record.originalImageAttribute=raw;
+    f.image.src="blob:old";f.image.removeAttribute("srcset");
+    f.api.restoreOriginalThumbnail(f.image,f.record);
+    assert.equal(f.image.getAttribute("src"),raw);
+    assert.equal(f.image.getAttribute("srcset"),"native-high 2x");
+    assert.equal(f.record.originalImage,"native-high");
+    assert.equal(f.record.originalImageAttribute,raw);
+  }
+});
+test("DeArrow records native removal or empty responsive attrs without adopting the old blob",()=>{
+  const f=fixture();f.image.currentSrc="blob:old";f.image.removeAttribute("src");
+  f.image.setAttribute("srcset","");f.api.rememberNativeThumbnail(f.image,f.record);
+  assert.equal(f.record.originalImage,"native-high");assert.equal(f.record.originalImageAttribute,null);
+  assert.equal(f.record.originalSrcset,"");f.image.src="blob:old";
+  f.api.restoreOriginalThumbnail(f.image,f.record);
+  assert.equal(f.image.getAttribute("src"),null);assert.equal(f.image.getAttribute("srcset"),"");
 });

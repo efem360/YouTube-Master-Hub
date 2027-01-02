@@ -16,8 +16,11 @@ try:
     binary=os.environ.get('FIREFOX_BINARY') or shutil.which('firefox');driver_path=os.environ.get('GECKODRIVER_BINARY') or shutil.which('geckodriver')
     if not binary or not driver_path:raise RuntimeError('native binary missing')
     stage='package';package=Path('test-package/firefox.xpi');expected=Path('test-package/firefox.sha256').read_text().strip();assert hashlib.sha256(package.read_bytes()).hexdigest()==expected;result['packageSha256']=expected
-    with zipfile.ZipFile(package) as z:manifest=json.loads(z.read('manifest.json'))
-    label=Path('test-package/build-label.txt').read_text().strip();assert manifest['manifest_version']==3 and manifest['name']=='YouTube Master Hub';assert manifest['browser_specific_settings']['gecko']['id']=='youtube-master-hub@efem360.github.io'
+    with zipfile.ZipFile(package) as z:
+        manifest=json.loads(z.read('manifest.json'));name=manifest['name']
+        if name=='__MSG_extensionName__':
+            assert manifest['default_locale']=='tr';name=json.loads(z.read('_locales/tr/messages.json'))['extensionName']['message']
+    label=Path('test-package/build-label.txt').read_text().strip();assert manifest['manifest_version']==3 and name=='YouTube Master Hub';assert manifest['browser_specific_settings']['gecko']['id']=='youtube-master-hub@efem360.github.io'
     opts=Options();opts.binary_location=binary;opts.add_argument('--headless');opts.accept_insecure_certs=False;opts.enable_bidi=True;opts.page_load_strategy='eager';opts.set_preference('browser.startup.homepage','about:blank');opts.set_preference('browser.shell.checkDefaultBrowser',False)
     driver=webdriver.Firefox(service=Service(driver_path,log_output=os.devnull),options=opts);result['status']='FAIL';result['browserVersion']=driver.capabilities.get('browserVersion','unknown');assert driver.capabilities.get('browserName')=='firefox';driver.set_page_load_timeout(25);driver.set_window_size(1280,900);wait=WebDriverWait(driver,12)
     stage='install exact native package';addon=driver.install_addon(str(package.resolve()),temporary=True);assert addon==manifest['browser_specific_settings']['gecko']['id'];result['checks'].append('native MV3 add-on ID returned')

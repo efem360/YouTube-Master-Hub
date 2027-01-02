@@ -4,6 +4,57 @@
 
 [Proje ana sayfası](./README.TR.md) · [Belgeler](./docs/SOURCE-CATALOG.tr.md) · [Güvenlik](./SECURITY.md) · [English](./CHANGELOG.md)
 
+## 0.1.3-dev.10 — DeArrow kapak tutarlılığı ve doğal geri yükleme (geliştirme adayı)
+
+- Geç gelen video süresiyle küçük resim oluşturmayı yeniden değerlendirir; geçerli kartlar için tek kontrolü korur ve kullanıcı seçimini bozmadan görüntüyü yeniler.
+- Responsive kaynakta özgün `src` değerinin boş veya eksik olması, `srcset`, çözülmüş doğal kaynak ve modül kapatma durumlarında tam geri yüklemeyi kapsar.
+- #61/#112 canlı çoklu kart kabulü, #113 gerçek ilk kare oynatımı, #114 fiziksel araç çubuğu ve #29 yayın kapısı ayrıca doğrulanmalıdır. SponsorBlock değişmez. Bu bir kararlı yayın değildir.
+
+## 0.1.3-dev.9 — DeArrow ortak bölüm sorguları (geliştirme adayı)
+
+- Aynı video için eşzamanlı bölüm sorgularını paylaşır; kart kaldırma, modül kapatma ve farklı kullanıcı seçimlerinde bekleyen sorguların sahipliğini ayırır.
+- Ortak sorgu yaşam döngüsü, kullanıcı seçimi ve kök sınırı regresyonları kapsanır. SponsorBlock modülünün kendi kodu değişmez.
+
+## 0.1.3-dev.8 — DeArrow kart kökü sınırı (geliştirme adayı)
+
+- Aynı URL üzerinde dış kapsayıcı veya kart kökü değiştiğinde gözlemciyi yeni köke bağlar, eski kartların işaretlerini ve sahiplik durumunu temizler.
+- Kök değişimi, kaldırılan kartlar, katkı yaşam döngüsü ve doğal yükleme regresyonları kapsanır. SponsorBlock değişmez.
+
+## 0.1.3-dev.7 — DeArrow küçük resim çözümleme son süresi (geliştirme adayı)
+
+- Görsel çözümleme tamamlanmazsa sınırlı süre sonunda kuyruk yuvasını serbest bırakır; geç biten ve iptal edilen işlemlerin eski küçük resmi geri getirmesini önler.
+- Çözümleme zaman aşımı ve yerel küçük resim güncellemeleri regresyonlarla kapsanır. SponsorBlock değişmez.
+
+## 0.1.3-dev.6 — DeArrow küçük resim kuyruğu (geliştirme adayı)
+
+- Topluluk küçük resimleri için eşzamanlı yükleme sınırını üç işlemle sınırlar; bekleyen kartların sıraya girmesi, kart kimliği değiştiğinde iptal ve kuyruk temizliği regresyonlarla kapsanır.
+- SponsorBlock değişmez; canlı küçük resim doğrulaması bekliyor.
+
+## 0.1.3-dev.5 — DeArrow kart sahipliği ve sıralama (geliştirme adayı)
+
+- Kopyalanmış küçük resim ve geri dönüş durumlarının doğru kart tarafından sahiplenilmesini sağlar; geçerli en yüksek sıralamalı topluluk markalamasını seçer.
+- Kart sahipliği, kopya küçük resim ve sıralı seçim regresyonları eklendi. Canlı çoklu kart kabulü bekliyor; SponsorBlock değişmez.
+
+## 0.1.3-dev.4 — Araç çubuğu simgesi durumu (geliştirme adayı)
+
+- Sekme durum yazmalarını sıraya alır, eski yanıt ve gecikmiş simge yedeklerinin güncel durumu ezmesini engeller; gezinmede pasif durum kullanılır.
+- Firefox ve Chromium varsayılan eylem simgeleri bilinmeyen sekmelerde pasif açılır. Özellik mantığı ve SponsorBlock değişmez. Gerçek fiziksel simge kabulü ayrıca yapılmalıdır.
+
+## 0.1.3-dev.3 — Shorts oynatıcı yerleşimi (geliştirme adayı)
+
+- Klasik küçük oynatıcı CSS ve gecikmeli boyutlandırmayı yalnızca görünür İzle sayfası oynatıcısıyla sınırlandırır; Shorts geçişlerinde eski yerleşim ve gecikmiş boyutlandırma çağrılarını temizler.
+- İzle → Shorts → İzle ve saklı oynatıcı durumları regresyonlarla kapsanır. Gerçek ilk kare sorununun kullanıcı kabulü hâlâ gereklidir; SponsorBlock değişmez.
+
+## 0.1.3-dev.2 — Shorts yaşam döngüsü (geliştirme adayı)
+
+- Shorts kökü aynı URL içinde veya gecikmeli olarak değiştiğinde doğru medya öğesine yeniden bağlanır; eski gözlemciler ve kontroller temizlenir. Sınırlı kök keşfi ve doğal döngü ayarının geri yüklenmesi regresyon testleriyle kapsanır.
+- DeArrow, SponsorBlock ve diğer çalışma mantığı değişmedi. Gerçek ilk kare donmasının kullanıcı tarafındaki kabulü ayrıca gereklidir.
+
+## 0.1.3-dev.1 — Geliştirme adayı (yayın değildir)
+
+- Sonraki geliştirme serisini mevcut 0.1.2 çalışma kodu ve [PR #133](https://github.com/efem360/YouTube-Master-Hub/pull/133) kapsamındaki gözden geçirilmiş 56 dilli yerel mağaza bilgileriyle başlatır. Varsayılan Türkçedir; Chromium paketlerinde 55 dil, Firefox paketinde ayrıca Khmer bulunur.
+- Paket ve panel sürüm bilgileri bu geliştirme adayını gösterir. Özellik mantığı, izinler ve yayımlanmış mağaza paketleri değişmez. Taslak kararlı sürüm değildir ve mağazaya gönderime yetki vermez.
+
 ## 0.1.2-dev.30 — Kümülatif GitHub ön sürümü
 
 - DeArrow doğal kart başlığı sahipliği ([#91](https://github.com/efem360/YouTube-Master-Hub/issues/91)): kontrollü gerçek Chromium ve Firefox düzeneklerinde başlık görünümü değiştirilince ya da modül kapatılınca özgün başlığın alt düğümleri ve işaretlemesinin kaybolduğu yeniden üretildi. Dar kapsamlı aday gerçek doğal başlık düğümleri ile güncel geç yükleme/değiştirme kimliğini koruyor, yalnız sahip olduğu içeriği geri yüklüyor ve küçük resim yolunu değiştirmiyor. Bağımsız incelemede etkin başlık kopyalandığında, kart özgün görünümüne döndüğü ya da modül kapatıldığı halde kopyada topluluk metni kaldığı yeniden üretildi. Güncellenen başlık katmanı, ayrılan doğal alt düğümlerin kimliğini koruyor; güncel başlığa karşılık gelen kopyalanmış doğal biçimi geri yüklüyor ve eski metni diriltmek yerine yeni gelen doğal alt öğeleri yakalıyor. İki gerçek kontrollü motor ve bağımsız fiziksel testler aynı işlemde kopyalama/tıklama/kapatma, özgün görünümde kopyalama, aynı metinli yeni biçim, ayrılan öğe temizliği ve değişmeyen çözümlenmiş kapak piksellerini doğruladı. İzleme başlığında Anti-Translate ile dört açma/kapatma sırası her iki motorda geçti. İzole işlevsel aday 516/516 test ve iki derlemeyi geçti. Kesin birleşik aday Chrome sürüm politikası testleri dahil 518/518 test ve iki derlemeyi geçti. İşlevsel modül kaynak ve iki pakette birebir aynı; gerçek Firefox 162.0.2 geçici dev.29→dev.30 değiştirme ve temiz kurulum, tercih/sabitleme/fiziksel klavye ve doğal geri yükleme başarılı. Yerel dondurma sırasında Chrome hazırlık/paket kontrolü geçti; daha sonra [gerçek Chrome kurulum ve yaşam döngüsü CI](https://github.com/efem360/YouTube-Master-Hub/actions/runs/52618933758) başarılı oldu. Bu kontrollü bir başlık düzeltmesidir; ayrı bildirilen canlı kapak sorununun [#61](https://github.com/efem360/YouTube-Master-Hub/issues/61) çözüldüğünün kanıtı değildir.
