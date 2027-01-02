@@ -37,7 +37,8 @@ try{
   const target=await context.newPage();
   await target.goto("https://www.youtube.com/",{waitUntil:"domcontentloaded"});
   await target.locator("#ytmh-panel-host").waitFor({state:"attached",timeout:15000});
-  const targetId=await worker.evaluate(async()=>{const tabs=await chrome.tabs.query({});return tabs.find(t=>t.url==="https://www.youtube.com/")?.id});
+  await target.bringToFront();
+  const targetId=await waitFor(()=>worker.evaluate(async()=>{const tabs=await chrome.tabs.query({active:true,lastFocusedWindow:true});return tabs[0]?.id}),Number.isInteger,"active target tab");
   assert.ok(Number.isInteger(targetId));
   // Wrap genuine browser APIs only to hold delivery of a real tabs.query result.
   // Calls and results still go through their native implementation.
@@ -97,7 +98,8 @@ try{
   const replacement=await context.newPage();
   await replacement.goto("https://www.youtube.com/",{waitUntil:"domcontentloaded"});
   await replacement.locator("#ytmh-panel-host").waitFor({state:"attached",timeout:15000});
-  const state=await waitFor(()=>worker.evaluate(async()=>{const t=(await chrome.tabs.query({})).find(t=>t.url==="https://www.youtube.com/");return t?chrome.tabs.sendMessage(t.id,{type:"YTMH_GET_PANEL_STATE"}).catch(()=>null):null}),v=>v?.ready===true,"replacement content state");
+  await replacement.bringToFront();
+  const state=await waitFor(()=>worker.evaluate(async()=>{const t=(await chrome.tabs.query({active:true,lastFocusedWindow:true}))[0];return t?chrome.tabs.sendMessage(t.id,{type:"YTMH_GET_PANEL_STATE"}).catch(()=>null):null}),v=>v?.ready===true,"replacement content state");
   assert.equal(state?.ready,true);pass("replacement fixture receives actual content message",{ready:state.ready});
   report.status="PASS";
 }catch(error){report.status="FAIL";report.error=String(error?.stack||error).slice(0,2000);console.error(report.error);process.exitCode=1}
